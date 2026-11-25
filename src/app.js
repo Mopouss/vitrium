@@ -1,0 +1,1008 @@
+// ===================== GitAmp application (UI, audio graph, presets) =====================
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const db2lin = (db) => Math.pow(10, db / 20);
+const SVGNS = 'http://www.w3.org/2000/svg';
+const LS = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
+};
+const K_STATE = 'gitamp.state.v2', K_STATE_V1 = 'gitamp.state.v1', K_PRESETS = 'gitamp.presets.v1', K_IR = 'gitamp.ir.v1';
+
+function mergeDeep(base, over) {
+  if (!over || typeof over !== 'object') return base;
+  for (const k of Object.keys(over)) {
+    const v = over[k];
+    if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) mergeDeep(base[k], v);
+    else if (k in base) base[k] = Array.isArray(v) ? v.slice() : v;
+  }
+  return base;
+}
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function sv(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+// ---------------- amps ----------------
+const AMP_LIST = [
+  ['usclean', 'US CLEAN', 'Čistý americký zvuk s veľkou rezervou (v štýle Fender Blackface), koncové elektrónky 6L6.'],
+  ['britcrunch', 'BRIT CRUNCH', 'Britský crunch 60. a 70. rokov (v štýle Marshall Plexi), koncové EL34.'],
+  ['brit800', 'BRIT 800', 'Klasický 80s rock a thrash (v štýle Marshall JCM800 so „studeným“ stupňom), koncové EL34.'],
+  ['calimark', 'CALI MARK', 'Kalifornský lead: tónová korekcia pred skreslením + 5-pásmový EQ (v štýle Mesa/Boogie Mark IIC+), 6L6.'],
+  ['calirecto', 'CALI RECTO', 'Hutný moderný zvuk, voľnejšie basy a „prepad“ napájania (v štýle Mesa/Boogie Dual Rectifier), 6L6.'],
+  ['modern', 'MODERN', 'Veľmi vysoký zisk a tesné basy (v štýle moderných high-gain hláv), 6L6.'],
+];
+const MODEL_MIGRATE = { clean: 'usclean', crunch: 'britcrunch', lead: 'calimark' };
+
+// ---------------- default settings ----------------
+const MIC_DEF = { on: true, type: 'd57', x: 0.25, y: 0.08, dist: 0.01, tilt: 0, back: false, spk: 0, level: 0, invert: false };
+const DEFAULT = {
+  io: { inputId: '', outputId: '', channel: 'L' },
+  input: { gain: 0 },
+  gate: { on: true, thresh: -62, release: 80 },
+  comp: { on: false, sustain: 4, attack: 10, level: 0 },
+  drive: { on: false, mode: 'od', drive: 3, tone: 5, level: 6 },
+  amp: { model: 'brit800', gain: 5, bass: 5, mid: 5, treble: 5, presence: 5, depth: 4, master: 5, level: 5, pa: 'auto', geq: [0, 0, 0, 0, 0] },
+  cab: {
+    mode: 'sim', cab: '4x12', speaker: 'v30', align: true, lowCut: 40, highCut: 12000, irLevel: 0,
+    micA: { ...MIC_DEF },
+    micB: { ...MIC_DEF, on: false, type: 'r121', x: 0.45, y: -0.1, dist: 0.04, level: -3 },
+    room: { on: false, level: -12, size: 'medium', dist: 2 },
+  },
+  eq: { on: false, bands: [0, 0, 0, 0, 0, 0, 0], level: 0 },
+  doubler: { on: false, width: 80, time: 18 },
+  mod: { on: false, mode: 'chorus', rate: 0.8, depth: 5, mix: 5 },
+  delay: { on: false, mode: 'stereo', time: 380, feedback: 30, mix: 25, tone: 6 },
+  reverb: { on: true, decay: 1.8, predelay: 15, tone: 6, mix: 15 },
+  master: { volume: -8 },
+};
+const PRESET_KEYS = ['gate', 'comp', 'drive', 'amp', 'cab', 'eq', 'doubler', 'mod', 'delay', 'reverb'];
+
+// ---------------- factory presets ----------------
+const M = (o) => ({ ...MIC_DEF, ...o });
+const METAL_CAB = (o) => ({ mode: 'sim', cab: '4x12', speaker: 'v30', align: true, lowCut: 80, highCut: 9000, micB: { on: false }, room: { on: false }, ...o });
+const FACTORY = [
+  { cat: 'metal', name: 'Metallica – Master of Puppets (štýl)',
+    desc: 'Predzosilňovač v štýle Mesa/Boogie Mark IIC+ do koncového stupňa s EL34 – viaceré zdroje uvádzajú Mark IIC+ ako predzosilňovač do koncového stupňa Marshall JCM800. V-tvar EQ (hore 80 Hz, dole 750 Hz) je odhad z návodov fanúšikov. Ladenie: E štandard.',
+    p: { gate: { on: true, thresh: -58, release: 60 }, drive: { on: false },
+      amp: { model: 'calimark', pa: 'EL34', gain: 7, bass: 4, mid: 3.5, treble: 6.5, presence: 6, depth: 5, master: 5, level: 5, geq: [6, 0, -6, 4, 5] },
+      cab: METAL_CAB({ micA: M({ x: 0.22, y: 0.05 }) }), doubler: { on: true, width: 85, time: 17 }, reverb: { on: true, decay: 1.2, mix: 7 } } },
+  { cat: 'metal', name: 'Megadeth – 80s thrash (štýl)',
+    desc: 'Zosilňovač v štýle Marshall JCM800 s overdrive pedálom ako „boostom“ – JCM800 sa spája s prvými albumami. Pri Rust in Peace zdroje uvádzajú inú zostavu (predzosilňovač od Bognera/Haflera + koncový VHT), takže to je len priblíženie.',
+    p: { gate: { on: true, thresh: -58, release: 60 }, drive: { on: true, mode: 'od', drive: 1, tone: 6, level: 8 },
+      amp: { model: 'brit800', pa: 'auto', gain: 7.5, bass: 5, mid: 6.5, treble: 6.5, presence: 6.5, depth: 5, master: 5, level: 5 },
+      cab: METAL_CAB({ speaker: 't75', micA: M({ x: 0.3, y: 0.1 }) }), doubler: { on: true, width: 80, time: 19 }, reverb: { on: true, decay: 1.3, mix: 8 } } },
+  { cat: 'metal', name: 'Death – Chuck Schuldiner (štýl)',
+    desc: 'Zosilňovač v štýle Marshall JCM800 (na turné v roku 1990 je vidieť JCM800 2210) s overdrive pedálom pred zosilňovačom (pedál je údaj z fanúšikovského zdroja). Ladenie podľa zdrojov E štandard alebo D štandard.',
+    p: { gate: { on: true, thresh: -56, release: 50 }, drive: { on: true, mode: 'od', drive: 2, tone: 5.5, level: 7 },
+      amp: { model: 'brit800', pa: 'auto', gain: 8.5, bass: 5, mid: 6, treble: 6, presence: 6.5, depth: 4, master: 5, level: 5 },
+      cab: METAL_CAB({ micA: M({ x: 0.3, y: -0.05 }) }), doubler: { on: true, width: 80, time: 18 }, reverb: { on: true, decay: 1.2, mix: 8 } } },
+  { cat: 'metal', name: 'Death – sólo s chorusom (štýl)',
+    desc: 'Rovnaký základ ako Death + jemný chorus, delay a reverb na sóla (chorus na sólach uvádzajú fanúšikovské zdroje).',
+    p: { gate: { on: true, thresh: -60, release: 80 }, drive: { on: true, mode: 'od', drive: 2.5, tone: 6, level: 7 },
+      amp: { model: 'brit800', pa: 'auto', gain: 8.5, bass: 4.5, mid: 6.5, treble: 6, presence: 6, depth: 4, master: 5.5, level: 5.5 },
+      cab: METAL_CAB({ micA: M({ x: 0.3, y: -0.05 }) }), mod: { on: true, mode: 'chorus', rate: 0.6, depth: 4, mix: 3 },
+      delay: { on: true, mode: 'stereo', time: 380, feedback: 25, mix: 18, tone: 5 }, reverb: { on: true, decay: 2, mix: 15 } } },
+  { cat: 'metal', name: 'Deftones – Around the Fur (štýl)',
+    desc: 'Stephen Carpenter podľa rozhovoru používal predzosilňovač ADA MP-1 a koncový zosilňovač Marshall (EL34). ADA tu nie je presne namodelovaný – je to priblíženie hutného, tmavého zvuku. Neskôr hral na 7- a 8-strunových gitarách v nízkom ladení.',
+    p: { gate: { on: true, thresh: -56, release: 70 }, drive: { on: false },
+      amp: { model: 'modern', pa: 'EL34', gain: 6, bass: 6.5, mid: 4, treble: 5.5, presence: 5, depth: 6, master: 5.5, level: 5 },
+      cab: METAL_CAB({ highCut: 8000, micA: M({ x: 0.35, y: 0.1 }), micB: M({ on: true, type: 'r121', x: 0.3, y: -0.15, dist: 0.03, level: -4 }) }),
+      doubler: { on: true, width: 90, time: 20 }, reverb: { on: true, decay: 1.6, mix: 10 } } },
+  { cat: 'metal', name: 'Deftones – White Pony (štýl)',
+    desc: 'Zdroje uvádzajú Mesa/Boogie Dual Rectifier, ale priamo od kapely som to potvrdené nenašiel – ber to ako odhad. White Pony je nahratý na 7-strunovej gitare.',
+    p: { gate: { on: true, thresh: -56, release: 70 }, drive: { on: false },
+      amp: { model: 'calirecto', pa: 'auto', gain: 7, bass: 6, mid: 4.5, treble: 6, presence: 6, depth: 7, master: 5, level: 5 },
+      cab: METAL_CAB({ micA: M({ x: 0.28, y: 0.12 }) }), doubler: { on: true, width: 90, time: 21 }, reverb: { on: true, decay: 1.8, mix: 12 } } },
+  { cat: 'metal', name: 'Deftones – čisté s chorusom (štýl)',
+    desc: 'Všeobecný štartovací bod pre atmosférické čisté pasáže: čistý zosilňovač, chorus, delay a priestor.',
+    p: { gate: { on: true, thresh: -66, release: 120 }, comp: { on: true, sustain: 4 },
+      amp: { model: 'usclean', pa: 'auto', gain: 4, bass: 5.5, mid: 5, treble: 6, presence: 5.5, depth: 3, master: 5, level: 5 },
+      cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 60, highCut: 11000, micA: M({ x: 0.35, y: 0.05, dist: 0.03 }), micB: { on: false }, room: { on: true, level: -14, size: 'medium', dist: 2 } },
+      mod: { on: true, mode: 'chorus', rate: 0.5, depth: 6, mix: 5 }, delay: { on: true, mode: 'pingpong', time: 450, feedback: 40, mix: 25, tone: 4 },
+      reverb: { on: true, decay: 3.5, predelay: 25, tone: 5, mix: 30 } } },
+  { cat: 'metal', name: 'Moderný metal (tesný)',
+    desc: 'Všeobecný moderný metal: overdrive ako „tightener“ (drive 0, level hore) pred zosilňovačom s vysokým ziskom.',
+    p: { gate: { on: true, thresh: -55, release: 50 }, drive: { on: true, mode: 'od', drive: 0, tone: 6, level: 8 },
+      amp: { model: 'modern', pa: 'auto', gain: 6.5, bass: 6, mid: 5, treble: 6, presence: 6, depth: 5, master: 5, level: 5 },
+      cab: METAL_CAB({ micA: M({ x: 0.25, y: 0.05 }), micB: M({ on: true, type: 'd421', x: 0.5, y: 0.1, dist: 0.02, level: -6 }) }),
+      doubler: { on: true, width: 90, time: 18 }, reverb: { on: true, decay: 1.2, mix: 6 } } },
+  { cat: 'other', name: 'Čistý (Clean)', desc: 'Čistý americký zvuk s jemným kompresorom, chorusom a priestorom.',
+    p: { comp: { on: true, sustain: 3 }, amp: { model: 'usclean', gain: 4, bass: 5.5, mid: 4.5, treble: 6, presence: 5.5, depth: 3, master: 5, level: 5 },
+      cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 40, highCut: 12000, micA: M({ x: 0.3, dist: 0.02 }), micB: { on: false }, room: { on: false } },
+      mod: { on: true, mode: 'chorus', rate: 0.7, depth: 4, mix: 4 }, reverb: { on: true, decay: 2.2, mix: 22 } } },
+  { cat: 'other', name: 'Blues crunch', desc: 'Britský crunch, overdrive na jemné dotlačenie.',
+    p: { drive: { on: true, mode: 'od', drive: 2, tone: 5, level: 6 }, amp: { model: 'britcrunch', gain: 4, bass: 5, mid: 6, treble: 5.5, presence: 5, depth: 4, master: 6, level: 5 },
+      cab: { mode: 'sim', cab: '2x12c', speaker: 'greenback', lowCut: 50, highCut: 11000, micA: M({ x: 0.35 }), micB: { on: false }, room: { on: false } }, reverb: { on: true, decay: 1.6, mix: 15 } } },
+  { cat: 'other', name: 'Classic rock', desc: 'Britský zosilňovač vytočený do klasického rockového skreslenia.',
+    p: { amp: { model: 'britcrunch', gain: 8, bass: 5.5, mid: 6.5, treble: 6, presence: 6, depth: 4, master: 6.5, level: 5 },
+      cab: { mode: 'sim', cab: '4x12', speaker: 'greenback', lowCut: 60, highCut: 10000, micA: M({ x: 0.3 }), micB: { on: false }, room: { on: true, level: -18, size: 'medium', dist: 2 } }, reverb: { on: true, decay: 1.4, mix: 12 } } },
+  { cat: 'other', name: 'Lead sólo', desc: 'Spevavé sólo: Mark-štýl s mierne vyzdvihnutými stredmi, delay a reverb.',
+    p: { drive: { on: true, mode: 'od', drive: 1.5, tone: 5.5, level: 7 }, amp: { model: 'calimark', gain: 7, bass: 4.5, mid: 6, treble: 5.5, presence: 5.5, depth: 4, master: 5, level: 5, geq: [2, 0, 2, 3, 1] },
+      cab: METAL_CAB({ micA: M({ x: 0.3 }) }), delay: { on: true, mode: 'stereo', time: 420, feedback: 28, mix: 22, tone: 5 }, reverb: { on: true, decay: 2, mix: 18 } } },
+  { cat: 'other', name: 'Ambient', desc: 'Čistý zvuk do veľkého priestoru: ping-pong delay a dlhý reverb.',
+    p: { comp: { on: true, sustain: 5 }, amp: { model: 'usclean', gain: 3.5, bass: 5, mid: 5, treble: 6.5, presence: 5, depth: 3, master: 5, level: 5 },
+      cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 50, highCut: 12000, micA: M({ x: 0.3, dist: 0.03 }), micB: { on: false }, room: { on: true, level: -12, size: 'large', dist: 3 } },
+      mod: { on: true, mode: 'chorus', rate: 0.4, depth: 6, mix: 5 }, delay: { on: true, mode: 'pingpong', time: 520, feedback: 55, mix: 35, tone: 4 },
+      reverb: { on: true, decay: 6, predelay: 40, tone: 5, mix: 40 } } },
+  { cat: 'other', name: 'Fuzz 70s', desc: 'Fuzz pedál do britského zosilňovača a phaser.',
+    p: { drive: { on: true, mode: 'fuzz', drive: 7, tone: 6, level: 5 }, amp: { model: 'britcrunch', gain: 3, bass: 5.5, mid: 5.5, treble: 5, presence: 5, depth: 4, master: 6, level: 5 },
+      cab: { mode: 'sim', cab: '2x12c', speaker: 'greenback', lowCut: 50, highCut: 10000, micA: M({ x: 0.4 }), micB: { on: false }, room: { on: false } },
+      mod: { on: true, mode: 'phaser', rate: 0.5, depth: 7, mix: 6 }, reverb: { on: true, decay: 1.5, mix: 15 } } },
+];
+
+function migrate(obj) {
+  if (obj && obj.amp && obj.amp.model && MODEL_MIGRATE[obj.amp.model]) obj.amp.model = MODEL_MIGRATE[obj.amp.model];
+  if (obj && obj.amp && !AMP_LIST.some(([id]) => id === obj.amp.model)) obj.amp.model = 'brit800';
+  return obj;
+}
+function presetParams(src) { const o = {}; PRESET_KEYS.forEach((k) => { o[k] = clone(src[k]); }); return o; }
+function factoryState(i) {
+  const s = clone(DEFAULT);
+  mergeDeep(s, clone(FACTORY[i].p));
+  return s;
+}
+const DEFAULT_PRESET = 'f:' + FACTORY.findIndex((p) => p.name.startsWith('Megadeth'));
+function loadState() {
+  const s = factoryState(+DEFAULT_PRESET.slice(2));
+  try {
+    const raw = LS.get(K_STATE) || LS.get(K_STATE_V1);
+    if (raw) { const o = JSON.parse(raw); if (o && o.cab && !o.cab.micA) delete o.cab; mergeDeep(s, o); migrate(s); }
+  } catch (e) { /* ignore broken storage */ }
+  return s;
+}
+
+let state = loadState();
+let presetSel = LS.get('gitamp.presetSel') || DEFAULT_PRESET;
+let dirty = false, muted = false, tunerOn = false;
+let ctx = null, nodes = null, inStream = null, running = false;
+let irRaw = null, irName = '', irBuf = null;
+let activeMic = 'micA';
+
+// ---------------- knobs & controls ----------------
+const refreshers = [];
+function refreshAll() { refreshers.forEach((f) => f()); }
+function fmtVal(d, v) { if (d.fmt) return d.fmt(v); const dec = d.dec !== undefined ? d.dec : 1; return v.toFixed(dec) + (d.unit || ''); }
+function arcPath(a0, a1, r = 25) {
+  const pt = (a) => { const t = a * Math.PI / 180; return [32 + r * Math.sin(t), 32 - r * Math.cos(t)]; };
+  const [x0, y0] = pt(a0), [x1, y1] = pt(a1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+function makeKnob(d, get, set, size) {
+  const w = el('div', 'knob ' + (size || ''));
+  w.tabIndex = 0; w.setAttribute('role', 'slider'); w.setAttribute('aria-label', d.label);
+  if (d.title) w.title = d.title;
+  w.innerHTML = `<svg viewBox="0 0 64 64"><path class="k-trk" d="${arcPath(-135, 135)}"/><path class="k-val"/>` +
+    `<circle class="k-cap" cx="32" cy="32" r="18"/><line class="k-ptr" x1="32" y1="32" x2="32" y2="18"/></svg>` +
+    `<div class="k-lbl">${d.label}</div><div class="k-v"></div>`;
+  const valP = w.querySelector('.k-val'), ptr = w.querySelector('.k-ptr'), vt = w.querySelector('.k-v');
+  const toN = (v) => d.log ? Math.log(v / d.min) / Math.log(d.max / d.min) : (v - d.min) / (d.max - d.min);
+  const fromN = (t) => {
+    t = Math.min(1, Math.max(0, t));
+    let v = d.log ? d.min * Math.pow(d.max / d.min, t) : d.min + t * (d.max - d.min);
+    if (d.step) v = Math.round(v / d.step) * d.step;
+    return +Math.min(d.max, Math.max(d.min, v)).toFixed(4);
+  };
+  const render = () => {
+    const v = get();
+    const t = Math.min(1, Math.max(0, toN(v)));
+    const a = -135 + 270 * t;
+    valP.setAttribute('d', t > 0.004 ? arcPath(-135, a) : 'M0 0');
+    ptr.setAttribute('transform', `rotate(${a.toFixed(2)} 32 32)`);
+    vt.textContent = fmtVal(d, v);
+    w.setAttribute('aria-valuenow', String(v));
+  };
+  const apply = (v) => { set(v); render(); };
+  let drag = null;
+  w.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault(); w.focus(); w.setPointerCapture(e.pointerId);
+    drag = { y: e.clientY, t: toN(get()) }; w.classList.add('drag'); dragging(true);
+  });
+  w.addEventListener('pointermove', (e) => { if (drag) apply(fromN(drag.t + (drag.y - e.clientY) / (e.shiftKey ? 900 : 220))); });
+  const end = () => { if (drag) { drag = null; w.classList.remove('drag'); dragging(false); } };
+  w.addEventListener('pointerup', end);
+  w.addEventListener('pointercancel', end);
+  w.addEventListener('wheel', (e) => { e.preventDefault(); apply(fromN(toN(get()) - Math.sign(e.deltaY) * (e.shiftKey ? 0.005 : 0.025))); }, { passive: false });
+  w.addEventListener('dblclick', () => apply(d.def));
+  w.addEventListener('keydown', (e) => {
+    const s = e.shiftKey ? 0.005 : 0.02; let t = toN(get());
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') t += s; else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') t -= s; else return;
+    e.preventDefault(); apply(fromN(t));
+  });
+  refreshers.push(render); render();
+  return w;
+}
+function setParam(sec, key, v) { state[sec][key] = v; changed(PRESET_KEYS.includes(sec)); }
+function bindSelect(sel, get, set) { sel.addEventListener('change', () => set(sel.value)); refreshers.push(() => { sel.value = get(); }); }
+function options(sel, list) { list.forEach(([v, t]) => { const o = el('option', null, t); o.value = v; sel.append(o); }); return sel; }
+const K10 = (k, label, def) => ({ k, label, min: 0, max: 10, def: def !== undefined ? def : 5 });
+function fmtDb(v) { return (v > 0 ? '+' : '') + (Math.round(v * 10) / 10); }
+
+// ---------------- pedals ----------------
+const PRE = [
+  { id: 'gate', title: 'NOISE GATE', cls: 'p-gate', knobs: [
+    { k: 'thresh', label: 'Prah', min: -90, max: -20, def: -62, dec: 0, unit: ' dB' },
+    { k: 'release', label: 'Doznie', min: 10, max: 400, def: 80, dec: 0, unit: ' ms', log: true }] },
+  { id: 'comp', title: 'KOMPRESOR', cls: 'p-comp', knobs: [
+    K10('sustain', 'Sustain', 4), { k: 'attack', label: 'Attack', min: 1, max: 50, def: 10, dec: 0, unit: ' ms', log: true },
+    { k: 'level', label: 'Level', min: -12, max: 12, def: 0, unit: ' dB' }] },
+  { id: 'drive', title: 'DRIVE', cls: 'p-drive', modes: [['boost', 'Boost'], ['od', 'Overdrive'], ['dist', 'Distortion'], ['fuzz', 'Fuzz']],
+    knobs: [K10('drive', 'Drive', 3), K10('tone', 'Tone'), K10('level', 'Level', 6)] },
+];
+const POST = [
+  { id: 'eq', title: 'EQ', cls: 'p-eq', eq: true, knobs: [{ k: 'level', label: 'Level', min: -12, max: 12, def: 0, unit: ' dB' }] },
+  { id: 'doubler', title: 'DOUBLER', cls: 'p-dbl', knobs: [
+    { k: 'width', label: 'Šírka', min: 0, max: 100, def: 80, dec: 0, unit: ' %' },
+    { k: 'time', label: 'Posun', min: 8, max: 35, def: 18, dec: 0, unit: ' ms' }] },
+  { id: 'mod', title: 'MODULÁCIA', cls: 'p-mod', modes: [['chorus', 'Chorus'], ['flanger', 'Flanger'], ['phaser', 'Phaser'], ['tremolo', 'Tremolo']],
+    knobs: [{ k: 'rate', label: 'Tempo', min: 0.05, max: 8, def: 0.8, dec: 2, unit: ' Hz', log: true }, K10('depth', 'Hĺbka'), K10('mix', 'Mix')] },
+  { id: 'delay', title: 'DELAY', cls: 'p-delay', tap: true, modes: [['stereo', 'Stereo'], ['pingpong', 'Ping-pong']],
+    knobs: [{ k: 'time', label: 'Čas', min: 20, max: 1500, def: 380, dec: 0, unit: ' ms', log: true },
+      { k: 'feedback', label: 'Opakov.', min: 0, max: 95, def: 30, dec: 0, unit: ' %' },
+      { k: 'mix', label: 'Mix', min: 0, max: 100, def: 25, dec: 0, unit: ' %' }, K10('tone', 'Tone', 6)] },
+  { id: 'reverb', title: 'REVERB', cls: 'p-rev', knobs: [
+    { k: 'decay', label: 'Dĺžka', min: 0.3, max: 10, def: 1.8, dec: 1, unit: ' s', log: true },
+    { k: 'predelay', label: 'Predelay', min: 0, max: 200, def: 15, dec: 0, unit: ' ms' },
+    K10('tone', 'Tone', 6), { k: 'mix', label: 'Mix', min: 0, max: 100, def: 15, dec: 0, unit: ' %' }] },
+];
+const EQ_LABELS = ['100', '200', '400', '800', '1.6k', '3.2k', '6.4k'];
+const pedalInfo = {};
+function vslider(label, get, set, min, max) {
+  const c = el('div', 'eqb');
+  const r = el('input'); r.type = 'range'; r.min = min; r.max = max; r.step = 0.5; r.title = label;
+  const val = el('span', null, '0');
+  r.addEventListener('input', () => { set(+r.value); val.textContent = fmtDb(+r.value); });
+  r.addEventListener('dblclick', () => { r.value = 0; r.dispatchEvent(new Event('input')); });
+  c.append(val, r, el('span', null, label));
+  refreshers.push(() => { r.value = get(); val.textContent = fmtDb(get()); });
+  return c;
+}
+function buildPedal(d) {
+  const p = el('div', 'pedal ' + d.cls + ' k' + d.knobs.length);
+  p.append(el('div', 'ptitle', d.title));
+  const led = el('div', 'led'); p.append(led);
+  if (d.modes) { const s = options(el('select'), d.modes); bindSelect(s, () => state[d.id].mode, (v) => { state[d.id].mode = v; changed(true); }); p.append(s); }
+  if (d.eq) {
+    const box = el('div', 'eqs');
+    EQ_LABELS.forEach((lab, b) => box.append(vslider(lab, () => state.eq.bands[b], (v) => { state.eq.bands[b] = v; changed(true); }, -12, 12)));
+    p.append(box);
+  }
+  const kb = el('div', 'knobs');
+  d.knobs.forEach((k) => kb.append(makeKnob(k, () => state[d.id][k.k], (v) => setParam(d.id, k.k, v), 's')));
+  p.append(kb);
+  if (d.tap) {
+    const t = el('button', 'tap', 'TAP'); t.title = 'Ťukni do rytmu – nastaví čas delayu';
+    let taps = [];
+    t.addEventListener('click', () => {
+      const now = performance.now();
+      if (taps.length && now - taps[taps.length - 1] > 2000) taps = [];
+      taps.push(now); if (taps.length > 4) taps.shift();
+      if (taps.length >= 2) { setParam('delay', 'time', Math.round(Math.min(1500, Math.max(20, (taps[taps.length - 1] - taps[0]) / (taps.length - 1))))); refreshAll(); }
+    });
+    p.append(t);
+  }
+  const info = el('div', 'pinfo'); p.append(info); pedalInfo[d.id] = info;
+  const fsw = el('button', 'fs'); fsw.title = 'Zapnúť / vypnúť';
+  fsw.addEventListener('click', () => { state[d.id].on = !state[d.id].on; changed(true); refreshAll(); });
+  p.append(fsw);
+  refreshers.push(() => { const on = !!state[d.id].on; led.classList.toggle('on', on); p.classList.toggle('off', !on); });
+  return p;
+}
+
+// ---------------- amp head ----------------
+function buildAmp() {
+  const a = el('div', 'amp'), f = el('div', 'face'), head = el('div', 'head');
+  head.append(el('div', 'logo', 'GitAmp'));
+  const models = el('div', 'models');
+  AMP_LIST.forEach(([v, t, desc]) => {
+    const b = el('button', null, t); b.title = desc;
+    b.addEventListener('click', () => { state.amp.model = v; changed(true); refreshAll(); });
+    refreshers.push(() => b.classList.toggle('sel', state.amp.model === v));
+    models.append(b);
+  });
+  head.append(models); f.append(head);
+  const desc = el('div', 'ampdesc');
+  refreshers.push(() => { const m = AMP_LIST.find(([id]) => id === state.amp.model); desc.textContent = m ? m[2] : ''; });
+  f.append(desc);
+  const kb = el('div', 'knobs');
+  kb.append(makeKnob({ k: 'gain', label: 'Vstup', min: -12, max: 24, def: 0, unit: ' dB', title: 'Citlivosť vstupu – silnejší vstup = viac skreslenia' }, () => state.input.gain, (v) => setParam('input', 'gain', v), 's'));
+  [['gain', 'Gain'], ['bass', 'Bass'], ['mid', 'Middle'], ['treble', 'Treble'], ['presence', 'Presence'], ['depth', 'Depth'], ['master', 'Master'], ['level', 'Level']]
+    .forEach(([k, lab]) => kb.append(makeKnob(K10(k, lab, k === 'depth' ? 4 : 5), () => state.amp[k], (v) => setParam('amp', k, v), 'l')));
+  f.append(kb);
+  const opts = el('div', 'ampopts');
+  const paL = el('label', null, 'Koncové elektrónky ');
+  const pa = options(el('select'), [['auto', 'podľa zosilňovača'], ['EL34', 'EL34 (britské)'], ['6L6', '6L6 (americké)'], ['KT88', 'KT88 (veľká rezerva)']]);
+  bindSelect(pa, () => state.amp.pa, (v) => { state.amp.pa = v; changed(true); });
+  paL.append(pa); opts.append(paL);
+  const geq = el('div', 'geq'); geq.append(el('span', 'ttl', '5-PÁSMOVÝ EQ'));
+  ['80', '240', '750', '2.2k', '6.6k'].forEach((lab, i) => geq.append(vslider(lab, () => state.amp.geq[i], (v) => { state.amp.geq[i] = v; changed(true); }, -12, 12)));
+  refreshers.push(() => { geq.hidden = state.amp.model !== 'calimark'; });
+  opts.append(geq);
+  f.append(opts);
+  a.append(f);
+  return a;
+}
+
+// ---------------- cabinet & microphones ----------------
+const curMic = () => state.cab[activeMic];
+let cabView, spkView, respSvg, respLine, irLabel, micPosTxt;
+function buildCab() {
+  const C = CabSim;
+  const p = el('div', 'cabpanel');
+  // column 1: cab, speaker, overview
+  const c1 = el('div', 'cabcol');
+  c1.append(el('div', 'ptitle', 'REPROBOX'));
+  const modeL = el('label', null, 'Režim');
+  const modeS = options(el('select'), [['sim', 'Simulácia s mikrofónmi'], ['ir', 'Vlastný IR súbor (.wav)'], ['off', 'Vypnutý (priamy signál)']]);
+  bindSelect(modeS, () => state.cab.mode, (v) => { state.cab.mode = v; changed(true); applyCabRouting(); requestIR(true); refreshAll(); });
+  modeL.append(modeS); c1.append(modeL);
+  const cabL = el('label', null, 'Box');
+  const cabS = options(el('select'), Object.entries(C.CABINETS).map(([id, c]) => [id, c.name]));
+  bindSelect(cabS, () => state.cab.cab, (v) => {
+    state.cab.cab = v; state.cab.speaker = C.CABINETS[v].speaker;
+    const n = C.CABINETS[v].spk.length;
+    ['micA', 'micB'].forEach((m) => { if (state.cab[m].spk >= n) state.cab[m].spk = 0; });
+    cabChanged(); refreshAll();
+  });
+  cabL.append(cabS); c1.append(cabL);
+  const spkL = el('label', null, 'Reproduktory');
+  const spkS = options(el('select'), Object.entries(C.SPEAKERS).map(([id, s]) => [id, s.name]));
+  bindSelect(spkS, () => state.cab.speaker, (v) => { state.cab.speaker = v; cabChanged(); });
+  spkL.append(spkS); c1.append(spkL);
+  cabView = sv('svg', { class: 'cabview', viewBox: '0 0 760 760' });
+  c1.append(cabView, el('div', 'muted', 'Klikni na reproduktor, na ktorý má mieriť vybraný mikrofón.'));
+  // column 2: zoomed speaker with draggable microphones
+  const c2 = el('div', 'cabcol');
+  c2.append(el('div', 'ptitle', 'POLOHA MIKROFÓNU'));
+  spkView = sv('svg', { class: 'spkview', viewBox: '-200 -200 400 400' });
+  c2.append(spkView);
+  const pb = el('div', 'posbtns');
+  [['Stred', 0, 0], ['Okraj capu', 0.28, 0], ['Kužeľ', 0.6, 0], ['Okraj', 0.95, 0], ['Mimo', 1.3, 0]].forEach(([t, x, y]) => {
+    const b = el('button', null, t);
+    b.addEventListener('click', () => { if (activeMic === 'room') return; curMic().x = x; curMic().y = y; cabChanged(); });
+    pb.append(b);
+  });
+  micPosTxt = el('div', 'micpos');
+  c2.append(pb, micPosTxt);
+  // column 3: microphone tabs + controls
+  const c3 = el('div', 'cabcol');
+  const tabs = el('div', 'mictabs');
+  [['micA', 'Mikrofón A', 'a'], ['micB', 'Mikrofón B', 'b'], ['room', 'Room', 'r']].forEach(([id, t, cls]) => {
+    const b = el('button', cls);
+    b.addEventListener('click', () => { activeMic = id; refreshAll(); drawCab(); });
+    refreshers.push(() => { b.classList.toggle('sel', activeMic === id); b.innerHTML = `${t} <span class="st">${state.cab[id].on ? 'zap.' : 'vyp.'}</span>`; });
+    tabs.append(b);
+  });
+  c3.append(tabs);
+  const micBox = el('div', 'cabcol'), roomBox = el('div', 'cabcol');
+  // mic controls
+  const onL = el('label', 'chk'); const onC = el('input'); onC.type = 'checkbox'; onL.append(onC, document.createTextNode('zapnutý'));
+  onC.addEventListener('change', () => { curMic().on = onC.checked; cabChanged(); refreshAll(); });
+  refreshers.push(() => { if (activeMic !== 'room') onC.checked = !!curMic().on; });
+  const typeL = el('label', null, 'Typ mikrofónu');
+  const typeS = options(el('select'), Object.entries(C.MICS).map(([id, m]) => [id, m.name]));
+  bindSelect(typeS, () => (activeMic === 'room' ? 'd57' : curMic().type), (v) => { curMic().type = v; cabChanged(); });
+  typeL.append(typeS);
+  const side = el('div', 'seg');
+  const bFront = el('button', null, 'Spredu'), bBack = el('button', null, 'Zozadu');
+  bFront.addEventListener('click', () => { curMic().back = false; cabChanged(); refreshAll(); });
+  bBack.addEventListener('click', () => { curMic().back = true; cabChanged(); refreshAll(); });
+  refreshers.push(() => { if (activeMic === 'room') return; bFront.classList.toggle('sel', !curMic().back); bBack.classList.toggle('sel', !!curMic().back); });
+  side.append(bFront, bBack);
+  const mk = el('div', 'knobs');
+  mk.append(makeKnob({ label: 'Odstup', min: 0, max: 0.5, def: 0.01, fmt: (v) => (v * 100).toFixed(v < 0.1 ? 1 : 0) + ' cm', title: 'Vzdialenosť mikrofónu od mriežky' },
+    () => (activeMic === 'room' ? 0 : curMic().dist), (v) => { curMic().dist = v; cabChanged(); }, 's'));
+  mk.append(makeKnob({ label: 'Náklon', min: 0, max: 60, def: 0, dec: 0, unit: '°', title: 'Náklon mikrofónu smerom do stredu reproduktora' },
+    () => (activeMic === 'room' ? 0 : curMic().tilt), (v) => { curMic().tilt = v; cabChanged(); }, 's'));
+  mk.append(makeKnob({ label: 'Úroveň', min: -24, max: 6, def: 0, unit: ' dB' },
+    () => (activeMic === 'room' ? 0 : curMic().level), (v) => { curMic().level = v; cabChanged(); }, 's'));
+  const invL = el('label', 'chk'); const invC = el('input'); invC.type = 'checkbox'; invL.append(invC, document.createTextNode('otočiť fázu'));
+  invC.addEventListener('change', () => { curMic().invert = invC.checked; cabChanged(); });
+  refreshers.push(() => { if (activeMic !== 'room') invC.checked = !!curMic().invert; });
+  micBox.append(onL, typeL, side, mk, invL);
+  // room controls
+  const rOnL = el('label', 'chk'); const rOn = el('input'); rOn.type = 'checkbox'; rOnL.append(rOn, document.createTextNode('zapnutý'));
+  rOn.addEventListener('change', () => { state.cab.room.on = rOn.checked; cabChanged(); refreshAll(); });
+  refreshers.push(() => { rOn.checked = !!state.cab.room.on; });
+  const rSize = el('div', 'seg');
+  [['small', 'malá'], ['medium', 'stredná'], ['large', 'veľká']].forEach(([v, t]) => {
+    const b = el('button', null, t);
+    b.addEventListener('click', () => { state.cab.room.size = v; cabChanged(); refreshAll(); });
+    refreshers.push(() => b.classList.toggle('sel', state.cab.room.size === v));
+    rSize.append(b);
+  });
+  const rk = el('div', 'knobs');
+  rk.append(makeKnob({ label: 'Úroveň', min: -40, max: 0, def: -12, dec: 0, unit: ' dB' }, () => state.cab.room.level, (v) => { state.cab.room.level = v; cabChanged(); }, 's'));
+  rk.append(makeKnob({ label: 'Odstup', min: 0.5, max: 4, def: 2, dec: 1, unit: ' m' }, () => state.cab.room.dist, (v) => { state.cab.room.dist = v; cabChanged(); }, 's'));
+  roomBox.append(rOnL, el('div', 'muted', 'Veľkosť miestnosti'), rSize, rk, el('div', 'muted', 'Mikrofón v miestnosti pridá priestor a „vzduch“.'));
+  refreshers.push(() => { micBox.hidden = activeMic === 'room'; roomBox.hidden = activeMic !== 'room'; });
+  const alL = el('label', 'chk'); const alC = el('input'); alC.type = 'checkbox'; alL.append(alC, document.createTextNode('zarovnať fázu mikrofónov A a B'));
+  alC.addEventListener('change', () => { state.cab.align = alC.checked; cabChanged(); });
+  refreshers.push(() => { alC.checked = !!state.cab.align; });
+  c3.append(micBox, roomBox, alL);
+  // column 4: response graph, cut filters, IR file
+  const c4 = el('div', 'cabcol');
+  c4.append(el('div', 'ptitle', 'FREKVENČNÁ ODOZVA'));
+  respSvg = sv('svg', { class: 'resp', viewBox: '0 0 300 130' });
+  drawRespGrid();
+  c4.append(respSvg);
+  const ck = el('div', 'knobs');
+  ck.append(makeKnob({ label: 'Low cut', min: 20, max: 300, def: 40, dec: 0, unit: ' Hz', log: true, title: 'Odstráni hlboké basy (metal: 80–100 Hz)' }, () => state.cab.lowCut, (v) => { state.cab.lowCut = v; changed(true); drawResp(); }, 's'));
+  ck.append(makeKnob({ label: 'High cut', min: 2000, max: 20000, def: 12000, dec: 0, unit: ' Hz', log: true, fmt: (v) => (v / 1000).toFixed(1) + ' kHz', title: 'Odstráni ostré výšky (metal: 8–10 kHz)' }, () => state.cab.highCut, (v) => { state.cab.highCut = v; changed(true); drawResp(); }, 's'));
+  ck.append(makeKnob({ label: 'IR hlas.', min: -18, max: 18, def: 0, unit: ' dB', title: 'Hlasitosť vlastného IR súboru' }, () => state.cab.irLevel, (v) => { state.cab.irLevel = v; changed(true); applyCabRouting(); }, 's'));
+  c4.append(ck);
+  const irBtn = el('button', 'small-btn', 'Načítať IR súbor…');
+  const fi = el('input'); fi.type = 'file'; fi.accept = '.wav,audio/wav,audio/x-wav,audio/*'; fi.hidden = true;
+  irBtn.addEventListener('click', () => fi.click());
+  fi.addEventListener('change', async () => {
+    const file = fi.files && fi.files[0]; fi.value = '';
+    if (!file) return;
+    try {
+      const ab = await file.arrayBuffer();
+      irRaw = ab; irName = file.name; storeIR(ab, file.name);
+      if (ctx) await decodeIR();
+      state.cab.mode = 'ir'; changed(true); refreshAll(); applyCabRouting();
+      status(`IR „${file.name}“ načítaný.`);
+    } catch (e) { status('IR sa nepodarilo načítať: ' + e.message, true); }
+  });
+  irLabel = el('div', 'irname');
+  c4.append(irBtn, fi, irLabel);
+  p.append(c1, c2, c3, c4);
+  setupSpkDrag();
+  return p;
+}
+
+function cabChanged() { changed(true); drawCab(); requestIR(false); }
+
+function drawCab() {
+  if (!cabView) return;
+  const C = CabSim, cab = C.CABINETS[state.cab.cab] || C.CABINETS['4x12'];
+  const W = state.cab.cab === '1x12o' ? 480 : 760, H = state.cab.cab === '4x12' ? 760 : 480;
+  cabView.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  cabView.innerHTML = '';
+  sv('rect', { class: 'box', x: 4, y: 4, width: W - 8, height: H - 8, rx: 26 }, cabView);
+  sv('rect', { class: 'grill', x: 34, y: 34, width: W - 68, height: H - 68, rx: 12 }, cabView);
+  const cx = W / 2, cy = H / 2;
+  const micSpk = activeMic === 'room' ? -1 : curMic().spk;
+  cab.spk.forEach((s, i) => {
+    const c = sv('circle', { class: 'spk' + (i === micSpk ? ' sel' : ''), cx: cx + s[0] * 1000, cy: cy - s[1] * 1000, r: 150 }, cabView);
+    c.addEventListener('click', () => { if (activeMic === 'room') return; curMic().spk = i; cabChanged(); refreshAll(); });
+    sv('title', {}, c).textContent = cab.labels[i];
+  });
+  ['micA', 'micB'].forEach((m) => {
+    const mc = state.cab[m];
+    if (!mc.on || mc.back) return;
+    const s = cab.spk[Math.min(mc.spk, cab.spk.length - 1)];
+    sv('circle', { class: 'dot', cx: cx + s[0] * 1000 + mc.x * 120, cy: cy - s[1] * 1000 - mc.y * 120, r: 26, fill: m === 'micA' ? 'var(--micA)' : 'var(--micB)', 'pointer-events': 'none' }, cabView);
+  });
+  drawSpk();
+}
+
+function drawSpk() {
+  if (!spkView) return;
+  spkView.innerHTML = '';
+  sv('circle', { class: 'frame', cx: 0, cy: 0, r: 172 }, spkView);
+  sv('circle', { class: 'surround', cx: 0, cy: 0, r: 132 }, spkView);
+  sv('circle', { class: 'cone', cx: 0, cy: 0, r: 122, fill: 'url(#coneFill)' }, spkView);
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; sv('line', { x1: 38 * Math.cos(a), y1: 38 * Math.sin(a), x2: 118 * Math.cos(a), y2: 118 * Math.sin(a), stroke: '#202020', 'stroke-width': 1 }, spkView); }
+  sv('circle', { class: 'cap', cx: 0, cy: 0, r: 33 }, spkView);
+  if (activeMic === 'room') {
+    const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = `Room mikrofón: ${state.cab.room.dist.toFixed(1)} m od boxu`;
+    micPosTxt.textContent = 'Room mikrofón stojí v miestnosti pred boxom.';
+    return;
+  }
+  const spk = curMic().spk;
+  ['micB', 'micA'].forEach((m) => {
+    const mc = state.cab[m];
+    if (!mc.on || mc.spk !== spk || mc.back) return;
+    const g = sv('g', { class: 'mk' + (m === activeMic ? '' : ' dim'), transform: `translate(${mc.x * 120} ${-mc.y * 120})` }, spkView);
+    sv('circle', { r: m === activeMic ? 17 : 13, fill: m === 'micA' ? 'var(--micA)' : 'var(--micB)' }, g);
+    sv('text', { x: 0, y: 1 }, g).textContent = m === 'micA' ? 'A' : 'B';
+  });
+  const mc = curMic();
+  if (mc.back) { const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = 'Mikrofón je ZA boxom (zozadu)'; }
+  else if (!mc.on) { const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = 'Mikrofón je vypnutý'; }
+  micPosTxt.textContent = describePos(mc);
+}
+
+function describePos(m) {
+  const r = Math.hypot(m.x, m.y);
+  let where = r < 0.18 ? 'stred (dust cap) – najjasnejší' : r < 0.36 ? 'okraj dust capu – vyvážený' : r < 0.75 ? 'kužeľ – tmavší, plnší' : r <= 1.02 ? 'okraj kužeľa – tmavý' : 'mimo reproduktora – veľmi tmavý';
+  const dir = [];
+  if (m.y > 0.12) dir.push('hore'); else if (m.y < -0.12) dir.push('dole');
+  if (m.x > 0.12) dir.push('vpravo'); else if (m.x < -0.12) dir.push('vľavo');
+  const cab = CabSim.CABINETS[state.cab.cab];
+  return `${cab.labels[Math.min(m.spk, cab.labels.length - 1)]} reproduktor • ${where}${dir.length ? ' • ' + dir.join(' ') : ''} • ${(m.x * 12).toFixed(1)} / ${(m.y * 12).toFixed(1)} cm od stredu • ${m.back ? 'zozadu' : 'spredu'} ${(m.dist * 100).toFixed(1)} cm`;
+}
+
+function setupSpkDrag() {
+  let drag = false;
+  const toXY = (e) => {
+    const pt = spkView.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const q = pt.matrixTransform(spkView.getScreenCTM().inverse());
+    let x = q.x / 120, y = -q.y / 120;
+    const r = Math.hypot(x, y); if (r > 1.6) { x *= 1.6 / r; y *= 1.6 / r; }
+    return [Math.round(x * 100) / 100, Math.round(y * 100) / 100];
+  };
+  const move = (e) => {
+    if (activeMic === 'room') return;
+    const [x, y] = toXY(e);
+    const m = curMic(); m.x = x; m.y = y; if (!m.on) m.on = true; if (m.back) m.back = false;
+    cabChanged();
+    if (activeMic === 'micB') refreshAll();
+  };
+  spkView.addEventListener('pointerdown', (e) => { if (e.button !== 0 || activeMic === 'room') return; drag = true; spkView.setPointerCapture(e.pointerId); dragging(true); move(e); });
+  spkView.addEventListener('pointermove', (e) => { if (drag) move(e); });
+  const end = () => { if (drag) { drag = false; dragging(false); requestIR(true); } };
+  spkView.addEventListener('pointerup', end); spkView.addEventListener('pointercancel', end);
+}
+
+// response graph
+const RX = (f) => 28 + 266 * Math.log(f / 40) / Math.log(16000 / 40);
+const RY = (db) => 8 + (18 - Math.max(-30, Math.min(18, db))) * (108 / 48);
+function drawRespGrid() {
+  respSvg.innerHTML = '';
+  [100, 1000, 10000].forEach((f) => sv('line', { class: 'grid', x1: RX(f), y1: 6, x2: RX(f), y2: 118 }, respSvg));
+  [50, 200, 500, 2000, 5000].forEach((f) => sv('line', { class: 'grid', x1: RX(f), y1: 6, x2: RX(f), y2: 118, 'stroke-dasharray': '2 3' }, respSvg));
+  [12, 0, -12, -24].forEach((d) => { sv('line', { class: 'grid', x1: 28, y1: RY(d), x2: 296, y2: RY(d) }, respSvg); const t = sv('text', { class: 'axis', x: 2, y: RY(d) + 3 }, respSvg); t.textContent = (d > 0 ? '+' : '') + d; });
+  [[100, '100'], [1000, '1k'], [10000, '10k']].forEach(([f, t]) => { const x = sv('text', { class: 'axis', x: RX(f) - 6, y: 128 }, respSvg); x.textContent = t; });
+  respLine = sv('polyline', { class: 'curve', points: '' }, respSvg);
+}
+let lastCurve = null;
+function drawResp(curve) {
+  if (curve) lastCurve = curve;
+  if (!lastCurve || !respLine) return;
+  const lc = state.cab.lowCut, hc = state.cab.highCut;
+  const pts = CabSim.CURVE_F.map((f, i) => {
+    let db = lastCurve[i];
+    const xl = f / lc, xh = f / hc;
+    db += 20 * Math.log10(xl * xl / Math.sqrt((1 - xl * xl) ** 2 + 2 * xl * xl) + 1e-9);
+    db += 20 * Math.log10(1 / Math.sqrt((1 - xh * xh) ** 2 + 2 * xh * xh) + 1e-9);
+    return RX(f).toFixed(1) + ',' + RY(db).toFixed(1);
+  });
+  respLine.setAttribute('points', pts.join(' '));
+}
+
+// ---------------- master ----------------
+function buildMaster() {
+  const m = el('div', 'master');
+  m.append(el('div', 'ptitle', 'HLASITOSŤ'));
+  m.append(makeKnob({ k: 'volume', label: 'Master', min: -40, max: 6, def: -8, unit: ' dB' }, () => state.master.volume, (v) => setParam('master', 'volume', v), 'l'));
+  const lim = el('div', 'limit', 'LIMIT'); lim.id = 'limLed'; lim.title = 'Svieti, keď ochranný limiter stláča príliš hlasný zvuk';
+  m.append(lim);
+  return m;
+}
+
+function buildUI() {
+  const rowPre = $('#rowPre'), rowAmp = $('#rowAmp'), rowCab = $('#rowCab'), rowPost = $('#rowPost');
+  rowPre.append(el('div', 'flowlabel', 'VSTUP ▸'));
+  PRE.forEach((d) => rowPre.append(buildPedal(d)));
+  rowAmp.append(buildAmp());
+  rowCab.append(buildCab());
+  POST.forEach((d) => rowPost.append(buildPedal(d)));
+  rowPost.append(buildMaster());
+  $('#chSel').addEventListener('change', (e) => { state.io.channel = e.target.value; changed(false); applyChannel(); });
+  refreshers.push(() => { $('#chSel').value = state.io.channel; });
+  refreshAll(); drawCab(); updateIrLabel();
+}
+
+// ---------------- state changes -> audio ----------------
+let sendPending = false, saveTimer = 0, dragCount = 0;
+function dragging(on) { dragCount = Math.max(0, dragCount + (on ? 1 : -1)); }
+function workletParams() {
+  const p = clone(state);
+  p.master.mute = muted || (tunerOn && $('#tMute').checked);
+  return p;
+}
+function sendParams() {
+  if (sendPending) return;
+  sendPending = true;
+  setTimeout(() => {
+    sendPending = false;
+    if (!nodes) return;
+    const p = workletParams();
+    nodes.amp.port.postMessage({ type: 'params', params: p });
+    nodes.fx.port.postMessage({ type: 'params', params: p });
+  }, 0);
+}
+function changed(isTone) {
+  sendParams();
+  if (isTone && !dirty) { dirty = true; $('#pDirty').textContent = '● zmenené'; }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => LS.set(K_STATE, JSON.stringify(state)), 400);
+}
+
+// ---------------- cabinet IR scheduling (A/B convolvers with crossfade) ----------------
+let irTimer = 0, irBusyUntil = 0, irLoads = 0;
+function requestIR(now) {
+  if (irTimer) { if (!now) return; clearTimeout(irTimer); }
+  const wait = Math.max(now ? 0 : (dragCount ? 70 : 25), irBusyUntil - performance.now());
+  irTimer = setTimeout(runIR, wait);
+}
+function runIR() {
+  irTimer = 0;
+  if (state.cab.mode !== 'sim') { applyCabRouting(); return; }
+  const fs = ctx ? ctx.sampleRate : 48000;
+  let res;
+  try { res = CabSim.build(state.cab, fs); } catch (e) { console.error(e); status('Chyba simulácie reproboxu: ' + e.message, true); return; }
+  drawResp(res.curve);
+  if (ctx && nodes) loadSimIR(res.ir);
+}
+function rampTo(param, v, t) {
+  if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(t); else { param.cancelScheduledValues(t); param.setValueAtTime(param.value, t); }
+  param.linearRampToValueAtTime(v, t + 0.04);
+}
+function loadSimIR(ir) {
+  const buf = ctx.createBuffer(1, ir.length, ctx.sampleRate);
+  buf.copyToChannel(ir, 0);
+  const t = ctx.currentTime + 0.005;
+  const next = nodes.cabActive === 'A' ? 'B' : 'A';
+  const conv = next === 'A' ? nodes.convA : nodes.convB;
+  conv.buffer = buf;
+  rampTo((next === 'A' ? nodes.gA : nodes.gB).gain, 1, t);
+  rampTo((next === 'A' ? nodes.gB : nodes.gA).gain, 0, t);
+  nodes.cabActive = next; irLoads++;
+  irBusyUntil = performance.now() + 60;
+  // after the crossfade, free the old convolver so only one convolution runs
+  const old = next === 'A' ? nodes.convB : nodes.convA, n0 = nodes;
+  setTimeout(() => { if (nodes === n0 && nodes.cabActive === next) { try { old.buffer = null; } catch (e) { /* ignore */ } } }, 120);
+}
+function applyCabRouting() {
+  updateIrLabel();
+  if (!nodes) return;
+  const t = ctx.currentTime, mode = state.cab.mode;
+  const useIR = mode === 'ir' && !!irBuf;
+  nodes.gD.gain.setTargetAtTime(mode === 'off' || (mode === 'ir' && !irBuf) ? 1 : 0, t, 0.01);
+  nodes.gU.gain.setTargetAtTime(useIR ? db2lin(state.cab.irLevel) : 0, t, 0.01);
+  if (mode !== 'sim') { nodes.gA.gain.setTargetAtTime(0, t, 0.01); nodes.gB.gain.setTargetAtTime(0, t, 0.01); }
+  else {
+    const act = nodes.cabActive === 'A' ? nodes.gA : nodes.gB;
+    if ((nodes.cabActive === 'A' ? nodes.convA : nodes.convB).buffer) act.gain.setTargetAtTime(1, t, 0.01);
+  }
+  sendParams();
+}
+function updateIrLabel() {
+  if (!irLabel) return;
+  const wantIR = state.cab.mode === 'ir';
+  irLabel.classList.toggle('warn', wantIR && !irRaw);
+  irLabel.textContent = irRaw ? 'IR súbor: ' + irName : (wantIR ? 'Najprv načítaj IR súbor (.wav)' : 'Vlastný IR súbor nie je načítaný');
+}
+
+// ---------------- audio engine ----------------
+function status(msg, err) { const s = $('#status'); s.textContent = msg; s.classList.toggle('err', !!err); }
+
+async function loadWorklet(context) {
+  const src = $('#worklet-src').textContent;
+  // Chrome refuses blob: worklet modules on file:// pages (origin "null"), but accepts data: URLs.
+  const dataUrl = () => 'data:application/javascript;base64,' + btoa(unescape(encodeURIComponent(src)));
+  if (location.protocol === 'file:') { await context.audioWorklet.addModule(dataUrl()); return; }
+  const blobUrl = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
+  try { await context.audioWorklet.addModule(blobUrl); }
+  catch (e) { await context.audioWorklet.addModule(dataUrl()); }
+  finally { URL.revokeObjectURL(blobUrl); }
+}
+
+function buildGraph() {
+  const n = {};
+  n.split = ctx.createChannelSplitter(2);
+  n.gL = ctx.createGain(); n.gR = ctx.createGain();
+  n.mix = ctx.createGain(); n.mix.channelCount = 1; n.mix.channelCountMode = 'explicit';
+  n.split.connect(n.gL, 0); n.split.connect(n.gR, 1);
+  n.gL.connect(n.mix); n.gR.connect(n.mix);
+  const p = workletParams();
+  n.amp = new AudioWorkletNode(ctx, 'gitamp-amp', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { params: p } });
+  n.fx = new AudioWorkletNode(ctx, 'gitamp-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit', processorOptions: { params: p } });
+  n.mix.connect(n.amp);
+  n.an = ctx.createAnalyser(); n.an.fftSize = 4096; n.mix.connect(n.an);
+  const conv = () => { const c = ctx.createConvolver(); c.normalize = false; return c; };
+  n.convA = conv(); n.convB = conv(); n.convU = conv();
+  n.gA = ctx.createGain(); n.gB = ctx.createGain(); n.gU = ctx.createGain(); n.gD = ctx.createGain();
+  n.gA.gain.value = 0; n.gB.gain.value = 0; n.gU.gain.value = 0; n.gD.gain.value = 0;
+  n.amp.connect(n.convA); n.convA.connect(n.gA); n.gA.connect(n.fx);
+  n.amp.connect(n.convB); n.convB.connect(n.gB); n.gB.connect(n.fx);
+  n.amp.connect(n.convU); n.convU.connect(n.gU); n.gU.connect(n.fx);
+  n.amp.connect(n.gD); n.gD.connect(n.fx);
+  n.cabActive = 'B';
+  n.fx.connect(ctx.destination);
+  n.amp.port.onmessage = (e) => onMeter('amp', e.data);
+  n.fx.port.onmessage = (e) => onMeter('fx', e.data);
+  nodes = n;
+  applyChannel();
+}
+function applyChannel() {
+  if (!nodes) return;
+  const c = state.io.channel, t = ctx.currentTime;
+  const [l, r] = c === 'R' ? [0, 1] : c === 'LR' ? [0.5, 0.5] : [1, 0];
+  nodes.gL.gain.setTargetAtTime(l, t, 0.01);
+  nodes.gR.gain.setTargetAtTime(r, t, 0.01);
+}
+async function openInput(id) {
+  if (inStream) { inStream.getTracks().forEach((t) => t.stop()); inStream = null; }
+  if (nodes && nodes.src) { nodes.src.disconnect(); nodes.src = null; }
+  const c = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 }, latency: { ideal: 0 } };
+  if (id) c.deviceId = { exact: id };
+  try { inStream = await navigator.mediaDevices.getUserMedia({ audio: c }); }
+  catch (e) {
+    if (!id || !(e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) throw e;
+    delete c.deviceId; state.io.inputId = '';
+    inStream = await navigator.mediaDevices.getUserMedia({ audio: c });
+  }
+  nodes.src = ctx.createMediaStreamSource(inStream);
+  nodes.src.connect(nodes.split);
+}
+const canSink = () => typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype;
+async function refreshDevices() {
+  let list = [];
+  try { list = await navigator.mediaDevices.enumerateDevices(); } catch (e) { return; }
+  const fill = (sel, kind, cur) => {
+    sel.innerHTML = '';
+    const d0 = el('option', null, '(predvolený)'); d0.value = ''; sel.append(d0);
+    list.filter((d) => d.kind === kind && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications')
+      .forEach((d, i) => { const o = el('option', null, d.label || `${kind === 'audioinput' ? 'Vstup' : 'Výstup'} ${i + 1}`); o.value = d.deviceId; sel.append(o); });
+    sel.value = cur || ''; if (sel.value !== (cur || '')) sel.value = '';
+  };
+  fill($('#inSel'), 'audioinput', state.io.inputId);
+  if (canSink()) fill($('#outSel'), 'audiooutput', state.io.outputId);
+}
+async function powerOn() {
+  status('Spúšťam…');
+  try {
+    if (!window.AudioContext || !window.AudioWorkletNode) throw new Error('Tento prehliadač nepodporuje AudioWorklet. Použi aktuálny Chrome alebo Edge.');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Prehliadač nedovolil prístup k vstupu zvuku. Otvor súbor v Chrome alebo Edge.');
+    ctx = new AudioContext({ latencyHint: 'interactive' });
+    await loadWorklet(ctx);
+    buildGraph();
+    await openInput(state.io.inputId);
+    if (irRaw) { try { await decodeIR(); } catch (e) { status('Uložený IR súbor sa nepodarilo načítať.', true); } }
+    if (canSink() && state.io.outputId) { try { await ctx.setSinkId(state.io.outputId); } catch (e) { state.io.outputId = ''; } }
+    await ctx.resume();
+    running = true;
+    $('#powerBtn').textContent = 'VYPNÚŤ'; $('#powerBtn').classList.add('on');
+    applyCabRouting(); requestIR(true); sendParams();
+    await refreshDevices();
+    const tr = inStream.getAudioTracks()[0];
+    status(`Beží • ${tr ? tr.label || 'vstup' : 'vstup'} • ${ctx.sampleRate} Hz. Brnkni a sleduj pruh VSTUP.`);
+    updateLatency();
+    if (tunerOn) startTuner();
+  } catch (e) {
+    console.error(e);
+    let msg = e && e.message ? e.message : String(e);
+    if (e && e.name === 'NotAllowedError') msg = 'Prístup k vstupu bol zamietnutý. Klikni na ikonu zámku/kamery vedľa adresy a povoľ mikrofón, potom skús znova.';
+    if (e && e.name === 'NotFoundError') msg = 'Nenašiel som žiadny vstup zvuku. Pripoj zvukovku (alebo mikrofón) a skús znova.';
+    status('Chyba: ' + msg, true);
+    await powerOff(true);
+  }
+}
+async function powerOff(keepStatus) {
+  running = false; stopTuner();
+  if (inStream) { inStream.getTracks().forEach((t) => t.stop()); inStream = null; }
+  if (ctx) { try { await ctx.close(); } catch (e) { /* ignore */ } }
+  ctx = null; nodes = null; irBuf = null;
+  $('#powerBtn').textContent = 'ZAPNÚŤ'; $('#powerBtn').classList.remove('on');
+  $('#latency').textContent = '';
+  if (!keepStatus) status('Vypnuté.');
+}
+function updateLatency() {
+  if (!ctx) return;
+  let s = (ctx.baseLatency || 0) + (ctx.outputLatency || 0);
+  try { const st = inStream.getAudioTracks()[0].getSettings(); if (typeof st.latency === 'number') s += st.latency; } catch (e) { /* ignore */ }
+  $('#latency').textContent = s > 0 ? `~${Math.round(s * 1000)} ms` : '';
+}
+
+// ---------------- user IR file ----------------
+function storeIR(ab, name) {
+  if (ab.byteLength > 2.5 * 1024 * 1024) { LS.del(K_IR); return; }
+  const bytes = new Uint8Array(ab); let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  if (!LS.set(K_IR, JSON.stringify({ name, b64: btoa(s) }))) LS.del(K_IR);
+}
+function restoreIR() {
+  try {
+    const raw = LS.get(K_IR); if (!raw) return;
+    const o = JSON.parse(raw); const bin = atob(o.b64);
+    const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    irRaw = u.buffer; irName = o.name || 'IR';
+  } catch (e) { irRaw = null; }
+}
+function irPassbandDb(x, fs) {
+  let sum = 0, cnt = 0;
+  for (let f = 200; f <= 3000; f *= 1.12) {
+    const w = 2 * Math.PI * f / fs, c = Math.cos(w), s = Math.sin(w);
+    let re = 0, im = 0, pr = 1, pi = 0;
+    for (let n = 0; n < x.length; n++) { re += x[n] * pr; im -= x[n] * pi; const npr = pr * c - pi * s; pi = pr * s + pi * c; pr = npr; }
+    sum += 10 * Math.log10(re * re + im * im + 1e-20); cnt++;
+  }
+  return sum / cnt;
+}
+async function decodeIR() {
+  if (!ctx || !irRaw) return;
+  const buf = await ctx.decodeAudioData(irRaw.slice(0));
+  const len = Math.min(buf.length, Math.round(ctx.sampleRate * 1.0));
+  const x = new Float32Array(len); x.set(buf.getChannelData(0).subarray(0, len));
+  const fade = Math.min(len, Math.round(ctx.sampleRate * 0.01));
+  for (let i = 0; i < fade; i++) x[len - 1 - i] *= i / fade;
+  const k = Math.pow(10, -Math.max(-40, Math.min(40, irPassbandDb(x, ctx.sampleRate))) / 20);
+  for (let i = 0; i < len; i++) x[i] *= k;
+  const ab = ctx.createBuffer(1, len, ctx.sampleRate); ab.copyToChannel(x, 0);
+  irBuf = ab;
+  if (nodes) nodes.convU.buffer = ab;
+  applyCabRouting();
+}
+
+// ---------------- meters ----------------
+const mtr = { inPk: 0, out: 0, clipT: 0, lim: 0, gr: 0, gate: 1 };
+function onMeter(src, d) {
+  if (!d || d.type !== 'meter') return;
+  if (src === 'amp') { mtr.inPk = Math.max(mtr.inPk, d.inPk); if (d.inPk >= 0.98) mtr.clipT = performance.now(); mtr.gr = Math.max(mtr.gr * 0.85, d.gr); mtr.gate = d.gate; }
+  else { mtr.out = Math.max(mtr.out, d.pkL, d.pkR); if (d.lim) mtr.lim = performance.now(); }
+}
+const toW = (pk) => Math.max(0, Math.min(100, (20 * Math.log10(pk + 1e-9) + 60) / 60 * 100));
+function meterLoop() {
+  const now = performance.now();
+  $('#mIn').style.width = toW(mtr.inPk) + '%';
+  $('#mOut').style.width = toW(mtr.out) + '%';
+  $('#clipIn').classList.toggle('on', now - mtr.clipT < 1200);
+  const lim = $('#limLed'); if (lim) lim.classList.toggle('on', now - mtr.lim < 300);
+  mtr.inPk *= 0.88; mtr.out *= 0.88;
+  if (pedalInfo.comp) pedalInfo.comp.textContent = running && state.comp.on ? `stláča −${mtr.gr.toFixed(1)} dB` : '';
+  if (pedalInfo.gate) pedalInfo.gate.textContent = running && state.gate.on ? (mtr.gate > 0.5 ? 'otvorený' : 'zavretý') : '';
+  requestAnimationFrame(meterLoop);
+}
+
+// ---------------- tuner (YIN) ----------------
+let tunerTimer = 0, tBuf = null, tD = null, tHist = [];
+const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+function yin(buf, sr) {
+  const N = buf.length;
+  let rms = 0; for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
+  if (Math.sqrt(rms / N) < 0.002) return 0;
+  const tauMin = Math.floor(sr / 1200), tauMax = Math.min(Math.floor(sr / 60), (N >> 1) - 2);
+  const W = N - tauMax - 2;
+  if (!tD || tD.length < tauMax + 2) tD = new Float64Array(tauMax + 2);
+  const d = tD;
+  for (let tau = 1; tau <= tauMax + 1; tau++) { let s = 0; for (let j = 0; j < W; j++) { const df = buf[j] - buf[j + tau]; s += df * df; } d[tau] = s; }
+  let run = 0; d[0] = 1;
+  for (let tau = 1; tau <= tauMax + 1; tau++) { run += d[tau]; d[tau] = run > 0 ? d[tau] * tau / run : 1; }
+  let tau = -1;
+  for (let t = Math.max(2, tauMin); t <= tauMax; t++) { if (d[t] < 0.15) { while (t + 1 <= tauMax && d[t + 1] < d[t]) t++; tau = t; break; } }
+  if (tau < 0) return 0;
+  const x0 = d[tau - 1], x1 = d[tau], x2 = d[tau + 1], den = x0 + x2 - 2 * x1;
+  const sh = Math.abs(den) > 1e-12 ? 0.5 * (x0 - x2) / den : 0;
+  return sr / (tau + Math.max(-1, Math.min(1, sh)));
+}
+function tunerTick() {
+  if (!nodes || !ctx) return;
+  if (!tBuf || tBuf.length !== nodes.an.fftSize) tBuf = new Float32Array(nodes.an.fftSize);
+  nodes.an.getFloatTimeDomainData(tBuf);
+  const f = yin(tBuf, ctx.sampleRate);
+  if (!f) { tHist = []; $('#tNeedle').classList.remove('ok'); return; }
+  tHist.push(f); if (tHist.length > 5) tHist.shift();
+  const fm = tHist.slice().sort((a, b) => a - b)[tHist.length >> 1];
+  const midi = 69 + 12 * Math.log2(fm / 440), nn = Math.round(midi), cents = (midi - nn) * 100;
+  $('#tNote').innerHTML = `${NOTES[((nn % 12) + 12) % 12]}<sub>${Math.floor(nn / 12) - 1}</sub>`;
+  $('#tHz').textContent = fm.toFixed(1) + ' Hz';
+  $('#tCents').textContent = (cents > 0 ? '+' : '') + cents.toFixed(0) + ' centov';
+  const nd = $('#tNeedle'); nd.style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%'; nd.classList.toggle('ok', Math.abs(cents) < 4);
+}
+function startTuner() { stopTuner(); if (nodes) tunerTimer = setInterval(tunerTick, 60); }
+function stopTuner() { clearInterval(tunerTimer); tunerTimer = 0; }
+
+// ---------------- presets ----------------
+function userPresets() { try { const a = JSON.parse(LS.get(K_PRESETS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function saveUserPresets(a) { if (!LS.set(K_PRESETS, JSON.stringify(a))) status('Predvoľby sa nepodarilo uložiť (prehliadač nepovolil úložisko).', true); }
+function renderPresets() {
+  const s = $('#presetSel'); s.innerHTML = '';
+  const groups = [['metal', 'Metal – štýly kapiel (priblíženia)'], ['other', 'Ostatné']];
+  groups.forEach(([cat, label]) => {
+    const g = el('optgroup'); g.label = label;
+    FACTORY.forEach((p, i) => { if (p.cat === cat) { const o = el('option', null, p.name); o.value = 'f:' + i; g.append(o); } });
+    s.append(g);
+  });
+  const up = userPresets();
+  if (up.length) { const g = el('optgroup'); g.label = 'Moje'; up.forEach((p, i) => { const o = el('option', null, p.name); o.value = 'u:' + i; g.append(o); }); s.append(g); }
+  s.value = presetSel;
+  if (s.value !== presetSel) { s.value = DEFAULT_PRESET; presetSel = DEFAULT_PRESET; }
+  $('#pSave').disabled = !presetSel.startsWith('u:');
+  $('#pDel').disabled = !presetSel.startsWith('u:');
+  const [t, i] = presetSel.split(':');
+  $('#pDesc').textContent = t === 'f' && FACTORY[+i] ? FACTORY[+i].desc : '';
+}
+function applyPresetParams(params) {
+  PRESET_KEYS.forEach((k) => { state[k] = clone(DEFAULT[k]); });
+  mergeDeep(state, migrate(clone(params)));
+  dirty = false; $('#pDirty').textContent = '';
+  refreshAll(); drawCab(); applyCabRouting(); requestIR(true); changed(false);
+}
+function selectPreset(v) {
+  presetSel = v; LS.set('gitamp.presetSel', v);
+  const [t, i] = v.split(':');
+  if (t === 'f' && FACTORY[+i]) applyPresetParams(FACTORY[+i].p);
+  else if (t === 'u') { const up = userPresets()[+i]; if (up) applyPresetParams(up.params); }
+  renderPresets();
+}
+function setupPresets() {
+  renderPresets();
+  $('#presetSel').addEventListener('change', (e) => selectPreset(e.target.value));
+  $('#pSaveAs').addEventListener('click', () => {
+    const name = (prompt('Názov predvoľby:', 'Môj zvuk') || '').trim();
+    if (!name) return;
+    const up = userPresets(); up.push({ name: name.slice(0, 50), params: presetParams(state) }); saveUserPresets(up);
+    presetSel = 'u:' + (up.length - 1); LS.set('gitamp.presetSel', presetSel);
+    dirty = false; $('#pDirty').textContent = ''; renderPresets();
+  });
+  $('#pSave').addEventListener('click', () => {
+    if (!presetSel.startsWith('u:')) return;
+    const up = userPresets(), i = +presetSel.slice(2);
+    if (!up[i]) return;
+    up[i].params = presetParams(state); saveUserPresets(up);
+    dirty = false; $('#pDirty').textContent = ''; status(`Uložené do „${up[i].name}“.`);
+  });
+  $('#pDel').addEventListener('click', () => {
+    if (!presetSel.startsWith('u:')) return;
+    const up = userPresets(), i = +presetSel.slice(2);
+    if (!up[i] || !confirm(`Zmazať predvoľbu „${up[i].name}“?`)) return;
+    up.splice(i, 1); saveUserPresets(up); presetSel = DEFAULT_PRESET; LS.set('gitamp.presetSel', presetSel); renderPresets();
+  });
+  $('#pExport').addEventListener('click', () => {
+    const opt = $('#presetSel').selectedOptions[0];
+    const data = { app: 'GitAmp', version: 2, presets: [{ name: opt ? opt.textContent : 'Preset', params: presetParams(state) }, ...userPresets()] };
+    const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    a.download = 'gitamp-predvolby.json'; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $('#pImport').addEventListener('click', () => $('#pImportFile').click());
+  $('#pImportFile').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const o = JSON.parse(await f.text());
+      const list = Array.isArray(o.presets) ? o.presets : (o.params ? [o] : []);
+      const ok = list.filter((p) => p && typeof p.name === 'string' && p.params && typeof p.params === 'object');
+      if (!ok.length) throw new Error('v súbore nie sú žiadne predvoľby');
+      const up = userPresets();
+      ok.forEach((p) => up.push({ name: p.name.slice(0, 50), params: presetParams(migrate(mergeDeep(clone(DEFAULT), p.params))) }));
+      saveUserPresets(up); renderPresets(); status(`Importované predvoľby: ${ok.length}.`);
+    } catch (err) { status('Import zlyhal: ' + err.message, true); }
+  });
+}
+
+// ---------------- wire up ----------------
+function init() {
+  restoreIR();
+  buildUI();
+  setupPresets();
+  requestIR(true);
+  if (!canSink()) $('#outWrap').style.display = 'none';
+  $('#powerBtn').addEventListener('click', () => (running ? powerOff() : powerOn()));
+  $('#inSel').addEventListener('change', async (e) => {
+    state.io.inputId = e.target.value; changed(false);
+    if (running) { try { await openInput(state.io.inputId); status('Vstup zmenený.'); } catch (err) { status('Vstup sa nepodarilo otvoriť: ' + err.message, true); } }
+  });
+  $('#outSel').addEventListener('change', async (e) => {
+    state.io.outputId = e.target.value; changed(false);
+    if (ctx && canSink()) { try { await ctx.setSinkId(state.io.outputId); updateLatency(); } catch (err) { status('Výstup sa nepodarilo zmeniť: ' + err.message, true); } }
+  });
+  $('#muteBtn').addEventListener('click', () => { muted = !muted; $('#muteBtn').classList.toggle('on', muted); $('#muteBtn').textContent = muted ? 'Stlmené' : 'Stlmiť'; sendParams(); });
+  $('#tunerBtn').addEventListener('click', () => {
+    tunerOn = !tunerOn; $('#tuner').hidden = !tunerOn; $('#tunerBtn').classList.toggle('on', tunerOn);
+    if (tunerOn) startTuner(); else stopTuner();
+    sendParams();
+  });
+  $('#tMute').addEventListener('change', sendParams);
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { if (running) refreshDevices(); });
+  setInterval(updateLatency, 2000);
+  requestAnimationFrame(meterLoop);
+}
+init();
+
+// hooks for automated tests (harmless in normal use)
+window.GitAmp = {
+  DEFAULT, FACTORY, PRESET_KEYS, AMP_LIST, factoryState, workletParams, mergeDeep, clone, yin, loadWorklet,
+  workletSource: () => $('#worklet-src').textContent,
+  getState: () => state, isRunning: () => running, meters: () => ({ ...mtr }),
+  buildIR: (cab, fs) => CabSim.build(cab, fs), cabActive: () => (nodes ? nodes.cabActive : null), irLoads: () => irLoads,
+  selectPreset, setActiveMic: (m) => { activeMic = m; refreshAll(); drawCab(); },
+};
+})();

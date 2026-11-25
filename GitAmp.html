@@ -14,11 +14,14 @@
   --muted: #9a9890;
   --accent: #f2a541;
   --accent2: #ffcf7a;
+  --micA: #f2a541;
+  --micB: #5fb3ff;
   --led: #ff3b30;
   --ok: #39d353;
   --warn: #ffcc00;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; }
 body {
   background: radial-gradient(1200px 600px at 50% -10%, #2a2d33 0%, var(--bg) 60%) fixed, var(--bg);
@@ -28,22 +31,15 @@ body {
 }
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-select {
-  background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; max-width: 220px;
-}
-.wrap { max-width: 1280px; margin: 0 auto; padding: 12px 16px 40px; }
+select { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; max-width: 240px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 12px 16px 40px; }
 
 /* ---------- top bar ---------- */
-.top {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
-}
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
 .brand { font-weight: 800; letter-spacing: .08em; font-size: 18px; }
 .brand span { color: var(--accent); }
 .brand small { display: block; font-weight: 400; letter-spacing: 0; font-size: 11px; color: var(--muted); }
-.power {
-  background: #2b2e33; border: 2px solid #555; border-radius: 999px; padding: 8px 18px; font-weight: 800; letter-spacing: .06em;
-}
+.power { background: #2b2e33; border: 2px solid #555; border-radius: 999px; padding: 8px 18px; font-weight: 800; letter-spacing: .06em; }
 .power.on { background: #3a1412; border-color: var(--led); color: #fff; box-shadow: 0 0 14px rgba(255,59,48,.45); }
 .io { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .io label { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 12px; }
@@ -54,89 +50,123 @@ select {
 .clip.on { background: var(--led); box-shadow: 0 0 8px var(--led); }
 .small-btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
 .small-btn.on { border-color: var(--accent); color: var(--accent2); }
+.small-btn:disabled { opacity: .45; cursor: default; }
 .status { width: 100%; font-size: 12px; color: var(--muted); }
 .status.err { color: #ff8a80; }
 
 /* ---------- presets ---------- */
-.presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
-.presets select { min-width: 220px; max-width: 320px; font-weight: 600; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 4px; }
+.presets select { min-width: 260px; max-width: 380px; font-weight: 600; }
 .dirty { color: var(--accent); font-size: 12px; }
+.pdesc { font-size: 12px; color: var(--muted); margin: 0 0 12px; min-height: 16px; }
 
 /* ---------- signal chain ---------- */
-.chain { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
-.flowlabel { align-self: center; color: var(--muted); font-size: 12px; letter-spacing: .1em; }
+.chain { display: flex; flex-direction: column; gap: 12px; }
 .row { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; align-items: stretch; }
+.flowlabel { align-self: center; color: var(--muted); font-size: 12px; letter-spacing: .1em; }
 
 .pedal {
   --pc: #444;
   position: relative; border-radius: 12px; padding: 10px 10px 12px; min-width: 150px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 85%, #fff 15%), var(--pc) 40%, color-mix(in srgb, var(--pc) 80%, #000 20%));
   border: 1px solid rgba(0,0,0,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 14px rgba(0,0,0,.45);
-  display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1 1 224px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1 1 210px;
 }
 .pedal.off { filter: saturate(.35) brightness(.7); }
-.pedal.k4 { flex: 1.3 1 292px; }
-.pedal.k1 { flex: 1 1 200px; }
-.pedal.k2 { flex: 1 1 170px; }
+.pedal.k4 { flex: 1.3 1 262px; }
+.pedal.k1 { flex: 1 1 190px; }
+.pedal.k2 { flex: 1 1 150px; }
 .pedal .ptitle { font-weight: 800; letter-spacing: .12em; font-size: 12px; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.6); }
 .pedal select { background: rgba(0,0,0,.35); border-color: rgba(0,0,0,.5); font-size: 12px; }
-.knobs { display: flex; flex-wrap: wrap; gap: 4px 8px; justify-content: center; }
-.fs {
-  margin-top: auto; width: 46px; height: 46px; border-radius: 50%; border: 3px solid #777;
-  background: radial-gradient(circle at 35% 30%, #eee, #8a8a8a 55%, #444); box-shadow: 0 3px 6px rgba(0,0,0,.6);
-}
+.knobs { display: flex; flex-wrap: wrap; gap: 4px 6px; justify-content: center; }
+.fs { margin-top: auto; width: 46px; height: 46px; border-radius: 50%; border: 3px solid #777; background: radial-gradient(circle at 35% 30%, #eee, #8a8a8a 55%, #444); box-shadow: 0 3px 6px rgba(0,0,0,.6); }
 .fs:active { transform: translateY(1px); }
 .led { width: 10px; height: 10px; border-radius: 50%; background: #3a1c1a; border: 1px solid #000; }
 .led.on { background: var(--led); box-shadow: 0 0 8px var(--led); }
-.led.green.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
 .pinfo { font-size: 11px; color: rgba(255,255,255,.75); min-height: 15px; }
 .tap { background: rgba(0,0,0,.35); border: 1px solid rgba(0,0,0,.5); border-radius: 6px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
-
 .p-gate  { --pc: #4a4f57; }
 .p-comp  { --pc: #2c5f9e; }
 .p-drive { --pc: #2f7d4f; }
 .p-eq    { --pc: #6b6f76; }
+.p-dbl   { --pc: #8a5a2b; }
 .p-mod   { --pc: #6a3f9e; }
 .p-delay { --pc: #1f7a7a; }
 .p-rev   { --pc: #23395d; }
 
-/* amp head */
-.amp {
-  display: flex; flex-direction: column;
-  flex: 3 1 520px; border-radius: 14px; padding: 12px 16px 14px; position: relative;
-  background: repeating-linear-gradient(45deg, #161616 0 2px, #1b1b1b 2px 4px);
-  border: 2px solid #000; box-shadow: 0 8px 22px rgba(0,0,0,.6), inset 0 0 0 3px #2a2a2a;
-}
-.amp .face {
-  flex: 1; display: flex; flex-direction: column; justify-content: space-around;
-  border-radius: 8px; padding: 10px 12px; border: 2px solid #b08d4a;
-  background: linear-gradient(180deg, #2c2a26, #1d1c1a);
-}
-.amp .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+/* ---------- amp head ---------- */
+.amp { flex: 1 1 100%; border-radius: 14px; padding: 12px 16px 14px; display: flex; flex-direction: column;
+  background: repeating-linear-gradient(45deg, #161616 0 2px, #1b1b1b 2px 4px); border: 2px solid #000; box-shadow: 0 8px 22px rgba(0,0,0,.6), inset 0 0 0 3px #2a2a2a; }
+.amp .face { flex: 1; display: flex; flex-direction: column; gap: 8px; border-radius: 8px; padding: 10px 12px; border: 2px solid #b08d4a; background: linear-gradient(180deg, #2c2a26, #1d1c1a); }
+.amp .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .amp .logo { font-weight: 900; font-style: italic; letter-spacing: .1em; color: var(--accent2); font-size: 20px; }
 .models { display: flex; flex-wrap: wrap; gap: 4px; }
 .models button { background: #111; border: 1px solid #555; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 700; color: #bbb; }
 .models button.sel { border-color: var(--accent); color: #111; background: var(--accent); }
+.ampdesc { font-size: 12px; color: #cdbb91; min-height: 16px; }
 .amp .knobs { justify-content: space-around; }
+.ampopts { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 12px; color: var(--muted); }
+.geq { display: flex; gap: 8px; align-items: flex-end; padding: 6px 10px; border: 1px solid #4a3f2a; border-radius: 8px; background: rgba(0,0,0,.25); }
+.geq[hidden] { display: none; }
+.geq .ttl { font-size: 10px; letter-spacing: .1em; color: #cdbb91; align-self: center; margin-right: 4px; }
 
-.cab {
-  flex: 1 1 230px; border-radius: 14px; padding: 12px; background: #1a1a1a; border: 2px solid #000;
-  box-shadow: 0 8px 22px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 8px; align-items: center;
-}
-.cab .grill { width: 100%; height: 34px; border-radius: 6px; background: repeating-linear-gradient(90deg, #2b2b2b 0 3px, #222 3px 6px), #222; border: 1px solid #000; }
-.cab .ptitle { font-weight: 800; letter-spacing: .12em; font-size: 12px; }
-.irname { font-size: 11px; color: var(--muted); text-align: center; word-break: break-all; }
+/* sliders (EQ) */
+.eqs { display: flex; gap: 4px; align-items: flex-end; }
+.eqb { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px; color: rgba(255,255,255,.75); }
+.eqb input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 18px; height: 86px; accent-color: #ffe9b0; }
+
+/* ---------- cabinet & microphones ---------- */
+.cabpanel { flex: 1 1 100%; border-radius: 14px; padding: 12px 14px; background: #191a1c; border: 2px solid #000; box-shadow: 0 8px 22px rgba(0,0,0,.6);
+  display: grid; grid-template-columns: minmax(170px, 210px) minmax(240px, 300px) minmax(260px, 1fr) minmax(250px, 330px); gap: 12px 16px; align-items: start; }
+.cabpanel .ptitle { font-weight: 800; letter-spacing: .12em; font-size: 12px; }
+.cabcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cabcol label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
+.cabcol label select { max-width: 100%; }
+.chk { flex-direction: row !important; align-items: center; gap: 6px !important; font-size: 12px !important; color: var(--text) !important; }
+svg.cabview, svg.spkview { width: 100%; height: auto; display: block; background: #121314; border-radius: 10px; border: 1px solid #2c2f34; touch-action: none; user-select: none; }
+.cabview .box { fill: #1e1e1e; stroke: #000; stroke-width: 8; }
+.cabview .grill { fill: #2a2a2a; }
+.cabview .spk { fill: #0f0f0f; stroke: #3c3c3c; stroke-width: 6; cursor: pointer; }
+.cabview .spk.sel { stroke: var(--accent); }
+.cabview .dot { stroke: #000; stroke-width: 6; }
+.spkview .cone { stroke: #2b2b2b; stroke-width: 2; }
+.spkview .surround { fill: none; stroke: #2e2e2e; stroke-width: 16; }
+.spkview .frame { fill: none; stroke: #3a3a3a; stroke-width: 6; }
+.spkview .cap { fill: url(#capFill); stroke: #111; stroke-width: 2; }
+.spkview .mk circle { stroke: #000; stroke-width: 2.5; cursor: grab; }
+.spkview .mk text { font-size: 15px; font-weight: 800; fill: #111; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
+.spkview .mk.dim { opacity: .45; }
+.spkview .hint { font-size: 11px; fill: #777; text-anchor: middle; }
+.mictabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.mictabs button { background: #111; border: 1px solid #444; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 700; color: #bbb; }
+.mictabs button.sel.a { background: var(--micA); color: #111; border-color: var(--micA); }
+.mictabs button.sel.b { background: var(--micB); color: #111; border-color: var(--micB); }
+.mictabs button.sel.r { background: #b9b9b9; color: #111; border-color: #b9b9b9; }
+.mictabs button .st { font-weight: 400; opacity: .8; }
+.posbtns { display: flex; flex-wrap: wrap; gap: 4px; }
+.posbtns button { background: #222; border: 1px solid #3a3a3a; border-radius: 5px; padding: 2px 8px; font-size: 11px; }
+.micpos { font-size: 11px; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid #3a3a3a; border-radius: 6px; overflow: hidden; }
+.seg button { background: #1f1f1f; border: 0; padding: 3px 10px; font-size: 12px; color: #aaa; }
+.seg button.sel { background: #3a3a3a; color: #fff; }
+.resp { width: 100%; height: auto; display: block; background: #121314; border-radius: 10px; border: 1px solid #2c2f34; }
+.resp .grid { stroke: #2a2d31; stroke-width: 1; }
+.resp .axis { fill: #6d6d6d; font-size: 9px; }
+.resp .curve { fill: none; stroke: var(--accent2); stroke-width: 2; }
+.irname { font-size: 11px; color: var(--muted); word-break: break-all; }
 .irname.warn { color: var(--warn); }
+.cabpanel .knobs { justify-content: flex-start; }
+.muted { color: var(--muted); font-size: 11px; }
 
-/* master */
-.master { flex: 0 1 170px; border-radius: 12px; padding: 10px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+/* ---------- master ---------- */
+.master { flex: 0 1 130px; border-radius: 12px; padding: 10px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .master .ptitle { font-weight: 800; letter-spacing: .12em; font-size: 12px; }
 .limit { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: #2b1a19; color: #775; }
 .limit.on { background: var(--led); color: #fff; }
 
-/* knob */
+/* ---------- knob ---------- */
 .knob { width: 62px; text-align: center; user-select: none; touch-action: none; cursor: ns-resize; outline: none; }
-.knob.s { width: 60px; }
+.knob.s { width: 56px; }
 .knob.s .k-lbl { font-size: 10px; }
 .knob.l { width: 70px; }
 .knob svg { width: 100%; height: auto; display: block; }
@@ -150,12 +180,7 @@ select {
 .knob:focus-visible .k-cap { stroke: var(--accent2); stroke-width: 2.5; }
 .knob.drag .k-v { color: #fff; }
 
-/* eq sliders */
-.eqs { display: flex; gap: 4px; align-items: flex-end; }
-.eqb { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px; color: rgba(255,255,255,.75); }
-.eqb input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 18px; height: 86px; accent-color: #ffe9b0; }
-
-/* tuner */
+/* ---------- tuner ---------- */
 .tuner { margin: 12px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; display: grid; grid-template-columns: 120px 1fr; gap: 6px 18px; align-items: center; }
 .tuner[hidden] { display: none; }
 .tnote { font-size: 54px; font-weight: 800; text-align: center; line-height: 1; }
@@ -171,10 +196,12 @@ details.help summary { cursor: pointer; font-weight: 700; }
 details.help li { margin: 4px 0; }
 .foot { margin-top: 10px; font-size: 11px; color: var(--muted); text-align: center; }
 
+@media (max-width: 1100px) { .cabpanel { grid-template-columns: minmax(160px, 1fr) minmax(220px, 1.2fr); } }
 @media (max-width: 640px) {
   .meters { grid-template-columns: auto 1fr auto; width: 100%; }
-  .amp { flex-basis: 100%; }
+  .cabpanel { grid-template-columns: 1fr; }
 }
+
 </style>
 </head>
 <body>
@@ -183,12 +210,18 @@ details.help li { margin: 4px 0; }
     <radialGradient id="capGrad" cx="38%" cy="32%" r="75%">
       <stop offset="0" stop-color="#5a5a5a"/><stop offset=".55" stop-color="#262626"/><stop offset="1" stop-color="#0d0d0d"/>
     </radialGradient>
+    <radialGradient id="coneFill" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#2a2a2a"/><stop offset=".25" stop-color="#1b1b1b"/><stop offset=".85" stop-color="#242424"/><stop offset="1" stop-color="#171717"/>
+    </radialGradient>
+    <radialGradient id="capFill" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#4a4a4a"/><stop offset="1" stop-color="#151515"/>
+    </radialGradient>
   </defs>
 </svg>
 
 <div class="wrap">
   <div class="top">
-    <div class="brand">GIT<span>AMP</span><small>gitarový multiefekt</small></div>
+    <div class="brand">GIT<span>AMP</span><small>gitarový multiefekt • verzia 2</small></div>
     <button id="powerBtn" class="power" title="Zapnúť/vypnúť zvuk">ZAPNÚŤ</button>
     <div class="io">
       <label>Vstup <select id="inSel"><option value="">(predvolený)</option></select></label>
@@ -232,31 +265,35 @@ details.help li { margin: 4px 0; }
     <input type="file" id="pImportFile" accept=".json,application/json" hidden>
     <span class="dirty" id="pDirty"></span>
   </div>
+  <div class="pdesc" id="pDesc"></div>
 
   <div class="chain">
     <div class="row" id="rowPre"></div>
     <div class="row" id="rowAmp"></div>
+    <div class="row" id="rowCab"></div>
     <div class="row" id="rowPost"></div>
   </div>
 
   <details class="help">
     <summary>Návod a tipy</summary>
     <ul>
-      <li><b>Zapojenie:</b> gitara → zvuková karta (USB interface, napr. so vstupom „Hi-Z“/„Instrument“) → PC. Ide to aj cez mikrofónny vstup v PC, ale bude viac šumu.</li>
+      <li><b>Zapojenie:</b> gitara → zvuková karta (USB interface so vstupom „Hi-Z“/„Instrument“) → PC. Ide to aj cez mikrofónny vstup v PC, ale bude viac šumu.</li>
       <li><b>Slúchadlá!</b> Ak máš ako vstup mikrofón v notebooku a hráš do reproduktorov, začne to pískať (spätná väzba).</li>
-      <li><b>Hlasitosť vstupu:</b> brnkni naplno – zelený pruh VSTUP má ísť do žltej, ale červená bodka sa nemá rozsvietiť. Nastav to gainom na zvukovke alebo gombíkom <i>Vstup</i> na zosilňovači.</li>
-      <li><b>Kanál:</b> ak máš gitaru v 1. vstupe zvukovky, nechaj „1 (ľavý)“.</li>
-      <li><b>Oneskorenie (latencia):</b> prehliadač má väčšie oneskorenie ako platené programy s ovládačom ASIO. Ak ti to vadí, zatvor ostatné programy, nastav vo Windows (Zvuk → vlastnosti zariadenia) formát 48000 Hz pre vstup aj výstup a vypni „Vylepšenia zvuku“.</li>
+      <li><b>Hlasitosť vstupu:</b> brnkni naplno – pruh VSTUP má ísť do žltej, červená bodka sa nemá rozsvietiť. Zosilňovače sú počítané ako skutočné obvody, takže na sile vstupu záleží: slabý vstup = menej skreslenia. Dolaď gombíkom <i>Vstup</i>.</li>
+      <li><b>Mikrofón na reprobox:</b> v časti REPROBOX ťahaj písmeno <b>A</b> (alebo <b>B</b>) po reproduktore. Stred = najjasnejší a najostrejší zvuk, smerom k okraju je tmavší a mäkší. Vzdialenosť ubúda basy, náklon ubúda výšky, „zozadu“ (pri otvorenom boxe) je tmavý a basový zvuk s otočenou fázou. Pri 4x12 klikni na iný reproduktor v náhľade boxu.</li>
+      <li><b>Dva mikrofóny:</b> zapni mikrofón B a namiešaj ho k A (napr. dynamický + páskový). „Zarovnať fázu“ ich časovo zarovná; vypni ho, ak chceš počuť skutočný fázový rozdiel. Mikrofón „Room“ pridá miestnosť.</li>
+      <li><b>Predvoľby kapiel</b> sú priblíženia podľa verejne dostupných informácií o ich aparatúre – nie presné kópie. Veľa robí aj gitara, snímače, ladenie a hlavne tvoja ruka.</li>
+      <li><b>Oneskorenie (latencia):</b> prehliadač má väčšie oneskorenie ako programy s ovládačom ASIO. Pomôže zavrieť ostatné programy a nastaviť vo Windows formát 48000 Hz pre vstup aj výstup.</li>
       <li><b>Gombíky:</b> ťahaj myšou hore/dole (so Shiftom jemnejšie), koliesko myši, dvojklik = pôvodná hodnota.</li>
-      <li><b>Reprobox (IR):</b> môžeš načítať vlastný IR súbor (.wav) reproboxu – na internete je veľa zadarmo. Vyber „Vlastný IR“.</li>
-      <li><b>Predvoľby</b> sa ukladajú v tomto prehliadači. Cez Export/Import si ich vieš zálohovať do súboru.</li>
+      <li><b>Vlastný IR:</b> v REPROBOXE zvoľ „Vlastný IR súbor“ a načítaj .wav (napr. stiahnutý balík IR zadarmo).</li>
     </ul>
   </details>
-  <div class="foot">GitAmp beží celý v tvojom počítači – nič sa neposiela na internet.</div>
+  <div class="foot">GitAmp beží celý v tvojom počítači – nič sa neposiela na internet. Názvy značiek slúžia len na popis štýlu; nejde o kópie ich produktov.</div>
 </div>
 
 <!-- ==================== AUDIO WORKLET (DSP) ==================== -->
 <script type="text/plain" id="worklet-src">
+// ===================== DSP building blocks (shared) =====================
 'use strict';
 const TAU = 2 * Math.PI;
 const db2g = (db) => Math.pow(10, db / 20);
@@ -266,6 +303,9 @@ const expMap = (lo, hi, t) => lo * Math.pow(hi / lo, t);
 const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
 const nextPow2 = (n) => { let p = 1; while (p < n) p <<= 1; return p; };
 const knob5 = (v) => (clamp(num(v, 5), 0, 10) - 5) / 5; // 0..10 -> -1..1
+// rational tanh approximation (max error ~2%, exact limits); used for soft limiting only
+const fastTanh = (x) => (x >= 3 ? 1 : x <= -3 ? -1 : x * (27 + x * x) / (27 + 9 * x * x));
+const knob01 = (v, d) => clamp(num(v, d === undefined ? 5 : d), 0, 10) / 10;
 
 // RBJ "Audio EQ Cookbook" biquad, transposed direct form II
 class Biquad {
@@ -305,6 +345,56 @@ class OnePole {
   set(fc, fs) { this.a = 1 - Math.exp(-TAU * clamp(fc, 0.5, fs * 0.49) / fs); }
   lp(x) { this.y += this.a * (x - this.y); return this.y; }
   hp(x) { this.y += this.a * (x - this.y); return x - this.y; }
+}
+
+// ---- analog prototype -> digital (bilinear transform) ----
+function polyMul(p, q) {
+  const r = new Float64Array(p.length + q.length - 1);
+  for (let i = 0; i < p.length; i++) for (let j = 0; j < q.length; j++) r[i + j] += p[i] * q[j];
+  return r;
+}
+// bs, as: analog coefficients in ascending powers of s. Returns digital b, a (a[0] = 1) in powers of z^-1.
+function bilinear(bs, as, fs) {
+  const N = Math.max(bs.length, as.length) - 1;
+  const K = 2 * fs;
+  const B = new Float64Array(N + 1), A = new Float64Array(N + 1);
+  for (let k = 0; k <= N; k++) {
+    let p = new Float64Array([1]);
+    for (let i = 0; i < k; i++) p = polyMul(p, [1, -1]);
+    for (let i = 0; i < N - k; i++) p = polyMul(p, [1, 1]);
+    const kk = Math.pow(K, k), bk = (bs[k] || 0) * kk, ak = (as[k] || 0) * kk;
+    for (let i = 0; i <= N; i++) { B[i] += bk * p[i]; A[i] += ak * p[i]; }
+  }
+  const a0 = A[0];
+  for (let i = 0; i <= N; i++) { B[i] /= a0; A[i] /= a0; }
+  return { b: B, a: A };
+}
+
+// first-order IIR (TDF-II)
+class IIR1 {
+  constructor() { this.b0 = 1; this.b1 = 0; this.a1 = 0; this.z = 0; }
+  setAnalog(bs, as, fs) {
+    if (!(as[1] > 0) && !(bs[1] > 0)) { this.b0 = bs[0] / as[0]; this.b1 = 0; this.a1 = 0; return; } // pure gain
+    const d = bilinear(bs, as, fs);
+    this.b0 = d.b[0]; this.b1 = d.b[1]; this.a1 = d.a[1];
+  }
+  reset() { this.z = 0; }
+  run(x) { const y = this.b0 * x + this.z; this.z = this.b1 * x - this.a1 * y; return y; }
+}
+
+// third-order IIR (TDF-II), used for the passive tone stack
+class IIR3 {
+  constructor() { this.b = new Float64Array([1, 0, 0, 0]); this.a = new Float64Array([1, 0, 0, 0]); this.z0 = 0; this.z1 = 0; this.z2 = 0; }
+  setDigital(b, a) { for (let i = 0; i < 4; i++) { this.b[i] = b[i] || 0; this.a[i] = a[i] || 0; } }
+  reset() { this.z0 = this.z1 = this.z2 = 0; }
+  run(x) {
+    const b = this.b, a = this.a;
+    const y = b[0] * x + this.z0;
+    this.z0 = b[1] * x - a[1] * y + this.z1;
+    this.z1 = b[2] * x - a[2] * y + this.z2;
+    this.z2 = b[3] * x - a[3] * y;
+    return y;
+  }
 }
 
 // Kaiser-windowed sinc lowpass, unity DC gain
@@ -358,6 +448,7 @@ class Oversampler {
     for (let j = 0; j < N; j++) s += h[j] * vh[j];
     return s;
   }
+  reset() { this.xh.fill(0); this.vh.fill(0); }
 }
 
 // circular delay line, power-of-two size
@@ -373,42 +464,451 @@ class Delay {
   readInt(d) { return this.buf[(this.w - 1 - d) & this.mask]; }
 }
 
-// ---------------- amp models ----------------
-// stages: [gain, bias (asymmetry), coupling highpass Hz, lowpass Hz]
-const AMP_MODELS = {
-  clean: {
-    gain: [-18, 14], preHP: [60, 0.7], bright: [2500, 4], preEQ: null,
-    stages: [[1.3, 0.12, 25, 12000], [1.1, 0.22, 20, 9500]],
-    bassF: 120, midF: 600, midQ: 0.7, trebF: 2500, voice: [450, -4, 0.7],
-    power: [-12, 12], sag: 0.5, res: [100, 2], trim: 9.9, gc: 0.6,
+// small dense linear solver (Gaussian elimination, partial pivoting); A is array of rows, modified in place
+function solveLinear(A, b) {
+  const n = b.length;
+  for (let c = 0; c < n; c++) {
+    let p = c, best = Math.abs(A[c][c]);
+    for (let r = c + 1; r < n; r++) { const v = Math.abs(A[r][c]); if (v > best) { best = v; p = r; } }
+    if (best === 0) return null;
+    if (p !== c) { const t = A[p]; A[p] = A[c]; A[c] = t; const tb = b[p]; b[p] = b[c]; b[c] = tb; }
+    const inv = 1 / A[c][c];
+    for (let r = c + 1; r < n; r++) {
+      const f = A[r][c] * inv;
+      if (f === 0) continue;
+      for (let k = c; k < n; k++) A[r][k] -= f * A[c][k];
+      b[r] -= f * b[c];
+    }
+  }
+  const x = new Float64Array(n);
+  for (let r = n - 1; r >= 0; r--) {
+    let s = b[r];
+    for (let k = r + 1; k < n; k++) s -= A[r][k] * x[k];
+    x[r] = s / A[r][r];
+  }
+  return x;
+}
+
+// ===================== Vacuum tube preamp stages =====================
+// 12AX7 triode: Norman Koren's phenomenological model (MU=100 EX=1.4 KG1=1060 KP=600 KVB=300 RGI=2000)
+const TUBE_12AX7 = { mu: 100, ex: 1.4, kg1: 1060, kp: 600, kvb: 300, rgi: 2000, rp: 62500 };
+
+function korenIp(t, vgk, vpk) {
+  if (vpk <= 0) return 0;
+  const x = t.kp * (1 / t.mu + vgk / Math.sqrt(t.kvb + vpk * vpk));
+  const sp = x > 40 ? x : (x < -40 ? Math.exp(x) : Math.log1p(Math.exp(x)));
+  const e1 = vpk / t.kp * sp;
+  return e1 > 0 ? 2 * Math.pow(e1, t.ex) / t.kg1 : 0; // amperes
+}
+
+// plate current solved along the load line, tabulated against grid voltage
+//  bypassed:   index = grid-cathode voltage (cathode held at its operating point by the bypass cap)
+//  unbypassed: index = grid-ground voltage (cathode resistor feedback solved exactly)
+const TUBE_TABLES = new Map();
+function tubeTable(Vb, Rp, Rk, bypassed) {
+  const key = Vb + '|' + Rp + '|' + Rk + '|' + (bypassed ? 1 : 0);
+  if (TUBE_TABLES.has(key)) return TUBE_TABLES.get(key);
+  const t = TUBE_12AX7;
+  const solve = (f) => { // root of ip - f(ip) (monotonic increasing) on [0, ipMax]
+    let lo = 0, hi = Vb / Rp;
+    for (let i = 0; i < 34; i++) { const m = 0.5 * (lo + hi); if (m - f(m) > 0) hi = m; else lo = m; }
+    return 0.5 * (lo + hi);
+  };
+  const ip0 = solve((ip) => korenIp(t, -ip * Rk, Vb - ip * (Rp + Rk)));
+  const vk0 = ip0 * Rk;
+  const n = 1024;
+  const lo = bypassed ? -16 : -60, hi = bypassed ? 2 : 14;
+  const tab = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const v = lo + (hi - lo) * i / (n - 1);
+    tab[i] = bypassed
+      ? solve((ip) => korenIp(t, v, Vb - vk0 - ip * Rp))
+      : solve((ip) => korenIp(t, v - ip * Rk, Vb - ip * (Rp + Rk)));
+  }
+  const T = { lo, hi, n, inv: (n - 1) / (hi - lo), tab, ip0, vk0, vp0: Vb - ip0 * Rp };
+  TUBE_TABLES.set(key, T);
+  return T;
+}
+function tubeLookup(T, v) {
+  const x = (v - T.lo) * T.inv;
+  if (x <= 0) return T.tab[0];
+  const n1 = T.n - 1;
+  if (x >= n1) return T.tab[n1] + (x - n1) * (T.tab[n1] - T.tab[n1 - 1]); // linear extrapolation
+  const i = x | 0, f = x - i;
+  return T.tab[i] + f * (T.tab[i + 1] - T.tab[i]);
+}
+
+// One common-cathode 12AX7 stage, including:
+//  - input coupling capacitor that charges through grid current (blocking / bias shift)
+//  - grid conduction with source impedance and grid stopper
+//  - cathode resistor with (partial) bypass capacitor, cathode voltage follows the current
+//  - optional plate capacitor (treble roll-off)
+// cfg: { Vb, Rp, Rk, Ck (F, 0 = unbypassed), Cc (F, coupling cap at input), Rg (grid leak), Rgs (grid stopper), Cp (F) }
+// Rs: source impedance seen by this stage (output impedance of the previous block)
+class TubeStage {
+  constructor(cfg, Rs, fo) {
+    const t = TUBE_12AX7;
+    this.byp = cfg.Ck > 0;
+    this.T = tubeTable(cfg.Vb, cfg.Rp, cfg.Rk, this.byp);
+    const dt = 1 / fo;
+    const Rg = cfg.Rg || 1e6, Cc = cfg.Cc || 1;
+    this.kc = dt / (Rs * Cc);
+    this.gG = Rg / (Rs + Rg);
+    const Rd = (cfg.Rgs || 0) + t.rgi;
+    this.invRs = 1 / Rs; this.invRd = 1 / Rd;
+    this.invDen = 1 / (1 / Rs + 1 / Rg + 1 / Rd);
+    this.rgiFrac = t.rgi / Rd;
+    this.ak = this.byp ? Math.min(0.5, dt / (cfg.Rk * cfg.Ck)) : 0;
+    this.Rk = cfg.Rk; this.Rp = cfg.Rp;
+    this.ip0 = this.T.ip0;
+    const rpEff = this.byp ? t.rp : t.rp + (t.mu + 1) * cfg.Rk;
+    this.zout = cfg.Rp * rpEff / (cfg.Rp + rpEff);
+    // output low-pass: plate capacitor (if any) plus the Miller input capacitance of the next stage (~120 pF)
+    this.lp = new OnePole();
+    this.lp.set(1 / (TAU * this.zout * ((cfg.Cp || 0) + 120e-12)), fo);
+    // small-signal gain (for information / tests)
+    this.gain = t.mu * cfg.Rp / (cfg.Rp + rpEff);
+    this.reset();
+  }
+  reset() { this.vc = 0; this.vk = this.T.vk0; this.lp.y = 0; }
+  run(vin) {
+    const e = vin - this.vc;
+    const vk = this.vk;
+    let vG = e * this.gG, vgk, ig = 0;
+    if (vG > vk) { // grid conducts: the source impedance and grid stopper limit the grid voltage
+      vG = (e * this.invRs + vk * this.invRd) * this.invDen;
+      const ex = vG - vk;
+      if (ex > 0) { ig = ex * this.invRd; vgk = ex * this.rgiFrac; } else vgk = ex;
+    } else vgk = vG - vk;
+    this.vc += this.kc * (e - vG); // coupling capacitor current (also charged by grid current)
+    let ip;
+    if (this.byp) {
+      ip = tubeLookup(this.T, vgk);
+      this.vk += this.ak * ((ip + ig) * this.Rk - vk);
+    } else {
+      ip = tubeLookup(this.T, vk + vgk);
+      this.vk = (ip + ig) * this.Rk;
+    }
+    const out = this.Rp * (this.ip0 - ip); // AC plate voltage (inverting)
+    return this.lp.lp(out);
+  }
+}
+
+// cathode follower: near-unity gain buffer with soft limits (saturation upward, cut-off downward)
+class CathodeFollower {
+  constructor(cfg) { this.vp = cfg.vpos || 80; this.vn = cfg.vneg || 150; this.zout = cfg.zout || 1200; }
+  reset() {}
+  run(x) { return x > 0 ? this.vp * fastTanh(x / this.vp) : -this.vn * fastTanh(-x / this.vn); }
+}
+
+// passive RC network between stages: series element (Rs || Cs) into shunt element (Rp || Cp)
+// H(s) = (1/Rs + s Cs) / (1/Rs + 1/Rp + s (Cs + Cp))
+class RCNetwork {
+  constructor() { this.f = new IIR1(); this.zout = 1e5; }
+  set(Rs, Cs, Rp, Cp, fo) {
+    const gs = 1 / Rs, gp = Rp > 0 ? 1 / Rp : 0;
+    this.f.setAnalog([gs, Cs || 0], [gs + gp, (Cs || 0) + (Cp || 0)], fo);
+    this.zout = 1 / (gs + gp);
+  }
+  reset() { this.f.reset(); }
+  run(x) { return this.f.run(x); }
+}
+
+// ===================== Passive Treble/Middle/Bass tone stack =====================
+// Circuit ("FMV" / TMB topology used by Fender, Marshall and Mesa style amps):
+//   in --Rsrc-- S ; S --C1-- N1 ; N1 --R1(1-t)-- OUT --R1*t-- N2 ; N2 --R2*l-- N3 ; N3 --R3*m-- gnd
+//   S --R4-- P ; P --C2-- N2 ; P --C3-- N3 ; OUT --RL-- gnd
+// t = treble, l = bass, m = middle (fraction of each pot's resistance).
+// The transfer function is computed by nodal analysis and is exactly 3rd order (3 capacitors),
+// so its coefficients are recovered from 7 evaluations, then discretized with the bilinear transform.
+
+function tmbEvalReal(c, t, l, m, s) {
+  // node order: 0 S, 1 N1, 2 OUT, 3 N2, 4 N3, 5 P
+  const Y = [];
+  for (let i = 0; i < 6; i++) Y.push(new Float64Array(6));
+  const I = new Float64Array(6);
+  const add = (i, j, y) => { Y[i][i] += y; if (j >= 0) { Y[j][j] += y; Y[i][j] -= y; Y[j][i] -= y; } };
+  const R = (r) => 1 / Math.max(r, 1);
+  const gsrc = R(c.Rsrc || 1);
+  add(0, -1, gsrc); I[0] += gsrc; // source 1 V through Rsrc
+  add(0, 1, s * c.C1);
+  add(1, 2, R(c.R1 * (1 - t)));
+  add(2, 3, R(c.R1 * t));
+  add(3, 4, R(c.R2 * l));
+  add(4, -1, R(c.R3 * m));
+  add(0, 5, R(c.R4));
+  add(5, 3, s * c.C2);
+  add(5, 4, s * c.C3);
+  add(2, -1, R(c.RL || 1e9));
+  const v = solveLinear(Y.map((r) => Array.from(r)), Array.from(I));
+  return v ? v[2] : 0;
+}
+
+// complex evaluation (for tests / plotting): returns |H(j w)|
+function tmbEvalMag(c, t, l, m, f) {
+  // build 12x12 real system for complex unknowns
+  const n = 6, w = TAU * f;
+  const G = [], B = [];
+  for (let i = 0; i < n; i++) { G.push(new Float64Array(n)); B.push(new Float64Array(n)); }
+  const Ir = new Float64Array(n);
+  const addG = (i, j, g) => { G[i][i] += g; if (j >= 0) { G[j][j] += g; G[i][j] -= g; G[j][i] -= g; } };
+  const addB = (i, j, b) => { B[i][i] += b; if (j >= 0) { B[j][j] += b; B[i][j] -= b; B[j][i] -= b; } };
+  const R = (r) => 1 / Math.max(r, 1);
+  const gsrc = R(c.Rsrc || 1);
+  addG(0, -1, gsrc); Ir[0] += gsrc;
+  addB(0, 1, w * c.C1);
+  addG(1, 2, R(c.R1 * (1 - t)));
+  addG(2, 3, R(c.R1 * t));
+  addG(3, 4, R(c.R2 * l));
+  addG(4, -1, R(c.R3 * m));
+  addG(0, 5, R(c.R4));
+  addB(5, 3, w * c.C2);
+  addB(5, 4, w * c.C3);
+  addG(2, -1, R(c.RL || 1e9));
+  // (G + jB)(x + jy) = Ir  ->  [G -B; B G][x; y] = [Ir; 0]
+  const A = [], rhs = [];
+  for (let i = 0; i < n; i++) { A.push([...G[i], ...Array.from(B[i], (v) => -v)]); rhs.push(Ir[i]); }
+  for (let i = 0; i < n; i++) { A.push([...B[i], ...G[i]]); rhs.push(0); }
+  const v = solveLinear(A, rhs);
+  return v ? Math.hypot(v[2], v[2 + n]) : 0;
+}
+
+// returns analog coefficients (ascending powers of s) { bs: [b0..b3], as: [1, a1..a3] }
+function tmbAnalog(c, t, l, m) {
+  t = clamp(t, 0.001, 0.999); l = clamp(l, 0.001, 1); m = clamp(m, 0.001, 1);
+  const w0 = TAU * 1000;
+  const sig = [0.01, 0.04, 0.15, 0.5, 1.6, 5, 16];
+  const A = [], rhs = [];
+  for (const sg of sig) {
+    const H = tmbEvalReal(c, t, l, m, sg * w0);
+    A.push([1, sg, sg * sg, sg * sg * sg, -H * sg, -H * sg * sg, -H * sg * sg * sg]);
+    rhs.push(H);
+  }
+  const x = solveLinear(A, rhs);
+  if (!x) return { bs: [1, 0, 0, 0], as: [1, 0, 0, 0] };
+  const bs = [x[0], x[1] / w0, x[2] / (w0 * w0), x[3] / (w0 * w0 * w0)];
+  const as = [1, x[4] / w0, x[5] / (w0 * w0), x[6] / (w0 * w0 * w0)];
+  return { bs, as };
+}
+
+class ToneStack {
+  constructor(comps, fo) { this.c = comps; this.fo = fo; this.f = new IIR3(); this.zout = 1e5; }
+  set(t, l, m) {
+    const an = tmbAnalog(this.c, t, l, m);
+    const d = bilinear(an.bs, an.as, this.fo);
+    this.f.setDigital(d.b, d.a);
+  }
+  reset() { this.f.reset(); }
+  run(x) { return this.f.run(x); }
+}
+
+// ===================== Amplifier models =====================
+// Each amp is a "recipe": a chain of circuit blocks with approximate, typical component values.
+// They are inspired by well-known amp families; they are NOT exact replicas of any product.
+
+// ---- push-pull power amplifier (phase inverter + 2 output tubes, supply sag) ----
+const PA_TUBES = {
+  EL34: { u0: 0.30, knee: 2.0, mism: 0.94, vfull: 26, vpi: 42, col: [1700, 0.9, 1.2] },
+  '6L6': { u0: 0.40, knee: 3.0, mism: 0.97, vfull: 32, vpi: 52, col: [110, 0.8, 0.8] },
+  KT88: { u0: 0.42, knee: 3.8, mism: 0.98, vfull: 38, vpi: 60, col: [75, 0.7, 0.8] },
+};
+const PP_CACHE = {};
+function ppTable(name) {
+  if (PP_CACHE[name]) return PP_CACHE[name];
+  const tb = PA_TUBES[name];
+  const g = (u) => { if (u <= 0) return 0; const y = Math.pow(u, 1.5); return y / Math.pow(1 + Math.pow(y, tb.knee), 1 / tb.knee); };
+  const pp = (x) => g(tb.u0 + x) - tb.mism * g(tb.u0 - x);
+  const h = 1e-5, s0 = (pp(h) - pp(-h)) / (2 * h), p0 = pp(0);
+  const n = 4097, X = 5, tab = new Float64Array(n);
+  for (let i = 0; i < n; i++) tab[i] = (pp(-X + 2 * X * i / (n - 1)) - p0) / s0;
+  return (PP_CACHE[name] = { tab, n, X, inv: (n - 1) / (2 * X) });
+}
+
+class PowerAmp {
+  constructor(fo) {
+    this.fo = fo; this.env = 0; this.h = 1;
+    this.atk = 1 - Math.exp(-1 / (0.012 * fo));
+    this.rel = 1 - Math.exp(-1 / (0.15 * fo));
+    this.setTube('6L6', 0.3);
+  }
+  setTube(name, sag) {
+    const tb = PA_TUBES[name] || PA_TUBES['6L6'];
+    this.T = ppTable(PA_TUBES[name] ? name : '6L6');
+    this.ivf = 1 / tb.vfull; this.vpi = tb.vpi; this.ivpi = 1 / tb.vpi; this.sag = sag;
+  }
+  reset() { this.env = 0; this.h = 1; }
+  run(v) {
+    v = this.vpi * fastTanh(v * this.ivpi);               // phase inverter clipping
+    const h = this.h, T = this.T;
+    const x = ((v * this.ivf) / h + T.X) * T.inv;          // supply sag lowers the clipping point
+    let y;
+    if (x <= 0) y = T.tab[0];
+    else if (x >= T.n - 1) y = T.tab[T.n - 1];
+    else { const i = x | 0, f = x - i; y = T.tab[i] + f * (T.tab[i + 1] - T.tab[i]); }
+    y *= h;
+    const a = y < 0 ? -y : y;
+    this.env += (a > this.env ? this.atk : this.rel) * (a - this.env);
+    this.h = 1 / (1 + this.sag * 2 * this.env);
+    return y;
+  }
+}
+
+// ---- amp recipes ----
+// stage: 12AX7 common cathode   { Vb, Rp, Rk, Ck, Cc, Rg, Rgs, Cp }
+// pot:   gain potentiometer     { R, Cb (bright cap), range (dB at knob 0), Cm (load capacitance) }
+// rc:    passive network         { Rs, Cs, Rp, Cp }
+// cf:    cathode follower
+// ts:    tone stack              { R1..R4, C1..C3, RL }
+// geq:   5-band graphic EQ (Mark style)
+const AMPS = {
+  usclean: {
+    name: 'US Clean', pa: '6L6', sag: 0.25, inRs: 34e3,
+    master: [-12, 12], gc: 0.55, trim: 8, res: [100, 1.0], depth0: 3, presF: 4500,
+    chain: [
+      { t: 'stage', Vb: 250, Rp: 100e3, Rk: 1.5e3, Ck: 25e-6, Cc: 1, Rg: 1e6, Rgs: 0 },
+      { t: 'ts', R1: 250e3, R2: 250e3, R3: 10e3, R4: 100e3, C1: 250e-12, C2: 100e-9, C3: 47e-9, RL: 1e6 },
+      { t: 'pot', R: 1e6, Cb: 0, range: 40, Cm: 100e-12 },
+      { t: 'stage', Vb: 250, Rp: 100e3, Rk: 1.5e3, Ck: 25e-6, Cc: 22e-9, Rg: 1e6, Rgs: 0 },
+    ],
   },
-  crunch: {
-    gain: [-14, 20], preHP: [80, 0.7], bright: [3000, 2], preEQ: null,
-    stages: [[2.5, 0.2, 60, 10000], [2.5, 0.3, 90, 8000], [1.3, 0.2, 40, 8500]],
-    bassF: 110, midF: 750, midQ: 0.8, trebF: 3000, voice: [900, 2.5, 0.8],
-    power: [-10, 12], sag: 0.6, res: [110, 2], trim: -2.8, gc: 0.3,
+  britcrunch: {
+    name: 'Brit Crunch', pa: 'EL34', sag: 0.35, inRs: 34e3,
+    master: [-21, 3], gc: 0.35, trim: 0, res: [110, 1.5], depth0: 4, presF: 3500,
+    chain: [
+      { t: 'stage', Vb: 290, Rp: 100e3, Rk: 820, Ck: 0.68e-6, Cc: 1, Rg: 1e6, Rgs: 34e3 },
+      { t: 'pot', R: 1e6, Cb: 2200e-12, range: 40, Cm: 30e-12 },
+      { t: 'rc', Rs: 470e3, Cs: 0, Rp: 1e6, Cp: 100e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 820, Ck: 2.2e-6, Cc: 22e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'cf', vpos: 90, vneg: 160 },
+      { t: 'ts', R1: 220e3, R2: 1e6, R3: 25e3, R4: 33e3, C1: 470e-12, C2: 22e-9, C3: 22e-9, RL: 1e6 },
+    ],
   },
-  lead: {
-    gain: [-12, 24], preHP: [110, 0.7], bright: [3000, 1], preEQ: [900, 3, 0.7],
-    stages: [[3, 0.2, 100, 9000], [3, 0.3, 120, 7500], [2.5, 0.25, 60, 7000], [1.3, 0.2, 40, 8000]],
-    bassF: 100, midF: 800, midQ: 0.8, trebF: 3200, voice: [800, 2, 0.7],
-    power: [-10, 10], sag: 0.4, res: [100, 2.5], trim: -8.1, gc: 0.15,
+  brit800: {
+    name: 'Brit 800', pa: 'EL34', sag: 0.3, inRs: 68e3,
+    master: [-21, 3], gc: 0.25, trim: 0, res: [105, 2.0], depth0: 4, presF: 3800,
+    chain: [
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 2.7e3, Ck: 0.68e-6, Cc: 1, Rg: 1e6, Rgs: 68e3 },
+      { t: 'rc', Rs: 470e3, Cs: 470e-12, Rp: 1e6, Cp: 20e-12 },
+      { t: 'pot', R: 1e6, Cb: 0, range: 40, Cm: 30e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 10e3, Ck: 0, Cc: 22e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 820, Ck: 0.68e-6, Cc: 22e-9, Rg: 470e3, Rgs: 0 },
+      { t: 'cf', vpos: 85, vneg: 150 },
+      { t: 'ts', R1: 220e3, R2: 1e6, R3: 25e3, R4: 33e3, C1: 470e-12, C2: 22e-9, C3: 22e-9, RL: 1e6 },
+    ],
+  },
+  calimark: {
+    name: 'Cali Mark', pa: '6L6', sag: 0.3, inRs: 34e3,
+    master: [-29, -5], gc: 0.2, trim: 0, res: [95, 1.5], depth0: 3, presF: 4000, geq: true,
+    chain: [
+      { t: 'stage', Vb: 300, Rp: 150e3, Rk: 1.5e3, Ck: 22e-6, Cc: 1, Rg: 1e6, Rgs: 0 },
+      { t: 'ts', R1: 250e3, R2: 250e3, R3: 10e3, R4: 100e3, C1: 750e-12, C2: 47e-9, C3: 22e-9, RL: 1e6 },
+      { t: 'pot', R: 1e6, Cb: 0, range: 40, Cm: 30e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.5e3, Ck: 0.47e-6, Cc: 22e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'rc', Rs: 680e3, Cs: 0, Rp: 220e3, Cp: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 10e3, Ck: 0, Cc: 22e-9, Rg: 1e6, Rgs: 0, Cp: 500e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 2.2e3, Ck: 0.47e-6, Cc: 22e-9, Rg: 470e3, Rgs: 0, Cp: 250e-12 },
+      { t: 'geq' },
+    ],
+  },
+  calirecto: {
+    name: 'Cali Recto', pa: '6L6', sag: 0.6, inRs: 34e3,
+    master: [-18, 6], gc: 0.2, trim: 0, res: [85, 3.0], depth0: 6, presF: 4500,
+    chain: [
+      { t: 'stage', Vb: 280, Rp: 100e3, Rk: 1.5e3, Ck: 1e-6, Cc: 1, Rg: 1e6, Rgs: 0 },
+      { t: 'pot', R: 1e6, Cb: 180e-12, range: 40, Cm: 30e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.5e3, Ck: 0.68e-6, Cc: 22e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'rc', Rs: 470e3, Cs: 0, Rp: 100e3, Cp: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 10e3, Ck: 0, Cc: 22e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'rc', Rs: 220e3, Cs: 0, Rp: 220e3, Cp: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.5e3, Ck: 0.47e-6, Cc: 22e-9, Rg: 470e3, Rgs: 0, Cp: 220e-12 },
+      { t: 'cf', vpos: 85, vneg: 150 },
+      { t: 'ts', R1: 250e3, R2: 250e3, R3: 25e3, R4: 47e3, C1: 500e-12, C2: 22e-9, C3: 22e-9, RL: 1e6 },
+    ],
   },
   modern: {
-    gain: [-10, 26], preHP: [150, 0.7], bright: [3500, 0], preEQ: [1000, 5, 0.6],
-    stages: [[3.5, 0.2, 140, 8500], [3.5, 0.35, 160, 7000], [3, 0.3, 80, 6500], [1.5, 0.2, 40, 7500]],
-    bassF: 90, midF: 700, midQ: 0.9, trebF: 3500, voice: [550, -4, 0.9],
-    power: [-12, 8], sag: 0.2, res: [90, 3], trim: -8.5, gc: 0.05,
+    name: 'Modern', pa: '6L6', sag: 0.2, inRs: 34e3,
+    master: [-20, 4], gc: 0.15, trim: 0, res: [90, 2.0], depth0: 4, presF: 5000,
+    chain: [
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.8e3, Ck: 0.68e-6, Cc: 1, Rg: 1e6, Rgs: 0 },
+      { t: 'pot', R: 1e6, Cb: 0, range: 42, Cm: 30e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.5e3, Ck: 0.47e-6, Cc: 4.7e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'rc', Rs: 470e3, Cs: 0, Rp: 150e3, Cp: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 10e3, Ck: 0, Cc: 22e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'rc', Rs: 220e3, Cs: 0, Rp: 220e3, Cp: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 2.2e3, Ck: 0.68e-6, Cc: 10e-9, Rg: 470e3, Rgs: 0, Cp: 470e-12 },
+      { t: 'cf', vpos: 85, vneg: 150 },
+      { t: 'ts', R1: 250e3, R2: 1e6, R3: 25e3, R4: 47e3, C1: 470e-12, C2: 22e-9, C3: 22e-9, RL: 1e6 },
+    ],
   },
 };
+const GEQ_F = [80, 240, 750, 2200, 6600];
+const potTaper = (p, decades) => (Math.pow(10, decades * p) - 1) / (Math.pow(10, decades) - 1);
 
-// speaker cabinet approximations: [type, Hz, Q, dB, reactsToMic]
-const CABS = {
-  '4x12': [['hp', 75, 0.9], ['peak', 115, 1.2, 3], ['peak', 450, 1.0, -3.5], ['peak', 2300, 1.6, 3.5, 1], ['lp', 5200, 0.8], ['lp', 6800, 0.6], ['peak', 8500, 2.0, -6]],
-  '2x12': [['hp', 85, 0.75], ['peak', 140, 1.0, 1.5], ['peak', 600, 1.0, -2.5], ['peak', 2800, 1.4, 3, 1], ['lp', 5800, 0.8], ['lp', 7500, 0.6]],
-  '1x12': [['hp', 95, 0.7], ['peak', 220, 1.0, 1.5], ['peak', 800, 1.2, -2], ['peak', 1700, 1.4, 2.5, 1], ['lp', 4800, 0.9], ['lp', 6200, 0.6]],
-};
+// gain potentiometer with optional bright capacitor across its upper part
+class GainPot {
+  constructor(cfg, Rsrc, fo) { this.c = cfg; this.Rsrc = Rsrc; this.fo = fo; this.f = new IIR1(); this.zout = 1e5; this.set(0.5); }
+  set(p) {
+    const c = this.c;
+    const a = clamp(db2g(-c.range * (1 - p)), 1e-5, 1 - 1e-5);
+    const Ru = (1 - a) * c.R + this.Rsrc, Rl = a * c.R;
+    this.f.setAnalog([1 / Ru, c.Cb || 0], [1 / Ru + 1 / Rl, (c.Cb || 0) + (c.Cm || 0)], this.fo);
+    this.zout = Ru * Rl / (Ru + Rl);
+    this.a = a;
+  }
+  reset() { this.f.reset(); }
+  run(x) { return this.f.run(x); }
+}
+class GraphicEQ {
+  constructor(fo) { this.fo = fo; this.b = GEQ_F.map(() => new Biquad()); }
+  set(vals) { this.b.forEach((bq, i) => bq.set('peak', this.fo, GEQ_F[i], 0.9, clamp(num(vals && vals[i], 0), -12, 12))); }
+  reset() { this.b.forEach((bq) => bq.reset()); }
+  run(x) { const b = this.b; return b[4].run(b[3].run(b[2].run(b[1].run(b[0].run(x))))); }
+}
 
+class AmpEngine {
+  constructor(id, fo) {
+    const r = AMPS[id] || AMPS.brit800;
+    this.r = r; this.fo = fo;
+    this.blocks = []; this.pot = null; this.ts = null; this.geq = null;
+    let zout = r.inRs;
+    for (const b of r.chain) {
+      let blk;
+      if (b.t === 'stage') blk = new TubeStage(b, zout, fo);
+      else if (b.t === 'pot') { blk = new GainPot(b, zout, fo); this.pot = blk; }
+      else if (b.t === 'rc') { blk = new RCNetwork(); blk.set(b.Rs + zout, b.Cs, b.Rp, b.Cp, fo); }
+      else if (b.t === 'cf') blk = new CathodeFollower(b);
+      else if (b.t === 'ts') { blk = new ToneStack({ ...b, Rsrc: zout }, fo); this.ts = blk; blk.zout = 40e3; }
+      else if (b.t === 'geq') { blk = new GraphicEQ(fo); this.geq = blk; blk.zout = zout; }
+      this.blocks.push(blk);
+      zout = blk.zout || zout;
+    }
+    this.n = this.blocks.length;
+    this.compile();
+  }
+  setKnobs(a) {
+    if (this.pot) this.pot.set(knob01(a.gain));
+    if (this.ts) this.ts.set(potTaper(knob01(a.treble), 1.5), potTaper(knob01(a.bass), 1.5), knob01(a.mid));
+    if (this.geq) this.geq.set(a.geq);
+  }
+  // loudness compensation for the gain knob (the pot attenuation), so low gain is not much quieter
+  gainComp() { return this.pot ? Math.min(2.5, Math.pow(this.pot.a, -this.r.gc)) : 1; }
+  reset() { this.blocks.forEach((b) => b.reset && b.reset()); }
+  // the chain is compiled into straight-line code so every call site stays monomorphic (much faster in V8)
+  compile() {
+    const names = this.blocks.map((_, i) => 'b' + i);
+    const body = 'return function(v){' + names.map((nm) => 'v=' + nm + '.run(v);').join('') + 'return v;};';
+    try { this.run = new Function(...names, body)(...this.blocks); } catch (e) { /* keep generic loop */ }
+  }
+  run(v) {
+    const B = this.blocks, n = this.n;
+    for (let i = 0; i < n; i++) v = B[i].run(v);
+    return v;
+  }
+}
+
+// ===================== AudioWorklet processors =====================
+
+// ---------------- pedals + amplifier (mono) ----------------
 class AmpProcessor extends AudioWorkletProcessor {
   constructor(options) {
     super();
@@ -420,24 +920,21 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.ob = new Float64Array(this.L);
     this.sm = 1 - Math.exp(-1 / (0.015 * fs));
 
-    this.dcIn = new OnePole(); this.dcIn.set(15, fs);
+    this.engines = {};
+    for (const id of Object.keys(AMPS)) this.engines[id] = new AmpEngine(id, this.fo);
+    this.eng = this.engines.brit800; this.engId = 'brit800'; this.nextId = null; this.swGain = 1; this.swT = 1;
+    this.pa = new PowerAmp(this.fo);
+
+    this.dcIn = new OnePole(); this.dcIn.set(12, fs);
     this.dcOut = new OnePole(); this.dcOut.set(10, fs);
     this.dHP = new OnePole(); this.dLP1 = new OnePole(); this.dLP2 = new OnePole();
     this.dGBW = new OnePole(); this.dDC = new OnePole(); this.dShelf = new Biquad();
-    this.aPreHP = new Biquad(); this.aBright = new Biquad(); this.aPreEQ = new Biquad();
-    this.stHP = [0, 1, 2, 3].map(() => new OnePole());
-    this.stLP = [0, 1, 2, 3].map(() => new OnePole());
-    this.tsBass = new Biquad(); this.tsMid = new Biquad(); this.tsTreb = new Biquad(); this.tsVoice = new Biquad();
-    this.pHP = new OnePole();
-    this.presence = new Biquad(); this.reson = new Biquad();
-    this.cab = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new Biquad());
-    this.nCab = 0; this.cabOn = false;
+    this.depth = new Biquad(); this.pres = new Biquad(); this.color = new Biquad(); this.otLP = new Biquad();
+    this.otLP.set('lp', fs, Math.min(17000, fs * 0.42), 0.6);
 
-    this.model = null; this.stages = []; this.nStages = 0; this.hasPreEQ = false;
     this.gEnv = 0; this.gGain = 1; this.gHold = 0; this.gTarget = 1; this.gateOn = false;
-    this.cEnv = 0; this.sagEnv = 0; this.sag = 0; this.sagA = 0; this.sagR = 0;
-    // smoothed values (current / target)
-    this.inG = 1; this.inGT = 1; this.aG = 1; this.aGT = 1; this.pG = 1; this.pGT = 1; this.outG = 0; this.outGT = 0;
+    this.cEnv = 0;
+    this.inG = 1; this.inGT = 1; this.paIn = 0.3; this.paInT = 0.3; this.outG = 0; this.outGT = 0;
     this.dG = 1; this.dGT = 1; this.dLv = 1; this.dLvT = 1; this.dMix = 0; this.dMixT = 0; this.dMode = 1;
     this.cMix = 0; this.cMixT = 0; this.cThr = -20; this.cSlope = 0.75; this.cMk = 0; this.cAtk = 0.1; this.cRel = 0.001;
     this.flip = 1e-18;
@@ -465,8 +962,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     const c = p.comp || {};
     this.cMixT = c.on ? 1 : 0;
     this.cThr = -6 - clamp(num(c.sustain, 5), 0, 10) * 3.4;
-    const ratio = 4;
-    this.cSlope = 1 - 1 / ratio;
+    this.cSlope = 0.75;
     this.cMk = -this.cThr * this.cSlope * 0.5 + clamp(num(c.level, 0), -24, 24);
     this.cAtk = 1 - Math.exp(-1 / (Math.max(0.5, num(c.attack, 10)) * 0.001 * fs));
     this.cRel = 1 - Math.exp(-1 / (0.15 * fs));
@@ -501,53 +997,28 @@ class AmpProcessor extends AudioWorkletProcessor {
     }
 
     const a = p.amp || {};
-    const m = AMP_MODELS[a.model] || AMP_MODELS.crunch;
-    if (m !== this.model) {
-      this.model = m;
-      this.stages = m.stages.map((s) => ({ g: s[0], b: s[1], tb: Math.tanh(s[1]) }));
-      this.nStages = m.stages.length;
-      m.stages.forEach((s, k) => { this.stHP[k].set(s[2], fo); this.stLP[k].set(s[3], fo); this.stHP[k].y = 0; this.stLP[k].y = 0; });
-      this.aPreHP.set('hp', fo, m.preHP[0], m.preHP[1]);
-      this.aBright.set('high', fo, m.bright[0], 0.7, m.bright[1]);
-      this.hasPreEQ = !!m.preEQ;
-      if (m.preEQ) this.aPreEQ.set('peak', fo, m.preEQ[0], m.preEQ[2], m.preEQ[1]);
-      this.tsVoice.set('peak', fo, m.voice[0], m.voice[2], m.voice[1]);
-      this.pHP.set(25, fo);
-      this.reson.set('peak', fs, m.res[0], 1.0, m.res[1]);
-      this.sag = m.sag;
-      this.sagA = 1 - Math.exp(-1 / (0.005 * fo));
-      this.sagR = 1 - Math.exp(-1 / (0.12 * fo));
-    }
-    this.tsBass.set('low', fo, m.bassF, 0.7, knob5(a.bass) * 10);
-    this.tsMid.set('peak', fo, m.midF, m.midQ, knob5(a.mid) * 10);
-    this.tsTreb.set('high', fo, m.trebF, 0.7, knob5(a.treble) * 10);
-    // gc = partial loudness compensation of the Gain knob (clean amps would otherwise only get louder)
-    const gDb = lerp(m.gain[0], m.gain[1], clamp(num(a.gain, 5), 0, 10) / 10), gMid = (m.gain[0] + m.gain[1]) / 2;
-    this.aGT = db2g(gDb);
-    const pd = db2g(lerp(m.power[0], m.power[1], clamp(num(a.master, 5), 0, 10) / 10));
-    this.pGT = pd;
-    this.presence.set('high', fs, 3500, 0.7, knob5(a.presence) * 8);
-    this.outGT = db2g(knob5(a.level) * 15 + m.trim - m.gc * (gDb - gMid)) / (0.5 + 0.5 * pd);
-
-    const cb = p.cab || {};
-    const def = CABS[cb.type];
-    this.cabOn = !!def;
-    if (def) {
-      const mic = knob5(cb.mic);
-      def.forEach((e, k) => {
-        if (e[0] === 'lp') this.cab[k].set('lp', fs, e[1] * Math.pow(2, mic * 0.5), e[2]);
-        else this.cab[k].set(e[0], fs, e[1], e[2], (e[3] || 0) + (e[4] ? mic * 2.5 : 0));
-      });
-      if (this.nCab !== def.length || this.cabType !== cb.type) this.cab.forEach((b) => b.reset());
-      this.nCab = def.length; this.cabType = cb.type;
-    }
+    const id = AMPS[a.model] ? a.model : 'brit800';
+    if (id !== this.engId && id !== this.nextId) { this.nextId = id; this.swT = 0; }
+    const r = AMPS[id], eng = this.engines[id];
+    eng.setKnobs(a);
+    const tube = PA_TUBES[a.pa] ? a.pa : r.pa;
+    if (tube !== this.paTube || r.sag !== this.paSag) { this.pa.setTube(tube, r.sag); this.paTube = tube; this.paSag = r.sag; }
+    const mDb = lerp(r.master[0], r.master[1], knob01(a.master));
+    const mMid = lerp(r.master[0], r.master[1], 0.5);
+    this.paInT = db2g(mDb);
+    this.depth.set('peak', fs, r.res[0], 1.1, r.res[1] + knob01(a.depth, r.depth0 * 1) * 8 - r.depth0 * 0.8);
+    this.pres.set('high', fs, r.presF, 0.7, knob5(a.presence) * 7);
+    const col = PA_TUBES[tube].col;
+    this.color.set('peak', fs, col[0], col[1], col[2]);
+    // level: Level knob, per-amp trim, partial loudness compensation of Gain and Master
+    this.outGT = db2g(knob5(a.level) * 15 + r.trim - 0.6 * (mDb - mMid)) * eng.gainComp() * 0.4;
   }
 
   drive(v) {
     const m = this.dMode;
     if (m === 0) {
       v = this.dShelf.run(v) * this.dG;
-      v = 2.5 * Math.tanh(v * 0.4);
+      v = 2.5 * fastTanh(v * 0.4);
     } else if (m === 1) {
       const h = this.dHP.hp(v);
       v = v + 0.45 * Math.tanh(h * this.dG * 2.2222);
@@ -571,25 +1042,33 @@ class AmpProcessor extends AudioWorkletProcessor {
     if (this.dirty && this.p) this.update();
     if (!this.p) { out.fill(0); return true; }
     const inp = inputs[0] && inputs[0][0];
-    const n = out.length, L = this.L, sm = this.sm, st = this.stages, ns = this.nStages;
+    const n = out.length, L = this.L, sm = this.sm, pa = this.pa;
+    const swStep = 1 / (0.008 * this.fs);
     for (let i = 0; i < n; i++) {
       let x = inp ? inp[i] : 0;
       const ax = x < 0 ? -x : x;
       if (ax > this.inPk) this.inPk = ax;
 
       this.inG += sm * (this.inGT - this.inG);
-      this.aG += sm * (this.aGT - this.aG);
-      this.pG += sm * (this.pGT - this.pG);
+      this.paIn += sm * (this.paInT - this.paIn);
       this.outG += sm * (this.outGT - this.outG);
       this.dG += sm * (this.dGT - this.dG);
       this.dLv += sm * (this.dLvT - this.dLv);
       this.dMix += sm * (this.dMixT - this.dMix);
       this.cMix += sm * (this.cMixT - this.cMix);
 
+      // amp switching: fade out, swap model, fade in
+      if (this.nextId) {
+        this.swGain -= swStep;
+        if (this.swGain <= 0) {
+          this.swGain = 0; this.engId = this.nextId; this.nextId = null;
+          this.eng = this.engines[this.engId]; this.eng.reset(); this.pa.reset();
+        }
+      } else if (this.swGain < 1) this.swGain = Math.min(1, this.swGain + swStep);
+
       x = this.dcIn.hp(x * this.inG) + this.flip;
       this.flip = -this.flip;
 
-      // noise gate: detects on the input, mutes after the amp
       if (this.gateOn) {
         const a = x < 0 ? -x : x;
         this.gEnv = a > this.gEnv ? a : this.gEnv * this.gEnvDecay;
@@ -598,7 +1077,6 @@ class AmpProcessor extends AudioWorkletProcessor {
       } else this.gTarget = 1;
       this.gGain += (this.gTarget > this.gGain ? this.gAtk : this.gRel) * (this.gTarget - this.gGain);
 
-      // compressor (feed-forward, soft knee 6 dB, ratio 4:1)
       if (this.cMix > 1e-4) {
         const a = x < 0 ? -x : x;
         this.cEnv += (a > this.cEnv ? this.cAtk : this.cRel) * (a - this.cEnv);
@@ -606,41 +1084,22 @@ class AmpProcessor extends AudioWorkletProcessor {
         let gr = 0;
         if (over > -3) gr = over < 3 ? this.cSlope * (over + 3) * (over + 3) / 12 : this.cSlope * over;
         if (gr > this.grPk) this.grPk = gr;
-        const xc = x * db2g(this.cMk - gr);
-        x += this.cMix * (xc - x);
+        x += this.cMix * (x * db2g(this.cMk - gr) - x);
       }
 
-      // oversampled part: drive pedal + preamp + tone stack + power amp
       const up = this.os.up(x);
+      const eng = this.eng, paIn = this.paIn;
       for (let k = 0; k < L; k++) {
         let v = up[k];
         if (this.dMix > 1e-4) { const w = this.drive(v); v += this.dMix * (w - v); }
-        v = this.aPreHP.run(v);
-        v = this.aBright.run(v);
-        if (this.hasPreEQ) v = this.aPreEQ.run(v);
-        v *= this.aG;
-        for (let s = 0; s < ns; s++) {
-          const S = st[s];
-          v = this.stHP[s].hp(v);
-          v = S.tb - Math.tanh(v * S.g + S.b); // asymmetric triode-like stage (inverting)
-          v = this.stLP[s].lp(v);
-        }
-        v = this.tsBass.run(v);
-        v = this.tsMid.run(v);
-        v = this.tsTreb.run(v);
-        v = this.tsVoice.run(v);
-        v = this.pHP.hp(v) * this.pG;
-        const av = v < 0 ? -v : v;
-        this.sagEnv += (av > this.sagEnv ? this.sagA : this.sagR) * (av - this.sagEnv);
-        this.ob[k] = Math.tanh(v / (1 + this.sag * this.sagEnv));
+        this.ob[k] = pa.run(eng.run(v) * paIn);
       }
       let y = this.os.down(this.ob);
-
-      y = this.presence.run(y);
-      y = this.reson.run(y);
-      y *= this.gGain;
-      if (this.cabOn) { const nc = this.nCab, cab = this.cab; for (let c = 0; c < nc; c++) y = cab[c].run(y); }
-      y = this.dcOut.hp(y) * this.outG;
+      y = this.depth.run(y);
+      y = this.pres.run(y);
+      y = this.color.run(y);
+      y = this.otLP.run(y);
+      y = this.dcOut.hp(y) * this.outG * this.gGain * this.swGain;
       if (!(y === y)) { y = 0; this.resetAll(); }
       out[i] = y;
       const ay = y < 0 ? -y : y;
@@ -654,16 +1113,14 @@ class AmpProcessor extends AudioWorkletProcessor {
   }
 
   resetAll() {
-    // safety net: if anything ever produced NaN, clear all filter states
-    const bq = [this.dShelf, this.aPreHP, this.aBright, this.aPreEQ, this.tsBass, this.tsMid, this.tsTreb, this.tsVoice, this.presence, this.reson, ...this.cab];
-    bq.forEach((b) => b.reset());
-    [this.dcIn, this.dcOut, this.dHP, this.dLP1, this.dLP2, this.dGBW, this.dDC, this.pHP, ...this.stHP, ...this.stLP].forEach((o) => { o.y = 0; });
-    this.os.xh.fill(0); this.os.vh.fill(0);
-    this.sagEnv = 0; this.cEnv = 0; this.gEnv = 0;
+    [this.dShelf, this.depth, this.pres, this.color, this.otLP].forEach((b) => b.reset());
+    [this.dcIn, this.dcOut, this.dHP, this.dLP1, this.dLP2, this.dGBW, this.dDC].forEach((o) => { o.y = 0; });
+    this.os.reset(); this.eng.reset(); this.pa.reset();
+    this.cEnv = 0; this.gEnv = 0;
   }
 }
 
-// ---------------- effects after the amp (stereo) ----------------
+// ---------------- effects after the cabinet (stereo out) ----------------
 const EQ_F = [100, 200, 400, 800, 1600, 3200, 6400];
 const FDN_MS = [31.7, 37.1, 40.3, 44.1, 50.2, 56.9, 61.0, 68.9];
 const AP_MS = [4.77, 3.59, 12.73, 9.30];
@@ -674,8 +1131,12 @@ class FxProcessor extends AudioWorkletProcessor {
     const fs = sampleRate;
     this.fs = fs;
     this.sm = 1 - Math.exp(-1 / (0.02 * fs));
+    this.lowCut = new Biquad(); this.highCut = new Biquad();
     this.eq = EQ_F.map(() => new Biquad());
     this.eqOn = 0; this.eqOnT = 0; this.eqLv = 1;
+
+    this.dbBuf = new Delay(Math.ceil(0.06 * fs)); this.dbLP = new OnePole(); this.dbLP.set(7000, fs);
+    this.dbW = 0; this.dbWT = 0; this.dbT = 0.018 * fs; this.dbPh1 = 0; this.dbPh2 = 0.37;
 
     this.mBuf = new Delay(Math.ceil(0.05 * fs));
     this.ph = 0; this.phInc = 0; this.modMode = 0; this.modOn = 0; this.modOnT = 0; this.modDepth = 0.5; this.modMix = 0.5;
@@ -705,10 +1166,18 @@ class FxProcessor extends AudioWorkletProcessor {
   update() {
     this.dirty = false;
     const p = this.p, fs = this.fs;
+    const cab = p.cab || {};
+    this.lowCut.set('hp', fs, clamp(num(cab.lowCut, 20), 10, 400), 0.707);
+    this.highCut.set('lp', fs, clamp(num(cab.highCut, 20000), 1500, fs * 0.45), 0.707);
+
     const eq = p.eq || {}, bands = Array.isArray(eq.bands) ? eq.bands : [];
     this.eqOnT = eq.on ? 1 : 0;
     for (let b = 0; b < EQ_F.length; b++) this.eq[b].set('peak', fs, EQ_F[b], 1.1, clamp(num(bands[b], 0), -15, 15));
     this.eqLv = db2g(clamp(num(eq.level, 0), -24, 24));
+
+    const db = p.doubler || {};
+    this.dbWT = db.on ? clamp(num(db.width, 80), 0, 100) / 100 : 0;
+    this.dbT = clamp(num(db.time, 18), 5, 40) * 0.001 * fs;
 
     const md = p.mod || {};
     const mm = { chorus: 0, flanger: 1, phaser: 2, tremolo: 3 };
@@ -748,10 +1217,12 @@ class FxProcessor extends AudioWorkletProcessor {
     const inp = inputs[0] && inputs[0][0];
     const n = outL.length, sm = this.sm, fs = this.fs;
     const fv = this.fv, lines = this.lines, aps = this.ap;
+    const dbInc1 = 0.13 / fs, dbInc2 = 0.29 / fs, dbMod = 0.0012 * fs;
     for (let i = 0; i < n; i++) {
       let m = (inp ? inp[i] : 0) + this.flip;
       this.flip = -this.flip;
       this.eqOn += sm * (this.eqOnT - this.eqOn);
+      this.dbW += sm * (this.dbWT - this.dbW);
       this.modOn += sm * (this.modOnT - this.modOn);
       this.dlIn += sm * (this.dlInT - this.dlIn);
       this.dlWet += sm * (this.dlWetT - this.dlWet);
@@ -759,14 +1230,23 @@ class FxProcessor extends AudioWorkletProcessor {
       this.rvWet += sm * (this.rvWetT - this.rvWet);
       this.vol += sm * (this.volT - this.vol);
 
-      // graphic EQ
+      m = this.highCut.run(this.lowCut.run(m));
       if (this.eqOn > 1e-4) {
         let e = m;
         for (let b = 0; b < 7; b++) e = this.eq[b].run(e);
         m += this.eqOn * (e * this.eqLv - m);
       }
 
-      // modulation (mono in -> stereo)
+      // doubler: a second, slightly late and drifting "take" on the right side
+      this.dbBuf.write(m);
+      let dbl = 0;
+      if (this.dbW > 1e-4) {
+        this.dbPh1 += dbInc1; if (this.dbPh1 >= 1) this.dbPh1 -= 1;
+        this.dbPh2 += dbInc2; if (this.dbPh2 >= 1) this.dbPh2 -= 1;
+        const mod = 0.6 * Math.sin(TAU * this.dbPh1) + 0.4 * Math.sin(TAU * this.dbPh2);
+        dbl = this.dbLP.lp(this.dbBuf.read(this.dbT + dbMod * mod));
+      }
+
       let L = m, R = m;
       if (this.modOn > 1e-4) {
         this.ph += this.phInc; if (this.ph >= 1) this.ph -= 1;
@@ -803,8 +1283,8 @@ class FxProcessor extends AudioWorkletProcessor {
           this.mBuf.write(m);
         }
       } else this.mBuf.write(m);
+      if (this.dbW > 1e-4) R += this.dbW * (dbl - R);
 
-      // delay (trails continue after switching off)
       if (this.dlIn > 1e-4 || this.dlWet > 1e-4) {
         this.dlCur += this.dlSlew * (this.dlT - this.dlCur);
         const yl = this.dlL.read(this.dlCur), yr = this.dlR.read(this.dlCur);
@@ -815,7 +1295,6 @@ class FxProcessor extends AudioWorkletProcessor {
         L += yl * this.dlWet; R += yr * this.dlWet;
       }
 
-      // reverb: predelay -> 4 allpass diffusers -> 8-line feedback delay network
       if (this.rvIn > 1e-4 || this.rvWet > 1e-4) {
         this.pre.write(this.rvHP.hp((L + R) * 0.5) * this.rvIn);
         let x = this.pre.readInt(this.preN);
@@ -859,7 +1338,9 @@ class FxProcessor extends AudioWorkletProcessor {
   apc(f) { const t = Math.tan(Math.PI * f / this.fs); return (t - 1) / (t + 1); }
 
   resetAll() {
+    this.lowCut.reset(); this.highCut.reset();
     this.eq.forEach((b) => b.reset());
+    this.dbBuf.buf.fill(0); this.dbLP.y = 0;
     this.mBuf.buf.fill(0); this.dlL.buf.fill(0); this.dlR.buf.fill(0); this.pre.buf.fill(0);
     this.apL.fill(0); this.apR.fill(0); this.phFbL = 0; this.phFbR = 0; this.dlTL.y = 0; this.dlTR.y = 0; this.rvHP.y = 0;
     this.ap.forEach((a) => a.buf.fill(0));
@@ -869,20 +1350,512 @@ class FxProcessor extends AudioWorkletProcessor {
 
 registerProcessor('gitamp-amp', AmpProcessor);
 registerProcessor('gitamp-fx', FxProcessor);
+
 </script>
 
 <!-- ==================== APP / UI ==================== -->
 <script>
+// ===================== Speaker cabinet + microphone simulator =====================
+// Builds an impulse response (IR) from a physical-ish model, so the microphone can be moved
+// anywhere on the speaker (center, edge, up/down/left/right), farther away, tilted, or behind the cab.
+// This is a model, not a recording of real hardware.
 'use strict';
+const CabSim = (() => {
+  const C = 343;          // speed of sound, m/s
+  const TAU2 = 2 * Math.PI;
+
+  // ---------- FFT (radix-2, in place) ----------
+  const plans = {};
+  function plan(n) {
+    if (plans[n]) return plans[n];
+    const cos = new Float64Array(n / 2), sin = new Float64Array(n / 2);
+    for (let i = 0; i < n / 2; i++) { cos[i] = Math.cos(TAU2 * i / n); sin[i] = Math.sin(TAU2 * i / n); }
+    const rev = new Uint32Array(n);
+    for (let i = 0, j = 0; i < n; i++) {
+      rev[i] = j;
+      let bit = n >> 1;
+      while (j & bit) { j ^= bit; bit >>= 1; }
+      j |= bit;
+    }
+    return (plans[n] = { cos, sin, rev });
+  }
+  function fft(re, im, inverse) {
+    const n = re.length, P = plan(n), rev = P.rev;
+    for (let i = 0; i < n; i++) {
+      const j = rev[i];
+      if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    const sgn = inverse ? 1 : -1;
+    for (let size = 2; size <= n; size <<= 1) {
+      const half = size >> 1, step = n / size;
+      for (let i = 0; i < n; i += size) {
+        for (let j = 0, k = 0; j < half; j++, k += step) {
+          const wr = P.cos[k], wi = sgn * P.sin[k];
+          const a = i + j, b = a + half;
+          const tr = re[b] * wr - im[b] * wi, ti = re[b] * wi + im[b] * wr;
+          re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        }
+      }
+    }
+    if (inverse) { const s = 1 / n; for (let i = 0; i < n; i++) { re[i] *= s; im[i] *= s; } }
+  }
+
+  // ---------- Bessel functions (integral form, tabulated) ----------
+  function besselJ(nOrd, x) {
+    const M = 64; let s = 0;
+    for (let i = 0; i < M; i++) { const t = Math.PI * (i + 0.5) / M; s += Math.cos(nOrd * t - x * Math.sin(t)); }
+    return s / M;
+  }
+  const JT_MAX = 40, JT_STEP = 0.01;
+  const jinc = new Float64Array(JT_MAX / JT_STEP + 2); // 2 J1(v)/v
+  for (let i = 0; i < jinc.length; i++) { const v = i * JT_STEP; jinc[i] = v < 1e-6 ? 1 : 2 * besselJ(1, v) / v; }
+  function jincAt(v) {
+    if (v >= JT_MAX) return 0;
+    const x = v / JT_STEP, i = x | 0, f = x - i;
+    return jinc[i] + f * (jinc[i + 1] - jinc[i]);
+  }
+
+  // ---------- analog filter magnitudes ----------
+  const lp2 = (f, fc, Q) => { const x = f / fc; return 1 / Math.sqrt((1 - x * x) * (1 - x * x) + (x / Q) * (x / Q)); };
+  const hp2 = (f, fc, Q) => { const x = f / fc; return x * x / Math.sqrt((1 - x * x) * (1 - x * x) + (x / Q) * (x / Q)); };
+  const hp1 = (f, fc) => { const x = f / fc; return x / Math.sqrt(1 + x * x); };
+  const lp1 = (f, fc) => 1 / Math.sqrt(1 + (f / fc) * (f / fc));
+  const lp4 = (f, fc) => { const x = f / fc, x2 = x * x; return 1 / Math.sqrt(1 + x2 * x2 * x2 * x2); };
+  const pk = (f, f0, Q, dB) => {
+    if (!dB) return 1;
+    const A = Math.pow(10, dB / 40), x = f / f0, d = 1 - x * x;
+    return Math.sqrt((d * d + (x * A / Q) * (x * A / Q)) / (d * d + (x / (A * Q)) * (x / (A * Q))));
+  };
+  const pkA = (f, p) => { const x = f / p.f0, d = 1 - x * x, a = x * p.A / p.Q, b = x / (p.A * p.Q); return Math.sqrt((d * d + a * a) / (d * d + b * b)); };
+  const peaks = (list, wts) => list.map((m, i) => ({ f0: m[0], Q: m[1], A: Math.pow(10, m[2] * (wts ? wts[i] : 1) / 40) }));
+  const shelf = (f, fc, dB) => Math.pow(10, dB * 0.5 * (1 + Math.tanh(1.5 * Math.log2(f / fc))) / 20);
+  function applyList(f, list) {
+    let g = 1;
+    for (const e of list) {
+      if (e[0] === 'hp') g *= hp2(f, e[1], e[2]);
+      else if (e[0] === 'lp') g *= lp2(f, e[1], e[2]);
+      else if (e[0] === 'hp1') g *= hp1(f, e[1]);
+      else if (e[0] === 'lp1') g *= lp1(f, e[1]);
+      else if (e[0] === 'pk') g *= pk(f, e[1], e[2], e[3]);
+      else if (e[0] === 'hs') g *= shelf(f, e[1], e[2]);
+    }
+    return g;
+  }
+
+  // ---------- speakers ----------
+  // modes: [freq, Q, dB at the cone centre, radial shape: 0 = whole cone, 1..3 = Bessel J0 shapes]
+  // asym:  non-symmetric modes [freq, Q, dB] that differ left/right/up/down
+  const SPEAKERS = {
+    v30: {
+      name: 'V30 štýl – agresívne stredy', fb: 1100, hf: 5300, rise: [900, 2600, 5],
+      modes: [[1350, 4, 1.5, 1], [2550, 3.2, 5, 0], [3300, 6, -6, 1], [4100, 5, 4, 2], [5200, 6, -5, 2], [6400, 7, 2.5, 3], [7800, 8, -8, 3]],
+      asym: [[2900, 5, 2.5], [4600, 6, -3]], cap: [4200, 3, 4],
+    },
+    greenback: {
+      name: 'Greenback štýl – teplý vintage', fb: 950, hf: 4600, rise: [800, 2000, 3],
+      modes: [[1150, 3, 1.5, 1], [1850, 2.5, 3, 0], [2800, 4, -4, 1], [3600, 4, 2.5, 2], [4500, 5, -4, 2], [5600, 6, 1.5, 3]],
+      asym: [[2400, 4, 2], [3900, 5, -2.5]], cap: [3500, 2.5, 2.5],
+    },
+    t75: {
+      name: 'T75 štýl – vyhĺbené stredy, ostré výšky', fb: 1200, hf: 5900, rise: [1500, 4500, 5],
+      modes: [[750, 1.2, -3, 0], [1600, 3, 1, 1], [2700, 4, 2, 1], [3500, 5, -4, 2], [5000, 4, 4.5, 2], [6500, 6, -5, 3]],
+      asym: [[3100, 5, 2], [5600, 6, -3]], cap: [5000, 3, 4],
+    },
+    jensen: {
+      name: 'Jensen štýl – americký čistý, iskrivý', fb: 1300, hf: 6600, rise: [1000, 3500, 3],
+      modes: [[1400, 3, 1, 1], [3000, 2.5, 3, 0], [3900, 5, -3, 1], [5500, 4, 2.5, 2], [7000, 6, -4, 3]],
+      asym: [[2600, 4, 1.5], [4800, 5, -2]], cap: [3800, 2, 2],
+    },
+  };
+  const BETA = [0, 2.405, 5.520, 8.654];
+  const R_CONE = 0.12, PISTON_A = 0.11;
+
+  // ---------- cabinets ----------
+  const CABINETS = {
+    '4x12': { name: '4x12 uzavretý', closed: true, h0: 0.40, spk: [[-0.165, 0.17], [0.165, 0.17], [-0.165, -0.17], [0.165, -0.17]],
+      labels: ['ľavý horný', 'pravý horný', 'ľavý dolný', 'pravý dolný'], lf: [['hp', 88, 1.15], ['pk', 175, 4, 1], ['pk', 320, 5, 0.8], ['pk', 450, 2, -1.5]], speaker: 'v30' },
+    '2x12c': { name: '2x12 uzavretý', closed: true, h0: 0.28, spk: [[-0.165, 0], [0.165, 0]],
+      labels: ['ľavý', 'pravý'], lf: [['hp', 100, 1.0], ['pk', 210, 4, 1]], speaker: 'v30' },
+    '2x12o': { name: '2x12 otvorený (combo)', closed: false, h0: 0.30, spk: [[-0.165, 0], [0.165, 0]],
+      labels: ['ľavý', 'pravý'], lf: [['hp', 82, 0.7], ['hp1', 135], ['pk', 220, 1.5, 1.5], ['pk', 380, 2, -2]], speaker: 'jensen' },
+    '1x12o': { name: '1x12 combo otvorený', closed: false, h0: 0.28, spk: [[0, 0]],
+      labels: ['reproduktor'], lf: [['hp', 90, 0.7], ['hp1', 165], ['pk', 260, 1.5, 1]], speaker: 'greenback' },
+  };
+
+  // ---------- microphones ----------
+  // pat: 0 omni, 0.5 cardioid, 1 figure-8 ; offc: how quickly highs drop off-axis
+  const MICS = {
+    d57: { name: 'Dynamický (57)', pat: 0.5, offc: 6, fhi: 12000,
+      flt: [['hp', 110, 0.6], ['pk', 3000, 0.8, 1.5], ['pk', 5800, 1.3, 5.5], ['pk', 8500, 3, -2], ['lp', 13000, 0.8]] },
+    d421: { name: 'Dynamický (421)', pat: 0.5, offc: 5, fhi: 14000,
+      flt: [['hp', 60, 0.7], ['pk', 1000, 0.7, -1], ['pk', 4500, 0.9, 3], ['lp', 16000, 0.7]] },
+    r121: { name: 'Páskový (ribbon)', pat: 1, offc: 2.5, fhi: 10000,
+      flt: [['hp', 30, 0.7], ['hs', 3000, -2], ['lp', 11000, 0.6]] },
+    c414: { name: 'Kondenzátorový', pat: 0.5, offc: 3, fhi: 18000,
+      flt: [['hp', 35, 0.7], ['pk', 4000, 0.8, 1], ['pk', 11000, 1.0, 3], ['lp', 22000, 0.7]] },
+  };
+
+  // per-bin curves that never change for a given setup are cached
+  const curveCache = {};
+  function binCurve(key, fs, N, fn) {
+    const k = key + '|' + fs + '|' + N;
+    if (curveCache[k]) return curveCache[k];
+    const nb = N / 2 + 1, a = new Float64Array(nb);
+    for (let i = 0; i < nb; i++) a[i] = fn(Math.max(i * fs / N, 5));
+    return (curveCache[k] = a);
+  }
+
+  // deterministic per-speaker variation (real speakers are never identical)
+  function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  const spkCache = {};
+  function speakerVariant(spkId, cabId, idx) {
+    const key = spkId + '|' + cabId + '|' + idx;
+    if (spkCache[key]) return spkCache[key];
+    const base = SPEAKERS[spkId] || SPEAKERS.v30;
+    let h = 7; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const r = rng(h);
+    const v = {
+      ...base,
+      modes: base.modes.map((m) => [m[0] * (1 + 0.06 * (r() - 0.5)), m[1], m[2] + 1.6 * (r() - 0.5), m[3]]),
+      asym: base.asym.map((m) => [m[0] * (1 + 0.06 * (r() - 0.5)), m[1], m[2], TAU2 * r()]),
+    };
+    return (spkCache[key] = v);
+  }
+
+  // cone depth: the dust cap sits deeper than the cone edge
+  const coneDepth = (r) => 0.012 + 0.035 * (1 - Math.min(1, r / R_CONE)) + 0.005;
+
+  // average Bessel mode shape over the area the microphone "hears" (bigger when farther away)
+  function modeWeights(spk, lx, ly, dist) {
+    const rho = 0.012 + 0.25 * dist;
+    const pts = [[0, 0]];
+    for (let ring = 1; ring <= 2; ring++) for (let a = 0; a < 8; a++) {
+      const rr = rho * ring / 2, an = TAU2 * (a + 0.5 * ring) / 8;
+      pts.push([rr * Math.cos(an), rr * Math.sin(an)]);
+    }
+    const w = spk.modes.map(() => 0), wa = spk.asym.map(() => 0);
+    let cap = 0;
+    for (const [px, py] of pts) {
+      const x = lx + px, y = ly + py, r = Math.hypot(x, y), u = r / R_CONE, phi = Math.atan2(y, x);
+      spk.modes.forEach((m, i) => { w[i] += m[3] === 0 ? 1 : (u >= 1 ? 0 : besselJ(0, BETA[m[3]] * u)); });
+      spk.asym.forEach((m, i) => { wa[i] += u >= 1 ? 0 : besselJ(1, 3.832 * u) / 0.582 * Math.cos(phi - m[3]); });
+      cap += Math.exp(-(r / 0.03) * (r / 0.03));
+    }
+    const k = 1 / pts.length;
+    return { w: w.map((v) => v * k), wa: wa.map((v) => v * k), cap: cap * k };
+  }
+
+  function micPolar(mic, cosT) {
+    const p = (1 - mic.pat) + mic.pat * cosT; // can be negative for figure-8 rear lobe
+    return p;
+  }
+
+  // one sound path: speaker `spk` -> microphone. Returns magnitude array (bins 0..N/2) + geometry
+  // geo: { lx, ly (mic position relative to this speaker centre, m), dist (m from grille), tilt (rad, toward
+  //        own speaker centre), axis: [ax, ay, az] optional mic axis, own: bool, back: bool, closed }
+  function pathMag(out, nb, fs, N, spk, cab, mic, geo) {
+    const r = Math.hypot(geo.lx, geo.ly);
+    const zc = geo.dist + coneDepth(geo.own ? r : R_CONE);
+    const latEff = Math.max(0, r - 0.7 * R_CONE);
+    const dEff = Math.sqrt(latEff * latEff + zc * zc + 0.05 * 0.05);
+    const W = geo.own ? modeWeights(spk, geo.lx, geo.ly, geo.dist) : { w: spk.modes.map((m) => (m[3] === 0 ? 1 : 0)), wa: spk.asym.map(() => 0), cap: 0 };
+    // mic axis: points toward the cab (-z), tilted by `tilt` toward `geo.aim` (lateral unit vector)
+    const ax = geo.axis;
+    const alphaS = Math.atan2(r, zc + 0.025); // angle of the mic seen from the speaker axis
+    const sinA = Math.sin(alphaS);
+    const base = binCurve('spk:' + spk.name + spk.hf, fs, N, (f) => Math.pow(10, spk.rise[2] * 0.5 * (1 + Math.tanh(2.2 * (Math.log(f / Math.sqrt(spk.rise[0] * spk.rise[1])) / Math.log(spk.rise[1] / spk.rise[0])))) / 20) * lp4(f, spk.hf));
+    const cabLf = binCurve('cab:' + cab.name, fs, N, (f) => applyList(f, cab.lf));
+    const P = peaks(spk.modes, W.w).concat(peaks(spk.asym, W.wa)).filter((q) => Math.abs(q.A - 1) > 0.003);
+    if (W.cap > 0.01) P.push(peaks([spk.cap], [W.cap])[0]);
+    const np = P.length;
+    for (let k = 0; k < nb; k++) {
+      const f = Math.max(k * fs / N, 5);
+      let g = 1;
+      if (!geo.back) {
+        // speaker frequency response with position dependent break-up modes
+        g = base[k];
+        for (let i = 0; i < np; i++) g *= pkA(f, P[i]);
+        // highs come from the centre of the cone: off-centre / off-axis positions get darker
+        const kk = TAU2 * f / C;
+        const reff = R_CONE * Math.min(1, Math.pow(spk.fb / f, 0.75));
+        const D = jincAt(kk * reff * sinA);
+        g *= Math.sqrt(D * D + 0.03) / Math.sqrt(1.03);
+        // microphone incidence: toward the nearest active part of the cone
+        let px = geo.lx, py = geo.ly;
+        if (r > reff) { px = geo.lx * reff / r; py = geo.ly * reff / r; }
+        const ux = px - geo.lx, uy = py - geo.ly, uz = -zc, ul = Math.sqrt(ux * ux + uy * uy + uz * uz);
+        const cosT = (ux * ax[0] + uy * ax[1] + uz * ax[2]) / ul;
+        const pol = Math.abs(micPolar(mic, cosT));
+        const sin2 = Math.max(0, 1 - cosT * cosT);
+        g *= Math.max(0.02, pol) * lp1(f, mic.fhi / (1 + mic.offc * sin2));
+        // proximity effect (directional mics close to the source boost bass)
+        if (mic.pat > 0) g *= Math.min(4, Math.sqrt(1 + Math.pow(mic.pat / (kk * dEff), 2)));
+        g *= cabLf[k];
+      } else {
+        // behind the cabinet: magnet/back panel blocks the highs; closed backs only pass low thump
+        const kk = TAU2 * f / C;
+        if (cab.closed) g = 0.2 * lp2(f, 350, 0.8) * pk(f, 110, 2, 6) * hp2(f, 60, 0.9);
+        else {
+          g = lp2(f, 1800, 0.7) * pk(f, 120, 1.2, 3) * hp2(f, 70, 0.8) * lp4(f, spk.hf * 0.8);
+          for (let i = 0; i < spk.modes.length; i++) { const m = spk.modes[i]; if (m[3] === 0) g *= pk(f, m[0], m[1], m[2] * 0.6); }
+        }
+        if (mic.pat > 0) g *= Math.min(4, Math.sqrt(1 + Math.pow(mic.pat / (kk * dEff), 2)));
+      }
+      out[k] = g;
+    }
+    return { dEff, zc, path: Math.sqrt(r * r + (zc + 0.025) * (zc + 0.025)) };
+  }
+
+  // minimum phase spectrum from a magnitude (real cepstrum method)
+  function minPhase(mag, N, re, im) {
+    const nb = N / 2 + 1;
+    for (let k = 0; k < N; k++) {
+      const kk = k < nb ? k : N - k;
+      re[k] = Math.log(Math.max(mag[kk], 1e-6)); im[k] = 0;
+    }
+    fft(re, im, true);
+    for (let n = 1; n < N / 2; n++) { re[n] *= 2; im[n] = 0; }
+    im[0] = 0; im[N / 2] = 0;
+    for (let n = N / 2 + 1; n < N; n++) { re[n] = 0; im[n] = 0; }
+    fft(re, im, false);
+    for (let k = 0; k < nb; k++) { const e = Math.exp(re[k]); const ph = im[k]; re[k] = e * Math.cos(ph); im[k] = e * Math.sin(ph); }
+  }
+
+  // complex spectrum (bins 0..N/2) of one microphone, with every speaker of the cab + floor reflection
+  function micSpectrum(cfg, m, fs, N) {
+    const cab = CABINETS[cfg.cab] || CABINETS['4x12'];
+    const mic = MICS[m.type] || MICS.d57;
+    const nb = N / 2 + 1;
+    const outRe = new Float64Array(nb), outIm = new Float64Array(nb);
+    const mag = new Float64Array(nb), re = new Float64Array(N), im = new Float64Array(N);
+    const mainIdx = clampInt(m.spk, 0, cab.spk.length - 1);
+    const C0 = cab.spk[mainIdx];
+    const mx = clampN(m.x, -1.6, 1.6) * R_CONE, my = clampN(m.y, -1.6, 1.6) * R_CONE;
+    const dist = clampN(m.dist, 0, 2);
+    const tilt = clampN(m.tilt, 0, 80) * Math.PI / 180;
+    const rMain = Math.hypot(mx, my);
+    // mic axis: toward the cab, tilted toward the centre of the miked speaker
+    const inx = rMain > 1e-6 ? -mx / rMain : -1, iny = rMain > 1e-6 ? -my / rMain : 0;
+    const axis = [Math.sin(tilt) * inx, Math.sin(tilt) * iny, -Math.cos(tilt)];
+    const spkMicH = cab.h0 + C0[1] + my; // mic height above the floor
+    const paths = [];
+    let mainDelay = 0, mainDEff = 1;
+    if (m.back) {
+      const spk = speakerVariant(cfg.speaker, cfg.cab, mainIdx);
+      const geo = { lx: mx, ly: my, dist: dist + 0.15, axis: [0, 0, -1], own: true, back: true, closed: cab.closed };
+      const info = pathMag(mag, nb, fs, N, spk, cab, mic, geo);
+      mainDelay = info.path / C; mainDEff = info.dEff;
+      paths.push({ mag: mag.slice(), gain: -1, delay: mainDelay });
+    } else {
+      // on-axis pressure of a baffled piston (radius a): near field ~ sqrt(z^2+a^2)-z, far field ~ a^2/(2r)
+      const A2 = PISTON_A * PISTON_A;
+      let aOwn = 1;
+      cab.spk.forEach((Cj, j) => {
+        const spk = speakerVariant(cfg.speaker, cfg.cab, j);
+        const lx = C0[0] + mx - Cj[0], ly = C0[1] + my - Cj[1];
+        const geo = { lx, ly, dist, axis, own: j === mainIdx, back: false };
+        const info = pathMag(mag, nb, fs, N, spk, cab, mic, geo);
+        let amp;
+        if (j === mainIdx) {
+          mainDelay = info.path / C; mainDEff = 1;
+          amp = Math.sqrt(info.zc * info.zc + A2) - info.zc; aOwn = amp;
+        } else amp = A2 / (2 * info.path);
+        paths.push({ mag: mag.slice(), amp, delay: info.path / C });
+      });
+      // floor reflection of the miked speaker (matters when the mic is farther away)
+      const spk = speakerVariant(cfg.speaker, cfg.cab, mainIdx);
+      const vert = spkMicH + cab.h0 + C0[1]; // mic height + height of the mirrored speaker below the floor
+      const infoF = pathMag(mag, nb, fs, N, spk, cab, mic, { lx: mx, ly: vert, dist, axis, own: false, back: false });
+      for (let k = 0; k < nb; k++) mag[k] *= lp1(Math.max(k * fs / N, 5), 4000);
+      paths.push({ mag: mag.slice(), amp: 0.55 * A2 / (2 * infoF.path), delay: infoF.path / C });
+      for (const p of paths) p.gain = p.amp / aOwn;
+    }
+    const micFlt = binCurve('mic:' + mic.name, fs, N, (f) => applyList(f, mic.flt));
+    for (const p of paths) {
+      for (let k = 0; k < nb; k++) p.mag[k] *= micFlt[k];
+      minPhase(p.mag, N, re, im);
+      const g = p.gain;
+      for (let k = 0; k < nb; k++) {
+        const w = TAU2 * (k * fs / N) * p.delay;
+        const c = Math.cos(w), s = -Math.sin(w);
+        outRe[k] += g * (re[k] * c - im[k] * s);
+        outIm[k] += g * (re[k] * s + im[k] * c);
+      }
+    }
+    return { re: outRe, im: outIm, delay: mainDelay, level: 1 / mainDEff };
+  }
+
+  // room microphone: whole cab from a distance + early reflections + diffuse tail (time domain)
+  function roomIR(cfg, fs) {
+    const room = cfg.room || {};
+    const size = room.size === 'large' ? 2 : room.size === 'small' ? 0 : 1;
+    const RT = [0.35, 0.6, 1.1][size], Dc = [1.3, 1.8, 2.6][size];
+    const D = clampN(room.dist, 0.5, 5);
+    const N = 8192 * Math.max(1, Math.round(fs / 48000));
+    const cab = CABINETS[cfg.cab] || CABINETS['4x12'];
+    // direct sound: all speakers from the room mic position (centre of the cab, ear height)
+    const nb = N / 2 + 1;
+    const re = new Float64Array(N), im = new Float64Array(N);
+    const sumRe = new Float64Array(nb), sumIm = new Float64Array(nb);
+    const mic = MICS.c414, mag = new Float64Array(nb);
+    const micY = 1.2 - cab.h0;
+    const srcs = [];
+    cab.spk.forEach((Cj, j) => srcs.push({ j, lx: -Cj[0], ly: micY - Cj[1], dist: D, refl: 1 }));
+    // early reflections (image sources): floor, ceiling, side walls, wall behind the mic
+    const H = 2.7, Wd = 2.3;
+    const refl = [
+      { lx: 0, ly: 1.2 + cab.h0, g: 0.6 },          // floor
+      { lx: 0, ly: 1.2 - (2 * H - cab.h0), g: 0.5 }, // ceiling
+      { lx: 2 * Wd, ly: micY, g: 0.45 }, { lx: -2 * Wd, ly: micY, g: 0.45 }, // side walls
+    ];
+    const paths = [];
+    for (const s of srcs) {
+      const spk = speakerVariant(cfg.speaker, cfg.cab, s.j);
+      const info = pathMag(mag, nb, fs, N, spk, cab, mic, { lx: s.lx, ly: s.ly, dist: D, axis: [0, 0, -1], own: false, back: false });
+      paths.push({ mag: mag.slice(), gain: 1 / info.path, delay: info.path / C });
+    }
+    const spk0 = speakerVariant(cfg.speaker, cfg.cab, 0);
+    for (const r of refl) {
+      const info = pathMag(mag, nb, fs, N, spk0, cab, mic, { lx: r.lx, ly: r.ly, dist: D, axis: [0, 0, -1], own: false, back: false });
+      for (let k = 0; k < nb; k++) mag[k] *= lp1(Math.max(k * fs / N, 5), 5000);
+      paths.push({ mag: mag.slice(), gain: r.g / info.path, delay: info.path / C });
+    }
+    const back = { mag: null, gain: 0.35 / (D + 4), delay: (D + 4) / C };
+    pathMag(mag, nb, fs, N, spk0, cab, mic, { lx: 0, ly: 0, dist: D, axis: [0, 0, -1], own: false, back: false });
+    back.mag = mag.slice(); for (let k = 0; k < nb; k++) back.mag[k] *= lp1(Math.max(k * fs / N, 5), 3500);
+    paths.push(back);
+    const t0 = Math.min(...paths.map((p) => p.delay));
+    const micFltR = binCurve('mic:' + mic.name, fs, N, (f) => applyList(f, mic.flt));
+    for (const p of paths) {
+      for (let k = 0; k < nb; k++) p.mag[k] *= micFltR[k];
+      minPhase(p.mag, N, re, im);
+      for (let k = 0; k < nb; k++) {
+        const w = TAU2 * (k * fs / N) * (p.delay - t0);
+        const c = Math.cos(w), s = -Math.sin(w);
+        sumRe[k] += p.gain * (re[k] * c - im[k] * s);
+        sumIm[k] += p.gain * (re[k] * s + im[k] * c);
+      }
+    }
+    const early = toTime(sumRe, sumIm, N);
+    // diffuse tail: decaying noise, darker as it decays
+    const len = Math.min(Math.round(fs * (RT * 1.1 + 0.05)), fs * 2);
+    const ir = new Float32Array(Math.max(len, early.length));
+    let eDirect = 0; for (let i = 0; i < early.length; i++) { ir[i] = early[i]; eDirect += early[i] * early[i]; }
+    const r = rng(1234 + size);
+    const tStart = Math.round(0.006 * fs), ramp = Math.round(0.012 * fs);
+    const tail = new Float64Array(len);
+    let lpS = 0, eTail = 0;
+    for (let i = tStart; i < len; i++) {
+      const t = (i - tStart) / fs;
+      const n0 = (r() * 2 - 1);
+      const aLo = 1 - Math.exp(-TAU2 * (2500 * Math.exp(-t / (RT * 0.6)) + 400) / fs);
+      lpS += aLo * (n0 - lpS);
+      const env = Math.exp(-6.9 * t / RT) * Math.min(1, (i - tStart) / ramp);
+      tail[i] = lpS * env;
+      eTail += tail[i] * tail[i];
+    }
+    const want = eDirect * Math.pow(D / Dc, 2);
+    const k = eTail > 0 ? Math.sqrt(want / eTail) : 0;
+    for (let i = 0; i < len; i++) ir[i] += tail[i] * k;
+    return { ir, delay: t0 };
+  }
+
+  function toTime(re, im, N) {
+    const nb = N / 2 + 1, R = new Float64Array(N), I = new Float64Array(N);
+    for (let k = 0; k < nb; k++) { R[k] = re[k]; I[k] = im[k]; }
+    for (let k = 1; k < N / 2; k++) { R[N - k] = re[k]; I[N - k] = -im[k]; }
+    fft(R, I, true);
+    return R;
+  }
+  function passbandDb(re, im, fs, N) {
+    let s = 0, c = 0;
+    for (let f = 200; f <= 3000; f *= 1.03) {
+      const x = f * N / fs, k = Math.floor(x), t = x - k;
+      const p0 = re[k] * re[k] + im[k] * im[k], p1 = re[k + 1] * re[k + 1] + im[k + 1] * im[k + 1];
+      s += 10 * Math.log10(p0 + t * (p1 - p0) + 1e-30); c++;
+    }
+    return s / c;
+  }
+  const clampN = (v, a, b) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : a);
+  const clampInt = (v, a, b) => Math.min(b, Math.max(a, Math.round(typeof v === 'number' ? v : 0)));
+
+  // ---------- public: build the full cabinet IR ----------
+  // cfg: { cab, speaker, align, micA: {...}, micB: {...}, room: { on, level, size, dist } }
+  // mic: { on, type, x, y (fraction of cone radius), dist (m), tilt (deg), back, spk, level (dB), invert }
+  function build(cfg, fs) {
+    const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const N = 4096 * Math.max(1, Math.round(fs / 48000));
+    const nb = N / 2 + 1;
+    const tre = new Float64Array(nb), tim = new Float64Array(nb);
+    const mics = [cfg.micA, cfg.micB].filter((m) => m && m.on);
+    if (!mics.length) mics.push({ on: true, type: 'd57', x: 0.25, y: 0, dist: 0.01, tilt: 0, spk: 0 });
+    const specs = mics.map((m) => ({ m, s: micSpectrum(cfg, m, fs, N) }));
+    const minDelay = Math.min(...specs.map((x) => x.s.delay));
+    for (const { m, s } of specs) {
+      const lin = Math.pow(10, clampN(m.level, -40, 12) / 20) * (m.invert ? -1 : 1);
+      const shift = cfg.align ? s.delay : minDelay; // time-align the mics, or keep natural arrival times
+      for (let k = 0; k < nb; k++) {
+        const w = TAU2 * (k * fs / N) * shift; // remove delay: multiply by e^{+jw}
+        const c = Math.cos(w), sn = Math.sin(w);
+        const r = s.re[k] * c - s.im[k] * sn, i = s.re[k] * sn + s.im[k] * c;
+        tre[k] += lin * r; tim[k] += lin * i;
+      }
+    }
+    const norm = Math.pow(10, -passbandDb(tre, tim, fs, N) / 20);
+    for (let k = 0; k < nb; k++) { tre[k] *= norm; tim[k] *= norm; }
+    const curve = responseCurve(tre, tim, fs, N);
+    let ir = toTime(tre, tim, N);
+    const closeLen = Math.round(0.045 * fs);
+    let out = new Float32Array(closeLen);
+    for (let i = 0; i < closeLen; i++) out[i] = ir[i];
+    const fade = Math.round(0.006 * fs);
+    for (let i = 0; i < fade; i++) out[closeLen - 1 - i] *= i / fade;
+    const room = cfg.room || {};
+    if (room.on && clampN(room.level, -60, 6) > -59) {
+      const rkey = [cfg.cab, cfg.speaker, room.size, clampN(room.dist, 0.5, 5).toFixed(2), fs].join('|');
+      if (!roomCache || roomCache.key !== rkey) roomCache = { key: rkey, val: roomIR(cfg, fs) };
+      const rr = roomCache.val;
+      // normalise the room mic to the same passband level, then mix it in at its natural delay
+      const rN = nextPow2Local(rr.ir.length), R = new Float64Array(rN), I = new Float64Array(rN);
+      for (let i = 0; i < rr.ir.length; i++) R[i] = rr.ir[i];
+      fft(R, I, false);
+      const rg = Math.pow(10, (clampN(room.level, -60, 6) - passbandDb(R, I, fs, rN)) / 20);
+      const off = Math.max(0, Math.round((rr.delay - minDelay) * fs));
+      const total = new Float32Array(Math.max(closeLen, off + rr.ir.length));
+      total.set(out);
+      for (let i = 0; i < rr.ir.length; i++) total[off + i] += rr.ir[i] * rg;
+      out = total;
+    }
+    const ms = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
+    return { ir: out, curve, ms };
+  }
+  let roomCache = null;
+  function nextPow2Local(n) { let p = 1; while (p < n) p <<= 1; return p; }
+  const CURVE_F = (() => { const a = []; for (let i = 0; i < 96; i++) a.push(40 * Math.pow(16000 / 40, i / 95)); return a; })();
+  function responseCurve(re, im, fs, N) {
+    return CURVE_F.map((f) => {
+      const x = f * N / fs, k = Math.floor(x), t = x - k;
+      const m0 = Math.hypot(re[k], im[k]), m1 = Math.hypot(re[k + 1] || 0, im[k + 1] || 0);
+      return 20 * Math.log10(m0 + t * (m1 - m0) + 1e-12);
+    });
+  }
+
+  return { build, SPEAKERS, CABINETS, MICS, CURVE_F, fft, minPhase, R_CONE, _micSpectrum: micSpectrum };
+})();
+
+// ===================== GitAmp application (UI, audio graph, presets) =====================
 (() => {
+'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const clone = (o) => JSON.parse(JSON.stringify(o));
+const db2lin = (db) => Math.pow(10, db / 20);
+const SVGNS = 'http://www.w3.org/2000/svg';
 const LS = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
   del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
 };
-const K_STATE = 'gitamp.state.v1', K_PRESETS = 'gitamp.presets.v1', K_IR = 'gitamp.ir.v1';
+const K_STATE = 'gitamp.state.v2', K_STATE_V1 = 'gitamp.state.v1', K_PRESETS = 'gitamp.presets.v1', K_IR = 'gitamp.ir.v1';
 
 function mergeDeep(base, over) {
   if (!over || typeof over !== 'object') return base;
@@ -893,103 +1866,158 @@ function mergeDeep(base, over) {
   }
   return base;
 }
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function sv(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
 
-// ---------------- default settings & factory presets ----------------
+// ---------------- amps ----------------
+const AMP_LIST = [
+  ['usclean', 'US CLEAN', 'Čistý americký zvuk s veľkou rezervou (v štýle Fender Blackface), koncové elektrónky 6L6.'],
+  ['britcrunch', 'BRIT CRUNCH', 'Britský crunch 60. a 70. rokov (v štýle Marshall Plexi), koncové EL34.'],
+  ['brit800', 'BRIT 800', 'Klasický 80s rock a thrash (v štýle Marshall JCM800 so „studeným“ stupňom), koncové EL34.'],
+  ['calimark', 'CALI MARK', 'Kalifornský lead: tónová korekcia pred skreslením + 5-pásmový EQ (v štýle Mesa/Boogie Mark IIC+), 6L6.'],
+  ['calirecto', 'CALI RECTO', 'Hutný moderný zvuk, voľnejšie basy a „prepad“ napájania (v štýle Mesa/Boogie Dual Rectifier), 6L6.'],
+  ['modern', 'MODERN', 'Veľmi vysoký zisk a tesné basy (v štýle moderných high-gain hláv), 6L6.'],
+];
+const MODEL_MIGRATE = { clean: 'usclean', crunch: 'britcrunch', lead: 'calimark' };
+
+// ---------------- default settings ----------------
+const MIC_DEF = { on: true, type: 'd57', x: 0.25, y: 0.08, dist: 0.01, tilt: 0, back: false, spk: 0, level: 0, invert: false };
 const DEFAULT = {
   io: { inputId: '', outputId: '', channel: 'L' },
   input: { gain: 0 },
   gate: { on: true, thresh: -62, release: 80 },
   comp: { on: false, sustain: 4, attack: 10, level: 0 },
   drive: { on: false, mode: 'od', drive: 3, tone: 5, level: 6 },
-  amp: { model: 'crunch', gain: 5, bass: 5, mid: 5, treble: 5, presence: 5, master: 5, level: 5 },
-  cab: { type: '4x12', mic: 5, irLevel: 0 },
+  amp: { model: 'brit800', gain: 5, bass: 5, mid: 5, treble: 5, presence: 5, depth: 4, master: 5, level: 5, pa: 'auto', geq: [0, 0, 0, 0, 0] },
+  cab: {
+    mode: 'sim', cab: '4x12', speaker: 'v30', align: true, lowCut: 40, highCut: 12000, irLevel: 0,
+    micA: { ...MIC_DEF },
+    micB: { ...MIC_DEF, on: false, type: 'r121', x: 0.45, y: -0.1, dist: 0.04, level: -3 },
+    room: { on: false, level: -12, size: 'medium', dist: 2 },
+  },
   eq: { on: false, bands: [0, 0, 0, 0, 0, 0, 0], level: 0 },
+  doubler: { on: false, width: 80, time: 18 },
   mod: { on: false, mode: 'chorus', rate: 0.8, depth: 5, mix: 5 },
   delay: { on: false, mode: 'stereo', time: 380, feedback: 30, mix: 25, tone: 6 },
-  reverb: { on: true, decay: 1.8, predelay: 15, tone: 6, mix: 18 },
+  reverb: { on: true, decay: 1.8, predelay: 15, tone: 6, mix: 15 },
   master: { volume: -8 },
 };
-const PRESET_KEYS = ['gate', 'comp', 'drive', 'amp', 'cab', 'eq', 'mod', 'delay', 'reverb'];
+const PRESET_KEYS = ['gate', 'comp', 'drive', 'amp', 'cab', 'eq', 'doubler', 'mod', 'delay', 'reverb'];
 
+// ---------------- factory presets ----------------
+const M = (o) => ({ ...MIC_DEF, ...o });
+const METAL_CAB = (o) => ({ mode: 'sim', cab: '4x12', speaker: 'v30', align: true, lowCut: 80, highCut: 9000, micB: { on: false }, room: { on: false }, ...o });
 const FACTORY = [
-  { name: 'Čistý (Clean)', p: {
-    comp: { on: true, sustain: 3 },
-    amp: { model: 'clean', gain: 4, bass: 5.5, mid: 4.5, treble: 6, presence: 5.5, master: 5, level: 5 },
-    cab: { type: '2x12', mic: 5.5 },
-    mod: { on: true, mode: 'chorus', rate: 0.7, depth: 4, mix: 4 },
-    reverb: { on: true, decay: 2.2, mix: 22 } } },
-  { name: 'Blues crunch', p: {
-    drive: { on: true, mode: 'od', drive: 2, tone: 5, level: 6 },
-    amp: { model: 'crunch', gain: 4, bass: 5, mid: 6, treble: 5.5, presence: 5, master: 6, level: 5 },
-    cab: { type: '2x12' }, reverb: { on: true, decay: 1.6, mix: 15 } } },
-  { name: 'Classic rock', p: {
-    amp: { model: 'crunch', gain: 7, bass: 5.5, mid: 6.5, treble: 6, presence: 6, master: 6, level: 5 },
-    cab: { type: '4x12' }, reverb: { on: true, decay: 1.4, mix: 12 } } },
-  { name: 'Lead sólo', p: {
-    drive: { on: true, mode: 'od', drive: 1.5, tone: 5.5, level: 7 },
-    amp: { model: 'lead', gain: 7, bass: 5, mid: 6.5, treble: 5.5, presence: 5.5, master: 5, level: 5 },
-    cab: { type: '4x12' },
-    delay: { on: true, mode: 'stereo', time: 420, feedback: 28, mix: 22, tone: 5 },
-    reverb: { on: true, decay: 2, mix: 18 } } },
-  { name: 'Metal', p: {
-    gate: { on: true, thresh: -55, release: 60 },
-    drive: { on: true, mode: 'od', drive: 0, tone: 6, level: 8 },
-    amp: { model: 'modern', gain: 6.5, bass: 6, mid: 4.5, treble: 6, presence: 6, master: 5, level: 5 },
-    cab: { type: '4x12' }, reverb: { on: true, decay: 1.2, mix: 8 } } },
-  { name: 'Ambient', p: {
-    comp: { on: true, sustain: 5 },
-    amp: { model: 'clean', gain: 3.5, bass: 5, mid: 5, treble: 6.5, presence: 5, master: 5, level: 5 },
-    cab: { type: '2x12' },
-    mod: { on: true, mode: 'chorus', rate: 0.4, depth: 6, mix: 5 },
-    delay: { on: true, mode: 'pingpong', time: 520, feedback: 55, mix: 35, tone: 4 },
-    reverb: { on: true, decay: 6, predelay: 40, tone: 5, mix: 40 } } },
-  { name: 'Fuzz 70s', p: {
-    drive: { on: true, mode: 'fuzz', drive: 7, tone: 6, level: 5 },
-    amp: { model: 'crunch', gain: 3, bass: 5.5, mid: 5.5, treble: 5, presence: 5, master: 6, level: 5 },
-    cab: { type: '2x12' },
-    mod: { on: true, mode: 'phaser', rate: 0.5, depth: 7, mix: 6 },
-    reverb: { on: true, decay: 1.5, mix: 15 } } },
+  { cat: 'metal', name: 'Metallica – Master of Puppets (štýl)',
+    desc: 'Predzosilňovač v štýle Mesa/Boogie Mark IIC+ do koncového stupňa s EL34 – viaceré zdroje uvádzajú Mark IIC+ ako predzosilňovač do koncového stupňa Marshall JCM800. V-tvar EQ (hore 80 Hz, dole 750 Hz) je odhad z návodov fanúšikov. Ladenie: E štandard.',
+    p: { gate: { on: true, thresh: -58, release: 60 }, drive: { on: false },
+      amp: { model: 'calimark', pa: 'EL34', gain: 7, bass: 4, mid: 3.5, treble: 6.5, presence: 6, depth: 5, master: 5, level: 5, geq: [6, 0, -6, 4, 5] },
+      cab: METAL_CAB({ micA: M({ x: 0.22, y: 0.05 }) }), doubler: { on: true, width: 85, time: 17 }, reverb: { on: true, decay: 1.2, mix: 7 } } },
+  { cat: 'metal', name: 'Megadeth – 80s thrash (štýl)',
+    desc: 'Zosilňovač v štýle Marshall JCM800 s overdrive pedálom ako „boostom“ – JCM800 sa spája s prvými albumami. Pri Rust in Peace zdroje uvádzajú inú zostavu (predzosilňovač od Bognera/Haflera + koncový VHT), takže to je len priblíženie.',
+    p: { gate: { on: true, thresh: -58, release: 60 }, drive: { on: true, mode: 'od', drive: 1, tone: 6, level: 8 },
+      amp: { model: 'brit800', pa: 'auto', gain: 7.5, bass: 5, mid: 6.5, treble: 6.5, presence: 6.5, depth: 5, master: 5, level: 5 },
+      cab: METAL_CAB({ speaker: 't75', micA: M({ x: 0.3, y: 0.1 }) }), doubler: { on: true, width: 80, time: 19 }, reverb: { on: true, decay: 1.3, mix: 8 } } },
+  { cat: 'metal', name: 'Death – Chuck Schuldiner (štýl)',
+    desc: 'Zosilňovač v štýle Marshall JCM800 (na turné v roku 1990 je vidieť JCM800 2210) s overdrive pedálom pred zosilňovačom (pedál je údaj z fanúšikovského zdroja). Ladenie podľa zdrojov E štandard alebo D štandard.',
+    p: { gate: { on: true, thresh: -56, release: 50 }, drive: { on: true, mode: 'od', drive: 2, tone: 5.5, level: 7 },
+      amp: { model: 'brit800', pa: 'auto', gain: 8.5, bass: 5, mid: 6, treble: 6, presence: 6.5, depth: 4, master: 5, level: 5 },
+      cab: METAL_CAB({ micA: M({ x: 0.3, y: -0.05 }) }), doubler: { on: true, width: 80, time: 18 }, reverb: { on: true, decay: 1.2, mix: 8 } } },
+  { cat: 'metal', name: 'Death – sólo s chorusom (štýl)',
+    desc: 'Rovnaký základ ako Death + jemný chorus, delay a reverb na sóla (chorus na sólach uvádzajú fanúšikovské zdroje).',
+    p: { gate: { on: true, thresh: -60, release: 80 }, drive: { on: true, mode: 'od', drive: 2.5, tone: 6, level: 7 },
+      amp: { model: 'brit800', pa: 'auto', gain: 8.5, bass: 4.5, mid: 6.5, treble: 6, presence: 6, depth: 4, master: 5.5, level: 5.5 },
+      cab: METAL_CAB({ micA: M({ x: 0.3, y: -0.05 }) }), mod: { on: true, mode: 'chorus', rate: 0.6, depth: 4, mix: 3 },
+      delay: { on: true, mode: 'stereo', time: 380, feedback: 25, mix: 18, tone: 5 }, reverb: { on: true, decay: 2, mix: 15 } } },
+  { cat: 'metal', name: 'Deftones – Around the Fur (štýl)',
+    desc: 'Stephen Carpenter podľa rozhovoru používal predzosilňovač ADA MP-1 a koncový zosilňovač Marshall (EL34). ADA tu nie je presne namodelovaný – je to priblíženie hutného, tmavého zvuku. Neskôr hral na 7- a 8-strunových gitarách v nízkom ladení.',
+    p: { gate: { on: true, thresh: -56, release: 70 }, drive: { on: false },
+      amp: { model: 'modern', pa: 'EL34', gain: 6, bass: 6.5, mid: 4, treble: 5.5, presence: 5, depth: 6, master: 5.5, level: 5 },
+      cab: METAL_CAB({ highCut: 8000, micA: M({ x: 0.35, y: 0.1 }), micB: M({ on: true, type: 'r121', x: 0.3, y: -0.15, dist: 0.03, level: -4 }) }),
+      doubler: { on: true, width: 90, time: 20 }, reverb: { on: true, decay: 1.6, mix: 10 } } },
+  { cat: 'metal', name: 'Deftones – White Pony (štýl)',
+    desc: 'Zdroje uvádzajú Mesa/Boogie Dual Rectifier, ale priamo od kapely som to potvrdené nenašiel – ber to ako odhad. White Pony je nahratý na 7-strunovej gitare.',
+    p: { gate: { on: true, thresh: -56, release: 70 }, drive: { on: false },
+      amp: { model: 'calirecto', pa: 'auto', gain: 7, bass: 6, mid: 4.5, treble: 6, presence: 6, depth: 7, master: 5, level: 5 },
+      cab: METAL_CAB({ micA: M({ x: 0.28, y: 0.12 }) }), doubler: { on: true, width: 90, time: 21 }, reverb: { on: true, decay: 1.8, mix: 12 } } },
+  { cat: 'metal', name: 'Deftones – čisté s chorusom (štýl)',
+    desc: 'Všeobecný štartovací bod pre atmosférické čisté pasáže: čistý zosilňovač, chorus, delay a priestor.',
+    p: { gate: { on: true, thresh: -66, release: 120 }, comp: { on: true, sustain: 4 },
+      amp: { model: 'usclean', pa: 'auto', gain: 4, bass: 5.5, mid: 5, treble: 6, presence: 5.5, depth: 3, master: 5, level: 5 },
+      cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 60, highCut: 11000, micA: M({ x: 0.35, y: 0.05, dist: 0.03 }), micB: { on: false }, room: { on: true, level: -14, size: 'medium', dist: 2 } },
+      mod: { on: true, mode: 'chorus', rate: 0.5, depth: 6, mix: 5 }, delay: { on: true, mode: 'pingpong', time: 450, feedback: 40, mix: 25, tone: 4 },
+      reverb: { on: true, decay: 3.5, predelay: 25, tone: 5, mix: 30 } } },
+  { cat: 'metal', name: 'Moderný metal (tesný)',
+    desc: 'Všeobecný moderný metal: overdrive ako „tightener“ (drive 0, level hore) pred zosilňovačom s vysokým ziskom.',
+    p: { gate: { on: true, thresh: -55, release: 50 }, drive: { on: true, mode: 'od', drive: 0, tone: 6, level: 8 },
+      amp: { model: 'modern', pa: 'auto', gain: 6.5, bass: 6, mid: 5, treble: 6, presence: 6, depth: 5, master: 5, level: 5 },
+      cab: METAL_CAB({ micA: M({ x: 0.25, y: 0.05 }), micB: M({ on: true, type: 'd421', x: 0.5, y: 0.1, dist: 0.02, level: -6 }) }),
+      doubler: { on: true, width: 90, time: 18 }, reverb: { on: true, decay: 1.2, mix: 6 } } },
+  { cat: 'other', name: 'Čistý (Clean)', desc: 'Čistý americký zvuk s jemným kompresorom, chorusom a priestorom.',
+    p: { comp: { on: true, sustain: 3 }, amp: { model: 'usclean', gain: 4, bass: 5.5, mid: 4.5, treble: 6, presence: 5.5, depth: 3, master: 5, level: 5 },
+      cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 40, highCut: 12000, micA: M({ x: 0.3, dist: 0.02 }), micB: { on: false }, room: { on: false } },
+      mod: { on: true, mode: 'chorus', rate: 0.7, depth: 4, mix: 4 }, reverb: { on: true, decay: 2.2, mix: 22 } } },
+  { cat: 'other', name: 'Blues crunch', desc: 'Britský crunch, overdrive na jemné dotlačenie.',
+    p: { drive: { on: true, mode: 'od', drive: 2, tone: 5, level: 6 }, amp: { model: 'britcrunch', gain: 4, bass: 5, mid: 6, treble: 5.5, presence: 5, depth: 4, master: 6, level: 5 },
+      cab: { mode: 'sim', cab: '2x12c', speaker: 'greenback', lowCut: 50, highCut: 11000, micA: M({ x: 0.35 }), micB: { on: false }, room: { on: false } }, reverb: { on: true, decay: 1.6, mix: 15 } } },
+  { cat: 'other', name: 'Classic rock', desc: 'Britský zosilňovač vytočený do klasického rockového skreslenia.',
+    p: { amp: { model: 'britcrunch', gain: 8, bass: 5.5, mid: 6.5, treble: 6, presence: 6, depth: 4, master: 6.5, level: 5 },
+      cab: { mode: 'sim', cab: '4x12', speaker: 'greenback', lowCut: 60, highCut: 10000, micA: M({ x: 0.3 }), micB: { on: false }, room: { on: true, level: -18, size: 'medium', dist: 2 } }, reverb: { on: true, decay: 1.4, mix: 12 } } },
+  { cat: 'other', name: 'Lead sólo', desc: 'Spevavé sólo: Mark-štýl s mierne vyzdvihnutými stredmi, delay a reverb.',
+    p: { drive: { on: true, mode: 'od', drive: 1.5, tone: 5.5, level: 7 }, amp: { model: 'calimark', gain: 7, bass: 4.5, mid: 6, treble: 5.5, presence: 5.5, depth: 4, master: 5, level: 5, geq: [2, 0, 2, 3, 1] },
+      cab: METAL_CAB({ micA: M({ x: 0.3 }) }), delay: { on: true, mode: 'stereo', time: 420, feedback: 28, mix: 22, tone: 5 }, reverb: { on: true, decay: 2, mix: 18 } } },
+  { cat: 'other', name: 'Ambient', desc: 'Čistý zvuk do veľkého priestoru: ping-pong delay a dlhý reverb.',
+    p: { comp: { on: true, sustain: 5 }, amp: { model: 'usclean', gain: 3.5, bass: 5, mid: 5, treble: 6.5, presence: 5, depth: 3, master: 5, level: 5 },
+      cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 50, highCut: 12000, micA: M({ x: 0.3, dist: 0.03 }), micB: { on: false }, room: { on: true, level: -12, size: 'large', dist: 3 } },
+      mod: { on: true, mode: 'chorus', rate: 0.4, depth: 6, mix: 5 }, delay: { on: true, mode: 'pingpong', time: 520, feedback: 55, mix: 35, tone: 4 },
+      reverb: { on: true, decay: 6, predelay: 40, tone: 5, mix: 40 } } },
+  { cat: 'other', name: 'Fuzz 70s', desc: 'Fuzz pedál do britského zosilňovača a phaser.',
+    p: { drive: { on: true, mode: 'fuzz', drive: 7, tone: 6, level: 5 }, amp: { model: 'britcrunch', gain: 3, bass: 5.5, mid: 5.5, treble: 5, presence: 5, depth: 4, master: 6, level: 5 },
+      cab: { mode: 'sim', cab: '2x12c', speaker: 'greenback', lowCut: 50, highCut: 10000, micA: M({ x: 0.4 }), micB: { on: false }, room: { on: false } },
+      mod: { on: true, mode: 'phaser', rate: 0.5, depth: 7, mix: 6 }, reverb: { on: true, decay: 1.5, mix: 15 } } },
 ];
 
+function migrate(obj) {
+  if (obj && obj.amp && obj.amp.model && MODEL_MIGRATE[obj.amp.model]) obj.amp.model = MODEL_MIGRATE[obj.amp.model];
+  if (obj && obj.amp && !AMP_LIST.some(([id]) => id === obj.amp.model)) obj.amp.model = 'brit800';
+  return obj;
+}
 function presetParams(src) { const o = {}; PRESET_KEYS.forEach((k) => { o[k] = clone(src[k]); }); return o; }
 function factoryState(i) {
   const s = clone(DEFAULT);
-  PRESET_KEYS.forEach((k) => { s[k] = clone(DEFAULT[k]); });
   mergeDeep(s, clone(FACTORY[i].p));
   return s;
 }
-
+const DEFAULT_PRESET = 'f:' + FACTORY.findIndex((p) => p.name.startsWith('Megadeth'));
 function loadState() {
-  const s = factoryState(1);
-  try { const raw = LS.get(K_STATE); if (raw) mergeDeep(s, JSON.parse(raw)); } catch (e) { /* ignore broken storage */ }
+  const s = factoryState(+DEFAULT_PRESET.slice(2));
+  try {
+    const raw = LS.get(K_STATE) || LS.get(K_STATE_V1);
+    if (raw) { const o = JSON.parse(raw); if (o && o.cab && !o.cab.micA) delete o.cab; mergeDeep(s, o); migrate(s); }
+  } catch (e) { /* ignore broken storage */ }
   return s;
 }
 
 let state = loadState();
-let presetSel = LS.get('gitamp.presetSel') || 'f:1';
-let dirty = false;
-let muted = false, tunerOn = false;
+let presetSel = LS.get('gitamp.presetSel') || DEFAULT_PRESET;
+let dirty = false, muted = false, tunerOn = false;
 let ctx = null, nodes = null, inStream = null, running = false;
 let irRaw = null, irName = '', irBuf = null;
+let activeMic = 'micA';
 
-// ---------------- UI helpers ----------------
+// ---------------- knobs & controls ----------------
 const refreshers = [];
-function fmtVal(d, v) {
-  if (d.fmt) return d.fmt(v);
-  const dec = d.dec !== undefined ? d.dec : 1;
-  return v.toFixed(dec) + (d.unit || '');
-}
+function refreshAll() { refreshers.forEach((f) => f()); }
+function fmtVal(d, v) { if (d.fmt) return d.fmt(v); const dec = d.dec !== undefined ? d.dec : 1; return v.toFixed(dec) + (d.unit || ''); }
 function arcPath(a0, a1, r = 25) {
   const pt = (a) => { const t = a * Math.PI / 180; return [32 + r * Math.sin(t), 32 - r * Math.cos(t)]; };
   const [x0, y0] = pt(a0), [x1, y1] = pt(a1);
   return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
 }
 function makeKnob(d, get, set, size) {
-  const w = document.createElement('div');
-  w.className = 'knob ' + (size || '');
-  w.tabIndex = 0;
-  w.setAttribute('role', 'slider');
-  w.setAttribute('aria-label', d.label);
+  const w = el('div', 'knob ' + (size || ''));
+  w.tabIndex = 0; w.setAttribute('role', 'slider'); w.setAttribute('aria-label', d.label);
+  if (d.title) w.title = d.title;
   w.innerHTML = `<svg viewBox="0 0 64 64"><path class="k-trk" d="${arcPath(-135, 135)}"/><path class="k-val"/>` +
     `<circle class="k-cap" cx="32" cy="32" r="18"/><line class="k-ptr" x1="32" y1="32" x2="32" y2="18"/></svg>` +
     `<div class="k-lbl">${d.label}</div><div class="k-v"></div>`;
@@ -1014,198 +2042,375 @@ function makeKnob(d, get, set, size) {
   let drag = null;
   w.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
-    e.preventDefault(); w.focus();
-    w.setPointerCapture(e.pointerId);
-    drag = { y: e.clientY, t: toN(get()) };
-    w.classList.add('drag');
+    e.preventDefault(); w.focus(); w.setPointerCapture(e.pointerId);
+    drag = { y: e.clientY, t: toN(get()) }; w.classList.add('drag'); dragging(true);
   });
-  w.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const sens = e.shiftKey ? 900 : 220;
-    apply(fromN(drag.t + (drag.y - e.clientY) / sens));
-  });
-  const end = () => { drag = null; w.classList.remove('drag'); };
+  w.addEventListener('pointermove', (e) => { if (drag) apply(fromN(drag.t + (drag.y - e.clientY) / (e.shiftKey ? 900 : 220))); });
+  const end = () => { if (drag) { drag = null; w.classList.remove('drag'); dragging(false); } };
   w.addEventListener('pointerup', end);
   w.addEventListener('pointercancel', end);
-  w.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    apply(fromN(toN(get()) - Math.sign(e.deltaY) * (e.shiftKey ? 0.005 : 0.025)));
-  }, { passive: false });
+  w.addEventListener('wheel', (e) => { e.preventDefault(); apply(fromN(toN(get()) - Math.sign(e.deltaY) * (e.shiftKey ? 0.005 : 0.025))); }, { passive: false });
   w.addEventListener('dblclick', () => apply(d.def));
   w.addEventListener('keydown', (e) => {
-    const s = e.shiftKey ? 0.005 : 0.02;
-    let t = toN(get());
-    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') t += s;
-    else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') t -= s;
-    else return;
+    const s = e.shiftKey ? 0.005 : 0.02; let t = toN(get());
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') t += s; else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') t -= s; else return;
     e.preventDefault(); apply(fromN(t));
   });
-  refreshers.push(render);
-  render();
+  refreshers.push(render); render();
   return w;
 }
 function setParam(sec, key, v) { state[sec][key] = v; changed(PRESET_KEYS.includes(sec)); }
-function bindSelect(sel, sec, key, after) {
-  sel.addEventListener('change', () => { state[sec][key] = sel.value; changed(true); if (after) after(); });
-  refreshers.push(() => { sel.value = state[sec][key]; });
-}
-function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
-
+function bindSelect(sel, get, set) { sel.addEventListener('change', () => set(sel.value)); refreshers.push(() => { sel.value = get(); }); }
+function options(sel, list) { list.forEach(([v, t]) => { const o = el('option', null, t); o.value = v; sel.append(o); }); return sel; }
 const K10 = (k, label, def) => ({ k, label, min: 0, max: 10, def: def !== undefined ? def : 5 });
+function fmtDb(v) { return (v > 0 ? '+' : '') + (Math.round(v * 10) / 10); }
 
-// ---------------- pedal definitions ----------------
+// ---------------- pedals ----------------
 const PRE = [
-  { id: 'gate', title: 'NOISE GATE', cls: 'p-gate', info: 'gate', knobs: [
+  { id: 'gate', title: 'NOISE GATE', cls: 'p-gate', knobs: [
     { k: 'thresh', label: 'Prah', min: -90, max: -20, def: -62, dec: 0, unit: ' dB' },
     { k: 'release', label: 'Doznie', min: 10, max: 400, def: 80, dec: 0, unit: ' ms', log: true }] },
-  { id: 'comp', title: 'KOMPRESOR', cls: 'p-comp', info: 'comp', knobs: [
-    K10('sustain', 'Sustain', 4),
-    { k: 'attack', label: 'Attack', min: 1, max: 50, def: 10, dec: 0, unit: ' ms', log: true },
+  { id: 'comp', title: 'KOMPRESOR', cls: 'p-comp', knobs: [
+    K10('sustain', 'Sustain', 4), { k: 'attack', label: 'Attack', min: 1, max: 50, def: 10, dec: 0, unit: ' ms', log: true },
     { k: 'level', label: 'Level', min: -12, max: 12, def: 0, unit: ' dB' }] },
-  { id: 'drive', title: 'DRIVE', cls: 'p-drive',
-    modes: [['boost', 'Boost'], ['od', 'Overdrive'], ['dist', 'Distortion'], ['fuzz', 'Fuzz']],
+  { id: 'drive', title: 'DRIVE', cls: 'p-drive', modes: [['boost', 'Boost'], ['od', 'Overdrive'], ['dist', 'Distortion'], ['fuzz', 'Fuzz']],
     knobs: [K10('drive', 'Drive', 3), K10('tone', 'Tone'), K10('level', 'Level', 6)] },
 ];
 const POST = [
   { id: 'eq', title: 'EQ', cls: 'p-eq', eq: true, knobs: [{ k: 'level', label: 'Level', min: -12, max: 12, def: 0, unit: ' dB' }] },
-  { id: 'mod', title: 'MODULÁCIA', cls: 'p-mod',
-    modes: [['chorus', 'Chorus'], ['flanger', 'Flanger'], ['phaser', 'Phaser'], ['tremolo', 'Tremolo']],
-    knobs: [{ k: 'rate', label: 'Rýchlosť', min: 0.05, max: 8, def: 0.8, dec: 2, unit: ' Hz', log: true }, K10('depth', 'Hĺbka'), K10('mix', 'Mix')] },
-  { id: 'delay', title: 'DELAY', cls: 'p-delay', tap: true,
-    modes: [['stereo', 'Stereo'], ['pingpong', 'Ping-pong']],
-    knobs: [
-      { k: 'time', label: 'Čas', min: 20, max: 1500, def: 380, dec: 0, unit: ' ms', log: true },
+  { id: 'doubler', title: 'DOUBLER', cls: 'p-dbl', knobs: [
+    { k: 'width', label: 'Šírka', min: 0, max: 100, def: 80, dec: 0, unit: ' %' },
+    { k: 'time', label: 'Posun', min: 8, max: 35, def: 18, dec: 0, unit: ' ms' }] },
+  { id: 'mod', title: 'MODULÁCIA', cls: 'p-mod', modes: [['chorus', 'Chorus'], ['flanger', 'Flanger'], ['phaser', 'Phaser'], ['tremolo', 'Tremolo']],
+    knobs: [{ k: 'rate', label: 'Tempo', min: 0.05, max: 8, def: 0.8, dec: 2, unit: ' Hz', log: true }, K10('depth', 'Hĺbka'), K10('mix', 'Mix')] },
+  { id: 'delay', title: 'DELAY', cls: 'p-delay', tap: true, modes: [['stereo', 'Stereo'], ['pingpong', 'Ping-pong']],
+    knobs: [{ k: 'time', label: 'Čas', min: 20, max: 1500, def: 380, dec: 0, unit: ' ms', log: true },
       { k: 'feedback', label: 'Opakov.', min: 0, max: 95, def: 30, dec: 0, unit: ' %' },
-      { k: 'mix', label: 'Mix', min: 0, max: 100, def: 25, dec: 0, unit: ' %' },
-      K10('tone', 'Tone', 6)] },
+      { k: 'mix', label: 'Mix', min: 0, max: 100, def: 25, dec: 0, unit: ' %' }, K10('tone', 'Tone', 6)] },
   { id: 'reverb', title: 'REVERB', cls: 'p-rev', knobs: [
     { k: 'decay', label: 'Dĺžka', min: 0.3, max: 10, def: 1.8, dec: 1, unit: ' s', log: true },
     { k: 'predelay', label: 'Predelay', min: 0, max: 200, def: 15, dec: 0, unit: ' ms' },
-    K10('tone', 'Tone', 6),
-    { k: 'mix', label: 'Mix', min: 0, max: 100, def: 18, dec: 0, unit: ' %' }] },
+    K10('tone', 'Tone', 6), { k: 'mix', label: 'Mix', min: 0, max: 100, def: 15, dec: 0, unit: ' %' }] },
 ];
 const EQ_LABELS = ['100', '200', '400', '800', '1.6k', '3.2k', '6.4k'];
-
 const pedalInfo = {};
+function vslider(label, get, set, min, max) {
+  const c = el('div', 'eqb');
+  const r = el('input'); r.type = 'range'; r.min = min; r.max = max; r.step = 0.5; r.title = label;
+  const val = el('span', null, '0');
+  r.addEventListener('input', () => { set(+r.value); val.textContent = fmtDb(+r.value); });
+  r.addEventListener('dblclick', () => { r.value = 0; r.dispatchEvent(new Event('input')); });
+  c.append(val, r, el('span', null, label));
+  refreshers.push(() => { r.value = get(); val.textContent = fmtDb(get()); });
+  return c;
+}
 function buildPedal(d) {
   const p = el('div', 'pedal ' + d.cls + ' k' + d.knobs.length);
   p.append(el('div', 'ptitle', d.title));
-  if (d.modes) {
-    const s = el('select');
-    d.modes.forEach(([v, t]) => { const o = el('option', null, t); o.value = v; s.append(o); });
-    bindSelect(s, d.id, 'mode');
-    p.append(s);
-  }
+  const led = el('div', 'led'); p.append(led);
+  if (d.modes) { const s = options(el('select'), d.modes); bindSelect(s, () => state[d.id].mode, (v) => { state[d.id].mode = v; changed(true); }); p.append(s); }
   if (d.eq) {
     const box = el('div', 'eqs');
-    EQ_LABELS.forEach((lab, b) => {
-      const c = el('div', 'eqb');
-      const r = el('input'); r.type = 'range'; r.min = -12; r.max = 12; r.step = 0.5;
-      r.title = lab + ' Hz';
-      r.addEventListener('input', () => { state.eq.bands[b] = +r.value; changed(true); val.textContent = fmtDb(+r.value); });
-      r.addEventListener('dblclick', () => { r.value = 0; r.dispatchEvent(new Event('input')); });
-      const val = el('span', null, '0');
-      c.append(val, r, el('span', null, lab));
-      refreshers.push(() => { r.value = state.eq.bands[b]; val.textContent = fmtDb(state.eq.bands[b]); });
-      box.append(c);
-    });
+    EQ_LABELS.forEach((lab, b) => box.append(vslider(lab, () => state.eq.bands[b], (v) => { state.eq.bands[b] = v; changed(true); }, -12, 12)));
     p.append(box);
   }
   const kb = el('div', 'knobs');
   d.knobs.forEach((k) => kb.append(makeKnob(k, () => state[d.id][k.k], (v) => setParam(d.id, k.k, v), 's')));
   p.append(kb);
   if (d.tap) {
-    const t = el('button', 'tap', 'TAP');
-    t.title = 'Ťukni do rytmu – nastaví čas delayu';
+    const t = el('button', 'tap', 'TAP'); t.title = 'Ťukni do rytmu – nastaví čas delayu';
     let taps = [];
     t.addEventListener('click', () => {
       const now = performance.now();
       if (taps.length && now - taps[taps.length - 1] > 2000) taps = [];
-      taps.push(now);
-      if (taps.length > 4) taps.shift();
-      if (taps.length >= 2) {
-        const iv = (taps[taps.length - 1] - taps[0]) / (taps.length - 1);
-        setParam('delay', 'time', Math.round(Math.min(1500, Math.max(20, iv))));
-        refreshAll();
-      }
+      taps.push(now); if (taps.length > 4) taps.shift();
+      if (taps.length >= 2) { setParam('delay', 'time', Math.round(Math.min(1500, Math.max(20, (taps[taps.length - 1] - taps[0]) / (taps.length - 1))))); refreshAll(); }
     });
     p.append(t);
   }
-  const info = el('div', 'pinfo');
-  p.append(info);
-  pedalInfo[d.id] = info;
+  const info = el('div', 'pinfo'); p.append(info); pedalInfo[d.id] = info;
   const fsw = el('button', 'fs'); fsw.title = 'Zapnúť / vypnúť';
-  const led = el('div', 'led');
   fsw.addEventListener('click', () => { state[d.id].on = !state[d.id].on; changed(true); refreshAll(); });
-  p.insertBefore(led, p.children[1]);
   p.append(fsw);
   refreshers.push(() => { const on = !!state[d.id].on; led.classList.toggle('on', on); p.classList.toggle('off', !on); });
   return p;
 }
-function fmtDb(v) { return (v > 0 ? '+' : '') + (Math.round(v * 10) / 10); }
 
+// ---------------- amp head ----------------
 function buildAmp() {
-  const a = el('div', 'amp');
-  const f = el('div', 'face');
-  const head = el('div', 'head');
+  const a = el('div', 'amp'), f = el('div', 'face'), head = el('div', 'head');
   head.append(el('div', 'logo', 'GitAmp'));
   const models = el('div', 'models');
-  [['clean', 'CLEAN'], ['crunch', 'CRUNCH'], ['lead', 'LEAD'], ['modern', 'MODERN']].forEach(([v, t]) => {
-    const b = el('button', null, t);
+  AMP_LIST.forEach(([v, t, desc]) => {
+    const b = el('button', null, t); b.title = desc;
     b.addEventListener('click', () => { state.amp.model = v; changed(true); refreshAll(); });
     refreshers.push(() => b.classList.toggle('sel', state.amp.model === v));
     models.append(b);
   });
-  head.append(models);
-  f.append(head);
+  head.append(models); f.append(head);
+  const desc = el('div', 'ampdesc');
+  refreshers.push(() => { const m = AMP_LIST.find(([id]) => id === state.amp.model); desc.textContent = m ? m[2] : ''; });
+  f.append(desc);
   const kb = el('div', 'knobs');
-  kb.append(makeKnob({ k: 'gain', label: 'Vstup', min: -12, max: 24, def: 0, unit: ' dB' }, () => state.input.gain, (v) => setParam('input', 'gain', v), 's'));
-  [['gain', 'Gain'], ['bass', 'Bass'], ['mid', 'Middle'], ['treble', 'Treble'], ['presence', 'Presence'], ['master', 'Master'], ['level', 'Level']]
-    .forEach(([k, lab]) => kb.append(makeKnob(K10(k, lab), () => state.amp[k], (v) => setParam('amp', k, v), 'l')));
+  kb.append(makeKnob({ k: 'gain', label: 'Vstup', min: -12, max: 24, def: 0, unit: ' dB', title: 'Citlivosť vstupu – silnejší vstup = viac skreslenia' }, () => state.input.gain, (v) => setParam('input', 'gain', v), 's'));
+  [['gain', 'Gain'], ['bass', 'Bass'], ['mid', 'Middle'], ['treble', 'Treble'], ['presence', 'Presence'], ['depth', 'Depth'], ['master', 'Master'], ['level', 'Level']]
+    .forEach(([k, lab]) => kb.append(makeKnob(K10(k, lab, k === 'depth' ? 4 : 5), () => state.amp[k], (v) => setParam('amp', k, v), 'l')));
   f.append(kb);
+  const opts = el('div', 'ampopts');
+  const paL = el('label', null, 'Koncové elektrónky ');
+  const pa = options(el('select'), [['auto', 'podľa zosilňovača'], ['EL34', 'EL34 (britské)'], ['6L6', '6L6 (americké)'], ['KT88', 'KT88 (veľká rezerva)']]);
+  bindSelect(pa, () => state.amp.pa, (v) => { state.amp.pa = v; changed(true); });
+  paL.append(pa); opts.append(paL);
+  const geq = el('div', 'geq'); geq.append(el('span', 'ttl', '5-PÁSMOVÝ EQ'));
+  ['80', '240', '750', '2.2k', '6.6k'].forEach((lab, i) => geq.append(vslider(lab, () => state.amp.geq[i], (v) => { state.amp.geq[i] = v; changed(true); }, -12, 12)));
+  refreshers.push(() => { geq.hidden = state.amp.model !== 'calimark'; });
+  opts.append(geq);
+  f.append(opts);
   a.append(f);
   return a;
 }
 
-let irLabel;
+// ---------------- cabinet & microphones ----------------
+const curMic = () => state.cab[activeMic];
+let cabView, spkView, respSvg, respLine, irLabel, micPosTxt;
 function buildCab() {
-  const c = el('div', 'cab');
-  c.append(el('div', 'ptitle', 'REPROBOX'), el('div', 'grill'));
-  const s = el('select');
-  [['4x12', '4x12 uzavretý'], ['2x12', '2x12 otvorený'], ['1x12', '1x12 combo'], ['ir', 'Vlastný IR (.wav)'], ['off', 'Vypnutý (DI)']]
-    .forEach(([v, t]) => { const o = el('option', null, t); o.value = v; s.append(o); });
-  bindSelect(s, 'cab', 'type', () => { applyRouting(); updateIrLabel(); });
-  c.append(s);
-  const kb = el('div', 'knobs');
-  kb.append(makeKnob({ k: 'mic', label: 'Mic', min: 0, max: 10, def: 5, fmt: (v) => v < 4 ? 'tmavší' : v > 6 ? 'jasnejší' : 'stred' }, () => state.cab.mic, (v) => setParam('cab', 'mic', v), 's'));
-  kb.append(makeKnob({ k: 'irLevel', label: 'IR hlas.', min: -18, max: 18, def: 0, unit: ' dB' }, () => state.cab.irLevel, (v) => { setParam('cab', 'irLevel', v); applyRouting(); }, 's'));
-  c.append(kb);
-  const b = el('button', 'small-btn', 'Načítať IR…');
+  const C = CabSim;
+  const p = el('div', 'cabpanel');
+  // column 1: cab, speaker, overview
+  const c1 = el('div', 'cabcol');
+  c1.append(el('div', 'ptitle', 'REPROBOX'));
+  const modeL = el('label', null, 'Režim');
+  const modeS = options(el('select'), [['sim', 'Simulácia s mikrofónmi'], ['ir', 'Vlastný IR súbor (.wav)'], ['off', 'Vypnutý (priamy signál)']]);
+  bindSelect(modeS, () => state.cab.mode, (v) => { state.cab.mode = v; changed(true); applyCabRouting(); requestIR(true); refreshAll(); });
+  modeL.append(modeS); c1.append(modeL);
+  const cabL = el('label', null, 'Box');
+  const cabS = options(el('select'), Object.entries(C.CABINETS).map(([id, c]) => [id, c.name]));
+  bindSelect(cabS, () => state.cab.cab, (v) => {
+    state.cab.cab = v; state.cab.speaker = C.CABINETS[v].speaker;
+    const n = C.CABINETS[v].spk.length;
+    ['micA', 'micB'].forEach((m) => { if (state.cab[m].spk >= n) state.cab[m].spk = 0; });
+    cabChanged(); refreshAll();
+  });
+  cabL.append(cabS); c1.append(cabL);
+  const spkL = el('label', null, 'Reproduktory');
+  const spkS = options(el('select'), Object.entries(C.SPEAKERS).map(([id, s]) => [id, s.name]));
+  bindSelect(spkS, () => state.cab.speaker, (v) => { state.cab.speaker = v; cabChanged(); });
+  spkL.append(spkS); c1.append(spkL);
+  cabView = sv('svg', { class: 'cabview', viewBox: '0 0 760 760' });
+  c1.append(cabView, el('div', 'muted', 'Klikni na reproduktor, na ktorý má mieriť vybraný mikrofón.'));
+  // column 2: zoomed speaker with draggable microphones
+  const c2 = el('div', 'cabcol');
+  c2.append(el('div', 'ptitle', 'POLOHA MIKROFÓNU'));
+  spkView = sv('svg', { class: 'spkview', viewBox: '-200 -200 400 400' });
+  c2.append(spkView);
+  const pb = el('div', 'posbtns');
+  [['Stred', 0, 0], ['Okraj capu', 0.28, 0], ['Kužeľ', 0.6, 0], ['Okraj', 0.95, 0], ['Mimo', 1.3, 0]].forEach(([t, x, y]) => {
+    const b = el('button', null, t);
+    b.addEventListener('click', () => { if (activeMic === 'room') return; curMic().x = x; curMic().y = y; cabChanged(); });
+    pb.append(b);
+  });
+  micPosTxt = el('div', 'micpos');
+  c2.append(pb, micPosTxt);
+  // column 3: microphone tabs + controls
+  const c3 = el('div', 'cabcol');
+  const tabs = el('div', 'mictabs');
+  [['micA', 'Mikrofón A', 'a'], ['micB', 'Mikrofón B', 'b'], ['room', 'Room', 'r']].forEach(([id, t, cls]) => {
+    const b = el('button', cls);
+    b.addEventListener('click', () => { activeMic = id; refreshAll(); drawCab(); });
+    refreshers.push(() => { b.classList.toggle('sel', activeMic === id); b.innerHTML = `${t} <span class="st">${state.cab[id].on ? 'zap.' : 'vyp.'}</span>`; });
+    tabs.append(b);
+  });
+  c3.append(tabs);
+  const micBox = el('div', 'cabcol'), roomBox = el('div', 'cabcol');
+  // mic controls
+  const onL = el('label', 'chk'); const onC = el('input'); onC.type = 'checkbox'; onL.append(onC, document.createTextNode('zapnutý'));
+  onC.addEventListener('change', () => { curMic().on = onC.checked; cabChanged(); refreshAll(); });
+  refreshers.push(() => { if (activeMic !== 'room') onC.checked = !!curMic().on; });
+  const typeL = el('label', null, 'Typ mikrofónu');
+  const typeS = options(el('select'), Object.entries(C.MICS).map(([id, m]) => [id, m.name]));
+  bindSelect(typeS, () => (activeMic === 'room' ? 'd57' : curMic().type), (v) => { curMic().type = v; cabChanged(); });
+  typeL.append(typeS);
+  const side = el('div', 'seg');
+  const bFront = el('button', null, 'Spredu'), bBack = el('button', null, 'Zozadu');
+  bFront.addEventListener('click', () => { curMic().back = false; cabChanged(); refreshAll(); });
+  bBack.addEventListener('click', () => { curMic().back = true; cabChanged(); refreshAll(); });
+  refreshers.push(() => { if (activeMic === 'room') return; bFront.classList.toggle('sel', !curMic().back); bBack.classList.toggle('sel', !!curMic().back); });
+  side.append(bFront, bBack);
+  const mk = el('div', 'knobs');
+  mk.append(makeKnob({ label: 'Odstup', min: 0, max: 0.5, def: 0.01, fmt: (v) => (v * 100).toFixed(v < 0.1 ? 1 : 0) + ' cm', title: 'Vzdialenosť mikrofónu od mriežky' },
+    () => (activeMic === 'room' ? 0 : curMic().dist), (v) => { curMic().dist = v; cabChanged(); }, 's'));
+  mk.append(makeKnob({ label: 'Náklon', min: 0, max: 60, def: 0, dec: 0, unit: '°', title: 'Náklon mikrofónu smerom do stredu reproduktora' },
+    () => (activeMic === 'room' ? 0 : curMic().tilt), (v) => { curMic().tilt = v; cabChanged(); }, 's'));
+  mk.append(makeKnob({ label: 'Úroveň', min: -24, max: 6, def: 0, unit: ' dB' },
+    () => (activeMic === 'room' ? 0 : curMic().level), (v) => { curMic().level = v; cabChanged(); }, 's'));
+  const invL = el('label', 'chk'); const invC = el('input'); invC.type = 'checkbox'; invL.append(invC, document.createTextNode('otočiť fázu'));
+  invC.addEventListener('change', () => { curMic().invert = invC.checked; cabChanged(); });
+  refreshers.push(() => { if (activeMic !== 'room') invC.checked = !!curMic().invert; });
+  micBox.append(onL, typeL, side, mk, invL);
+  // room controls
+  const rOnL = el('label', 'chk'); const rOn = el('input'); rOn.type = 'checkbox'; rOnL.append(rOn, document.createTextNode('zapnutý'));
+  rOn.addEventListener('change', () => { state.cab.room.on = rOn.checked; cabChanged(); refreshAll(); });
+  refreshers.push(() => { rOn.checked = !!state.cab.room.on; });
+  const rSize = el('div', 'seg');
+  [['small', 'malá'], ['medium', 'stredná'], ['large', 'veľká']].forEach(([v, t]) => {
+    const b = el('button', null, t);
+    b.addEventListener('click', () => { state.cab.room.size = v; cabChanged(); refreshAll(); });
+    refreshers.push(() => b.classList.toggle('sel', state.cab.room.size === v));
+    rSize.append(b);
+  });
+  const rk = el('div', 'knobs');
+  rk.append(makeKnob({ label: 'Úroveň', min: -40, max: 0, def: -12, dec: 0, unit: ' dB' }, () => state.cab.room.level, (v) => { state.cab.room.level = v; cabChanged(); }, 's'));
+  rk.append(makeKnob({ label: 'Odstup', min: 0.5, max: 4, def: 2, dec: 1, unit: ' m' }, () => state.cab.room.dist, (v) => { state.cab.room.dist = v; cabChanged(); }, 's'));
+  roomBox.append(rOnL, el('div', 'muted', 'Veľkosť miestnosti'), rSize, rk, el('div', 'muted', 'Mikrofón v miestnosti pridá priestor a „vzduch“.'));
+  refreshers.push(() => { micBox.hidden = activeMic === 'room'; roomBox.hidden = activeMic !== 'room'; });
+  const alL = el('label', 'chk'); const alC = el('input'); alC.type = 'checkbox'; alL.append(alC, document.createTextNode('zarovnať fázu mikrofónov A a B'));
+  alC.addEventListener('change', () => { state.cab.align = alC.checked; cabChanged(); });
+  refreshers.push(() => { alC.checked = !!state.cab.align; });
+  c3.append(micBox, roomBox, alL);
+  // column 4: response graph, cut filters, IR file
+  const c4 = el('div', 'cabcol');
+  c4.append(el('div', 'ptitle', 'FREKVENČNÁ ODOZVA'));
+  respSvg = sv('svg', { class: 'resp', viewBox: '0 0 300 130' });
+  drawRespGrid();
+  c4.append(respSvg);
+  const ck = el('div', 'knobs');
+  ck.append(makeKnob({ label: 'Low cut', min: 20, max: 300, def: 40, dec: 0, unit: ' Hz', log: true, title: 'Odstráni hlboké basy (metal: 80–100 Hz)' }, () => state.cab.lowCut, (v) => { state.cab.lowCut = v; changed(true); drawResp(); }, 's'));
+  ck.append(makeKnob({ label: 'High cut', min: 2000, max: 20000, def: 12000, dec: 0, unit: ' Hz', log: true, fmt: (v) => (v / 1000).toFixed(1) + ' kHz', title: 'Odstráni ostré výšky (metal: 8–10 kHz)' }, () => state.cab.highCut, (v) => { state.cab.highCut = v; changed(true); drawResp(); }, 's'));
+  ck.append(makeKnob({ label: 'IR hlas.', min: -18, max: 18, def: 0, unit: ' dB', title: 'Hlasitosť vlastného IR súboru' }, () => state.cab.irLevel, (v) => { state.cab.irLevel = v; changed(true); applyCabRouting(); }, 's'));
+  c4.append(ck);
+  const irBtn = el('button', 'small-btn', 'Načítať IR súbor…');
   const fi = el('input'); fi.type = 'file'; fi.accept = '.wav,audio/wav,audio/x-wav,audio/*'; fi.hidden = true;
-  b.addEventListener('click', () => fi.click());
+  irBtn.addEventListener('click', () => fi.click());
   fi.addEventListener('change', async () => {
     const file = fi.files && fi.files[0]; fi.value = '';
     if (!file) return;
     try {
       const ab = await file.arrayBuffer();
-      irRaw = ab; irName = file.name;
-      storeIR(ab, file.name);
+      irRaw = ab; irName = file.name; storeIR(ab, file.name);
       if (ctx) await decodeIR();
-      state.cab.type = 'ir'; changed(true); refreshAll(); applyRouting();
+      state.cab.mode = 'ir'; changed(true); refreshAll(); applyCabRouting();
       status(`IR „${file.name}“ načítaný.`);
     } catch (e) { status('IR sa nepodarilo načítať: ' + e.message, true); }
   });
   irLabel = el('div', 'irname');
-  c.append(b, fi, irLabel);
-  return c;
-}
-function updateIrLabel() {
-  if (!irLabel) return;
-  const wantIR = state.cab.type === 'ir';
-  irLabel.classList.toggle('warn', wantIR && !irRaw);
-  irLabel.textContent = irRaw ? 'IR: ' + irName : (wantIR ? 'Najprv načítaj IR súbor (.wav)' : 'žiadny IR súbor');
+  c4.append(irBtn, fi, irLabel);
+  p.append(c1, c2, c3, c4);
+  setupSpkDrag();
+  return p;
 }
 
+function cabChanged() { changed(true); drawCab(); requestIR(false); }
+
+function drawCab() {
+  if (!cabView) return;
+  const C = CabSim, cab = C.CABINETS[state.cab.cab] || C.CABINETS['4x12'];
+  const W = state.cab.cab === '1x12o' ? 480 : 760, H = state.cab.cab === '4x12' ? 760 : 480;
+  cabView.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  cabView.innerHTML = '';
+  sv('rect', { class: 'box', x: 4, y: 4, width: W - 8, height: H - 8, rx: 26 }, cabView);
+  sv('rect', { class: 'grill', x: 34, y: 34, width: W - 68, height: H - 68, rx: 12 }, cabView);
+  const cx = W / 2, cy = H / 2;
+  const micSpk = activeMic === 'room' ? -1 : curMic().spk;
+  cab.spk.forEach((s, i) => {
+    const c = sv('circle', { class: 'spk' + (i === micSpk ? ' sel' : ''), cx: cx + s[0] * 1000, cy: cy - s[1] * 1000, r: 150 }, cabView);
+    c.addEventListener('click', () => { if (activeMic === 'room') return; curMic().spk = i; cabChanged(); refreshAll(); });
+    sv('title', {}, c).textContent = cab.labels[i];
+  });
+  ['micA', 'micB'].forEach((m) => {
+    const mc = state.cab[m];
+    if (!mc.on || mc.back) return;
+    const s = cab.spk[Math.min(mc.spk, cab.spk.length - 1)];
+    sv('circle', { class: 'dot', cx: cx + s[0] * 1000 + mc.x * 120, cy: cy - s[1] * 1000 - mc.y * 120, r: 26, fill: m === 'micA' ? 'var(--micA)' : 'var(--micB)', 'pointer-events': 'none' }, cabView);
+  });
+  drawSpk();
+}
+
+function drawSpk() {
+  if (!spkView) return;
+  spkView.innerHTML = '';
+  sv('circle', { class: 'frame', cx: 0, cy: 0, r: 172 }, spkView);
+  sv('circle', { class: 'surround', cx: 0, cy: 0, r: 132 }, spkView);
+  sv('circle', { class: 'cone', cx: 0, cy: 0, r: 122, fill: 'url(#coneFill)' }, spkView);
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; sv('line', { x1: 38 * Math.cos(a), y1: 38 * Math.sin(a), x2: 118 * Math.cos(a), y2: 118 * Math.sin(a), stroke: '#202020', 'stroke-width': 1 }, spkView); }
+  sv('circle', { class: 'cap', cx: 0, cy: 0, r: 33 }, spkView);
+  if (activeMic === 'room') {
+    const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = `Room mikrofón: ${state.cab.room.dist.toFixed(1)} m od boxu`;
+    micPosTxt.textContent = 'Room mikrofón stojí v miestnosti pred boxom.';
+    return;
+  }
+  const spk = curMic().spk;
+  ['micB', 'micA'].forEach((m) => {
+    const mc = state.cab[m];
+    if (!mc.on || mc.spk !== spk || mc.back) return;
+    const g = sv('g', { class: 'mk' + (m === activeMic ? '' : ' dim'), transform: `translate(${mc.x * 120} ${-mc.y * 120})` }, spkView);
+    sv('circle', { r: m === activeMic ? 17 : 13, fill: m === 'micA' ? 'var(--micA)' : 'var(--micB)' }, g);
+    sv('text', { x: 0, y: 1 }, g).textContent = m === 'micA' ? 'A' : 'B';
+  });
+  const mc = curMic();
+  if (mc.back) { const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = 'Mikrofón je ZA boxom (zozadu)'; }
+  else if (!mc.on) { const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = 'Mikrofón je vypnutý'; }
+  micPosTxt.textContent = describePos(mc);
+}
+
+function describePos(m) {
+  const r = Math.hypot(m.x, m.y);
+  let where = r < 0.18 ? 'stred (dust cap) – najjasnejší' : r < 0.36 ? 'okraj dust capu – vyvážený' : r < 0.75 ? 'kužeľ – tmavší, plnší' : r <= 1.02 ? 'okraj kužeľa – tmavý' : 'mimo reproduktora – veľmi tmavý';
+  const dir = [];
+  if (m.y > 0.12) dir.push('hore'); else if (m.y < -0.12) dir.push('dole');
+  if (m.x > 0.12) dir.push('vpravo'); else if (m.x < -0.12) dir.push('vľavo');
+  const cab = CabSim.CABINETS[state.cab.cab];
+  return `${cab.labels[Math.min(m.spk, cab.labels.length - 1)]} reproduktor • ${where}${dir.length ? ' • ' + dir.join(' ') : ''} • ${(m.x * 12).toFixed(1)} / ${(m.y * 12).toFixed(1)} cm od stredu • ${m.back ? 'zozadu' : 'spredu'} ${(m.dist * 100).toFixed(1)} cm`;
+}
+
+function setupSpkDrag() {
+  let drag = false;
+  const toXY = (e) => {
+    const pt = spkView.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const q = pt.matrixTransform(spkView.getScreenCTM().inverse());
+    let x = q.x / 120, y = -q.y / 120;
+    const r = Math.hypot(x, y); if (r > 1.6) { x *= 1.6 / r; y *= 1.6 / r; }
+    return [Math.round(x * 100) / 100, Math.round(y * 100) / 100];
+  };
+  const move = (e) => {
+    if (activeMic === 'room') return;
+    const [x, y] = toXY(e);
+    const m = curMic(); m.x = x; m.y = y; if (!m.on) m.on = true; if (m.back) m.back = false;
+    cabChanged();
+    if (activeMic === 'micB') refreshAll();
+  };
+  spkView.addEventListener('pointerdown', (e) => { if (e.button !== 0 || activeMic === 'room') return; drag = true; spkView.setPointerCapture(e.pointerId); dragging(true); move(e); });
+  spkView.addEventListener('pointermove', (e) => { if (drag) move(e); });
+  const end = () => { if (drag) { drag = false; dragging(false); requestIR(true); } };
+  spkView.addEventListener('pointerup', end); spkView.addEventListener('pointercancel', end);
+}
+
+// response graph
+const RX = (f) => 28 + 266 * Math.log(f / 40) / Math.log(16000 / 40);
+const RY = (db) => 8 + (18 - Math.max(-30, Math.min(18, db))) * (108 / 48);
+function drawRespGrid() {
+  respSvg.innerHTML = '';
+  [100, 1000, 10000].forEach((f) => sv('line', { class: 'grid', x1: RX(f), y1: 6, x2: RX(f), y2: 118 }, respSvg));
+  [50, 200, 500, 2000, 5000].forEach((f) => sv('line', { class: 'grid', x1: RX(f), y1: 6, x2: RX(f), y2: 118, 'stroke-dasharray': '2 3' }, respSvg));
+  [12, 0, -12, -24].forEach((d) => { sv('line', { class: 'grid', x1: 28, y1: RY(d), x2: 296, y2: RY(d) }, respSvg); const t = sv('text', { class: 'axis', x: 2, y: RY(d) + 3 }, respSvg); t.textContent = (d > 0 ? '+' : '') + d; });
+  [[100, '100'], [1000, '1k'], [10000, '10k']].forEach(([f, t]) => { const x = sv('text', { class: 'axis', x: RX(f) - 6, y: 128 }, respSvg); x.textContent = t; });
+  respLine = sv('polyline', { class: 'curve', points: '' }, respSvg);
+}
+let lastCurve = null;
+function drawResp(curve) {
+  if (curve) lastCurve = curve;
+  if (!lastCurve || !respLine) return;
+  const lc = state.cab.lowCut, hc = state.cab.highCut;
+  const pts = CabSim.CURVE_F.map((f, i) => {
+    let db = lastCurve[i];
+    const xl = f / lc, xh = f / hc;
+    db += 20 * Math.log10(xl * xl / Math.sqrt((1 - xl * xl) ** 2 + 2 * xl * xl) + 1e-9);
+    db += 20 * Math.log10(1 / Math.sqrt((1 - xh * xh) ** 2 + 2 * xh * xh) + 1e-9);
+    return RX(f).toFixed(1) + ',' + RY(db).toFixed(1);
+  });
+  respLine.setAttribute('points', pts.join(' '));
+}
+
+// ---------------- master ----------------
 function buildMaster() {
   const m = el('div', 'master');
   m.append(el('div', 'ptitle', 'HLASITOSŤ'));
@@ -1216,25 +2421,24 @@ function buildMaster() {
 }
 
 function buildUI() {
-  const rowPre = $('#rowPre'), rowAmp = $('#rowAmp'), rowPost = $('#rowPost');
+  const rowPre = $('#rowPre'), rowAmp = $('#rowAmp'), rowCab = $('#rowCab'), rowPost = $('#rowPost');
   rowPre.append(el('div', 'flowlabel', 'VSTUP ▸'));
   PRE.forEach((d) => rowPre.append(buildPedal(d)));
-  rowAmp.append(buildAmp(), buildCab());
+  rowAmp.append(buildAmp());
+  rowCab.append(buildCab());
   POST.forEach((d) => rowPost.append(buildPedal(d)));
   rowPost.append(buildMaster());
   $('#chSel').addEventListener('change', (e) => { state.io.channel = e.target.value; changed(false); applyChannel(); });
   refreshers.push(() => { $('#chSel').value = state.io.channel; });
-  refreshAll();
-  updateIrLabel();
+  refreshAll(); drawCab(); updateIrLabel();
 }
-function refreshAll() { refreshers.forEach((f) => f()); }
 
 // ---------------- state changes -> audio ----------------
-let sendPending = false, saveTimer = 0;
+let sendPending = false, saveTimer = 0, dragCount = 0;
+function dragging(on) { dragCount = Math.max(0, dragCount + (on ? 1 : -1)); }
 function workletParams() {
   const p = clone(state);
   p.master.mute = muted || (tunerOn && $('#tMute').checked);
-  if (p.cab.type === 'ir' && !irBuf) p.cab.type = 'off';
   return p;
 }
 function sendParams() {
@@ -1253,6 +2457,62 @@ function changed(isTone) {
   if (isTone && !dirty) { dirty = true; $('#pDirty').textContent = '● zmenené'; }
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => LS.set(K_STATE, JSON.stringify(state)), 400);
+}
+
+// ---------------- cabinet IR scheduling (A/B convolvers with crossfade) ----------------
+let irTimer = 0, irBusyUntil = 0, irLoads = 0;
+function requestIR(now) {
+  if (irTimer) { if (!now) return; clearTimeout(irTimer); }
+  const wait = Math.max(now ? 0 : (dragCount ? 70 : 25), irBusyUntil - performance.now());
+  irTimer = setTimeout(runIR, wait);
+}
+function runIR() {
+  irTimer = 0;
+  if (state.cab.mode !== 'sim') { applyCabRouting(); return; }
+  const fs = ctx ? ctx.sampleRate : 48000;
+  let res;
+  try { res = CabSim.build(state.cab, fs); } catch (e) { console.error(e); status('Chyba simulácie reproboxu: ' + e.message, true); return; }
+  drawResp(res.curve);
+  if (ctx && nodes) loadSimIR(res.ir);
+}
+function rampTo(param, v, t) {
+  if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(t); else { param.cancelScheduledValues(t); param.setValueAtTime(param.value, t); }
+  param.linearRampToValueAtTime(v, t + 0.04);
+}
+function loadSimIR(ir) {
+  const buf = ctx.createBuffer(1, ir.length, ctx.sampleRate);
+  buf.copyToChannel(ir, 0);
+  const t = ctx.currentTime + 0.005;
+  const next = nodes.cabActive === 'A' ? 'B' : 'A';
+  const conv = next === 'A' ? nodes.convA : nodes.convB;
+  conv.buffer = buf;
+  rampTo((next === 'A' ? nodes.gA : nodes.gB).gain, 1, t);
+  rampTo((next === 'A' ? nodes.gB : nodes.gA).gain, 0, t);
+  nodes.cabActive = next; irLoads++;
+  irBusyUntil = performance.now() + 60;
+  // after the crossfade, free the old convolver so only one convolution runs
+  const old = next === 'A' ? nodes.convB : nodes.convA, n0 = nodes;
+  setTimeout(() => { if (nodes === n0 && nodes.cabActive === next) { try { old.buffer = null; } catch (e) { /* ignore */ } } }, 120);
+}
+function applyCabRouting() {
+  updateIrLabel();
+  if (!nodes) return;
+  const t = ctx.currentTime, mode = state.cab.mode;
+  const useIR = mode === 'ir' && !!irBuf;
+  nodes.gD.gain.setTargetAtTime(mode === 'off' || (mode === 'ir' && !irBuf) ? 1 : 0, t, 0.01);
+  nodes.gU.gain.setTargetAtTime(useIR ? db2lin(state.cab.irLevel) : 0, t, 0.01);
+  if (mode !== 'sim') { nodes.gA.gain.setTargetAtTime(0, t, 0.01); nodes.gB.gain.setTargetAtTime(0, t, 0.01); }
+  else {
+    const act = nodes.cabActive === 'A' ? nodes.gA : nodes.gB;
+    if ((nodes.cabActive === 'A' ? nodes.convA : nodes.convB).buffer) act.gain.setTargetAtTime(1, t, 0.01);
+  }
+  sendParams();
+}
+function updateIrLabel() {
+  if (!irLabel) return;
+  const wantIR = state.cab.mode === 'ir';
+  irLabel.classList.toggle('warn', wantIR && !irRaw);
+  irLabel.textContent = irRaw ? 'IR súbor: ' + irName : (wantIR ? 'Najprv načítaj IR súbor (.wav)' : 'Vlastný IR súbor nie je načítaný');
 }
 
 // ---------------- audio engine ----------------
@@ -1281,19 +2541,21 @@ function buildGraph() {
   n.fx = new AudioWorkletNode(ctx, 'gitamp-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit', processorOptions: { params: p } });
   n.mix.connect(n.amp);
   n.an = ctx.createAnalyser(); n.an.fftSize = 4096; n.mix.connect(n.an);
-  n.cabDry = ctx.createGain();
-  n.conv = ctx.createConvolver(); n.conv.normalize = false;
-  n.irG = ctx.createGain(); n.irG.gain.value = 0;
-  n.amp.connect(n.cabDry); n.cabDry.connect(n.fx);
-  n.amp.connect(n.conv); n.conv.connect(n.irG); n.irG.connect(n.fx);
+  const conv = () => { const c = ctx.createConvolver(); c.normalize = false; return c; };
+  n.convA = conv(); n.convB = conv(); n.convU = conv();
+  n.gA = ctx.createGain(); n.gB = ctx.createGain(); n.gU = ctx.createGain(); n.gD = ctx.createGain();
+  n.gA.gain.value = 0; n.gB.gain.value = 0; n.gU.gain.value = 0; n.gD.gain.value = 0;
+  n.amp.connect(n.convA); n.convA.connect(n.gA); n.gA.connect(n.fx);
+  n.amp.connect(n.convB); n.convB.connect(n.gB); n.gB.connect(n.fx);
+  n.amp.connect(n.convU); n.convU.connect(n.gU); n.gU.connect(n.fx);
+  n.amp.connect(n.gD); n.gD.connect(n.fx);
+  n.cabActive = 'B';
   n.fx.connect(ctx.destination);
   n.amp.port.onmessage = (e) => onMeter('amp', e.data);
   n.fx.port.onmessage = (e) => onMeter('fx', e.data);
   nodes = n;
   applyChannel();
-  applyRouting();
 }
-
 function applyChannel() {
   if (!nodes) return;
   const c = state.io.channel, t = ctx.currentTime;
@@ -1301,15 +2563,6 @@ function applyChannel() {
   nodes.gL.gain.setTargetAtTime(l, t, 0.01);
   nodes.gR.gain.setTargetAtTime(r, t, 0.01);
 }
-function applyRouting() {
-  updateIrLabel();
-  if (!nodes) return;
-  const useIR = state.cab.type === 'ir' && !!irBuf, t = ctx.currentTime;
-  nodes.cabDry.gain.setTargetAtTime(useIR ? 0 : 1, t, 0.01);
-  nodes.irG.gain.setTargetAtTime(useIR ? Math.pow(10, state.cab.irLevel / 20) : 0, t, 0.01);
-  sendParams();
-}
-
 async function openInput(id) {
   if (inStream) { inStream.getTracks().forEach((t) => t.stop()); inStream = null; }
   if (nodes && nodes.src) { nodes.src.disconnect(); nodes.src = null; }
@@ -1324,7 +2577,7 @@ async function openInput(id) {
   nodes.src = ctx.createMediaStreamSource(inStream);
   nodes.src.connect(nodes.split);
 }
-
+const canSink = () => typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype;
 async function refreshDevices() {
   let list = [];
   try { list = await navigator.mediaDevices.enumerateDevices(); } catch (e) { return; }
@@ -1333,14 +2586,11 @@ async function refreshDevices() {
     const d0 = el('option', null, '(predvolený)'); d0.value = ''; sel.append(d0);
     list.filter((d) => d.kind === kind && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications')
       .forEach((d, i) => { const o = el('option', null, d.label || `${kind === 'audioinput' ? 'Vstup' : 'Výstup'} ${i + 1}`); o.value = d.deviceId; sel.append(o); });
-    sel.value = cur || '';
-    if (sel.value !== (cur || '')) sel.value = '';
+    sel.value = cur || ''; if (sel.value !== (cur || '')) sel.value = '';
   };
   fill($('#inSel'), 'audioinput', state.io.inputId);
   if (canSink()) fill($('#outSel'), 'audiooutput', state.io.outputId);
 }
-const canSink = () => typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype;
-
 async function powerOn() {
   status('Spúšťam…');
   try {
@@ -1350,11 +2600,12 @@ async function powerOn() {
     await loadWorklet(ctx);
     buildGraph();
     await openInput(state.io.inputId);
-    if (irRaw) await decodeIR();
+    if (irRaw) { try { await decodeIR(); } catch (e) { status('Uložený IR súbor sa nepodarilo načítať.', true); } }
     if (canSink() && state.io.outputId) { try { await ctx.setSinkId(state.io.outputId); } catch (e) { state.io.outputId = ''; } }
     await ctx.resume();
     running = true;
     $('#powerBtn').textContent = 'VYPNÚŤ'; $('#powerBtn').classList.add('on');
+    applyCabRouting(); requestIR(true); sendParams();
     await refreshDevices();
     const tr = inStream.getAudioTracks()[0];
     status(`Beží • ${tr ? tr.label || 'vstup' : 'vstup'} • ${ctx.sampleRate} Hz. Brnkni a sleduj pruh VSTUP.`);
@@ -1370,8 +2621,7 @@ async function powerOn() {
   }
 }
 async function powerOff(keepStatus) {
-  running = false;
-  stopTuner();
+  running = false; stopTuner();
   if (inStream) { inStream.getTracks().forEach((t) => t.stop()); inStream = null; }
   if (ctx) { try { await ctx.close(); } catch (e) { /* ignore */ } }
   ctx = null; nodes = null; irBuf = null;
@@ -1379,15 +2629,14 @@ async function powerOff(keepStatus) {
   $('#latency').textContent = '';
   if (!keepStatus) status('Vypnuté.');
 }
-
 function updateLatency() {
   if (!ctx) return;
-  let ms = (ctx.baseLatency || 0) + (ctx.outputLatency || 0);
-  try { const s = inStream.getAudioTracks()[0].getSettings(); if (typeof s.latency === 'number') ms += s.latency; } catch (e) { /* ignore */ }
-  $('#latency').textContent = ms > 0 ? `~${Math.round(ms * 1000)} ms` : '';
+  let s = (ctx.baseLatency || 0) + (ctx.outputLatency || 0);
+  try { const st = inStream.getAudioTracks()[0].getSettings(); if (typeof st.latency === 'number') s += st.latency; } catch (e) { /* ignore */ }
+  $('#latency').textContent = s > 0 ? `~${Math.round(s * 1000)} ms` : '';
 }
 
-// ---------------- IR (speaker cabinet impulse response) ----------------
+// ---------------- user IR file ----------------
 function storeIR(ab, name) {
   if (ab.byteLength > 2.5 * 1024 * 1024) { LS.del(K_IR); return; }
   const bytes = new Uint8Array(ab); let s = '';
@@ -1402,16 +2651,12 @@ function restoreIR() {
     irRaw = u.buffer; irName = o.name || 'IR';
   } catch (e) { irRaw = null; }
 }
-// average gain of the IR between 200 Hz and 3 kHz, so it sits at a similar level as the built-in cabs
 function irPassbandDb(x, fs) {
   let sum = 0, cnt = 0;
   for (let f = 200; f <= 3000; f *= 1.12) {
     const w = 2 * Math.PI * f / fs, c = Math.cos(w), s = Math.sin(w);
     let re = 0, im = 0, pr = 1, pi = 0;
-    for (let n = 0; n < x.length; n++) {
-      re += x[n] * pr; im -= x[n] * pi;
-      const npr = pr * c - pi * s; pi = pr * s + pi * c; pr = npr;
-    }
+    for (let n = 0; n < x.length; n++) { re += x[n] * pr; im -= x[n] * pi; const npr = pr * c - pi * s; pi = pr * s + pi * c; pr = npr; }
     sum += 10 * Math.log10(re * re + im * im + 1e-20); cnt++;
   }
   return sum / cnt;
@@ -1420,31 +2665,23 @@ async function decodeIR() {
   if (!ctx || !irRaw) return;
   const buf = await ctx.decodeAudioData(irRaw.slice(0));
   const len = Math.min(buf.length, Math.round(ctx.sampleRate * 1.0));
-  const src = buf.getChannelData(0).subarray(0, len);
-  const x = new Float32Array(len); x.set(src);
+  const x = new Float32Array(len); x.set(buf.getChannelData(0).subarray(0, len));
   const fade = Math.min(len, Math.round(ctx.sampleRate * 0.01));
   for (let i = 0; i < fade; i++) x[len - 1 - i] *= i / fade;
   const k = Math.pow(10, -Math.max(-40, Math.min(40, irPassbandDb(x, ctx.sampleRate))) / 20);
   for (let i = 0; i < len; i++) x[i] *= k;
-  const ab = ctx.createBuffer(1, len, ctx.sampleRate);
-  ab.copyToChannel(x, 0);
+  const ab = ctx.createBuffer(1, len, ctx.sampleRate); ab.copyToChannel(x, 0);
   irBuf = ab;
-  if (nodes) nodes.conv.buffer = ab;
-  applyRouting();
+  if (nodes) nodes.convU.buffer = ab;
+  applyCabRouting();
 }
 
 // ---------------- meters ----------------
 const mtr = { inPk: 0, out: 0, clipT: 0, lim: 0, gr: 0, gate: 1 };
 function onMeter(src, d) {
   if (!d || d.type !== 'meter') return;
-  if (src === 'amp') {
-    mtr.inPk = Math.max(mtr.inPk, d.inPk);
-    if (d.inPk >= 0.98) mtr.clipT = performance.now();
-    mtr.gr = Math.max(mtr.gr * 0.85, d.gr); mtr.gate = d.gate;
-  } else {
-    mtr.out = Math.max(mtr.out, d.pkL, d.pkR);
-    if (d.lim) mtr.lim = performance.now();
-  }
+  if (src === 'amp') { mtr.inPk = Math.max(mtr.inPk, d.inPk); if (d.inPk >= 0.98) mtr.clipT = performance.now(); mtr.gr = Math.max(mtr.gr * 0.85, d.gr); mtr.gate = d.gate; }
+  else { mtr.out = Math.max(mtr.out, d.pkL, d.pkR); if (d.lim) mtr.lim = performance.now(); }
 }
 const toW = (pk) => Math.max(0, Math.min(100, (20 * Math.log10(pk + 1e-9) + 60) / 60 * 100));
 function meterLoop() {
@@ -1459,7 +2696,7 @@ function meterLoop() {
   requestAnimationFrame(meterLoop);
 }
 
-// ---------------- tuner (YIN pitch detection) ----------------
+// ---------------- tuner (YIN) ----------------
 let tunerTimer = 0, tBuf = null, tD = null, tHist = [];
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 function yin(buf, sr) {
@@ -1470,17 +2707,11 @@ function yin(buf, sr) {
   const W = N - tauMax - 2;
   if (!tD || tD.length < tauMax + 2) tD = new Float64Array(tauMax + 2);
   const d = tD;
-  for (let tau = 1; tau <= tauMax + 1; tau++) {
-    let s = 0;
-    for (let j = 0; j < W; j++) { const df = buf[j] - buf[j + tau]; s += df * df; }
-    d[tau] = s;
-  }
+  for (let tau = 1; tau <= tauMax + 1; tau++) { let s = 0; for (let j = 0; j < W; j++) { const df = buf[j] - buf[j + tau]; s += df * df; } d[tau] = s; }
   let run = 0; d[0] = 1;
   for (let tau = 1; tau <= tauMax + 1; tau++) { run += d[tau]; d[tau] = run > 0 ? d[tau] * tau / run : 1; }
   let tau = -1;
-  for (let t = Math.max(2, tauMin); t <= tauMax; t++) {
-    if (d[t] < 0.15) { while (t + 1 <= tauMax && d[t + 1] < d[t]) t++; tau = t; break; }
-  }
+  for (let t = Math.max(2, tauMin); t <= tauMax; t++) { if (d[t] < 0.15) { while (t + 1 <= tauMax && d[t + 1] < d[t]) t++; tau = t; break; } }
   if (tau < 0) return 0;
   const x0 = d[tau - 1], x1 = d[tau], x2 = d[tau + 1], den = x0 + x2 - 2 * x1;
   const sh = Math.abs(den) > 1e-12 ? 0.5 * (x0 - x2) / den : 0;
@@ -1498,9 +2729,7 @@ function tunerTick() {
   $('#tNote').innerHTML = `${NOTES[((nn % 12) + 12) % 12]}<sub>${Math.floor(nn / 12) - 1}</sub>`;
   $('#tHz').textContent = fm.toFixed(1) + ' Hz';
   $('#tCents').textContent = (cents > 0 ? '+' : '') + cents.toFixed(0) + ' centov';
-  const nd = $('#tNeedle');
-  nd.style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%';
-  nd.classList.toggle('ok', Math.abs(cents) < 4);
+  const nd = $('#tNeedle'); nd.style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%'; nd.classList.toggle('ok', Math.abs(cents) < 4);
 }
 function startTuner() { stopTuner(); if (nodes) tunerTimer = setInterval(tunerTick, 60); }
 function stopTuner() { clearInterval(tunerTimer); tunerTimer = 0; }
@@ -1510,25 +2739,26 @@ function userPresets() { try { const a = JSON.parse(LS.get(K_PRESETS) || '[]'); 
 function saveUserPresets(a) { if (!LS.set(K_PRESETS, JSON.stringify(a))) status('Predvoľby sa nepodarilo uložiť (prehliadač nepovolil úložisko).', true); }
 function renderPresets() {
   const s = $('#presetSel'); s.innerHTML = '';
-  const g1 = el('optgroup'); g1.label = 'Vstavané';
-  FACTORY.forEach((p, i) => { const o = el('option', null, p.name); o.value = 'f:' + i; g1.append(o); });
-  s.append(g1);
+  const groups = [['metal', 'Metal – štýly kapiel (priblíženia)'], ['other', 'Ostatné']];
+  groups.forEach(([cat, label]) => {
+    const g = el('optgroup'); g.label = label;
+    FACTORY.forEach((p, i) => { if (p.cat === cat) { const o = el('option', null, p.name); o.value = 'f:' + i; g.append(o); } });
+    s.append(g);
+  });
   const up = userPresets();
-  if (up.length) {
-    const g2 = el('optgroup'); g2.label = 'Moje';
-    up.forEach((p, i) => { const o = el('option', null, p.name); o.value = 'u:' + i; g2.append(o); });
-    s.append(g2);
-  }
+  if (up.length) { const g = el('optgroup'); g.label = 'Moje'; up.forEach((p, i) => { const o = el('option', null, p.name); o.value = 'u:' + i; g.append(o); }); s.append(g); }
   s.value = presetSel;
-  if (s.value !== presetSel) { s.value = 'f:1'; presetSel = 'f:1'; }
+  if (s.value !== presetSel) { s.value = DEFAULT_PRESET; presetSel = DEFAULT_PRESET; }
   $('#pSave').disabled = !presetSel.startsWith('u:');
   $('#pDel').disabled = !presetSel.startsWith('u:');
+  const [t, i] = presetSel.split(':');
+  $('#pDesc').textContent = t === 'f' && FACTORY[+i] ? FACTORY[+i].desc : '';
 }
 function applyPresetParams(params) {
   PRESET_KEYS.forEach((k) => { state[k] = clone(DEFAULT[k]); });
-  mergeDeep(state, clone(params));
+  mergeDeep(state, migrate(clone(params)));
   dirty = false; $('#pDirty').textContent = '';
-  refreshAll(); applyRouting(); changed(false);
+  refreshAll(); drawCab(); applyCabRouting(); requestIR(true); changed(false);
 }
 function selectPreset(v) {
   presetSel = v; LS.set('gitamp.presetSel', v);
@@ -1543,7 +2773,7 @@ function setupPresets() {
   $('#pSaveAs').addEventListener('click', () => {
     const name = (prompt('Názov predvoľby:', 'Môj zvuk') || '').trim();
     if (!name) return;
-    const up = userPresets(); up.push({ name: name.slice(0, 40), params: presetParams(state) }); saveUserPresets(up);
+    const up = userPresets(); up.push({ name: name.slice(0, 50), params: presetParams(state) }); saveUserPresets(up);
     presetSel = 'u:' + (up.length - 1); LS.set('gitamp.presetSel', presetSel);
     dirty = false; $('#pDirty').textContent = ''; renderPresets();
   });
@@ -1558,11 +2788,11 @@ function setupPresets() {
     if (!presetSel.startsWith('u:')) return;
     const up = userPresets(), i = +presetSel.slice(2);
     if (!up[i] || !confirm(`Zmazať predvoľbu „${up[i].name}“?`)) return;
-    up.splice(i, 1); saveUserPresets(up); presetSel = 'f:1'; LS.set('gitamp.presetSel', presetSel); renderPresets();
+    up.splice(i, 1); saveUserPresets(up); presetSel = DEFAULT_PRESET; LS.set('gitamp.presetSel', presetSel); renderPresets();
   });
   $('#pExport').addEventListener('click', () => {
     const opt = $('#presetSel').selectedOptions[0];
-    const data = { app: 'GitAmp', version: 1, presets: [{ name: opt ? opt.textContent : 'Preset', params: presetParams(state) }, ...userPresets()] };
+    const data = { app: 'GitAmp', version: 2, presets: [{ name: opt ? opt.textContent : 'Preset', params: presetParams(state) }, ...userPresets()] };
     const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
     a.download = 'gitamp-predvolby.json'; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -1577,7 +2807,7 @@ function setupPresets() {
       const ok = list.filter((p) => p && typeof p.name === 'string' && p.params && typeof p.params === 'object');
       if (!ok.length) throw new Error('v súbore nie sú žiadne predvoľby');
       const up = userPresets();
-      ok.forEach((p) => up.push({ name: p.name.slice(0, 40), params: presetParams(mergeDeep(clone(DEFAULT), p.params)) }));
+      ok.forEach((p) => up.push({ name: p.name.slice(0, 50), params: presetParams(migrate(mergeDeep(clone(DEFAULT), p.params))) }));
       saveUserPresets(up); renderPresets(); status(`Importované predvoľby: ${ok.length}.`);
     } catch (err) { status('Import zlyhal: ' + err.message, true); }
   });
@@ -1588,6 +2818,7 @@ function init() {
   restoreIR();
   buildUI();
   setupPresets();
+  requestIR(true);
   if (!canSink()) $('#outWrap').style.display = 'none';
   $('#powerBtn').addEventListener('click', () => (running ? powerOff() : powerOn()));
   $('#inSel').addEventListener('change', async (e) => {
@@ -1613,11 +2844,14 @@ init();
 
 // hooks for automated tests (harmless in normal use)
 window.GitAmp = {
-  DEFAULT, FACTORY, PRESET_KEYS, factoryState, workletParams, mergeDeep, clone, yin, loadWorklet,
+  DEFAULT, FACTORY, PRESET_KEYS, AMP_LIST, factoryState, workletParams, mergeDeep, clone, yin, loadWorklet,
   workletSource: () => $('#worklet-src').textContent,
   getState: () => state, isRunning: () => running, meters: () => ({ ...mtr }),
+  buildIR: (cab, fs) => CabSim.build(cab, fs), cabActive: () => (nodes ? nodes.cabActive : null), irLoads: () => irLoads,
+  selectPreset, setActiveMic: (m) => { activeMic = m; refreshAll(); drawCab(); },
 };
 })();
+
 </script>
 </body>
 </html>

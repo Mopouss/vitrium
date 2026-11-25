@@ -1,0 +1,195 @@
+// ===================== DSP building blocks (shared) =====================
+'use strict';
+const TAU = 2 * Math.PI;
+const db2g = (db) => Math.pow(10, db / 20);
+const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+const lerp = (a, b, t) => a + (b - a) * t;
+const expMap = (lo, hi, t) => lo * Math.pow(hi / lo, t);
+const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+const nextPow2 = (n) => { let p = 1; while (p < n) p <<= 1; return p; };
+const knob5 = (v) => (clamp(num(v, 5), 0, 10) - 5) / 5; // 0..10 -> -1..1
+// rational tanh approximation (max error ~2%, exact limits); used for soft limiting only
+const fastTanh = (x) => (x >= 3 ? 1 : x <= -3 ? -1 : x * (27 + x * x) / (27 + 9 * x * x));
+const knob01 = (v, d) => clamp(num(v, d === undefined ? 5 : d), 0, 10) / 10;
+
+// RBJ "Audio EQ Cookbook" biquad, transposed direct form II
+class Biquad {
+  constructor() { this.b0 = 1; this.b1 = 0; this.b2 = 0; this.a1 = 0; this.a2 = 0; this.z1 = 0; this.z2 = 0; }
+  reset() { this.z1 = 0; this.z2 = 0; }
+  set(type, fs, f0, Q, gainDb) {
+    f0 = clamp(f0, 5, fs * 0.45);
+    const w0 = TAU * f0 / fs, cw = Math.cos(w0), sw = Math.sin(w0);
+    const alpha = sw / (2 * Q);
+    const A = Math.pow(10, (gainDb || 0) / 40);
+    let b0, b1, b2, a0, a1, a2;
+    if (type === 'lp') { b0 = (1 - cw) / 2; b1 = 1 - cw; b2 = b0; a0 = 1 + alpha; a1 = -2 * cw; a2 = 1 - alpha; }
+    else if (type === 'hp') { b0 = (1 + cw) / 2; b1 = -(1 + cw); b2 = b0; a0 = 1 + alpha; a1 = -2 * cw; a2 = 1 - alpha; }
+    else if (type === 'peak') { b0 = 1 + alpha * A; b1 = -2 * cw; b2 = 1 - alpha * A; a0 = 1 + alpha / A; a1 = -2 * cw; a2 = 1 - alpha / A; }
+    else if (type === 'low') {
+      const s = 2 * Math.sqrt(A) * alpha;
+      b0 = A * ((A + 1) - (A - 1) * cw + s); b1 = 2 * A * ((A - 1) - (A + 1) * cw); b2 = A * ((A + 1) - (A - 1) * cw - s);
+      a0 = (A + 1) + (A - 1) * cw + s; a1 = -2 * ((A - 1) + (A + 1) * cw); a2 = (A + 1) + (A - 1) * cw - s;
+    } else if (type === 'high') {
+      const s = 2 * Math.sqrt(A) * alpha;
+      b0 = A * ((A + 1) + (A - 1) * cw + s); b1 = -2 * A * ((A - 1) + (A + 1) * cw); b2 = A * ((A + 1) + (A - 1) * cw - s);
+      a0 = (A + 1) - (A - 1) * cw + s; a1 = 2 * ((A - 1) - (A + 1) * cw); a2 = (A + 1) - (A - 1) * cw - s;
+    } else { b0 = 1; b1 = 0; b2 = 0; a0 = 1; a1 = 0; a2 = 0; }
+    this.b0 = b0 / a0; this.b1 = b1 / a0; this.b2 = b2 / a0; this.a1 = a1 / a0; this.a2 = a2 / a0;
+  }
+  run(x) {
+    const y = this.b0 * x + this.z1;
+    this.z1 = this.b1 * x - this.a1 * y + this.z2;
+    this.z2 = this.b2 * x - this.a2 * y;
+    return y;
+  }
+}
+
+// one-pole lowpass; hp() = input minus lowpass (first-order highpass)
+class OnePole {
+  constructor() { this.a = 1; this.y = 0; }
+  set(fc, fs) { this.a = 1 - Math.exp(-TAU * clamp(fc, 0.5, fs * 0.49) / fs); }
+  lp(x) { this.y += this.a * (x - this.y); return this.y; }
+  hp(x) { this.y += this.a * (x - this.y); return x - this.y; }
+}
+
+// ---- analog prototype -> digital (bilinear transform) ----
+function polyMul(p, q) {
+  const r = new Float64Array(p.length + q.length - 1);
+  for (let i = 0; i < p.length; i++) for (let j = 0; j < q.length; j++) r[i + j] += p[i] * q[j];
+  return r;
+}
+// bs, as: analog coefficients in ascending powers of s. Returns digital b, a (a[0] = 1) in powers of z^-1.
+function bilinear(bs, as, fs) {
+  const N = Math.max(bs.length, as.length) - 1;
+  const K = 2 * fs;
+  const B = new Float64Array(N + 1), A = new Float64Array(N + 1);
+  for (let k = 0; k <= N; k++) {
+    let p = new Float64Array([1]);
+    for (let i = 0; i < k; i++) p = polyMul(p, [1, -1]);
+    for (let i = 0; i < N - k; i++) p = polyMul(p, [1, 1]);
+    const kk = Math.pow(K, k), bk = (bs[k] || 0) * kk, ak = (as[k] || 0) * kk;
+    for (let i = 0; i <= N; i++) { B[i] += bk * p[i]; A[i] += ak * p[i]; }
+  }
+  const a0 = A[0];
+  for (let i = 0; i <= N; i++) { B[i] /= a0; A[i] /= a0; }
+  return { b: B, a: A };
+}
+
+// first-order IIR (TDF-II)
+class IIR1 {
+  constructor() { this.b0 = 1; this.b1 = 0; this.a1 = 0; this.z = 0; }
+  setAnalog(bs, as, fs) {
+    if (!(as[1] > 0) && !(bs[1] > 0)) { this.b0 = bs[0] / as[0]; this.b1 = 0; this.a1 = 0; return; } // pure gain
+    const d = bilinear(bs, as, fs);
+    this.b0 = d.b[0]; this.b1 = d.b[1]; this.a1 = d.a[1];
+  }
+  reset() { this.z = 0; }
+  run(x) { const y = this.b0 * x + this.z; this.z = this.b1 * x - this.a1 * y; return y; }
+}
+
+// third-order IIR (TDF-II), used for the passive tone stack
+class IIR3 {
+  constructor() { this.b = new Float64Array([1, 0, 0, 0]); this.a = new Float64Array([1, 0, 0, 0]); this.z0 = 0; this.z1 = 0; this.z2 = 0; }
+  setDigital(b, a) { for (let i = 0; i < 4; i++) { this.b[i] = b[i] || 0; this.a[i] = a[i] || 0; } }
+  reset() { this.z0 = this.z1 = this.z2 = 0; }
+  run(x) {
+    const b = this.b, a = this.a;
+    const y = b[0] * x + this.z0;
+    this.z0 = b[1] * x - a[1] * y + this.z1;
+    this.z1 = b[2] * x - a[2] * y + this.z2;
+    this.z2 = b[3] * x - a[3] * y;
+    return y;
+  }
+}
+
+// Kaiser-windowed sinc lowpass, unity DC gain
+function kaiserLowpass(taps, fc, beta) {
+  const i0 = (x) => { let s = 1, t = 1; for (let k = 1; k < 60; k++) { t *= (x / (2 * k)) * (x / (2 * k)); s += t; if (t < 1e-14 * s) break; } return s; };
+  const h = new Float64Array(taps), M = taps - 1, den = i0(beta);
+  let sum = 0;
+  for (let n = 0; n < taps; n++) {
+    const m = n - M / 2;
+    const sinc = m === 0 ? 2 * fc : Math.sin(TAU * fc * m) / (Math.PI * m);
+    const r = 2 * n / M - 1;
+    h[n] = sinc * i0(beta * Math.sqrt(Math.max(0, 1 - r * r))) / den;
+    sum += h[n];
+  }
+  for (let n = 0; n < taps; n++) h[n] /= sum;
+  return h;
+}
+
+// polyphase FIR up/down sampler (factor L) so distortion does not alias as much
+class Oversampler {
+  constructor(L, taps) {
+    this.L = L; this.N = taps; this.K = taps / L;
+    const h = kaiserLowpass(taps, 0.45 / L, 8);
+    this.h = h;
+    this.ph = [];
+    for (let p = 0; p < L; p++) {
+      const a = new Float64Array(this.K);
+      for (let k = 0; k < this.K; k++) a[k] = h[k * L + p] * L;
+      this.ph.push(a);
+    }
+    this.xh = new Float64Array(this.K);
+    this.vh = new Float64Array(taps);
+    this.out = new Float64Array(L);
+  }
+  up(x) {
+    const xh = this.xh, K = this.K;
+    for (let k = K - 1; k > 0; k--) xh[k] = xh[k - 1];
+    xh[0] = x;
+    for (let p = 0; p < this.L; p++) {
+      const a = this.ph[p]; let s = 0;
+      for (let k = 0; k < K; k++) s += a[k] * xh[k];
+      this.out[p] = s;
+    }
+    return this.out;
+  }
+  down(buf) {
+    const vh = this.vh, N = this.N, L = this.L, h = this.h;
+    for (let k = N - 1; k >= L; k--) vh[k] = vh[k - L];
+    for (let p = 0; p < L; p++) vh[L - 1 - p] = buf[p];
+    let s = 0;
+    for (let j = 0; j < N; j++) s += h[j] * vh[j];
+    return s;
+  }
+  reset() { this.xh.fill(0); this.vh.fill(0); }
+}
+
+// circular delay line, power-of-two size
+class Delay {
+  constructor(size) { this.n = nextPow2(size); this.mask = this.n - 1; this.buf = new Float32Array(this.n); this.w = 0; }
+  write(x) { this.buf[this.w] = x; this.w = (this.w + 1) & this.mask; }
+  // d = samples behind the last written sample (fractional, linear interpolation)
+  read(d) {
+    const pos = this.w - 1 - d, i = Math.floor(pos), f = pos - i;
+    const a = this.buf[i & this.mask], b = this.buf[(i + 1) & this.mask];
+    return a + f * (b - a);
+  }
+  readInt(d) { return this.buf[(this.w - 1 - d) & this.mask]; }
+}
+
+// small dense linear solver (Gaussian elimination, partial pivoting); A is array of rows, modified in place
+function solveLinear(A, b) {
+  const n = b.length;
+  for (let c = 0; c < n; c++) {
+    let p = c, best = Math.abs(A[c][c]);
+    for (let r = c + 1; r < n; r++) { const v = Math.abs(A[r][c]); if (v > best) { best = v; p = r; } }
+    if (best === 0) return null;
+    if (p !== c) { const t = A[p]; A[p] = A[c]; A[c] = t; const tb = b[p]; b[p] = b[c]; b[c] = tb; }
+    const inv = 1 / A[c][c];
+    for (let r = c + 1; r < n; r++) {
+      const f = A[r][c] * inv;
+      if (f === 0) continue;
+      for (let k = c; k < n; k++) A[r][k] -= f * A[c][k];
+      b[r] -= f * b[c];
+    }
+  }
+  const x = new Float64Array(n);
+  for (let r = n - 1; r >= 0; r--) {
+    let s = b[r];
+    for (let k = r + 1; k < n; k++) s -= A[r][k] * x[k];
+    x[r] = s / A[r][r];
+  }
+  return x;
+}
