@@ -38,7 +38,7 @@ const MODEL_MIGRATE = { clean: 'usclean', crunch: 'britcrunch', lead: 'calimark'
 // ---------------- default settings ----------------
 const MIC_DEF = { on: true, type: 'd57', x: 0.25, y: 0.08, dist: 0.01, tilt: 0, back: false, spk: 0, level: 0, invert: false };
 const DEFAULT = {
-  io: { inputId: '', outputId: '', channel: 'L' },
+  io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveFrames: 0 },
   input: { gain: 0 },
   gate: { on: true, thresh: -62, release: 80 },
   comp: { on: false, sustain: 4, attack: 10, level: 0 },
@@ -159,6 +159,10 @@ let dirty = false, muted = false, tunerOn = false;
 let ctx = null, nodes = null, inStream = null, running = false;
 let irRaw = null, irName = '', irBuf = null;
 let activeMic = 'micA';
+// GitAmp Live: the page was opened by the low-latency engine on this PC (live/engine.mjs). The sound
+// then runs in that program (ASIO / WASAPI) and this page is only its control panel.
+const LIVE = /^https?:$/.test(location.protocol) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).has('live');
+const Live = { es: null, apis: [], info: null, rate: 48000, connected: false, stats: null, tunerBusy: false };
 
 // ---------------- knobs & controls ----------------
 const refreshers = [];
@@ -442,7 +446,7 @@ function buildCab() {
     try {
       const ab = await file.arrayBuffer();
       irRaw = ab; irName = file.name; storeIR(ab, file.name);
-      if (ctx) await decodeIR();
+      if (ctx || (LIVE && running)) await decodeIR();
       state.cab.mode = 'ir'; changed(true); refreshAll(); applyCabRouting();
       status(`IR „${file.name}“ načítaný.`);
     } catch (e) { status('IR sa nepodarilo načítať: ' + e.message, true); }
@@ -601,6 +605,7 @@ function sendParams() {
   sendPending = true;
   setTimeout(() => {
     sendPending = false;
+    if (LIVE) { if (running) liveSendParams(); return; }
     if (!nodes) return;
     const p = workletParams();
     nodes.amp.port.postMessage({ type: 'params', params: p });
@@ -624,11 +629,12 @@ function requestIR(now) {
 function runIR() {
   irTimer = 0;
   if (state.cab.mode !== 'sim') { applyCabRouting(); return; }
-  const fs = ctx ? ctx.sampleRate : 48000;
+  const fs = LIVE ? Live.rate : ctx ? ctx.sampleRate : 48000;
   let res;
   try { res = CabSim.build(state.cab, fs); } catch (e) { console.error(e); status('Chyba simulácie reproboxu: ' + e.message, true); return; }
   drawResp(res.curve);
-  if (ctx && nodes) loadSimIR(res.ir);
+  if (LIVE) { if (running) { liveSendIR('sim', res.ir); irLoads++; irBusyUntil = performance.now() + 60; } }
+  else if (ctx && nodes) loadSimIR(res.ir);
 }
 function rampTo(param, v, t) {
   if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(t); else { param.cancelScheduledValues(t); param.setValueAtTime(param.value, t); }
@@ -651,6 +657,7 @@ function loadSimIR(ir) {
 }
 function applyCabRouting() {
   updateIrLabel();
+  if (LIVE) { sendParams(); return; } // the engine routes sim IR / own IR / direct from the params
   if (!nodes) return;
   const t = ctx.currentTime, mode = state.cab.mode;
   const useIR = mode === 'ir' && !!irBuf;
@@ -747,6 +754,7 @@ async function refreshDevices() {
   if (canSink()) fill($('#outSel'), 'audiooutput', state.io.outputId);
 }
 async function powerOn() {
+  if (LIVE) return livePowerOn();
   status('Spúšťam…');
   try {
     if (!window.AudioContext || !window.AudioWorkletNode) throw new Error('Tento prehliadač nepodporuje AudioWorklet. Použi aktuálny Chrome alebo Edge.');
@@ -776,6 +784,7 @@ async function powerOn() {
   }
 }
 async function powerOff(keepStatus) {
+  if (LIVE) return livePowerOff(keepStatus);
   running = false; stopTuner();
   if (inStream) { inStream.getTracks().forEach((t) => t.stop()); inStream = null; }
   if (ctx) { try { await ctx.close(); } catch (e) { /* ignore */ } }
@@ -785,10 +794,136 @@ async function powerOff(keepStatus) {
   if (!keepStatus) status('Vypnuté.');
 }
 function updateLatency() {
+  if (LIVE) {
+    const lat = $('#latency'), i = Live.info, s = Live.stats;
+    if (!running || !i) { lat.textContent = ''; return; }
+    lat.textContent = `~${Math.round(i.latencyMs)} ms`;
+    lat.title = `GitAmp Live • ${i.apiName} • buffer ${i.frames} • ${i.latencyExact ? 'oneskorenie podľa ovládača' : 'odhad'} vrátane 1 buffra na výpočet` +
+      (s ? ` • procesor ${s.cpu.toFixed(0)} % • výpadky ${s.xruns + s.drops}` : '');
+    return;
+  }
   if (!ctx) return;
   let s = (ctx.baseLatency || 0) + (ctx.outputLatency || 0);
   try { const st = inStream.getAudioTracks()[0].getSettings(); if (typeof st.latency === 'number') s += st.latency; } catch (e) { /* ignore */ }
   $('#latency').textContent = s > 0 ? `~${Math.round(s * 1000)} ms` : '';
+}
+
+// ---------------- GitAmp Live client (the engine runs live/engine.mjs on this PC) ----------------
+async function livePost(path, body, binary) {
+  const r = await fetch(path, { method: 'POST', headers: { 'X-GitAmp': '1', 'Content-Type': binary ? 'application/octet-stream' : 'application/json' }, body: binary ? body : JSON.stringify(body || {}) });
+  if (!r.ok) throw new Error('GitAmp Live odpovedal chybou ' + r.status);
+  return r.json();
+}
+// one request at a time per kind and the newest data wins, so knob changes never arrive out of order
+const liveQ = {};
+function liveSend(key, fn) {
+  const q = liveQ[key] || (liveQ[key] = { busy: false, next: null });
+  q.next = fn;
+  if (q.busy) return;
+  const run = () => {
+    const f = q.next; q.next = null;
+    if (!f) { q.busy = false; return; }
+    q.busy = true;
+    f().catch((e) => console.warn(e)).finally(run);
+  };
+  run();
+}
+function liveSendParams() { liveSend('params', () => livePost('/api/params', workletParams())); }
+function liveSendIR(kind, f32) { const rate = Live.rate; liveSend('ir-' + kind, () => livePost(`/api/ir?kind=${kind}&rate=${rate}`, f32, true)); }
+const liveHasAsio = () => Live.apis.some((a) => a.id === 'asio' && a.devices && a.devices.length);
+function liveConnect() {
+  if (Live.es) return;
+  const es = new EventSource('/api/events');
+  Live.es = es;
+  es.addEventListener('hello', (e) => {
+    const d = JSON.parse(e.data);
+    Live.connected = true; Live.apis = d.apis || [];
+    fillLiveDevices();
+    if (d.running && d.info) { liveAttach(d.info); return; }
+    if (running) liveDetach();
+    const any = Live.apis.some((a) => a.devices && a.devices.length);
+    status(any ? 'GitAmp Live je pripravený: vyber ovládač a zvukovku, potom klikni na ZAPNÚŤ.' +
+      (liveHasAsio() ? '' : ' Tip: s ovládačom ASIO4ALL (zadarmo) bude oneskorenie ešte menšie – pozri Návod.') : 'GitAmp Live nenašiel žiadnu zvukovku.', !any);
+  });
+  es.addEventListener('meter', (e) => { const d = JSON.parse(e.data); if (d.amp) onMeter('amp', { type: 'meter', ...d.amp }); if (d.fx) onMeter('fx', { type: 'meter', ...d.fx }); });
+  es.addEventListener('stats', (e) => { Live.stats = JSON.parse(e.data); });
+  es.addEventListener('status', (e) => {
+    const d = JSON.parse(e.data);
+    if (d.running && d.info) liveAttach(d.info);
+    else if (!d.running && running) { liveDetach(); status(d.reason ? 'Zvuk sa zastavil: ' + d.reason : 'Vypnuté.', !!d.reason); }
+  });
+  es.onerror = () => {
+    if (!Live.connected) { status('Nedá sa spojiť s programom GitAmp Live. Beží jeho okno? (spusti „GitAmp Live.cmd“)', true); return; }
+    Live.connected = false;
+    if (running) liveDetach();
+    status('Spojenie s GitAmp Live sa prerušilo – beží ešte jeho okno? Skúšam sa znova pripojiť…', true);
+  };
+}
+function liveAttach(info) {
+  const i0 = Live.info;
+  const same = running && i0 && ['api', 'inId', 'outId', 'rate', 'frames'].every((k) => i0[k] === info[k]);
+  Live.info = info; Live.rate = info.rate;
+  running = true;
+  $('#powerBtn').textContent = 'VYPNÚŤ'; $('#powerBtn').classList.add('on');
+  if (!same) { // a new stream (or this page was reloaded): send everything
+    liveSendParams();
+    requestIR(true);
+    if (irRaw) decodeIR().catch((e) => status('IR súbor sa nepodarilo načítať: ' + e.message, true));
+  }
+  status(`GitAmp Live • ${info.apiName} • ${info.inName}${info.outName !== info.inName ? ' → ' + info.outName : ''} • ${info.rate} Hz • buffer ${info.frames} (${(1000 * info.frames / info.rate).toFixed(1)} ms). Brnkni a sleduj pruh VSTUP.`);
+  updateLatency();
+  if (tunerOn) startTuner();
+}
+function liveDetach() {
+  running = false; Live.info = null; stopTuner();
+  $('#powerBtn').textContent = 'ZAPNÚŤ'; $('#powerBtn').classList.remove('on');
+  $('#latency').textContent = '';
+}
+async function livePowerOn() {
+  if (!Live.connected) { status('GitAmp Live nebeží – spusti „GitAmp Live.cmd“ a otvor stránku, ktorú otvorí.', true); return; }
+  status('Spúšťam zvuk v GitAmp Live…');
+  try {
+    const r = await livePost('/api/start', { api: $('#apiSel').value, inId: $('#inSel').value, outId: $('#outSel').value, frames: +$('#bufSel').value || 0 });
+    if (!r.ok) throw new Error(r.error || 'neznáma chyba');
+    state.io.liveApi = r.api; state.io.liveIn = String(r.inId); state.io.liveOut = String(r.outId); state.io.liveFrames = r.frames; changed(false);
+    liveAttach(r);
+    fillLiveDevSel();
+  } catch (e) { status('Chyba: ' + e.message, true); }
+}
+async function livePowerOff(keepStatus) {
+  try { await livePost('/api/stop'); } catch (e) { /* engine gone */ }
+  liveDetach();
+  if (!keepStatus) status('Vypnuté.');
+}
+function fillLiveDevices() {
+  const apiSel = $('#apiSel');
+  const apis = Live.apis.filter((a) => a.devices && a.devices.length);
+  apiSel.innerHTML = '';
+  apis.forEach((a) => { const o = el('option', null, a.name); o.value = a.id; apiSel.append(o); });
+  const want = apis.find((a) => a.id === state.io.liveApi) || apis.find((a) => a.id === 'asio') || apis[0];
+  if (want) apiSel.value = want.id;
+  fillLiveDevSel();
+}
+function fillLiveDevSel() {
+  const api = Live.apis.find((a) => a.id === $('#apiSel').value);
+  const inSel = $('#inSel'), outSel = $('#outSel'), bufSel = $('#bufSel');
+  inSel.innerHTML = ''; outSel.innerHTML = ''; bufSel.innerHTML = '';
+  if (!api) return;
+  const asio = api.id === 'asio';
+  const fill = (sel, ok, cur, def) => {
+    api.devices.filter(ok).forEach((d) => { const o = el('option', null, d.name); o.value = String(d.id); sel.append(o); });
+    sel.value = String(cur);
+    if (sel.selectedIndex < 0) sel.value = String(def);
+    if (sel.selectedIndex < 0 && sel.options.length) sel.selectedIndex = 0;
+  };
+  fill(inSel, (d) => asio || d.inputChannels > 0, state.io.liveIn, api.defIn);
+  fill(outSel, (d) => d.outputChannels > 0, state.io.liveOut, api.defOut);
+  $('#outWrap').style.display = asio ? 'none' : ''; // ASIO: one driver does input and output
+  $('#inLbl').textContent = asio ? 'Zariadenie' : 'Vstup';
+  // WASAPI (shared mode) works in 10 ms periods, smaller buffers would not lower the delay there
+  const sizes = asio ? [32, 64, 128, 256, 512] : [480, 960], def = asio ? 128 : 480, rate = Live.rate || 48000;
+  sizes.forEach((n) => { const o = el('option', null, `${n} (${(1000 * n / rate).toFixed(1)} ms)`); o.value = String(n); bufSel.append(o); });
+  bufSel.value = String(sizes.includes(state.io.liveFrames) ? state.io.liveFrames : def);
 }
 
 // ---------------- user IR file ----------------
@@ -816,16 +951,29 @@ function irPassbandDb(x, fs) {
   }
   return sum / cnt;
 }
-async function decodeIR() {
-  if (!ctx || !irRaw) return;
-  const buf = await ctx.decodeAudioData(irRaw.slice(0));
-  const len = Math.min(buf.length, Math.round(ctx.sampleRate * 1.0));
+// first channel, max 1 s, short fade at the end, passband normalised to 0 dB
+function prepIR(buf, rate) {
+  const len = Math.min(buf.length, Math.round(rate * 1.0));
   const x = new Float32Array(len); x.set(buf.getChannelData(0).subarray(0, len));
-  const fade = Math.min(len, Math.round(ctx.sampleRate * 0.01));
+  const fade = Math.min(len, Math.round(rate * 0.01));
   for (let i = 0; i < fade; i++) x[len - 1 - i] *= i / fade;
-  const k = Math.pow(10, -Math.max(-40, Math.min(40, irPassbandDb(x, ctx.sampleRate))) / 20);
+  const k = Math.pow(10, -Math.max(-40, Math.min(40, irPassbandDb(x, rate))) / 20);
   for (let i = 0; i < len; i++) x[i] *= k;
-  const ab = ctx.createBuffer(1, len, ctx.sampleRate); ab.copyToChannel(x, 0);
+  return x;
+}
+async function decodeIR() {
+  if (!irRaw) return;
+  if (LIVE) { // decode at the engine's sample rate and send it there
+    if (!running) return;
+    const rate = Live.rate, buf = await new OfflineAudioContext(1, 1, rate).decodeAudioData(irRaw.slice(0));
+    liveSendIR('user', prepIR(buf, rate));
+    applyCabRouting();
+    return;
+  }
+  if (!ctx) return;
+  const buf = await ctx.decodeAudioData(irRaw.slice(0));
+  const x = prepIR(buf, ctx.sampleRate);
+  const ab = ctx.createBuffer(1, x.length, ctx.sampleRate); ab.copyToChannel(x, 0);
   irBuf = ab;
   if (nodes) nodes.convU.buffer = ab;
   applyCabRouting();
@@ -873,10 +1021,23 @@ function yin(buf, sr) {
   return sr / (tau + Math.max(-1, Math.min(1, sh)));
 }
 function tunerTick() {
+  if (LIVE) { // the engine keeps the last 4096 input samples
+    if (!running || Live.tunerBusy) return;
+    Live.tunerBusy = true;
+    fetch('/api/tuner', { cache: 'no-store' })
+      .then((r) => (r.status === 200 ? r.arrayBuffer() : null))
+      .then((ab) => { if (ab && ab.byteLength >= 4096 && tunerOn) tunerShow(new Float32Array(ab), Live.rate); })
+      .catch(() => { /* engine gone: shown elsewhere */ })
+      .finally(() => { Live.tunerBusy = false; });
+    return;
+  }
   if (!nodes || !ctx) return;
   if (!tBuf || tBuf.length !== nodes.an.fftSize) tBuf = new Float32Array(nodes.an.fftSize);
   nodes.an.getFloatTimeDomainData(tBuf);
-  const f = yin(tBuf, ctx.sampleRate);
+  tunerShow(tBuf, ctx.sampleRate);
+}
+function tunerShow(buf, sr) {
+  const f = yin(buf, sr);
   if (!f) { tHist = []; $('#tNeedle').classList.remove('ok'); return; }
   tHist.push(f); if (tHist.length > 5) tHist.shift();
   const fm = tHist.slice().sort((a, b) => a - b)[tHist.length >> 1];
@@ -886,7 +1047,7 @@ function tunerTick() {
   $('#tCents').textContent = (cents > 0 ? '+' : '') + cents.toFixed(0) + ' centov';
   const nd = $('#tNeedle'); nd.style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%'; nd.classList.toggle('ok', Math.abs(cents) < 4);
 }
-function startTuner() { stopTuner(); if (nodes) tunerTimer = setInterval(tunerTick, 60); }
+function startTuner() { stopTuner(); if (nodes || (LIVE && running)) tunerTimer = setInterval(tunerTick, 60); }
 function stopTuner() { clearInterval(tunerTimer); tunerTimer = 0; }
 
 // ---------------- presets ----------------
@@ -974,16 +1135,29 @@ function init() {
   buildUI();
   setupPresets();
   requestIR(true);
-  if (!canSink()) $('#outWrap').style.display = 'none';
   $('#powerBtn').addEventListener('click', () => (running ? powerOff() : powerOn()));
-  $('#inSel').addEventListener('change', async (e) => {
-    state.io.inputId = e.target.value; changed(false);
-    if (running) { try { await openInput(state.io.inputId); status('Vstup zmenený.'); } catch (err) { status('Vstup sa nepodarilo otvoriť: ' + err.message, true); } }
-  });
-  $('#outSel').addEventListener('change', async (e) => {
-    state.io.outputId = e.target.value; changed(false);
-    if (ctx && canSink()) { try { await ctx.setSinkId(state.io.outputId); updateLatency(); } catch (err) { status('Výstup sa nepodarilo zmeniť: ' + err.message, true); } }
-  });
+  if (LIVE) {
+    document.body.classList.add('live');
+    $('#apiWrap').style.display = ''; $('#bufWrap').style.display = '';
+    $('.brand small').innerHTML = 'gitarový multiefekt • verzia 2 • <b class="livetag">LIVE</b>';
+    const restart = () => { if (running) livePowerOn(); };
+    $('#apiSel').addEventListener('change', (e) => { state.io.liveApi = e.target.value; changed(false); fillLiveDevSel(); restart(); });
+    $('#inSel').addEventListener('change', (e) => { state.io.liveIn = e.target.value; changed(false); restart(); });
+    $('#outSel').addEventListener('change', (e) => { state.io.liveOut = e.target.value; changed(false); restart(); });
+    $('#bufSel').addEventListener('change', (e) => { state.io.liveFrames = +e.target.value; changed(false); restart(); });
+    status('Pripájam sa ku GitAmp Live…');
+    liveConnect();
+  } else {
+    if (!canSink()) $('#outWrap').style.display = 'none';
+    $('#inSel').addEventListener('change', async (e) => {
+      state.io.inputId = e.target.value; changed(false);
+      if (running) { try { await openInput(state.io.inputId); status('Vstup zmenený.'); } catch (err) { status('Vstup sa nepodarilo otvoriť: ' + err.message, true); } }
+    });
+    $('#outSel').addEventListener('change', async (e) => {
+      state.io.outputId = e.target.value; changed(false);
+      if (ctx && canSink()) { try { await ctx.setSinkId(state.io.outputId); updateLatency(); } catch (err) { status('Výstup sa nepodarilo zmeniť: ' + err.message, true); } }
+    });
+  }
   $('#muteBtn').addEventListener('click', () => { muted = !muted; $('#muteBtn').classList.toggle('on', muted); $('#muteBtn').textContent = muted ? 'Stlmené' : 'Stlmiť'; sendParams(); });
   $('#tunerBtn').addEventListener('click', () => {
     tunerOn = !tunerOn; $('#tuner').hidden = !tunerOn; $('#tunerBtn').classList.toggle('on', tunerOn);
@@ -991,7 +1165,7 @@ function init() {
     sendParams();
   });
   $('#tMute').addEventListener('change', sendParams);
-  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { if (running) refreshDevices(); });
+  if (!LIVE && navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { if (running) refreshDevices(); });
   setInterval(updateLatency, 2000);
   requestAnimationFrame(meterLoop);
 }
@@ -1004,5 +1178,6 @@ window.GitAmp = {
   getState: () => state, isRunning: () => running, meters: () => ({ ...mtr }),
   buildIR: (cab, fs) => CabSim.build(cab, fs), cabActive: () => (nodes ? nodes.cabActive : null), irLoads: () => irLoads,
   selectPreset, setActiveMic: (m) => { activeMic = m; refreshAll(); drawCab(); },
+  isLive: () => LIVE, liveInfo: () => Live.info, liveStats: () => Live.stats,
 };
 })();

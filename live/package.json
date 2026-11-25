@@ -1,0 +1,17 @@
+{
+  "name": "gitamp-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitAmp Live – GitAmp s nízkym oneskorením cez ASIO / WASAPI (Windows)",
+  "type": "module",
+  "main": "engine.mjs",
+  "scripts": {
+    "start": "node engine.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "audify": "1.10.1"
+  }
+}

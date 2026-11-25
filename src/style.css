@@ -46,6 +46,7 @@ select { background: var(--panel2); border: 1px solid var(--line); border-radius
 .small-btn:disabled { opacity: .45; cursor: default; }
 .status { width: 100%; font-size: 12px; color: var(--muted); }
 .status.err { color: #ff8a80; }
+.livetag { color: var(--ok); letter-spacing: .08em; }
 
 /* ---------- presets ---------- */
 .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 4px; }

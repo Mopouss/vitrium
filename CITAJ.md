@@ -11,6 +11,32 @@ Jeden súbor: **`GitAmp.html`**. Nič sa neinštaluje a nič sa neposiela na int
 6. Brnkni naplno: pruh VSTUP má ísť do žltej a červená bodka sa nemá rozsvietiť.
    Zosilňovače sú počítané ako skutočné obvody, takže silnejší vstup = viac skreslenia (ako pri skutočnom aparáte).
 
+## GitAmp Live – malé oneskorenie na PC (Windows)
+Prehliadač má na Windows oneskorenie 60 ms a viac (Edge s USB zvukovkou hlási 62 ms) a kódom stránky
+sa to zmenšiť nedá. **GitAmp Live** je malý program, ktorý pustí ten istý zvuk GitAmpu priamo cez ovládač
+zvukovky. Stránka GitAmp je potom len ovládací panel (všetky gombíky, predvoľby, reprobox a ladička fungujú rovnako).
+
+1. Potrebuješ **Node.js** (https://nodejs.org, verzia LTS).
+2. Dvojklik na **`GitAmp Live.cmd`**. Pri prvom spustení si stiahne knižnicu `audify` (treba internet).
+3. Otvorí sa prehliadač so stránkou GitAmp (http://127.0.0.1:8737/?live, hore svieti **LIVE**).
+   Vyber **Ovládač**, zvukovku a **Buffer**, potom klikni na **ZAPNÚŤ**.
+4. Čierne okno „GitAmp Live“ nechaj otvorené, kým hráš. Zavretím ho ukončíš.
+
+**Najmenšie oneskorenie: ovládač ASIO4ALL** (zadarmo, https://asio4all.org). Nainštaluj ho, spusti GitAmp Live
+znova a hore zvoľ Ovládač **ASIO** a buffer **128** (ak zvuk praská, daj 256). V paneli ASIO4ALL (ikona pri hodinách,
+keď zvuk beží) nechaj zapnutú len svoju zvukovku.
+
+| Ako hráš | Oneskorenie |
+|---|---|
+| Stránka v prehliadači | 62 ms a viac (hlási Edge) |
+| GitAmp Live + WASAPI (bez inštalácie) | asi 40 ms (odhad) |
+| GitAmp Live + ASIO4ALL, buffer 128 | asi 10–15 ms (odhad, závisí od zvukovky) |
+
+Tip: **Doubler** posúva pravý kanál o 18–21 ms (tak vzniká dojem dvoch nahratých gitár). Pri hraní so slúchadlami
+ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
+
+GitAmp Live počúva len na tomto počítači (127.0.0.1) a nič neposiela na internet.
+
 ## Čo obsahuje
 - **Pedále:** noise gate, kompresor, drive (Boost / Overdrive / Distortion / Fuzz)
 - **6 zosilňovačov** počítaných zo súčiastok (elektrónky 12AX7, tónová korekcia, koncový stupeň):
@@ -39,3 +65,7 @@ Gombík pod pedálom ho zapne/vypne.
 ## Pre vývojára
 - Zdrojáky sú v `src/`, `python3 build.py` z nich poskladá `GitAmp.html`.
 - Testy: `node tests/test_cab.mjs` (fyzika reproboxu), `node tests/test_dsp.mjs <priečinok>` (celý reťazec v Chromiu).
+- GitAmp Live: `live/engine.mjs` (server + zvuk cez audify/RtAudio), `live/dsp_host.mjs` (spustí kód zvuku
+  vytiahnutý priamo z `GitAmp.html` + konvolúcia reproboxu bez oneskorenia). `node live/engine.mjs --fake-audio`
+  = testovací režim bez zvukovky. Testy: `node tests/test_live.mjs` (konvolúcia, rovnaký zvuk pri každom bufferi,
+  rýchlosť), `node tests/test_live_page.mjs <priečinok>` (stránka + program v Chromiu).

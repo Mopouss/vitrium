@@ -28,7 +28,8 @@
     <div class="brand">GIT<span>AMP</span><small>gitarový multiefekt • verzia 2</small></div>
     <button id="powerBtn" class="power" title="Zapnúť/vypnúť zvuk">ZAPNÚŤ</button>
     <div class="io">
-      <label>Vstup <select id="inSel"><option value="">(predvolený)</option></select></label>
+      <label id="apiWrap" style="display:none" title="ASIO má najmenšie oneskorenie (napr. ovládač ASIO4ALL)">Ovládač <select id="apiSel"></select></label>
+      <label><span id="inLbl">Vstup</span> <select id="inSel"><option value="">(predvolený)</option></select></label>
       <label>Kanál
         <select id="chSel">
           <option value="L">1 (ľavý)</option>
@@ -37,6 +38,7 @@
         </select>
       </label>
       <label id="outWrap">Výstup <select id="outSel"><option value="">(predvolený)</option></select></label>
+      <label id="bufWrap" style="display:none" title="Menší buffer = menšie oneskorenie. Ak zvuk praská, zvoľ väčší.">Buffer <select id="bufSel"></select></label>
     </div>
     <div class="meters">
       <span>VSTUP</span><div class="meter"><i id="mIn"></i></div><div class="clip" id="clipIn" title="Vstup je príliš silný (skreslenie na zvukovke)"></div>
@@ -87,7 +89,8 @@
       <li><b>Mikrofón na reprobox:</b> v časti REPROBOX ťahaj písmeno <b>A</b> (alebo <b>B</b>) po reproduktore. Stred = najjasnejší a najostrejší zvuk, smerom k okraju je tmavší a mäkší. Vzdialenosť ubúda basy, náklon ubúda výšky, „zozadu“ (pri otvorenom boxe) je tmavý a basový zvuk s otočenou fázou. Pri 4x12 klikni na iný reproduktor v náhľade boxu.</li>
       <li><b>Dva mikrofóny:</b> zapni mikrofón B a namiešaj ho k A (napr. dynamický + páskový). „Zarovnať fázu“ ich časovo zarovná; vypni ho, ak chceš počuť skutočný fázový rozdiel. Mikrofón „Room“ pridá miestnosť.</li>
       <li><b>Predvoľby kapiel</b> sú priblíženia podľa verejne dostupných informácií o ich aparatúre – nie presné kópie. Veľa robí aj gitara, snímače, ladenie a hlavne tvoja ruka.</li>
-      <li><b>Oneskorenie (latencia):</b> prehliadač má väčšie oneskorenie ako programy s ovládačom ASIO. Pomôže zavrieť ostatné programy a nastaviť vo Windows formát 48000 Hz pre vstup aj výstup.</li>
+      <li><b>Oneskorenie (latencia):</b> prehliadač má na Windows oneskorenie 60 ms a viac – to sa kódom zmenšiť nedá. Na PC preto spusti <b>GitAmp Live</b> (súbor „GitAmp Live.cmd“): zvuk potom ide priamo cez ovládač zvukovky a táto stránka je len ovládací panel.</li>
+      <li><b>GitAmp Live – najmenšie oneskorenie:</b> nainštaluj si bezplatný ovládač <b>ASIO4ALL</b> (asio4all.org), spusti GitAmp Live znova a hore zvoľ Ovládač <i>ASIO</i>, buffer 128 (ak praská, 256). V paneli ASIO4ALL (ikona pri hodinách) nechaj zapnutú len svoju zvukovku. Bez ASIO beží cez WASAPI (asi 30 ms).</li>
       <li><b>Gombíky:</b> ťahaj myšou hore/dole (so Shiftom jemnejšie), koliesko myši, dvojklik = pôvodná hodnota.</li>
       <li><b>Vlastný IR:</b> v REPROBOXE zvoľ „Vlastný IR súbor“ a načítaj .wav (napr. stiahnutý balík IR zadarmo).</li>
     </ul>
