@@ -389,6 +389,7 @@ details.help li { margin: 5px 0; color: rgba(255, 255, 255, .86); }
       <span data-t>VÝSTUP</span><div class="meter"><i id="mOut"></i></div><span id="latency" title="Odhad z prehliadača – skutočná latencia môže byť vyššia"></span>
     </div>
     <div class="actions">
+      <button id="calBtn" class="small-btn" data-t title="Zmeria šum a tvoj najsilnejší úder, potom nastaví vstup a noise gate (a ak zvukovka orezáva, stíši mikrofón vo Windows)">Nastaviť vstup</button>
       <button id="tunerBtn" class="small-btn" data-t>Ladička</button>
       <button id="muteBtn" class="small-btn" data-t>Stlmiť</button>
       <div class="seg lang" id="langSw" role="group" title="Jazyk"><button data-l="sk">SK</button><button data-l="en">EN</button></div>
@@ -437,7 +438,7 @@ details.help li { margin: 5px 0; color: rgba(255, 255, 255, .86); }
       <li data-th="help5"><b>Dva mikrofóny:</b> zapni mikrofón B a namiešaj ho k A (napr. dynamický + páskový). „Zarovnať fázu“ ich časovo zarovná; vypni ho, ak chceš počuť skutočný fázový rozdiel. Mikrofón „Room“ pridá miestnosť.</li>
       <li data-th="help6"><b>Predvoľby kapiel</b> sú priblíženia podľa verejne dostupných informácií o ich aparatúre – nie presné kópie. Veľa robí aj gitara, snímače, ladenie a hlavne tvoja ruka.</li>
       <li data-th="help7"><b>Oneskorenie (latencia):</b> prehliadač má na Windows oneskorenie 60 ms a viac – to sa kódom stránky zmenšiť nedá. Na PC preto používaj aplikáciu <b>Vitrium</b> (Vitrium.exe): zvuk ide priamo cez ovládač zvukovky.</li>
-      <li data-th="help8"><b>Najmenšie oneskorenie:</b> nainštaluj si bezplatný ovládač <b>ASIO4ALL</b> (asio4all.org), spusti Vitrium znova a hore zvoľ Ovládač <i>ASIO</i>, buffer 128 (ak praská, 256). V paneli ASIO4ALL (ikona pri hodinách) zapni len vstupy a výstupy, ktoré používaš. Bez ASIO beží cez WASAPI (asi 40 ms).</li>
+      <li data-th="help8"><b>Najmenšie oneskorenie:</b> hore zvoľ Ovládač <i>Vitrium Direct</i>, potom Vstup (kde je gitara) a Výstup (kde máš slúchadlá). Vitrium si zvukovky na čas hrania vezme len pre seba v 3 ms blokoch (asi 10 ms celkovo) – nič netreba inštalovať ani nastavovať. Iné programy (Spotify, Discord) ich medzitým nepočujú. ASIO (napr. ASIO4ALL) a WASAPI (asi 30–40 ms) ostávajú ako možnosti.</li>
       <li data-th="help9"><b>Gombíky:</b> ťahaj myšou hore/dole (so Shiftom jemnejšie), koliesko myši, dvojklik = pôvodná hodnota.</li>
       <li data-th="help10"><b>Vlastný IR:</b> v REPROBOXE zvoľ „Vlastný IR súbor“ a načítaj .wav (napr. stiahnutý balík IR zadarmo).</li>
       <li data-th="help11"><b>Efekty:</b> WAH funguje ako pedál (gombík Pedál), ako auto-wah, ktorý reaguje na silu úderu, alebo ako auto filter. PITCH pridá oktávu dole alebo hore, kvintu alebo zdvojenie. Pri DRIVE, MODULÁCII, DELAYI a REVERBE vyber typ v rozbaľovacom zozname – gombíky, ktoré v danom type nič nerobia, sú stlmené.</li>
@@ -2158,6 +2159,17 @@ const I18N = (() => {
     'Spúšťam zvuk…': 'Starting the sound…', 'neznáma chyba': 'unknown error', 'Pripájam sa k zvukovému enginu…': 'Connecting to the sound engine…',
     'Zariadenie „{name}“ teraz nie je pripojené – skontroluj Vstup a Výstup.': 'The device “{name}” is not connected now – check Input and Output.',
     'Zvukovka sa odmlčala{reason} – čakám, kým bude znova k dispozícii, zvuk sa obnoví sám.': 'The sound card went quiet{reason} – waiting for it to come back, the sound will resume by itself.',
+    'Vitrium Direct (bez ASIO)': 'Vitrium Direct (no ASIO)', 'najkratší (3 ms)': 'shortest (3 ms)',
+    ' Zvukovky má teraz Vitrium len pre seba – iné programy ich počas hrania nepočujú.': ' Vitrium now has the sound cards to itself – other programs cannot hear them while you play.',
+    'Nastaviť vstup': 'Set input', 'Zmeria šum a tvoj najsilnejší úder, potom nastaví vstup a noise gate (a ak zvukovka orezáva, stíši mikrofón vo Windows)': 'Measures the noise and your hardest strum, then sets the input level and the noise gate (and turns the Windows microphone level down if the sound card clips)',
+    'Najprv zapni zvuk (ZAPNÚŤ), potom nastav vstup.': 'Turn the sound on first (POWER ON), then set the input.',
+    '1/2: Nehraj a stlm struny dlaňou – meriam šum…': '1/2: Do not play, mute the strings with your hand – measuring the noise…',
+    '2/2: Teraz brnkaj naplno – tak silno, ako najsilnejšie hráš… (5 s)': '2/2: Now strum hard – as hard as you ever play… (5 s)',
+    'Zvukovka orezávala – stíšil som mikrofón vo Windows na {db} dB. Ešte raz…': 'The sound card was clipping – I turned the Windows microphone level down to {db} dB. Once more…',
+    'Nepočul som gitaru – skontroluj Vstup a Kanál hore a skús znova.': 'I did not hear the guitar – check Input and Channel at the top and try again.',
+    'Hotovo: šum {n} dB, najsilnejší úder {p} dB → Vstup {g} dB, noise gate {t} dB.': 'Done: noise {n} dB, hardest strum {p} dB → Input {g} dB, noise gate {t} dB.',
+    ' Mikrofón vo Windows som stíšil o {d} dB (platí aj pre iné programy).': ' I turned the Windows microphone level down by {d} dB (this applies to other programs too).',
+    ' Zvukovka stále orezáva: vo Windows stíš mikrofón a vypni „zosilnenie mikrofónu“ (Nastavenia → Zvuk → vstup).': ' The sound card still clips: turn the microphone down in Windows and switch off “microphone boost” (Settings → Sound → input).',
     'Test (bez zvukovky)': 'Test (no sound card)', 'Testovací vstup – umelá gitara': 'Test input – synthetic guitar',
     // ---- help (HTML)
     help1: '<b>Wiring:</b> guitar → sound card (USB interface with a “Hi-Z”/“Instrument” input) → PC. The microphone input of the PC works too, but with more noise.',
@@ -2167,7 +2179,7 @@ const I18N = (() => {
     help5: '<b>Two microphones:</b> turn on mic B and blend it with A (e.g. dynamic + ribbon). “Align phase” lines them up in time; switch it off to hear the real phase difference. The “Room” mic adds the room.',
     help6: '<b>Band presets</b> are approximations based on public information about their gear – not exact copies. A lot also comes from the guitar, pickups, tuning and above all your hands.',
     help7: '<b>Latency:</b> on Windows the browser adds 60 ms or more – no page code can fix that. On a PC use the <b>Vitrium</b> app (Vitrium.exe): the sound goes straight through the sound card driver.',
-    help8: '<b>Lowest latency:</b> install the free <b>ASIO4ALL</b> driver (asio4all.org), restart Vitrium and pick Driver <i>ASIO</i>, buffer 128 (256 if it crackles). In the ASIO4ALL panel (icon next to the clock) enable only the inputs and outputs you use. Without ASIO it runs via WASAPI (about 40 ms).',
+    help8: '<b>Lowest latency:</b> pick Driver <i>Vitrium Direct</i> at the top, then Input (where your guitar is) and Output (where your headphones are). While you play, Vitrium takes the sound cards for itself in 3 ms blocks (about 10 ms in total) – nothing to install or set up. Other programs (Spotify, Discord) cannot use them meanwhile. ASIO (e.g. ASIO4ALL) and WASAPI (about 30–40 ms) remain available.',
     help9: '<b>Knobs:</b> drag up/down with the mouse (finer with Shift), mouse wheel, double-click = default value.',
     help11: '<b>Effects:</b> WAH works as a pedal (the Pedal knob), as an auto-wah that follows your picking, or as an auto filter. PITCH adds an octave down or up, a fifth or doubling. For DRIVE, MODULATION, DELAY and REVERB pick the type in the drop-down – knobs that do nothing in that type are dimmed.',
     help12: '<b>Looper:</b> click <i>● Record</i>, play a phrase and click <i>▶ Play</i> – the phrase repeats and you can play over it. <i>● Overdub</i> adds another layer, <i>Stop</i> stops it, <i>Clear</i> starts over (up to 60 s). The looper sits after the effects, so changing your tone does not change the recorded loop.',
@@ -2754,7 +2766,7 @@ const AMP_TINT = {
 // ---------------- default settings ----------------
 const MIC_DEF = { on: true, type: 'd57', x: 0.25, y: 0.08, dist: 0.01, tilt: 0, back: false, spk: 0, level: 0, invert: false };
 const DEFAULT = {
-  io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveInName: '', liveOutName: '', liveFrames: 0 },
+  io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveInName: '', liveOutName: '', liveFrames: 0, directSeen: false },
   input: { gain: 0 },
   gate: { on: true, thresh: -62, release: 80 },
   comp: { on: false, sustain: 4, attack: 10, level: 0 },
@@ -3661,7 +3673,7 @@ function updateLatency() {
   if (LIVE) {
     const lat = $('#latency'), i = Live.info, s = Live.stats;
     if (!running || !i) { lat.textContent = ''; return; }
-    lat.textContent = `~${Math.round(i.latencyMs)} ms`;
+    lat.textContent = `~${Math.round(s && s.latencyMs ? s.latencyMs : i.latencyMs)} ms`;
     lat.title = tr('{name} • {api} • buffer {frames} • {how} vrátane 1 buffra na výpočet', { name: LIVE_NAME, api: i.apiName, frames: i.frames, how: tr(i.latencyExact ? 'oneskorenie podľa ovládača' : 'odhad') }) +
       (s ? tr(' • procesor {cpu} % • výpadky {x}', { cpu: s.cpu.toFixed(0), x: s.xruns + s.drops }) : '');
     return;
@@ -3734,10 +3746,59 @@ function liveConnect() {
     status(LIVE_APP ? 'Spojenie so zvukovým enginom sa prerušilo – skúšam sa znova pripojiť…' : 'Spojenie s Vitrium Live sa prerušilo – beží ešte jeho okno? Skúšam sa znova pripojiť…', true);
   };
 }
+// ---------------- input calibration: noise -> gate, hardest strum -> input level (and Windows' mic level) ----------------
+let calRun = null;
+const dbOf = (x) => 20 * Math.log10(Math.max(x, 1e-6));
+async function liveMic(db) { // Windows' level of the input device (Vitrium Direct / WASAPI only)
+  if (!LIVE || !Live.info || Live.info.api === 'asio') return null;
+  try {
+    if (db === undefined) {
+      const r = await fetch('/api/miclevel?name=' + encodeURIComponent(Live.info.inName), { cache: 'no-store' });
+      const j = await r.json(); return j.ok ? j : null;
+    }
+    const j = await livePost('/api/miclevel', { name: Live.info.inName, db }); return j.ok ? j : null;
+  } catch (e) { return null; }
+}
+async function calibrateInput() {
+  if (calRun) return;
+  if (!running) { status('Najprv zapni zvuk (ZAPNÚŤ), potom nastav vstup.', true); return; }
+  const btn = $('#calBtn'); btn.disabled = true;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const measure = async (ms) => { calRun = { pk: 0 }; await wait(250); calRun.pk = 0; await wait(ms); return calRun.pk; };
+  try {
+    status('1/2: Nehraj a stlm struny dlaňou – meriam šum…');
+    let noise = await measure(2000);
+    let peak = 0, lowered = 0, mic = null;
+    for (let round = 0; ; round++) {
+      status('2/2: Teraz brnkaj naplno – tak silno, ako najsilnejšie hráš… (5 s)');
+      peak = await measure(5000);
+      if (peak < 0.97 || round >= 3) break;
+      // the sound card clips: turn Windows' microphone level down and measure again
+      mic = mic || await liveMic();
+      if (!mic || mic.db - 0.5 <= mic.min) break;
+      const step = round === 0 ? 12 : 8, r = await liveMic(Math.max(mic.min, mic.db - step));
+      if (!r) break;
+      lowered += mic.db - r.db; noise *= Math.pow(10, -(mic.db - r.db) / 20); mic.db = r.db;
+      status(tr('Zvukovka orezávala – stíšil som mikrofón vo Windows na {db} dB. Ešte raz…', { db: r.db.toFixed(1) }));
+      await wait(1800);
+    }
+    if (peak < 0.003) { status('Nepočul som gitaru – skontroluj Vstup a Kanál hore a skús znova.', true); return; }
+    const pkDb = dbOf(peak), nDb = dbOf(noise);
+    const gain = Math.max(-12, Math.min(24, Math.round(2 * (-10 - pkDb)) / 2));
+    const thr = Math.max(-90, Math.min(-30, Math.round(Math.min(nDb + gain + 8, pkDb + gain - 30))));
+    state.input.gain = gain; state.gate.on = true; state.gate.thresh = thr;
+    changed(true); refreshAll();
+    const clip = peak >= 0.97;
+    status(tr('Hotovo: šum {n} dB, najsilnejší úder {p} dB → Vstup {g} dB, noise gate {t} dB.', { n: nDb.toFixed(0), p: pkDb.toFixed(0), g: (gain > 0 ? '+' : '') + gain, t: thr }) +
+      (lowered ? tr(' Mikrofón vo Windows som stíšil o {d} dB (platí aj pre iné programy).', { d: lowered.toFixed(0) }) : '') +
+      (clip ? tr(' Zvukovka stále orezáva: vo Windows stíš mikrofón a vypni „zosilnenie mikrofónu“ (Nastavenia → Zvuk → vstup).') : ''), clip);
+  } finally { calRun = null; btn.disabled = false; }
+}
+
 function liveReadyStatus() {
   const any = Live.apis.some((a) => a.devices && a.devices.length);
   status(any ? tr('{name} je pripravený: vyber ovládač a zvukovku, potom klikni na ZAPNÚŤ.', { name: LIVE_NAME }) +
-    (liveHasAsio() ? '' : tr(' Tip: s ovládačom ASIO4ALL (zadarmo) bude oneskorenie ešte menšie – pozri Návod.')) : tr('{name} nenašiel žiadnu zvukovku.', { name: LIVE_NAME }), !any);
+    (liveHasAsio() || Live.apis.some((a) => a.id === 'direct' && a.devices.length) ? '' : tr(' Tip: s ovládačom ASIO4ALL (zadarmo) bude oneskorenie ešte menšie – pozri Návod.')) : tr('{name} nenašiel žiadnu zvukovku.', { name: LIVE_NAME }), !any);
 }
 // the sound card was lost (sleep, unplugged, driver reset): the engine keeps trying, the button stays on so it can be stopped
 function liveWaiting(reason) {
@@ -3756,10 +3817,11 @@ function liveAttach(info) {
     requestIR(true);
     if (irRaw) decodeIR().catch((e) => status(tr('IR súbor sa nepodarilo načítať: {err}', { err: e.message }), true));
   }
+  const excl = info.api === 'direct' ? tr(' Zvukovky má teraz Vitrium len pre seba – iné programy ich počas hrania nepočujú.') : '';
   status(tr('{name} • {api} • {dev} • {rate} Hz • buffer {frames} ({ms} ms). Brnkni a sleduj pruh VSTUP.', {
     name: LIVE_NAME, api: tr(info.apiName), dev: tr(info.inName) + (info.outName !== info.inName ? ' → ' + tr(info.outName) : ''),
     rate: info.rate, frames: info.frames, ms: (1000 * info.frames / info.rate).toFixed(1),
-  }));
+  }) + excl);
   updateLatency();
   if (tunerOn) startTuner();
 }
@@ -3795,7 +3857,9 @@ function fillLiveDevices() {
   const apis = Live.apis.filter((a) => a.devices && a.devices.length);
   apiSel.innerHTML = '';
   apis.forEach((a) => apiSel.append(textOpt(tr(a.name), a.id)));
-  const want = apis.find((a) => a.id === state.io.liveApi) || apis.find((a) => a.id === 'asio') || apis[0];
+  // Vitrium Direct (own exclusive WASAPI) needs no ASIO4ALL set-up: offer it once, even if ASIO was chosen before
+  if (!state.io.directSeen && apis.some((a) => a.id === 'direct')) { state.io.directSeen = true; state.io.liveApi = 'direct'; changed(false); }
+  const want = apis.find((a) => a.id === state.io.liveApi) || apis.find((a) => a.id === 'direct') || apis.find((a) => a.id === 'asio') || apis[0];
   if (want) apiSel.value = want.id;
   fillLiveDevSel();
 }
@@ -3823,8 +3887,9 @@ function fillLiveDevSel() {
   $('#outWrap').style.display = asio ? 'none' : ''; // ASIO: one driver does input and output
   $('#inLbl').textContent = tr(asio ? 'Zariadenie' : 'Vstup');
   // WASAPI (shared mode) works in 10 ms periods, smaller buffers would not lower the delay there
-  const sizes = asio ? [32, 64, 128, 256, 512] : [480, 960], def = asio ? 128 : 480, rate = Live.rate || 48000;
-  sizes.forEach((n) => { const o = el('option', null, `${n} (${(1000 * n / rate).toFixed(1)} ms)`); o.value = String(n); bufSel.append(o); });
+  const direct = api.id === 'direct';
+  const sizes = asio ? [32, 64, 128, 256, 512] : direct ? [0, 240, 480] : [480, 960], def = asio ? 128 : direct ? 0 : 480, rate = Live.rate || 48000;
+  sizes.forEach((n) => { const o = el('option', null, n === 0 ? 'najkratší (3 ms)' : `${n} (${(1000 * n / rate).toFixed(1)} ms)`); o.value = String(n); bufSel.append(o); });
   bufSel.value = String(sizes.includes(state.io.liveFrames) ? state.io.liveFrames : def);
 }
 
@@ -3885,7 +3950,7 @@ async function decodeIR() {
 const mtr = { inPk: 0, out: 0, clipT: 0, lim: 0, gr: 0, gate: 1 };
 function onMeter(src, d) {
   if (!d || d.type !== 'meter') return;
-  if (src === 'amp') { mtr.inPk = Math.max(mtr.inPk, d.inPk); if (d.inPk >= 0.98) mtr.clipT = performance.now(); mtr.gr = Math.max(mtr.gr * 0.85, d.gr); mtr.gate = d.gate; }
+  if (src === 'amp') { if (calRun) calRun.pk = Math.max(calRun.pk, d.inPk); mtr.inPk = Math.max(mtr.inPk, d.inPk); if (d.inPk >= 0.98) mtr.clipT = performance.now(); mtr.gr = Math.max(mtr.gr * 0.85, d.gr); mtr.gate = d.gate; }
   else { mtr.out = Math.max(mtr.out, d.pkL, d.pkR); if (d.lim) mtr.lim = performance.now(); if (d.loop) loopInfo = d.loop; }
 }
 const toW = (pk) => Math.max(0, Math.min(100, (20 * Math.log10(pk + 1e-9) + 60) / 60 * 100));
@@ -4071,6 +4136,7 @@ function init() {
     });
   }
   $('#muteBtn').addEventListener('click', () => { muted = !muted; $('#muteBtn').classList.toggle('on', muted); $('#muteBtn').textContent = tr(muted ? 'Stlmené' : 'Stlmiť'); sendParams(); });
+  $('#calBtn').addEventListener('click', () => calibrateInput());
   $('#tunerBtn').addEventListener('click', () => {
     tunerOn = !tunerOn; $('#tuner').hidden = !tunerOn; $('#tunerBtn').classList.toggle('on', tunerOn);
     if (tunerOn) startTuner(); else stopTuner();

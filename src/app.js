@@ -59,7 +59,7 @@ const AMP_TINT = {
 // ---------------- default settings ----------------
 const MIC_DEF = { on: true, type: 'd57', x: 0.25, y: 0.08, dist: 0.01, tilt: 0, back: false, spk: 0, level: 0, invert: false };
 const DEFAULT = {
-  io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveInName: '', liveOutName: '', liveFrames: 0 },
+  io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveInName: '', liveOutName: '', liveFrames: 0, directSeen: false },
   input: { gain: 0 },
   gate: { on: true, thresh: -62, release: 80 },
   comp: { on: false, sustain: 4, attack: 10, level: 0 },
@@ -966,7 +966,7 @@ function updateLatency() {
   if (LIVE) {
     const lat = $('#latency'), i = Live.info, s = Live.stats;
     if (!running || !i) { lat.textContent = ''; return; }
-    lat.textContent = `~${Math.round(i.latencyMs)} ms`;
+    lat.textContent = `~${Math.round(s && s.latencyMs ? s.latencyMs : i.latencyMs)} ms`;
     lat.title = tr('{name} • {api} • buffer {frames} • {how} vrátane 1 buffra na výpočet', { name: LIVE_NAME, api: i.apiName, frames: i.frames, how: tr(i.latencyExact ? 'oneskorenie podľa ovládača' : 'odhad') }) +
       (s ? tr(' • procesor {cpu} % • výpadky {x}', { cpu: s.cpu.toFixed(0), x: s.xruns + s.drops }) : '');
     return;
@@ -1039,10 +1039,59 @@ function liveConnect() {
     status(LIVE_APP ? 'Spojenie so zvukovým enginom sa prerušilo – skúšam sa znova pripojiť…' : 'Spojenie s Vitrium Live sa prerušilo – beží ešte jeho okno? Skúšam sa znova pripojiť…', true);
   };
 }
+// ---------------- input calibration: noise -> gate, hardest strum -> input level (and Windows' mic level) ----------------
+let calRun = null;
+const dbOf = (x) => 20 * Math.log10(Math.max(x, 1e-6));
+async function liveMic(db) { // Windows' level of the input device (Vitrium Direct / WASAPI only)
+  if (!LIVE || !Live.info || Live.info.api === 'asio') return null;
+  try {
+    if (db === undefined) {
+      const r = await fetch('/api/miclevel?name=' + encodeURIComponent(Live.info.inName), { cache: 'no-store' });
+      const j = await r.json(); return j.ok ? j : null;
+    }
+    const j = await livePost('/api/miclevel', { name: Live.info.inName, db }); return j.ok ? j : null;
+  } catch (e) { return null; }
+}
+async function calibrateInput() {
+  if (calRun) return;
+  if (!running) { status('Najprv zapni zvuk (ZAPNÚŤ), potom nastav vstup.', true); return; }
+  const btn = $('#calBtn'); btn.disabled = true;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const measure = async (ms) => { calRun = { pk: 0 }; await wait(250); calRun.pk = 0; await wait(ms); return calRun.pk; };
+  try {
+    status('1/2: Nehraj a stlm struny dlaňou – meriam šum…');
+    let noise = await measure(2000);
+    let peak = 0, lowered = 0, mic = null;
+    for (let round = 0; ; round++) {
+      status('2/2: Teraz brnkaj naplno – tak silno, ako najsilnejšie hráš… (5 s)');
+      peak = await measure(5000);
+      if (peak < 0.97 || round >= 3) break;
+      // the sound card clips: turn Windows' microphone level down and measure again
+      mic = mic || await liveMic();
+      if (!mic || mic.db - 0.5 <= mic.min) break;
+      const step = round === 0 ? 12 : 8, r = await liveMic(Math.max(mic.min, mic.db - step));
+      if (!r) break;
+      lowered += mic.db - r.db; noise *= Math.pow(10, -(mic.db - r.db) / 20); mic.db = r.db;
+      status(tr('Zvukovka orezávala – stíšil som mikrofón vo Windows na {db} dB. Ešte raz…', { db: r.db.toFixed(1) }));
+      await wait(1800);
+    }
+    if (peak < 0.003) { status('Nepočul som gitaru – skontroluj Vstup a Kanál hore a skús znova.', true); return; }
+    const pkDb = dbOf(peak), nDb = dbOf(noise);
+    const gain = Math.max(-12, Math.min(24, Math.round(2 * (-10 - pkDb)) / 2));
+    const thr = Math.max(-90, Math.min(-30, Math.round(Math.min(nDb + gain + 8, pkDb + gain - 30))));
+    state.input.gain = gain; state.gate.on = true; state.gate.thresh = thr;
+    changed(true); refreshAll();
+    const clip = peak >= 0.97;
+    status(tr('Hotovo: šum {n} dB, najsilnejší úder {p} dB → Vstup {g} dB, noise gate {t} dB.', { n: nDb.toFixed(0), p: pkDb.toFixed(0), g: (gain > 0 ? '+' : '') + gain, t: thr }) +
+      (lowered ? tr(' Mikrofón vo Windows som stíšil o {d} dB (platí aj pre iné programy).', { d: lowered.toFixed(0) }) : '') +
+      (clip ? tr(' Zvukovka stále orezáva: vo Windows stíš mikrofón a vypni „zosilnenie mikrofónu“ (Nastavenia → Zvuk → vstup).') : ''), clip);
+  } finally { calRun = null; btn.disabled = false; }
+}
+
 function liveReadyStatus() {
   const any = Live.apis.some((a) => a.devices && a.devices.length);
   status(any ? tr('{name} je pripravený: vyber ovládač a zvukovku, potom klikni na ZAPNÚŤ.', { name: LIVE_NAME }) +
-    (liveHasAsio() ? '' : tr(' Tip: s ovládačom ASIO4ALL (zadarmo) bude oneskorenie ešte menšie – pozri Návod.')) : tr('{name} nenašiel žiadnu zvukovku.', { name: LIVE_NAME }), !any);
+    (liveHasAsio() || Live.apis.some((a) => a.id === 'direct' && a.devices.length) ? '' : tr(' Tip: s ovládačom ASIO4ALL (zadarmo) bude oneskorenie ešte menšie – pozri Návod.')) : tr('{name} nenašiel žiadnu zvukovku.', { name: LIVE_NAME }), !any);
 }
 // the sound card was lost (sleep, unplugged, driver reset): the engine keeps trying, the button stays on so it can be stopped
 function liveWaiting(reason) {
@@ -1061,10 +1110,11 @@ function liveAttach(info) {
     requestIR(true);
     if (irRaw) decodeIR().catch((e) => status(tr('IR súbor sa nepodarilo načítať: {err}', { err: e.message }), true));
   }
+  const excl = info.api === 'direct' ? tr(' Zvukovky má teraz Vitrium len pre seba – iné programy ich počas hrania nepočujú.') : '';
   status(tr('{name} • {api} • {dev} • {rate} Hz • buffer {frames} ({ms} ms). Brnkni a sleduj pruh VSTUP.', {
     name: LIVE_NAME, api: tr(info.apiName), dev: tr(info.inName) + (info.outName !== info.inName ? ' → ' + tr(info.outName) : ''),
     rate: info.rate, frames: info.frames, ms: (1000 * info.frames / info.rate).toFixed(1),
-  }));
+  }) + excl);
   updateLatency();
   if (tunerOn) startTuner();
 }
@@ -1100,7 +1150,9 @@ function fillLiveDevices() {
   const apis = Live.apis.filter((a) => a.devices && a.devices.length);
   apiSel.innerHTML = '';
   apis.forEach((a) => apiSel.append(textOpt(tr(a.name), a.id)));
-  const want = apis.find((a) => a.id === state.io.liveApi) || apis.find((a) => a.id === 'asio') || apis[0];
+  // Vitrium Direct (own exclusive WASAPI) needs no ASIO4ALL set-up: offer it once, even if ASIO was chosen before
+  if (!state.io.directSeen && apis.some((a) => a.id === 'direct')) { state.io.directSeen = true; state.io.liveApi = 'direct'; changed(false); }
+  const want = apis.find((a) => a.id === state.io.liveApi) || apis.find((a) => a.id === 'direct') || apis.find((a) => a.id === 'asio') || apis[0];
   if (want) apiSel.value = want.id;
   fillLiveDevSel();
 }
@@ -1128,8 +1180,9 @@ function fillLiveDevSel() {
   $('#outWrap').style.display = asio ? 'none' : ''; // ASIO: one driver does input and output
   $('#inLbl').textContent = tr(asio ? 'Zariadenie' : 'Vstup');
   // WASAPI (shared mode) works in 10 ms periods, smaller buffers would not lower the delay there
-  const sizes = asio ? [32, 64, 128, 256, 512] : [480, 960], def = asio ? 128 : 480, rate = Live.rate || 48000;
-  sizes.forEach((n) => { const o = el('option', null, `${n} (${(1000 * n / rate).toFixed(1)} ms)`); o.value = String(n); bufSel.append(o); });
+  const direct = api.id === 'direct';
+  const sizes = asio ? [32, 64, 128, 256, 512] : direct ? [0, 240, 480] : [480, 960], def = asio ? 128 : direct ? 0 : 480, rate = Live.rate || 48000;
+  sizes.forEach((n) => { const o = el('option', null, n === 0 ? 'najkratší (3 ms)' : `${n} (${(1000 * n / rate).toFixed(1)} ms)`); o.value = String(n); bufSel.append(o); });
   bufSel.value = String(sizes.includes(state.io.liveFrames) ? state.io.liveFrames : def);
 }
 
@@ -1190,7 +1243,7 @@ async function decodeIR() {
 const mtr = { inPk: 0, out: 0, clipT: 0, lim: 0, gr: 0, gate: 1 };
 function onMeter(src, d) {
   if (!d || d.type !== 'meter') return;
-  if (src === 'amp') { mtr.inPk = Math.max(mtr.inPk, d.inPk); if (d.inPk >= 0.98) mtr.clipT = performance.now(); mtr.gr = Math.max(mtr.gr * 0.85, d.gr); mtr.gate = d.gate; }
+  if (src === 'amp') { if (calRun) calRun.pk = Math.max(calRun.pk, d.inPk); mtr.inPk = Math.max(mtr.inPk, d.inPk); if (d.inPk >= 0.98) mtr.clipT = performance.now(); mtr.gr = Math.max(mtr.gr * 0.85, d.gr); mtr.gate = d.gate; }
   else { mtr.out = Math.max(mtr.out, d.pkL, d.pkR); if (d.lim) mtr.lim = performance.now(); if (d.loop) loopInfo = d.loop; }
 }
 const toW = (pk) => Math.max(0, Math.min(100, (20 * Math.log10(pk + 1e-9) + 60) / 60 * 100));
@@ -1376,6 +1429,7 @@ function init() {
     });
   }
   $('#muteBtn').addEventListener('click', () => { muted = !muted; $('#muteBtn').classList.toggle('on', muted); $('#muteBtn').textContent = tr(muted ? 'Stlmené' : 'Stlmiť'); sendParams(); });
+  $('#calBtn').addEventListener('click', () => calibrateInput());
   $('#tunerBtn').addEventListener('click', () => {
     tunerOn = !tunerOn; $('#tuner').hidden = !tunerOn; $('#tunerBtn').classList.toggle('on', tunerOn);
     if (tunerOn) startTuner(); else stopTuner();

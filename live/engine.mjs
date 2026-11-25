@@ -15,7 +15,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { exec, spawn } from 'child_process';
+import { Worker } from 'worker_threads';
 import { extractWorkletSource, LiveChain } from './dsp_host.mjs';
+import { makeWasapi } from './wasapi.mjs';
 
 export const VERSION = '1.2';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -34,10 +36,16 @@ const MSG = {
     'ASIO4ALL delivers pure silence from its input – the input with your guitar is not enabled. Click the green ASIO4ALL icon next to the clock → the wrench (advanced view) → expand Realtek and enable Microphone (guitar); keep the output with your headphones enabled. The sound then comes back by itself.'],
   silentIn: ['Zo vstupu ide úplné ticho – nie je mikrofón vo Windows stlmený alebo zakázaný (Nastavenia → Súkromie → Mikrofón)?', 'The input delivers pure silence – is the microphone muted or blocked in Windows (Settings → Privacy → Microphone)?'],
   closed: ['Okno Vitrium sa zavrelo.', 'The Vitrium window was closed.'],
+  exclBusy: ['„{dev}“ práve používa iný program len pre seba (napr. ASIO4ALL alebo druhé Vitrium) – zatvor ho a skús znova.', '“{dev}” is in use by another program that needs it exclusively (e.g. ASIO4ALL or another Vitrium) – close it and try again.'],
+  exclDenied: ['Windows nedovoľujú exkluzívny režim pre „{dev}“: Ovládací panel → Zvuk → zariadenie → Vlastnosti → Spresnenie → zapni „Povoliť aplikáciám prevziať výhradnú kontrolu nad týmto zariadením“.', 'Windows does not allow exclusive mode for “{dev}”: Control Panel → Sound → the device → Properties → Advanced → enable “Allow applications to take exclusive control of this device”.'],
+  exclFormat: ['„{dev}“ nepodporuje exkluzívny režim – zvoľ pre neho ovládač WASAPI.', '“{dev}” does not support exclusive mode – use the WASAPI driver for it.'],
+  unplugged: ['Zariadenie „{dev}“ bolo odpojené.', 'The device “{dev}” was unplugged.'],
+  directName: ['Vitrium Direct (bez ASIO)', 'Vitrium Direct (no ASIO)'],
   badParams: ['zlé parametre', 'bad parameters'],
   tooBig: ['príliš veľké dáta', 'data too large'],
   noHtml: ['Chýba Vitrium.html.', 'Vitrium.html is missing.'],
 };
+const E_IN_USE = 0x8889000a | 0, E_EXCL_DENIED = 0x8889000e | 0, E_FORMAT = 0x88890008 | 0, E_INVALIDATED = 0x88890004 | 0, E_NOTFOUND = 0x80070490 | 0;
 const API_DEFS = [['asio', 'WINDOWS_ASIO', 'ASIO', /asio/i], ['wasapi', 'WINDOWS_WASAPI', 'WASAPI (Windows)', /wasapi/i]];
 
 // ---------------- fake sound card (tests) ----------------
@@ -84,7 +92,8 @@ function pickRate(inDev, outDev) {
 }
 
 // opts: { port = 8737, fake, audify (module, required unless fake), htmlPath, log, reuseExisting, lang,
-//         onActive(bool): called when playing starts/ends (the desktop app keeps the PC awake meanwhile) }
+//         onActive(bool): called when playing starts/ends (the desktop app keeps the PC awake meanwhile),
+//         koffi, koffiPath: the FFI library for Vitrium Direct (WASAPI exclusive) – optional }
 // resolves to { port, url, origin, close(), existing, recover() }
 export function startEngine(opts = {}) {
   const FAKE = !!opts.fake;
@@ -105,6 +114,10 @@ export function startEngine(opts = {}) {
   // One RtAudio object per driver type for the whole run: audify reports warnings of every object
   // (also of discarded ones) through one shared error callback, so throw-away objects are avoided.
   const fakeCtl = { downUntil: 0, extra: false, silent: false }; // test sound card controls (--fake-audio only)
+  // Vitrium Direct: our own WASAPI exclusive backend (needs the koffi FFI library; works without ASIO4ALL)
+  let koffi = opts.koffi || null, koffiPath = opts.koffiPath || null, W = null;
+  if (!FAKE && !koffi) { try { const rq = createRequire(import.meta.url); koffiPath = rq.resolve('koffi'); koffi = rq(koffiPath); } catch (e) { koffi = null; } }
+  if (!FAKE && koffi && koffiPath) { try { W = makeWasapi(koffi); } catch (e) { log('Vitrium Direct is not available:', e.message); W = null; } }
   const rtObjects = {};
   const rtFor = (id) => rtObjects[id] || (rtObjects[id] = new audify.RtAudio(audify.RtAudioApi[API_DEFS.find((d) => d[0] === id)[1]]));
   let apiCache = null;
@@ -117,6 +130,18 @@ export function startEngine(opts = {}) {
       return apiCache;
     }
     const out = [];
+    if (W) {
+      const old = only && apiCache && apiCache.find((a) => a.id === 'direct');
+      if (old && !only.includes('direct')) out.push(old);
+      else {
+        try {
+          const list = W.listDevices(false);
+          const devices = list.map((d) => ({ id: d.id, name: d.name, inputChannels: d.flow === 'in' ? 2 : 0, outputChannels: d.flow === 'out' ? 2 : 0, rates: [48000, 44100], preferredSampleRate: 48000 }));
+          const def = (f) => { const d = list.find((x) => x.flow === f && x.isDefault) || list.find((x) => x.flow === f); return d ? d.id : ''; };
+          out.push({ id: 'direct', name: 'Vitrium Direct (bez ASIO)', devices, defIn: def('in'), defOut: def('out') });
+        } catch (e) { out.push({ id: 'direct', name: 'Vitrium Direct (bez ASIO)', devices: [], error: e.message }); }
+      }
+    }
     for (const [id, , name, re] of API_DEFS) {
       const old = only && apiCache && apiCache.find((a) => a.id === id);
       if (old && !only.includes(id)) { out.push(old); continue; }
@@ -158,7 +183,7 @@ export function startEngine(opts = {}) {
     let api = null;
     const pick = () => {
       const usable = apis.filter((a) => a.devices.length);
-      api = usable.find((a) => a.id === cfg.api) || usable.find((a) => a.id === 'asio') || usable[0];
+      api = usable.find((a) => a.id === cfg.api) || usable.find((a) => a.id === 'direct') || usable.find((a) => a.id === 'asio') || usable[0];
     };
     pick();
     if (!api || !api.devices.length) { apis = listApis(true); pick(); }
@@ -182,6 +207,7 @@ export function startEngine(opts = {}) {
     if (api.id === 'asio' && frames === 0) frames = 0; // 0 = the size set in the driver's own panel
     else if (!(frames >= 16 && frames <= 4096)) frames = api.id === 'wasapi' ? 480 : 128;
     // WASAPI (shared mode) runs in 10 ms periods anyway; smaller blocks only arrive in bursts
+    if (api.id === 'direct') return startDirect(cfg, api, inDev, outDev, attempt);
     if (api.id === 'wasapi') frames = Math.max(480, frames);
     const src = extractWorkletSource(fs.readFileSync(HTML_PATH, 'utf8'));
 
@@ -295,6 +321,12 @@ export function startEngine(opts = {}) {
     if (S.inputs !== S.lastInputs) { S.lastInputs = S.inputs; S.lastInputT = performance.now(); }
     else if (performance.now() - (S.lastInputT || 0) > 3000) { lost(M('noInput')); return; }
     if (!S.heard && !S.warned && performance.now() - S.t0 > 3000) { S.warned = true; emit('warn', { msg: M(S.api === 'asio' ? 'silentAsio' : 'silentIn') }); log('The input delivers pure silence.'); }
+    if (S.direct) {
+      const d = S.dstats || {};
+      emit('stats', { cpu: d.cpu || 0, maxMs: d.maxMs || 0, periodMs: d.periodMs || 0, depth: 0, drops: d.over || 0, tighten: 0, xruns: d.under || 0,
+        outPk: d.outPk || 0, inputs: S.inputs, outputs: d.outputs, latencyMs: S.latencyMs, fifoMs: d.fifoMs, ppm: d.ppm, target: d.target, reopened: d.reopened });
+      return;
+    }
     const period = 1000 * S.frames / S.rate;
     // device callbacks that found no data = underruns (approximate: a few "played" notes may still be on the way)
     let calls = 0; try { calls = Math.round(S.rt.streamTime * S.rate / S.frames); } catch (e) { /* ignore */ }
@@ -302,6 +334,65 @@ export function startEngine(opts = {}) {
       drops: S.drops, tighten: S.tighten, xruns: Math.max(0, calls - S.played - S.drops - S.tighten - 2), outPk: S.outPk, inputs: S.inputs, latencyMs: S.latencyMs });
     S.procSum = 0; S.procN = 0; S.procMax = 0; S.outPk = 0;
   });
+
+  function micVolume(name) {
+    if (!name) return null;
+    try { const d = W.listDevices(false).find((x) => x.flow === 'in' && x.name === name); return d ? W.endpointVolume(d.id) : null; } catch (e) { return null; }
+  }
+
+  // ---------------- Vitrium Direct: the audio runs in its own thread (direct_worker.mjs) ----------------
+  let directExit = Promise.resolve(); // the previous worker must let go of the sound cards before a new one opens them
+  let directPending = null;
+  function directError(m, inDev, outDev) {
+    const dev = m.which === 'out' ? outDev.name : inDev.name;
+    if (m.hr === E_IN_USE) return M('exclBusy', { dev });
+    if (m.hr === E_EXCL_DENIED) return M('exclDenied', { dev });
+    if (m.hr === E_FORMAT) return M('exclFormat', { dev });
+    if (m.hr === E_INVALIDATED || m.hr === E_NOTFOUND) return M('unplugged', { dev });
+    if (m.msg === 'timeout') return M('noInput');
+    return M(m.stage === 'run' ? 'driverStop' : 'openFail', { api: 'Vitrium Direct', err: m.msg });
+  }
+  async function startDirect(cfg, api, inDev, outDev, attempt) {
+    if (directPending) { try { directPending.postMessage({ type: 'stop' }); } catch (e) { /* ignore */ } }
+    await directExit;
+    const src = extractWorkletSource(fs.readFileSync(HTML_PATH, 'utf8'));
+    return new Promise((resolve, reject) => {
+      const w = new Worker(new URL('./direct_worker.mjs', import.meta.url), { workerData: { koffiPath, inId: inDev.id, outId: outDev.id, frames: Number(cfg.frames) || 0, src, params: lastParams } });
+      directPending = w;
+      let done; directExit = new Promise((r) => { done = r; });
+      const st = { cfg, attempt, api: 'direct', apiName: api.name, inDev, outDev, inCh: 2, outCh: 2, direct: w, inputs: 0, heard: false, warned: false,
+        t0: performance.now(), lastInputs: 0, lastInputT: performance.now(), tunerBuf: new Float32Array(4096), dstats: null, ready: false };
+      st.rt = { stop() { try { w.postMessage({ type: 'stop' }); } catch (e) { /* ignore */ } }, closeStream() { setTimeout(() => w.terminate(), 2000); }, isStreamRunning: () => true };
+      st.chain = {
+        setParams: (p) => w.postMessage({ type: 'params', params: p }),
+        setSimIR: (f) => w.postMessage({ type: 'sim', f }),
+        setUserIR: (f) => w.postMessage({ type: 'user', f }),
+        tunerSamples: (out) => { out.set(st.tunerBuf); try { w.postMessage({ type: 'tuner' }); } catch (e) { /* ignore */ } return out; },
+      };
+      w.on('message', (m) => {
+        if (m.type === 'meter') { if (S === st) onMeterMsg(m.src, m.m); }
+        else if (m.type === 'stats') { st.dstats = m; st.inputs = m.inputs; st.heard = m.heard; if (m.latencyMs) st.latencyMs = m.latencyMs; }
+        else if (m.type === 'tuner') st.tunerBuf.set(new Float32Array(m.f));
+        else if (m.type === 'ready') {
+          if (directPending !== w) { w.postMessage({ type: 'stop' }); return; }
+          directPending = null;
+          Object.assign(st, { ready: true, rate: m.info.rate, frames: m.info.inFrames, latencyMs: m.info.latencyMs, latencyExact: false });
+          for (const kind of ['sim', 'user']) { const ir = lastIR[kind]; if (ir && ir.rate === st.rate) st.chain[kind === 'sim' ? 'setSimIR' : 'setUserIR'](ir.f); }
+          S = st;
+          const info = streamInfo();
+          emit('status', { running: true, info });
+          log(`Sound running: Vitrium Direct (exclusive) • ${inDev.name} → ${outDev.name} • ${st.rate} Hz • blocks ${m.info.inFrames}/${m.info.outFrames} (${(1000 * m.info.inFrames / st.rate).toFixed(1)} ms) • ${m.info.inFmt}/${m.info.outFmt} • latency ~${Math.round(st.latencyMs)} ms`);
+          resolve(info);
+        } else if (m.type === 'error') {
+          const msg = directError(m, inDev, outDev);
+          if (!st.ready) { if (directPending === w) directPending = null; reject(new Error(msg)); }
+          else if (S === st) lost(msg);
+        }
+      });
+      w.on('error', (e) => { log('Vitrium Direct thread error:', e.message); if (!st.ready) { if (directPending === w) directPending = null; reject(e); } else if (S === st) lost(M('driverStop', { err: e.message })); });
+      w.on('exit', () => { done(); if (!st.ready && directPending === w) { directPending = null; reject(new Error(M('openFail', { api: 'Vitrium Direct', err: 'thread ended' }))); } });
+    });
+  }
 
   // ---------------- lost sound card: try again until it works (sleep, unplugged USB, driver reset) ----------------
   function lost(reason) {
@@ -311,12 +402,12 @@ export function startEngine(opts = {}) {
     if (want) scheduleRetry(1500);
   }
   function scheduleRetry(ms) { clearTimeout(retryT); retryT = setTimeout(retry, ms); }
-  function retry() {
+  async function retry() {
     retryT = 0;
     if (!want || S) return;
     retryN++;
-    try { listApis(true, [want.api]); startStream({ ...want, auto: true }, 1); retryN = 0; log('The sound card is back.'); }
-    catch (e) { if (retryN === 1) log('Not yet:', e.message); scheduleRetry(retryN < 15 ? 2000 : 5000); }
+    try { listApis(true, [want.api]); await startStream({ ...want, auto: true }, 1); retryN = 0; log('The sound card is back.'); }
+    catch (e) { if (retryN === 1) log('Not yet:', e.message); if (want && !S) scheduleRetry(retryN < 15 ? 2000 : 5000); }
   }
   // after waking up from sleep: do not wait for the watchdog
   function recover() {
@@ -329,7 +420,7 @@ export function startEngine(opts = {}) {
   const sig = (apis) => apis.map((a) => a.id + ':' + a.devices.map((d) => d.name + '/' + d.inputChannels + '/' + d.outputChannels).join('|')).join(';');
   every(2000, () => {
     if (S || !clients.size) return;
-    const apis = listApis(true, ['wasapi']);
+    const apis = listApis(true, ['wasapi', 'direct']);
     const s = sig(apis);
     if (devSig && s !== devSig) { log('Sound devices changed.'); emit('devices', { apis }); if (want && !S) scheduleRetry(200); }
     devSig = s;
@@ -374,6 +465,12 @@ export function startEngine(opts = {}) {
       }
       if (u.pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
       if (u.pathname === '/api/ping') { json(res, { app: 'Vitrium Live', version: VERSION }); return; }
+      if (u.pathname === '/api/miclevel') { // Windows' level of an input device (by its name)
+        const v = W && micVolume(u.searchParams.get('name'));
+        if (!v) { json(res, { ok: false }); return; }
+        try { const r = v.range(); json(res, { ok: true, db: v.getDb(), min: r.min, max: r.max, muted: v.getMute() }); } finally { v.close(); }
+        return;
+      }
       if (u.pathname === '/api/devices') { json(res, { apis: listApis(!S && u.searchParams.has('refresh')), running: !!S }); return; }
       if (u.pathname === '/api/events') {
         res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
@@ -399,7 +496,7 @@ export function startEngine(opts = {}) {
         if (u.pathname === '/api/start') {
           const cfg = JSON.parse(body.toString('utf8') || '{}');
           clearTimeout(retryT); retryN = 0;
-          const info = startStream(cfg);
+          const info = await startStream(cfg);
           setWant({ api: info.api, inId: info.inId, outId: info.outId, inName: info.inName, outName: info.outName, frames: cfg.frames });
           json(res, { ok: true, ...info }); return;
         }
@@ -407,10 +504,17 @@ export function startEngine(opts = {}) {
           const c = JSON.parse(body.toString('utf8') || '{}');
           if (c.down) { fakeCtl.downUntil = performance.now() + c.down; if (S) S.rt.dead = true; }
           if ('extra' in c) fakeCtl.extra = !!c.extra;
-          if ('silent' in c) fakeCtl.silent = !!c.silent;
+          if ('silent' in c) { fakeCtl.silent = !!c.silent; if (S && S.rt) S.rt.silent = fakeCtl.silent; }
           json(res, { ok: true }); return;
         }
         if (u.pathname === '/api/stop') { setWant(null); clearTimeout(retryT); stopStream(); json(res, { ok: true }); return; }
+        if (u.pathname === '/api/miclevel') {
+          const c = JSON.parse(body.toString('utf8') || '{}');
+          const v = W && Number.isFinite(c.db) && micVolume(c.name);
+          if (!v) { json(res, { ok: false }); return; }
+          try { const r = v.range(); const db = v.setDb(c.db); log(`Windows level of "${c.name}" set to ${db.toFixed(1)} dB`); json(res, { ok: true, db, min: r.min, max: r.max }); } finally { v.close(); }
+          return;
+        }
         if (u.pathname === '/api/lang') { const l = JSON.parse(body.toString('utf8') || '{}').lang; uiLang = l === 'sk' ? 'sk' : 'en'; json(res, { ok: true, lang: uiLang }); return; }
         if (u.pathname === '/api/params') {
           const p = JSON.parse(body.toString('utf8'));

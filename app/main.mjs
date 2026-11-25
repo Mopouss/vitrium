@@ -25,7 +25,10 @@ async function start() {
   Menu.setApplicationMenu(null);
   const { startEngine } = await import(pathToFileURL(path.join(root, 'live', 'engine.mjs')).href);
   const audify = FAKE ? null : require('audify');
-  engine = await startEngine({ port: 8737, fake: FAKE, audify, htmlPath: path.join(root, 'Vitrium.html'), onActive: keepAwake });
+  // Vitrium Direct (own WASAPI exclusive backend): koffi's native part lives outside the asar archive
+  let koffi = null, koffiPath = null;
+  if (!FAKE) { try { koffiPath = require.resolve('koffi').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1'); koffi = require(koffiPath); } catch (e) { koffi = null; } }
+  engine = await startEngine({ port: 8737, fake: FAKE, audify, htmlPath: path.join(root, 'Vitrium.html'), onActive: keepAwake, koffi, koffiPath });
   // if the PC slept anyway (lid closed, power button): open the sound card again right away
   powerMonitor.on('resume', () => setTimeout(() => engine && engine.recover && engine.recover(), 1500));
   const wa = screen.getPrimaryDisplay().workAreaSize;

@@ -32,7 +32,11 @@ looper you need to play without any other tool. The interface is in English and 
 - **30 presets**, including band styles (metal, rock and blues) – approximations based on public information, each
   with a note on what is documented and what is estimated.
 - Tuner, your own presets with export/import, safety limiter.
-- **Low latency on Windows:** ASIO (e.g. the free ASIO4ALL) or WASAPI. While you play, the PC does not go to sleep;
+- **Low latency on Windows without extra drivers:** *Vitrium Direct* talks to Windows' sound system in exclusive mode
+  with 3 ms blocks (about 10 ms in total, nothing to install or configure). ASIO (e.g. ASIO4ALL) and WASAPI are still there.
+- **Set input** measures the noise and your hardest strum, then sets the input level and the noise gate; if the sound card
+  clips, it turns the Windows microphone level down.
+- **No surprises:** while you play, the PC does not go to sleep;
   if the sound card disappears (sleep, unplugged USB) Vitrium opens it again by itself, and plugged-in devices show up
   in the lists without a restart.
 - **English / Slovak:** follows the system language, switch with **SK | EN** at the top.
@@ -41,6 +45,7 @@ looper you need to play without any other tool. The interface is in English and 
 | How you play | Latency |
 |---|---|
 | Browser (Edge) | 62 ms or more (reported by the browser) |
+| Vitrium.exe + Vitrium Direct (exclusive, 3 ms blocks) | about 10 ms (measured FIFO + both blocks) |
 | Vitrium.exe + WASAPI | about 40 ms (estimate) |
 | Vitrium.exe + ASIO4ALL, buffer 128 | about 11 ms (reported by the driver) |
 | Vitrium.exe + ASIO4ALL, buffer 256 | about 19 ms (reported by the driver) |

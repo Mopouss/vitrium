@@ -48,6 +48,7 @@
       <span data-t>VÝSTUP</span><div class="meter"><i id="mOut"></i></div><span id="latency" title="Odhad z prehliadača – skutočná latencia môže byť vyššia"></span>
     </div>
     <div class="actions">
+      <button id="calBtn" class="small-btn" data-t title="Zmeria šum a tvoj najsilnejší úder, potom nastaví vstup a noise gate (a ak zvukovka orezáva, stíši mikrofón vo Windows)">Nastaviť vstup</button>
       <button id="tunerBtn" class="small-btn" data-t>Ladička</button>
       <button id="muteBtn" class="small-btn" data-t>Stlmiť</button>
       <div class="seg lang" id="langSw" role="group" title="Jazyk"><button data-l="sk">SK</button><button data-l="en">EN</button></div>
@@ -96,7 +97,7 @@
       <li data-th="help5"><b>Dva mikrofóny:</b> zapni mikrofón B a namiešaj ho k A (napr. dynamický + páskový). „Zarovnať fázu“ ich časovo zarovná; vypni ho, ak chceš počuť skutočný fázový rozdiel. Mikrofón „Room“ pridá miestnosť.</li>
       <li data-th="help6"><b>Predvoľby kapiel</b> sú priblíženia podľa verejne dostupných informácií o ich aparatúre – nie presné kópie. Veľa robí aj gitara, snímače, ladenie a hlavne tvoja ruka.</li>
       <li data-th="help7"><b>Oneskorenie (latencia):</b> prehliadač má na Windows oneskorenie 60 ms a viac – to sa kódom stránky zmenšiť nedá. Na PC preto používaj aplikáciu <b>Vitrium</b> (Vitrium.exe): zvuk ide priamo cez ovládač zvukovky.</li>
-      <li data-th="help8"><b>Najmenšie oneskorenie:</b> nainštaluj si bezplatný ovládač <b>ASIO4ALL</b> (asio4all.org), spusti Vitrium znova a hore zvoľ Ovládač <i>ASIO</i>, buffer 128 (ak praská, 256). V paneli ASIO4ALL (ikona pri hodinách) zapni len vstupy a výstupy, ktoré používaš. Bez ASIO beží cez WASAPI (asi 40 ms).</li>
+      <li data-th="help8"><b>Najmenšie oneskorenie:</b> hore zvoľ Ovládač <i>Vitrium Direct</i>, potom Vstup (kde je gitara) a Výstup (kde máš slúchadlá). Vitrium si zvukovky na čas hrania vezme len pre seba v 3 ms blokoch (asi 10 ms celkovo) – nič netreba inštalovať ani nastavovať. Iné programy (Spotify, Discord) ich medzitým nepočujú. ASIO (napr. ASIO4ALL) a WASAPI (asi 30–40 ms) ostávajú ako možnosti.</li>
       <li data-th="help9"><b>Gombíky:</b> ťahaj myšou hore/dole (so Shiftom jemnejšie), koliesko myši, dvojklik = pôvodná hodnota.</li>
       <li data-th="help10"><b>Vlastný IR:</b> v REPROBOXE zvoľ „Vlastný IR súbor“ a načítaj .wav (napr. stiahnutý balík IR zadarmo).</li>
       <li data-th="help11"><b>Efekty:</b> WAH funguje ako pedál (gombík Pedál), ako auto-wah, ktorý reaguje na silu úderu, alebo ako auto filter. PITCH pridá oktávu dole alebo hore, kvintu alebo zdvojenie. Pri DRIVE, MODULÁCII, DELAYI a REVERBE vyber typ v rozbaľovacom zozname – gombíky, ktoré v danom type nič nerobia, sú stlmené.</li>

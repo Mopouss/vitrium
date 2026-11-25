@@ -21,7 +21,15 @@ hore; predvolene podľa jazyka systému). Nič sa neposiela na internet.
 4. Brnkni naplno: pruh VSTUP má ísť do žltej a červená bodka sa nemá rozsvietiť. Zosilňovače sú počítané ako
    skutočné obvody, takže silnejší vstup = viac skreslenia.
 
-## Najmenšie oneskorenie: ovládač ASIO4ALL
+## Najmenšie oneskorenie: Vitrium Direct
+Hore zvoľ Ovládač **Vitrium Direct (bez ASIO)**, potom Vstup (kde je gitara) a Výstup (kde máš slúchadlá) a klikni na
+**ZAPNÚŤ**. Vitrium si zvukovky na čas hrania vezme len pre seba v 3 ms blokoch – odozva asi 10 ms, nič netreba
+inštalovať ani nastavovať. Iné programy (Spotify, Discord) ich medzitým nepočujú.
+
+Potom klikni na **Nastaviť vstup**: 2 s nehraj, potom 5 s brnkaj naplno. Vitrium nastaví gombík Vstup aj noise gate,
+a keď zvukovka orezáva (skreslenie aj na čistom zvuku), samo stíši mikrofón vo Windows.
+
+## Ovládač ASIO4ALL (ak ho chceš)
 ASIO4ALL je zadarmo (https://asio4all.org).
 1. Vo Vitriu zvoľ Ovládač **ASIO**, buffer **128** a klikni na **ZAPNÚŤ**.
 2. Pri hodinách sa objaví zelená ikona ASIO4ALL – klikni na ňu a v okne dole vpravo na **kľúč** (rozšírené nastavenie).
@@ -39,6 +47,7 @@ občas lupnúť. ASIO4ALL naraz používa len jeden program.
 | Ako hráš | Oneskorenie |
 |---|---|
 | Stránka v prehliadači | 62 ms a viac (hlási Edge) |
+| Vitrium.exe + Vitrium Direct (bez ďalšej inštalácie) | asi 10 ms (namerané) |
 | Vitrium.exe + WASAPI (bez ďalšej inštalácie) | asi 40 ms (odhad) |
 | Vitrium.exe + ASIO4ALL, buffer 128 | asi 11 ms (hlási ovládač) |
 | Vitrium.exe + ASIO4ALL, buffer 256 | asi 19 ms (hlási ovládač) |

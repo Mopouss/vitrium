@@ -12,7 +12,8 @@
     "dist": "electron-builder --win portable --x64"
   },
   "dependencies": {
-    "audify": "1.10.1"
+    "audify": "1.10.1",
+    "koffi": "3.3.1"
   },
   "devDependencies": {
     "electron": "44.11.1",
@@ -40,7 +41,9 @@
         "to": "live",
         "filter": [
           "engine.mjs",
-          "dsp_host.mjs"
+          "dsp_host.mjs",
+          "wasapi.mjs",
+          "direct_worker.mjs"
         ]
       },
       {
@@ -49,7 +52,9 @@
       }
     ],
     "asarUnpack": [
-      "node_modules/audify/**"
+      "node_modules/audify/**",
+      "node_modules/koffi/**",
+      "node_modules/@koromix/**"
     ],
     "npmRebuild": false,
     "win": {

@@ -131,6 +131,15 @@ try {
   check('request with a foreign Host header is refused (DNS rebinding)', (await rawReq({ path: '/api/devices', headers: { Host: 'evil.example:80' } })) === 403);
   check('POST from a foreign Origin is refused', (await rawReq({ method: 'POST', path: '/api/stop', headers: { Origin: 'http://evil.example', 'X-Vitrium': '1' } })) === 403);
 
+  // ---- input calibration: silence -> gate threshold, strumming -> input level
+  await page.click('#calBtn');
+  await fakeCtl({ silent: true });
+  await sleep(2400);
+  await fakeCtl({ silent: false });
+  await page.waitForFunction(() => /^Done:/.test(document.querySelector('#status').textContent), null, { timeout: 12000 }).catch(() => {});
+  const cal = await page.evaluate(() => ({ st: document.querySelector('#status').textContent, g: window.Vitrium.getState().input.gain, gate: window.Vitrium.getState().gate }));
+  check('input calibration sets the input level and the noise gate', /^Done:/.test(cal.st) && cal.g > 0 && cal.g < 6 && cal.gate.on && cal.gate.thresh <= -60, `${cal.st} • input ${cal.g} dB, gate ${cal.gate.thresh} dB`);
+
   // ---- the sound card disappears (sleep / unplugged) and comes back: the sound resumes by itself
   await fakeCtl({ down: 4000 });
   await page.waitForFunction(() => !window.Vitrium.isRunning() && document.querySelector('#status').classList.contains('err'), null, { timeout: 8000 }).catch(() => {});
