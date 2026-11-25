@@ -11,31 +11,40 @@ Jeden súbor: **`GitAmp.html`**. Nič sa neinštaluje a nič sa neposiela na int
 6. Brnkni naplno: pruh VSTUP má ísť do žltej a červená bodka sa nemá rozsvietiť.
    Zosilňovače sú počítané ako skutočné obvody, takže silnejší vstup = viac skreslenia (ako pri skutočnom aparáte).
 
-## GitAmp Live – malé oneskorenie na PC (Windows)
-Prehliadač má na Windows oneskorenie 60 ms a viac (Edge s USB zvukovkou hlási 62 ms) a kódom stránky
-sa to zmenšiť nedá. **GitAmp Live** je malý program, ktorý pustí ten istý zvuk GitAmpu priamo cez ovládač
-zvukovky. Stránka GitAmp je potom len ovládací panel (všetky gombíky, predvoľby, reprobox a ladička fungujú rovnako).
+## GitAmp.exe – aplikácia pre PC (Windows) s malým oneskorením
+Prehliadač má na Windows oneskorenie 60 ms a viac (Edge s USB zvukovkou hlási 62 ms) a kódom stránky sa to
+zmenšiť nedá. **GitAmp.exe** je samostatná aplikácia s vlastným oknom: zvuk ide priamo cez ovládač zvukovky
+(ASIO alebo WASAPI). Gombíky, predvoľby, reprobox a ladička sú rovnaké ako na stránke. Nič sa neinštaluje.
 
-1. Potrebuješ **Node.js** (https://nodejs.org, verzia LTS).
-2. Dvojklik na **`GitAmp Live.cmd`**. Pri prvom spustení si stiahne knižnicu `audify` (treba internet).
-3. Otvorí sa prehliadač so stránkou GitAmp (http://127.0.0.1:8737/?live, hore svieti **LIVE**).
-   Vyber **Ovládač**, zvukovku a **Buffer**, potom klikni na **ZAPNÚŤ**.
-4. Čierne okno „GitAmp Live“ nechaj otvorené, kým hráš. Zavretím ho ukončíš.
+1. Dvojklik na **`GitAmp.exe`**. Prvé otvorenie trvá asi 8 sekúnd (aplikácia sa rozbaľuje).
+   Windows môže ukázať „Systém Windows ochránil váš počítač“ (aplikácia nie je digitálne podpísaná):
+   klikni na **Ďalšie informácie → Spustiť aj tak**.
+2. Hore vyber **Ovládač**, **Vstup** (gitara v zdierke počítača = „Microphone (Realtek(R) Audio)“),
+   **Výstup** (kde máš slúchadlá) a **Buffer**, potom **ZAPNÚŤ**. Výber si aplikácia zapamätá.
+3. Zavretím okna sa GitAmp celý vypne.
 
-**Najmenšie oneskorenie: ovládač ASIO4ALL** (zadarmo, https://asio4all.org). Nainštaluj ho, spusti GitAmp Live
-znova a hore zvoľ Ovládač **ASIO** a buffer **128** (ak zvuk praská, daj 256). V paneli ASIO4ALL (ikona pri hodinách,
-keď zvuk beží) nechaj zapnutú len svoju zvukovku.
+**Najmenšie oneskorenie: ovládač ASIO4ALL** (zadarmo, https://asio4all.org).
+1. V GitAmpe zvoľ Ovládač **ASIO**, buffer **128** a klikni na **ZAPNÚŤ**.
+2. Pri hodinách sa objaví zelená ikona ASIO4ALL – klikni na ňu a v okne dole vpravo na **kľúč** (rozšírené nastavenie).
+3. Zapni len zariadenia, ktoré používaš: **Realtek** (rozbaľ a nechaj zapnutý len mikrofónový vstup, kde je gitara)
+   a zvukovku so slúchadlami (pri nej len výstup). Ostatné (NVIDIA HDMI…) vypni. Buffer 128 (ak praská, 256).
+4. V GitAmpe klikni na **VYPNÚŤ** a znova **ZAPNÚŤ**.
+Najstabilnejšie je, keď sú gitara aj slúchadlá v tej istej zvukovke (napr. slúchadlá v zdierke počítača) – dve
+rôzne zvukovky naraz môžu cez ASIO4ALL občas lupnúť. ASIO4ALL naraz používa len jeden program.
 
 | Ako hráš | Oneskorenie |
 |---|---|
 | Stránka v prehliadači | 62 ms a viac (hlási Edge) |
-| GitAmp Live + WASAPI (bez inštalácie) | asi 40 ms (odhad) |
-| GitAmp Live + ASIO4ALL, buffer 128 | asi 10–15 ms (odhad, závisí od zvukovky) |
+| GitAmp.exe + WASAPI (bez ďalšej inštalácie) | asi 40 ms (odhad) |
+| GitAmp.exe + ASIO4ALL, buffer 128 | asi 11 ms (hlási ovládač) |
+| GitAmp.exe + ASIO4ALL, buffer 256 | asi 19 ms (hlási ovládač) |
 
 Tip: **Doubler** posúva pravý kanál o 18–21 ms (tak vzniká dojem dvoch nahratých gitár). Pri hraní so slúchadlami
 ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
 
-GitAmp Live počúva len na tomto počítači (127.0.0.1) a nič neposiela na internet.
+GitAmp.exe komunikuje len sám so sebou na tomto počítači (127.0.0.1) a nič neposiela na internet.
+Bez aplikácie to ide aj cez **`GitAmp Live.cmd`** (potrebuje Node.js): spustí ten istý zvukový engine
+a ovládanie otvorí v prehliadači.
 
 ## Čo obsahuje
 - **Pedále:** noise gate, kompresor, drive (Boost / Overdrive / Distortion / Fuzz)
@@ -69,3 +78,6 @@ Gombík pod pedálom ho zapne/vypne.
   vytiahnutý priamo z `GitAmp.html` + konvolúcia reproboxu bez oneskorenia). `node live/engine.mjs --fake-audio`
   = testovací režim bez zvukovky. Testy: `node tests/test_live.mjs` (konvolúcia, rovnaký zvuk pri každom bufferi,
   rýchlosť), `node tests/test_live_page.mjs <priečinok>` (stránka + program v Chromiu).
+- GitAmp.exe (Electron): `app/main.mjs` spustí engine a okno. Zostavenie: `python build.py`, potom v priečinku
+  `app`: `npm install` a `npm run dist` → `app/dist/GitAmp.exe` (jeden súbor). Ikona: `python make_icon.py`.
+  Test aplikácie: `node tests/test_app.mjs <priečinok>` (zo zdrojákov) alebo `--exe app/dist/win-unpacked/GitAmp.exe`.

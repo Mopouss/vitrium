@@ -162,6 +162,7 @@ let activeMic = 'micA';
 // GitAmp Live: the page was opened by the low-latency engine on this PC (live/engine.mjs). The sound
 // then runs in that program (ASIO / WASAPI) and this page is only its control panel.
 const LIVE = /^https?:$/.test(location.protocol) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).has('live');
+const LIVE_APP = LIVE && new URLSearchParams(location.search).has('app'); // inside the GitAmp.exe window
 const Live = { es: null, apis: [], info: null, rate: 48000, connected: false, stats: null, tunerBusy: false };
 
 // ---------------- knobs & controls ----------------
@@ -853,10 +854,13 @@ function liveConnect() {
     else if (!d.running && running) { liveDetach(); status(d.reason ? 'Zvuk sa zastavil: ' + d.reason : 'Vypnuté.', !!d.reason); }
   });
   es.onerror = () => {
-    if (!Live.connected) { status('Nedá sa spojiť s programom GitAmp Live. Beží jeho okno? (spusti „GitAmp Live.cmd“)', true); return; }
+    if (!Live.connected) {
+      status(LIVE_APP ? 'Zvukový engine GitAmp neodpovedá – zatvor GitAmp a otvor ho znova.' : 'Nedá sa spojiť s programom GitAmp Live. Beží jeho okno? (spusti „GitAmp Live.cmd“)', true);
+      return;
+    }
     Live.connected = false;
     if (running) liveDetach();
-    status('Spojenie s GitAmp Live sa prerušilo – beží ešte jeho okno? Skúšam sa znova pripojiť…', true);
+    status(LIVE_APP ? 'Spojenie so zvukovým enginom sa prerušilo – skúšam sa znova pripojiť…' : 'Spojenie s GitAmp Live sa prerušilo – beží ešte jeho okno? Skúšam sa znova pripojiť…', true);
   };
 }
 function liveAttach(info) {
@@ -880,7 +884,7 @@ function liveDetach() {
   $('#latency').textContent = '';
 }
 async function livePowerOn() {
-  if (!Live.connected) { status('GitAmp Live nebeží – spusti „GitAmp Live.cmd“ a otvor stránku, ktorú otvorí.', true); return; }
+  if (!Live.connected) { status(LIVE_APP ? 'Zvukový engine ešte nie je pripravený – skús to o chvíľu znova.' : 'GitAmp Live nebeží – spusti „GitAmp Live.cmd“ a otvor stránku, ktorú otvorí.', true); return; }
   status('Spúšťam zvuk v GitAmp Live…');
   try {
     const r = await livePost('/api/start', { api: $('#apiSel').value, inId: $('#inSel').value, outId: $('#outSel').value, frames: +$('#bufSel').value || 0 });
@@ -1178,6 +1182,6 @@ window.GitAmp = {
   getState: () => state, isRunning: () => running, meters: () => ({ ...mtr }),
   buildIR: (cab, fs) => CabSim.build(cab, fs), cabActive: () => (nodes ? nodes.cabActive : null), irLoads: () => irLoads,
   selectPreset, setActiveMic: (m) => { activeMic = m; refreshAll(); drawCab(); },
-  isLive: () => LIVE, liveInfo: () => Live.info, liveStats: () => Live.stats,
+  isLive: () => LIVE, isApp: () => LIVE_APP, liveInfo: () => Live.info, liveStats: () => Live.stats,
 };
 })();

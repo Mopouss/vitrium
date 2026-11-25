@@ -1,0 +1,53 @@
+{
+  "name": "gitamp",
+  "productName": "GitAmp",
+  "version": "1.0.0",
+  "description": "GitAmp – gitarový multiefekt s nízkym oneskorením (ASIO / WASAPI)",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "author": "Mopouss",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "dependencies": {
+    "audify": "1.10.1"
+  },
+  "devDependencies": {
+    "electron": "44.11.1",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "sk.mopouss.gitamp",
+    "productName": "GitAmp",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.mjs",
+      "package.json",
+      "icon.png",
+      "node_modules/**/*",
+      "!node_modules/audify/vendor/**",
+      "!node_modules/audify/src/**",
+      "!node_modules/audify/CMakeLists.txt",
+      "!node_modules/audify/binding.gyp"
+    ],
+    "extraResources": [
+      { "from": "../live", "to": "live", "filter": ["engine.mjs", "dsp_host.mjs"] },
+      { "from": "../GitAmp.html", "to": "GitAmp.html" }
+    ],
+    "asarUnpack": [
+      "node_modules/audify/**"
+    ],
+    "npmRebuild": false,
+    "win": {
+      "target": [{ "target": "portable", "arch": ["x64"] }],
+      "icon": "icon.png"
+    },
+    "portable": {
+      "artifactName": "GitAmp.exe"
+    }
+  }
+}
