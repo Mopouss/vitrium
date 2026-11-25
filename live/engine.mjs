@@ -14,7 +14,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
-import { exec } from 'child_process';
+import { exec, spawn } from 'child_process';
 import { extractWorkletSource, LiveChain } from './dsp_host.mjs';
 
 export const VERSION = '1.2';
@@ -30,6 +30,9 @@ const MSG = {
   startFail: ['Zvukovku sa nepodarilo spustiť ({api}): {err}', 'Could not start the sound card ({api}): {err}'],
   driverStop: ['Ovládač zvukovky zastavil zvuk: {err}', 'The sound card driver stopped the audio: {err}'],
   noInput: ['Zvukovka neposiela zvuk – je pripojená a nepoužíva ju iný program?', 'The sound card sends no audio – is it connected and not used by another program?'],
+  silentAsio: ['ASIO4ALL posiela zo vstupu úplné ticho – nemá zapnutý vstup s gitarou. Klikni na zelenú ikonu ASIO4ALL pri hodinách → kľúč (rozšírené nastavenie) → rozbaľ Realtek a zapni Microphone (gitara); výstup so slúchadlami nechaj zapnutý. Zvuk sa potom sám obnoví.',
+    'ASIO4ALL delivers pure silence from its input – the input with your guitar is not enabled. Click the green ASIO4ALL icon next to the clock → the wrench (advanced view) → expand Realtek and enable Microphone (guitar); keep the output with your headphones enabled. The sound then comes back by itself.'],
+  silentIn: ['Zo vstupu ide úplné ticho – nie je mikrofón vo Windows stlmený alebo zakázaný (Nastavenia → Súkromie → Mikrofón)?', 'The input delivers pure silence – is the microphone muted or blocked in Windows (Settings → Privacy → Microphone)?'],
   closed: ['Okno Vitrium sa zavrelo.', 'The Vitrium window was closed.'],
   badParams: ['zlé parametre', 'bad parameters'],
   tooBig: ['príliš veľké dáta', 'data too large'],
@@ -54,6 +57,7 @@ class FakeRt {
   stop() { clearInterval(this.timer); this.timer = null; }
   closeStream() {}
   tick() {
+    if (this.dead) return; // test: the sound card stopped (sleep / unplugged)
     const due = Math.floor((performance.now() - this.t0) / 1000 * this.rate / this.frames);
     while (this.n < due) { // like RtAudio: take queued output first, then deliver the input block
       if (this.queue.length) { this.queue.shift(); this.onPlayed(); }
@@ -67,7 +71,7 @@ class FakeRt {
       if (this.sinceHit++ > this.rate * 1.5) { this.sinceHit = 0; for (let k = 0; k < ks.length; k++) ks[k] = Math.random() * 2 - 1; }
       const j = this.ki, j2 = (j + 1) % ks.length;
       const v = ks[j]; ks[j] = 0.4985 * (ks[j] + ks[j2]); this.ki = j2;
-      for (let c = 0; c < this.inCh; c++) f[i * this.inCh + c] = 0.25 * v;
+      for (let c = 0; c < this.inCh; c++) f[i * this.inCh + c] = this.silent ? 0 : 0.25 * v;
     }
     return b;
   }
@@ -79,8 +83,9 @@ function pickRate(inDev, outDev) {
   return [48000, 44100, 96000, 88200].find(ok) || outDev.preferredSampleRate || 48000;
 }
 
-// opts: { port = 8737, fake, audify (module, required unless fake), htmlPath, log, reuseExisting, lang }
-// resolves to { port, url, origin, close(), existing }
+// opts: { port = 8737, fake, audify (module, required unless fake), htmlPath, log, reuseExisting, lang,
+//         onActive(bool): called when playing starts/ends (the desktop app keeps the PC awake meanwhile) }
+// resolves to { port, url, origin, close(), existing, recover() }
 export function startEngine(opts = {}) {
   const FAKE = !!opts.fake;
   const audify = opts.audify || null;
@@ -99,18 +104,22 @@ export function startEngine(opts = {}) {
   // ---------------- sound devices ----------------
   // One RtAudio object per driver type for the whole run: audify reports warnings of every object
   // (also of discarded ones) through one shared error callback, so throw-away objects are avoided.
+  const fakeCtl = { downUntil: 0, extra: false, silent: false }; // test sound card controls (--fake-audio only)
   const rtObjects = {};
   const rtFor = (id) => rtObjects[id] || (rtObjects[id] = new audify.RtAudio(audify.RtAudioApi[API_DEFS.find((d) => d[0] === id)[1]]));
   let apiCache = null;
-  function listApis(refresh) {
+  function listApis(refresh, only) {
     if (apiCache && !refresh) return apiCache;
     if (FAKE) {
       apiCache = [{ id: 'fake', name: 'Test (bez zvukovky)', defIn: 1, defOut: 1,
         devices: [{ id: 1, name: 'Testovací vstup – umelá gitara', inputChannels: 2, outputChannels: 2, rates: [44100, 48000], preferredSampleRate: 48000 }] }];
+      if (fakeCtl.extra) apiCache[0].devices.push({ id: 2, name: 'Test USB', inputChannels: 2, outputChannels: 2, rates: [48000], preferredSampleRate: 48000 });
       return apiCache;
     }
     const out = [];
     for (const [id, , name, re] of API_DEFS) {
+      const old = only && apiCache && apiCache.find((a) => a.id === id);
+      if (old && !only.includes(id)) { out.push(old); continue; }
       try {
         const rt = rtFor(id);
         if (!re.test(rt.getApi())) throw new Error('not available');
@@ -126,6 +135,9 @@ export function startEngine(opts = {}) {
 
   // ---------------- audio stream ----------------
   let S = null;               // running stream
+  let want = null;            // the setup the user started (kept while the sound card is lost, cleared by POWER OFF)
+  let retryT = 0, retryN = 0;
+  const setWant = (cfg) => { const was = !!want; want = cfg; if (was !== !!want && opts.onActive) { try { opts.onActive(!!want); } catch (e) { /* ignore */ } } };
   let lastParams = null;      // last params from the page (applied to a new stream at once)
   const lastIR = { sim: null, user: null }; // { f: Float32Array, rate }
   const meter = { amp: null, fx: null };
@@ -152,13 +164,15 @@ export function startEngine(opts = {}) {
     if (!api || !api.devices.length) { apis = listApis(true); pick(); }
     if (!api) throw new Error(M('noDevice'));
     const byId = (id, f) => api.devices.find((d) => String(d.id) === String(id) && f(d));
+    const byName = (n, f) => (n ? api.devices.find((d) => d.name === n && f(d)) : null);
+    const named = (n, id, f) => (n ? byName(n, f) : byId(id, f)); // a saved name that is gone must not pick a random device by number
     const hasIn = (d) => d.inputChannels > 0, hasOut = (d) => d.outputChannels > 0;
     let inDev, outDev;
     if (api.id === 'asio') { // ASIO: one driver does input and output
-      inDev = outDev = byId(cfg.inId, () => true) || api.devices.find((d) => hasIn(d) && hasOut(d)) || api.devices[0];
+      inDev = outDev = named(cfg.inName, cfg.inId, () => true) || api.devices.find((d) => hasIn(d) && hasOut(d)) || api.devices[0];
     } else {
-      inDev = byId(cfg.inId, hasIn) || byId(api.defIn, hasIn) || api.devices.find(hasIn);
-      outDev = byId(cfg.outId, hasOut) || byId(api.defOut, hasOut) || api.devices.find(hasOut);
+      inDev = named(cfg.inName, cfg.inId, hasIn) || (cfg.auto && cfg.inName ? null : byId(api.defIn, hasIn) || api.devices.find(hasIn));
+      outDev = named(cfg.outName, cfg.outId, hasOut) || (cfg.auto && cfg.outName ? null : byId(api.defOut, hasOut) || api.devices.find(hasOut));
     }
     if (!inDev || !hasIn(inDev)) throw new Error(M(api.id === 'asio' ? 'asioNoIn' : 'noIn'));
     if (!outDev || !hasOut(outDev)) throw new Error(M(api.id === 'asio' ? 'asioNoOut' : 'noOut'));
@@ -179,6 +193,7 @@ export function startEngine(opts = {}) {
       st.inputs++;
       if (buf.length !== st.inB.length) return;
       buf.copy(st.inB);
+      if (!st.heard) { const f = st.inF; for (let i = 0; i < f.length; i++) if (f[i] !== 0) { st.heard = true; break; } }
       st.chain.process(st.inF, inCh, st.outF, outCh, st.frames);
       st.rt.write(st.outB);
       st.written++;
@@ -206,19 +221,21 @@ export function startEngine(opts = {}) {
       setTimeout(() => {
         if (S !== st || st.rt.isStreamRunning()) return;
         const n = performance.now() - st.t0 > 15000 ? 1 : st.attempt + 1; // a long healthy run starts the count again
-        if (n > 3) { stopStream(M('driverStop', { err: msg })); return; }
+        if (n > 3) { lost(M('driverStop', { err: msg })); return; }
         log(`The driver stopped the stream, opening the sound card again (${n}/3)…`);
         stopStream(null, true);
         setTimeout(() => {
           try { startStream({ ...st.cfg, frames: n >= 2 && st.api === 'asio' ? 0 : st.cfg.frames }, n); }
-          catch (e) { emit('status', { running: false, reason: e.message }); log('Sound stopped.', e.message); }
+          catch (e) { lost(e.message); }
         }, 250 * n);
       }, 100);
     };
 
     let rt;
     if (FAKE) {
+      if (performance.now() < fakeCtl.downUntil) throw new Error(M('openFail', { api: api.name, err: 'test: device unavailable' }));
       rt = new FakeRt(rate, frames || 128, inCh, outCh, onInput, onPlayed);
+      rt.silent = fakeCtl.silent;
       frames = frames || 128;
     } else {
       const { RtAudioFormat, RtAudioStreamFlags } = audify;
@@ -276,13 +293,46 @@ export function startEngine(opts = {}) {
     if (!S) return;
     // watchdog: no input from the sound card for 3 s (unplugged, taken by another program…)
     if (S.inputs !== S.lastInputs) { S.lastInputs = S.inputs; S.lastInputT = performance.now(); }
-    else if (performance.now() - (S.lastInputT || 0) > 3000) { stopStream(M('noInput')); return; }
+    else if (performance.now() - (S.lastInputT || 0) > 3000) { lost(M('noInput')); return; }
+    if (!S.heard && !S.warned && performance.now() - S.t0 > 3000) { S.warned = true; emit('warn', { msg: M(S.api === 'asio' ? 'silentAsio' : 'silentIn') }); log('The input delivers pure silence.'); }
     const period = 1000 * S.frames / S.rate;
     // device callbacks that found no data = underruns (approximate: a few "played" notes may still be on the way)
     let calls = 0; try { calls = Math.round(S.rt.streamTime * S.rate / S.frames); } catch (e) { /* ignore */ }
     emit('stats', { cpu: S.procN ? 100 * S.procSum / S.procN / period : 0, maxMs: S.procMax, periodMs: period, depth: S.written - S.played,
       drops: S.drops, tighten: S.tighten, xruns: Math.max(0, calls - S.played - S.drops - S.tighten - 2), outPk: S.outPk, inputs: S.inputs, latencyMs: S.latencyMs });
     S.procSum = 0; S.procN = 0; S.procMax = 0; S.outPk = 0;
+  });
+
+  // ---------------- lost sound card: try again until it works (sleep, unplugged USB, driver reset) ----------------
+  function lost(reason) {
+    stopStream(null, true);
+    emit('status', { running: false, reason, retrying: !!want });
+    log('Sound stopped.', reason, want ? '– trying to open the sound card again…' : '');
+    if (want) scheduleRetry(1500);
+  }
+  function scheduleRetry(ms) { clearTimeout(retryT); retryT = setTimeout(retry, ms); }
+  function retry() {
+    retryT = 0;
+    if (!want || S) return;
+    retryN++;
+    try { listApis(true, [want.api]); startStream({ ...want, auto: true }, 1); retryN = 0; log('The sound card is back.'); }
+    catch (e) { if (retryN === 1) log('Not yet:', e.message); scheduleRetry(retryN < 15 ? 2000 : 5000); }
+  }
+  // after waking up from sleep: do not wait for the watchdog
+  function recover() {
+    if (!want) return;
+    if (!S) { scheduleRetry(300); return; }
+    if (performance.now() - (S.lastInputT || 0) > 800) lost(M('noInput'));
+  }
+  // new or removed devices show up in the page without restarting (WASAPI only: cheap; ASIO is one fixed driver)
+  let devSig = '';
+  const sig = (apis) => apis.map((a) => a.id + ':' + a.devices.map((d) => d.name + '/' + d.inputChannels + '/' + d.outputChannels).join('|')).join(';');
+  every(2000, () => {
+    if (S || !clients.size) return;
+    const apis = listApis(true, ['wasapi']);
+    const s = sig(apis);
+    if (devSig && s !== devSig) { log('Sound devices changed.'); emit('devices', { apis }); if (want && !S) scheduleRetry(200); }
+    devSig = s;
   });
 
   // ---------------- HTTP: page, events (SSE) and commands ----------------
@@ -296,7 +346,7 @@ export function startEngine(opts = {}) {
   every(15000, () => { for (const c of clients) c.write(': ping\n\n'); });
   every(2000, () => { // nobody is looking at the page any more -> stop the sound
     if (clients.size) { noClientSince = performance.now(); return; }
-    if (S && performance.now() - noClientSince > 20000) stopStream(M('closed'));
+    if ((S || want) && performance.now() - noClientSince > 20000) { setWant(null); clearTimeout(retryT); stopStream(M('closed')); }
   });
 
   const hostOk = (req) => req.headers.host === `127.0.0.1:${port}` || req.headers.host === `localhost:${port}`;
@@ -330,7 +380,7 @@ export function startEngine(opts = {}) {
         res.write('retry: 1000\n\n');
         clients.add(res);
         req.on('close', () => { clients.delete(res); if (!clients.size) noClientSince = performance.now(); });
-        res.write(`event: hello\ndata: ${JSON.stringify({ app: 'Vitrium Live', version: VERSION, fake: FAKE, running: !!S, info: streamInfo(), apis: listApis(false) })}\n\n`);
+        res.write(`event: hello\ndata: ${JSON.stringify({ app: 'Vitrium Live', version: VERSION, fake: FAKE, running: !!S, retrying: !!want && !S, info: streamInfo(), apis: listApis(false) })}\n\n`);
         return;
       }
       if (u.pathname === '/api/tuner') {
@@ -346,8 +396,21 @@ export function startEngine(opts = {}) {
       let body;
       try { body = await readBody(req, 16 << 20); } catch (e) { json(res, { ok: false, error: e.message }, 413); return; }
       try {
-        if (u.pathname === '/api/start') { json(res, { ok: true, ...startStream(JSON.parse(body.toString('utf8') || '{}')) }); return; }
-        if (u.pathname === '/api/stop') { stopStream(); json(res, { ok: true }); return; }
+        if (u.pathname === '/api/start') {
+          const cfg = JSON.parse(body.toString('utf8') || '{}');
+          clearTimeout(retryT); retryN = 0;
+          const info = startStream(cfg);
+          setWant({ api: info.api, inId: info.inId, outId: info.outId, inName: info.inName, outName: info.outName, frames: cfg.frames });
+          json(res, { ok: true, ...info }); return;
+        }
+        if (FAKE && u.pathname === '/api/fake') { // tests: make the test sound card fail, add a device, go silent
+          const c = JSON.parse(body.toString('utf8') || '{}');
+          if (c.down) { fakeCtl.downUntil = performance.now() + c.down; if (S) S.rt.dead = true; }
+          if ('extra' in c) fakeCtl.extra = !!c.extra;
+          if ('silent' in c) fakeCtl.silent = !!c.silent;
+          json(res, { ok: true }); return;
+        }
+        if (u.pathname === '/api/stop') { setWant(null); clearTimeout(retryT); stopStream(); json(res, { ok: true }); return; }
         if (u.pathname === '/api/lang') { const l = JSON.parse(body.toString('utf8') || '{}').lang; uiLang = l === 'sk' ? 'sk' : 'en'; json(res, { ok: true, lang: uiLang }); return; }
         if (u.pathname === '/api/params') {
           const p = JSON.parse(body.toString('utf8'));
@@ -383,7 +446,7 @@ export function startEngine(opts = {}) {
 
   const port0 = opts.port === undefined ? 8737 : Number(opts.port);
   return new Promise((resolve, reject) => {
-    const close = () => { stopStream(); timers.forEach(clearInterval); for (const c of clients) { try { c.end(); } catch (e) { /* ignore */ } } server.close(); };
+    const close = () => { setWant(null); clearTimeout(retryT); stopStream(); timers.forEach(clearInterval); for (const c of clients) { try { c.end(); } catch (e) { /* ignore */ } } server.close(); };
     const server = http.createServer((req, res) => { handle(req, res).catch((e) => { try { json(res, { ok: false, error: e.message }, 500); } catch (e2) { /* ignore */ } }); });
     let tries = port0 ? 10 : 0;
     server.on('error', async (e) => {
@@ -409,7 +472,7 @@ export function startEngine(opts = {}) {
       }
       // the DSP runs on this process's main thread: let Windows schedule it ahead of ordinary programs
       try { os.setPriority(process.pid, os.constants.priority.PRIORITY_HIGH); } catch (e) { /* not allowed: keep normal priority */ }
-      resolve({ port, origin, url: `${origin}/?live`, close });
+      resolve({ port, origin, url: `${origin}/?live`, close, recover });
     });
     server.__port = port0;
     server.listen(port0, '127.0.0.1');
@@ -417,6 +480,18 @@ export function startEngine(opts = {}) {
 }
 
 // ---------------- command line: Vitrium Live.cmd ----------------
+// keeps Windows (and the screen) awake while playing: a hidden PowerShell holds SetThreadExecutionState
+let awakeProc = null;
+function keepAwakeCli(on) {
+  if (process.platform !== 'win32') return;
+  if (on && !awakeProc) {
+    const ps = 'Add-Type -Name P -Namespace W -MemberDefinition \'[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);\'; ' +
+      '[void][W.P]::SetThreadExecutionState(0x80000003); while ($true) { Start-Sleep -Seconds 30 }';
+    try { awakeProc = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { stdio: 'ignore', windowsHide: true }); awakeProc.on('exit', () => { awakeProc = null; }); }
+    catch (e) { awakeProc = null; }
+  } else if (!on && awakeProc) { try { awakeProc.kill(); } catch (e) { /* ignore */ } awakeProc = null; }
+}
+process.on('exit', () => keepAwakeCli(false));
 async function runCli() {
   const argv = process.argv.slice(2);
   const flag = (n) => argv.includes('--' + n);
@@ -436,7 +511,7 @@ async function runCli() {
     exec(cmd, (e) => { if (e) console.log('[Vitrium] Open in your browser:', url); });
   };
   let eng;
-  try { eng = await startEngine({ port: Number(optVal('port', 8737)), fake, audify, reuseExisting: true }); } catch (e) {
+  try { eng = await startEngine({ port: Number(optVal('port', 8737)), fake, audify, reuseExisting: true, onActive: keepAwakeCli }); } catch (e) {
     console.error('Could not start the server:', e.message);
     process.exit(1);
   }

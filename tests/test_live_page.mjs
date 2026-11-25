@@ -32,6 +32,8 @@ const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(String(e)));
 
+// test sound card controls of the engine (--fake-audio only)
+const fakeCtl = (c) => page.evaluate((c) => fetch('/api/fake', { method: 'POST', headers: { 'X-Vitrium': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(c) }).then((r) => r.json()), c);
 // labels that do not fit their knob/pedal, checked in every mode of every pedal
 const labelsClipped = () => page.evaluate(() => {
   const bad = new Set();
@@ -129,10 +131,35 @@ try {
   check('request with a foreign Host header is refused (DNS rebinding)', (await rawReq({ path: '/api/devices', headers: { Host: 'evil.example:80' } })) === 403);
   check('POST from a foreign Origin is refused', (await rawReq({ method: 'POST', path: '/api/stop', headers: { Origin: 'http://evil.example', 'X-Vitrium': '1' } })) === 403);
 
+  // ---- the sound card disappears (sleep / unplugged) and comes back: the sound resumes by itself
+  await fakeCtl({ down: 4000 });
+  await page.waitForFunction(() => !window.Vitrium.isRunning() && document.querySelector('#status').classList.contains('err'), null, { timeout: 8000 }).catch(() => {});
+  const waiting = await page.evaluate(() => ({ st: document.querySelector('#status').textContent, btn: document.querySelector('#powerBtn').textContent }));
+  check('lost sound card: the page waits and the button stays on', /waiting for it to come back/.test(waiting.st) && waiting.btn === 'POWER OFF', `${waiting.btn} • ${waiting.st}`);
+  await page.waitForFunction(() => window.Vitrium.isRunning(), null, { timeout: 12000 }).catch(() => {});
+  await sleep(1500);
+  const back = await page.evaluate(() => ({ run: window.Vitrium.isRunning(), st: window.Vitrium.liveStats() }));
+  check('…and the sound comes back by itself', back.run && back.st && back.st.outPk > 0.01, back.st ? 'out peak ' + back.st.outPk.toFixed(3) : 'not running');
+
   if (outDir) { const fs = await import('fs'); fs.mkdirSync(outDir, { recursive: true }); await page.screenshot({ path: path.join(outDir, 'gitamp_live.png'), fullPage: true }); }
   await page.click('#powerBtn');
   await page.waitForFunction(() => !window.Vitrium.isRunning(), null, { timeout: 5000 });
   check('POWER OFF stops the stream', true);
+  // ---- pure digital silence from the input (e.g. ASIO4ALL with the guitar input switched off) is reported
+  await fakeCtl({ silent: true });
+  await page.click('#powerBtn');
+  await page.waitForFunction(() => /pure silence/.test(document.querySelector('#status').textContent), null, { timeout: 8000 }).catch(() => {});
+  const warn = await page.evaluate(() => document.querySelector('#status').textContent);
+  check('pure silence from the input is reported', /pure silence/.test(warn), warn);
+  await fakeCtl({ silent: false });
+  await page.click('#powerBtn');
+  await page.waitForFunction(() => !window.Vitrium.isRunning(), null, { timeout: 5000 });
+  // ---- a device plugged in while nothing plays shows up without restarting
+  await fakeCtl({ extra: true });
+  await page.waitForFunction(() => [...document.querySelectorAll('#inSel option')].some((o) => o.textContent === 'Test USB'), null, { timeout: 6000 }).catch(() => {});
+  const devOpts = await page.evaluate(() => [...document.querySelectorAll('#inSel option')].map((o) => o.textContent));
+  check('a newly plugged device appears without restarting', devOpts.includes('Test USB'), devOpts.join(', '));
+  await fakeCtl({ extra: false });
   await page.click('#langSw button[data-l="sk"]');
   await page.waitForFunction(() => window.Vitrium && window.Vitrium.lang() === 'sk' && window.Vitrium.liveConnected(), null, { timeout: 10000 });
   const sk = await page.evaluate(() => ({ power: document.querySelector('#powerBtn').textContent, pedals: [...document.querySelectorAll('.pedal .ptitle')].map((e) => e.textContent),

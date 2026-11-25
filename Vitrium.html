@@ -2156,6 +2156,8 @@ const I18N = (() => {
     'Zvukový engine ešte nie je pripravený – skús to o chvíľu znova.': 'The sound engine is not ready yet – try again in a moment.',
     'Vitrium Live nebeží – spusti „Vitrium Live.cmd“ a otvor stránku, ktorú otvorí.': 'Vitrium Live is not running – start “Vitrium Live.cmd” and use the page it opens.',
     'Spúšťam zvuk…': 'Starting the sound…', 'neznáma chyba': 'unknown error', 'Pripájam sa k zvukovému enginu…': 'Connecting to the sound engine…',
+    'Zariadenie „{name}“ teraz nie je pripojené – skontroluj Vstup a Výstup.': 'The device “{name}” is not connected now – check Input and Output.',
+    'Zvukovka sa odmlčala{reason} – čakám, kým bude znova k dispozícii, zvuk sa obnoví sám.': 'The sound card went quiet{reason} – waiting for it to come back, the sound will resume by itself.',
     'Test (bez zvukovky)': 'Test (no sound card)', 'Testovací vstup – umelá gitara': 'Test input – synthetic guitar',
     // ---- help (HTML)
     help1: '<b>Wiring:</b> guitar → sound card (USB interface with a “Hi-Z”/“Instrument” input) → PC. The microphone input of the PC works too, but with more noise.',
@@ -2752,7 +2754,7 @@ const AMP_TINT = {
 // ---------------- default settings ----------------
 const MIC_DEF = { on: true, type: 'd57', x: 0.25, y: 0.08, dist: 0.01, tilt: 0, back: false, spk: 0, level: 0, invert: false };
 const DEFAULT = {
-  io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveFrames: 0 },
+  io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveInName: '', liveOutName: '', liveFrames: 0 },
   input: { gain: 0 },
   gate: { on: true, thresh: -62, release: 80 },
   comp: { on: false, sustain: 4, attack: 10, level: 0 },
@@ -2952,7 +2954,7 @@ let activeMic = 'micA';
 const LIVE = /^https?:$/.test(location.protocol) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).has('live');
 const LIVE_APP = LIVE && new URLSearchParams(location.search).has('app'); // inside the Vitrium.exe window
 const LIVE_NAME = LIVE_APP ? 'Vitrium' : 'Vitrium Live';
-const Live = { es: null, apis: [], info: null, rate: 48000, connected: false, stats: null, tunerBusy: false };
+const Live = { es: null, apis: [], info: null, rate: 48000, connected: false, stats: null, tunerBusy: false, retrying: false, missing: [] };
 
 // ---------------- knobs & controls ----------------
 const refreshers = [];
@@ -3704,16 +3706,23 @@ function liveConnect() {
     fillLiveDevices();
     if (d.running && d.info) { liveAttach(d.info); return; }
     if (running) liveDetach();
-    const any = Live.apis.some((a) => a.devices && a.devices.length);
-    status(any ? tr('{name} je pripravený: vyber ovládač a zvukovku, potom klikni na ZAPNÚŤ.', { name: LIVE_NAME }) +
-      (liveHasAsio() ? '' : tr(' Tip: s ovládačom ASIO4ALL (zadarmo) bude oneskorenie ešte menšie – pozri Návod.')) : tr('{name} nenašiel žiadnu zvukovku.', { name: LIVE_NAME }), !any);
+    if (d.retrying) { liveWaiting(''); return; }
+    if (!Live.missing.length) liveReadyStatus();
   });
+  // a device was plugged in or out: the lists follow without restarting
+  es.addEventListener('devices', (e) => {
+    Live.apis = JSON.parse(e.data).apis || [];
+    fillLiveDevSel();
+    if (!running && !Live.retrying && !Live.missing.length) liveReadyStatus();
+  });
+  es.addEventListener('warn', (e) => { status(JSON.parse(e.data).msg, true); });
   es.addEventListener('meter', (e) => { const d = JSON.parse(e.data); if (d.amp) onMeter('amp', { type: 'meter', ...d.amp }); if (d.fx) onMeter('fx', { type: 'meter', ...d.fx }); });
   es.addEventListener('stats', (e) => { Live.stats = JSON.parse(e.data); });
   es.addEventListener('status', (e) => {
     const d = JSON.parse(e.data);
     if (d.running && d.info) liveAttach(d.info);
-    else if (!d.running && running) { liveDetach(); status(d.reason ? tr('Zvuk sa zastavil: {reason}', { reason: d.reason }) : 'Vypnuté.', !!d.reason); }
+    else if (!d.running && d.retrying) { if (running) liveDetach(); liveWaiting(d.reason); }
+    else if (!d.running && (running || Live.retrying)) { liveDetach(); status(d.reason ? tr('Zvuk sa zastavil: {reason}', { reason: d.reason }) : 'Vypnuté.', !!d.reason); }
   });
   es.onerror = () => {
     if (!Live.connected) {
@@ -3725,7 +3734,18 @@ function liveConnect() {
     status(LIVE_APP ? 'Spojenie so zvukovým enginom sa prerušilo – skúšam sa znova pripojiť…' : 'Spojenie s Vitrium Live sa prerušilo – beží ešte jeho okno? Skúšam sa znova pripojiť…', true);
   };
 }
+function liveReadyStatus() {
+  const any = Live.apis.some((a) => a.devices && a.devices.length);
+  status(any ? tr('{name} je pripravený: vyber ovládač a zvukovku, potom klikni na ZAPNÚŤ.', { name: LIVE_NAME }) +
+    (liveHasAsio() ? '' : tr(' Tip: s ovládačom ASIO4ALL (zadarmo) bude oneskorenie ešte menšie – pozri Návod.')) : tr('{name} nenašiel žiadnu zvukovku.', { name: LIVE_NAME }), !any);
+}
+// the sound card was lost (sleep, unplugged, driver reset): the engine keeps trying, the button stays on so it can be stopped
+function liveWaiting(reason) {
+  Live.retrying = true; setPowerBtn(true);
+  status(tr('Zvukovka sa odmlčala{reason} – čakám, kým bude znova k dispozícii, zvuk sa obnoví sám.', { reason: reason ? ' (' + reason + ')' : '' }), true);
+}
 function liveAttach(info) {
+  Live.retrying = false;
   const i0 = Live.info;
   const same = running && i0 && ['api', 'inId', 'outId', 'rate', 'frames'].every((k) => i0[k] === info[k]);
   Live.info = info; Live.rate = info.rate;
@@ -3744,7 +3764,7 @@ function liveAttach(info) {
   if (tunerOn) startTuner();
 }
 function liveDetach() {
-  running = false; Live.info = null; loopReset(); stopTuner();
+  running = false; Live.retrying = false; Live.info = null; loopReset(); stopTuner();
   setPowerBtn(false);
   $('#latency').textContent = '';
 }
@@ -3754,7 +3774,8 @@ async function livePowerOn() {
   try {
     const r = await livePost('/api/start', { api: $('#apiSel').value, inId: $('#inSel').value, outId: $('#outSel').value, frames: +$('#bufSel').value || 0 });
     if (!r.ok) throw new Error(r.error || tr('neznáma chyba'));
-    state.io.liveApi = r.api; state.io.liveIn = String(r.inId); state.io.liveOut = String(r.outId); state.io.liveFrames = r.frames; changed(false);
+    state.io.liveApi = r.api; state.io.liveIn = String(r.inId); state.io.liveOut = String(r.outId); state.io.liveFrames = r.frames;
+    rememberDevNames(); changed(false);
     liveAttach(r);
     fillLiveDevSel();
   } catch (e) { status(tr('Chyba: {msg}', { msg: e.message }), true); }
@@ -3763,6 +3784,11 @@ async function livePowerOff(keepStatus) {
   try { await livePost('/api/stop'); } catch (e) { /* engine gone */ }
   liveDetach();
   if (!keepStatus) status('Vypnuté.');
+}
+function rememberDevNames() {
+  const api = Live.apis.find((a) => a.id === state.io.liveApi) || Live.apis.find((a) => a.id === $('#apiSel').value);
+  const name = (id) => { const d = api && api.devices.find((x) => String(x.id) === String(id)); return d ? d.name : ''; };
+  state.io.liveInName = name(state.io.liveIn); state.io.liveOutName = name(state.io.liveOut);
 }
 function fillLiveDevices() {
   const apiSel = $('#apiSel');
@@ -3779,14 +3805,21 @@ function fillLiveDevSel() {
   inSel.innerHTML = ''; outSel.innerHTML = ''; bufSel.innerHTML = '';
   if (!api) return;
   const asio = api.id === 'asio';
-  const fill = (sel, ok, cur, def) => {
-    api.devices.filter(ok).forEach((d) => sel.append(textOpt(tr(d.name), String(d.id))));
-    sel.value = String(cur);
+  // device numbers change when a device is plugged in or out, so the saved name decides; the number is only a fallback
+  const fill = (sel, ok, cur, name, def) => {
+    const list = api.devices.filter(ok);
+    list.forEach((d) => sel.append(textOpt(tr(d.name), String(d.id))));
+    const byName = name && list.find((d) => d.name === name);
+    if (name && !byName && !missing.includes(name)) missing.push(name);
+    sel.value = byName ? String(byName.id) : name ? '' : String(cur);
     if (sel.selectedIndex < 0) sel.value = String(def);
     if (sel.selectedIndex < 0 && sel.options.length) sel.selectedIndex = 0;
   };
-  fill(inSel, (d) => asio || d.inputChannels > 0, state.io.liveIn, api.defIn);
-  fill(outSel, (d) => d.outputChannels > 0, state.io.liveOut, api.defOut);
+  const missing = [];
+  fill(inSel, (d) => asio || d.inputChannels > 0, state.io.liveIn, state.io.liveInName, api.defIn);
+  fill(outSel, (d) => d.outputChannels > 0, state.io.liveOut, state.io.liveOutName, api.defOut);
+  Live.missing = missing;
+  if (missing.length && !running && !Live.retrying) status(tr('Zariadenie „{name}“ teraz nie je pripojené – skontroluj Vstup a Výstup.', { name: missing.map((n) => tr(n)).join(', ') }), true);
   $('#outWrap').style.display = asio ? 'none' : ''; // ASIO: one driver does input and output
   $('#inLbl').textContent = tr(asio ? 'Zariadenie' : 'Vstup');
   // WASAPI (shared mode) works in 10 ms periods, smaller buffers would not lower the delay there
@@ -4014,15 +4047,15 @@ function init() {
   buildUI();
   setupPresets();
   requestIR(true);
-  $('#powerBtn').addEventListener('click', () => (running ? powerOff() : powerOn()));
+  $('#powerBtn').addEventListener('click', () => (running || Live.retrying ? powerOff() : powerOn()));
   if (LIVE) {
     document.body.classList.add('live');
     $('#apiWrap').style.display = ''; $('#bufWrap').style.display = '';
     $('.brand small').innerHTML = tr('gitarový zosilňovač a efekty') + ' • <b class="livetag">LIVE</b>';
     const restart = () => { if (running) livePowerOn(); };
     $('#apiSel').addEventListener('change', (e) => { state.io.liveApi = e.target.value; changed(false); fillLiveDevSel(); restart(); });
-    $('#inSel').addEventListener('change', (e) => { state.io.liveIn = e.target.value; changed(false); restart(); });
-    $('#outSel').addEventListener('change', (e) => { state.io.liveOut = e.target.value; changed(false); restart(); });
+    $('#inSel').addEventListener('change', (e) => { state.io.liveIn = e.target.value; rememberDevNames(); changed(false); restart(); });
+    $('#outSel').addEventListener('change', (e) => { state.io.liveOut = e.target.value; rememberDevNames(); changed(false); restart(); });
     $('#bufSel').addEventListener('change', (e) => { state.io.liveFrames = +e.target.value; changed(false); restart(); });
     status('Pripájam sa k zvukovému enginu…');
     liveConnect();

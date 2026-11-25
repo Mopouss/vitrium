@@ -28,6 +28,11 @@ ASIO4ALL je zadarmo (https://asio4all.org).
 3. Zapni len zariadenia, ktoré používaš: napr. **Realtek** (rozbaľ a nechaj zapnutý len mikrofónový vstup, kde je
    gitara) a zvukovku so slúchadlami (pri nej len výstup). Ostatné (NVIDIA HDMI…) vypni. Buffer 128 (ak praská, 256).
 4. Vo Vitriu klikni na **VYPNÚŤ** a znova **ZAPNÚŤ**.
+Ak Vitrium hlási, že ASIO4ALL posiela zo vstupu úplné ticho, v kroku 3 nie je zapnutý vstup s gitarou.
+Cez WASAPI posiela vstup Realtek zvuk po 10 ms blokoch, takže odozva neklesne pod ~30 ms – menej dá len ASIO.
+
+Kým hráš, počítač nezaspí. Keď zvukovka zmizne (spánok, odpojené USB), Vitrium ju sám znova otvorí, a novo
+pripojené zariadenia sa v zozname objavia bez reštartu.
 Najstabilnejšie je, keď sú gitara aj slúchadlá v tej istej zvukovke – dve rôzne zvukovky naraz môžu cez ASIO4ALL
 občas lupnúť. ASIO4ALL naraz používa len jeden program.
 

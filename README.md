@@ -32,7 +32,9 @@ looper you need to play without any other tool. The interface is in English and 
 - **30 presets**, including band styles (metal, rock and blues) – approximations based on public information, each
   with a note on what is documented and what is estimated.
 - Tuner, your own presets with export/import, safety limiter.
-- **Low latency on Windows:** ASIO (e.g. the free ASIO4ALL) or WASAPI.
+- **Low latency on Windows:** ASIO (e.g. the free ASIO4ALL) or WASAPI. While you play, the PC does not go to sleep;
+  if the sound card disappears (sleep, unplugged USB) Vitrium opens it again by itself, and plugged-in devices show up
+  in the lists without a restart.
 - **English / Slovak:** follows the system language, switch with **SK | EN** at the top.
 
 ## Latency (Windows, USB PCM2902 sound card)
@@ -48,6 +50,9 @@ looper you need to play without any other tool. The interface is in English and 
 2. Pick Driver **ASIO**, buffer **128** (256 if it crackles) and click **POWER ON**.
 3. Click the green ASIO4ALL icon next to the clock → the wrench (advanced view) → enable only the input your guitar is
    plugged into and the output with your headphones. Then click **POWER OFF** and **POWER ON** again.
+
+If Vitrium says that ASIO4ALL delivers pure silence, the guitar input is switched off in step 3.
+With WASAPI a built-in Realtek input works in 10 ms blocks, so it cannot go below about 30 ms – use ASIO for less.
 
 Guitar and headphones on the same sound card are the most stable; two different cards through ASIO4ALL can click now and then.
 
