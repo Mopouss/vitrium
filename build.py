@@ -13,6 +13,27 @@ def read(name):
     return (SRC / name).read_text(encoding="utf-8")
 
 
+# fonts (SIL Open Font License, see src/fonts/OFL-*.txt) are embedded so the page works offline
+LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+LATIN_EXT = "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+FONTS = [  # family, style, weight, file
+    ("Instrument Serif", "normal", "400", "instrument-serif-{sub}-400-normal.woff2"),
+    ("Instrument Serif", "italic", "400", "instrument-serif-{sub}-400-italic.woff2"),
+    ("Instrument Sans", "normal", "400 700", "instrument-sans-{sub}-wght-normal.woff2"),
+]
+
+
+def font_css():
+    import base64
+    out = []
+    for fam, style, weight, pattern in FONTS:
+        for sub, rng in (("latin", LATIN), ("latin-ext", LATIN_EXT)):
+            data = base64.b64encode((SRC / "fonts" / pattern.format(sub=sub)).read_bytes()).decode("ascii")
+            out.append(f"@font-face {{ font-family: '{fam}'; font-style: {style}; font-weight: {weight}; font-display: block; "
+                       f"src: url(data:font/woff2;base64,{data}) format('woff2'); unicode-range: {rng}; }}")
+    return "\n".join(out) + "\n"
+
+
 def main():
     worklet = "\n".join(read(f) for f in WORKLET)
     app = "\n".join(read(f) for f in APP)
@@ -21,7 +42,7 @@ def main():
         if "</script" in low or "<!--" in code:
             sys.exit(f"build error: {name} code contains a sequence that would break the inline <script>")
     html = read("template.html")
-    for marker, code in (("/*@CSS@*/", read("style.css")), ("//@WORKLET@", worklet), ("//@APP@", app)):
+    for marker, code in (("/*@CSS@*/", font_css() + read("style.css")), ("//@WORKLET@", worklet), ("//@APP@", app)):
         if html.count(marker) != 1:
             sys.exit(f"build error: marker {marker} not found exactly once")
         html = html.replace(marker, code)

@@ -9,7 +9,7 @@
   "author": "Mopouss",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win portable --x64"
+    "dist": "electron-builder --win --x64"
   },
   "dependencies": {
     "audify": "1.10.1",
@@ -29,6 +29,8 @@
       "main.mjs",
       "package.json",
       "icon.png",
+      "splash.html",
+      "fonts/*.woff2",
       "node_modules/**/*",
       "!node_modules/audify/vendor/**",
       "!node_modules/audify/src/**",
@@ -60,6 +62,12 @@
     "win": {
       "target": [
         {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
           "target": "portable",
           "arch": [
             "x64"
@@ -68,8 +76,19 @@
       ],
       "icon": "icon.png"
     },
+    "nsis": {
+      "artifactName": "Vitrium-Setup.exe",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Vitrium",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
     "portable": {
-      "artifactName": "Vitrium.exe"
+      "artifactName": "Vitrium.exe",
+      "splashImage": "splash.bmp"
     }
   },
   "license": "MIT"

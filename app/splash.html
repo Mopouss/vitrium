@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Vitrium</title>
+<style>
+  /* shown at once when Vitrium.exe starts, while the sound engine and the main window get ready.
+     ?lang=en|sk picks the text, ?still=1 hides the animation (used to render the unpacking image) */
+  @font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; src: url(fonts/instrument-serif-latin-400-italic.woff2) format('woff2'); }
+  @font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; src: url(fonts/instrument-serif-latin-ext-400-italic.woff2) format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+  @font-face { font-family: 'Instrument Sans'; font-weight: 400 700; src: url(fonts/instrument-sans-latin-wght-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Instrument Sans'; font-weight: 400 700; src: url(fonts/instrument-sans-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: #0a0b0f;
+    background-image: radial-gradient(420px 300px at 8% 0%, rgba(201, 48, 42, .55), transparent 70%),
+      radial-gradient(420px 320px at 100% 100%, rgba(91, 35, 120, .6), transparent 70%);
+    color: #f5f3f0; font-family: 'Instrument Sans', 'Segoe UI', sans-serif; -webkit-user-select: none; user-select: none;
+    display: grid; place-items: center; -webkit-app-region: drag;
+  }
+  .card { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .icon { width: 74px; height: 74px; border-radius: 20px; box-shadow: 0 14px 34px rgba(0, 0, 0, .5); }
+  h1 { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 52px; line-height: 1; margin: 10px 0 0; letter-spacing: -.01em; }
+  p { margin: 0; font-size: 13px; color: rgba(236, 237, 245, .7); }
+  .bar { width: 190px; height: 3px; margin-top: 16px; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+  .bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: rgba(255, 255, 255, .85); animation: run 1.15s cubic-bezier(.45, 0, .2, 1) infinite; }
+  @keyframes run { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+  .still .bar i { animation: none; width: 30%; transform: translateX(20%); }
+  @media (prefers-reduced-motion: reduce) { .bar i { animation-duration: 3s; } }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="icon" src="icon.png" alt="">
+    <h1>Vitrium</h1>
+    <p id="msg">Spúšťam zvukový engine…</p>
+    <div class="bar"><i></i></div>
+  </div>
+<script>
+  const q = new URLSearchParams(location.search);
+  if (q.get('lang') === 'en') { document.documentElement.lang = 'en'; document.getElementById('msg').textContent = 'Starting the sound engine…'; }
+  if (q.get('still')) { document.body.classList.add('still'); document.getElementById('msg').textContent = 'guitar amp · gitarový zosilňovač'; }
+</script>
+</body>
+</html>

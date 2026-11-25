@@ -32,6 +32,10 @@ const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(String(e)));
 
+// the settings panel (sound devices, language, input calibration)
+const settingsOpen = () => page.evaluate(() => !document.querySelector('#settings').hidden);
+const openSettings = async () => { if (!(await settingsOpen())) await page.click('#setBtn'); await page.waitForFunction(() => document.querySelector('#settings').classList.contains('open')); await sleep(350); };
+const closeSettings = async () => { if (await settingsOpen()) { await page.click('#setClose'); await page.waitForFunction(() => document.querySelector('#settings').hidden); } };
 // test sound card controls of the engine (--fake-audio only)
 const fakeCtl = (c) => page.evaluate((c) => fetch('/api/fake', { method: 'POST', headers: { 'X-Vitrium': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(c) }).then((r) => r.json()), c);
 // labels that do not fit their knob/pedal, checked in every mode of every pedal
@@ -51,19 +55,24 @@ try {
   await page.waitForFunction(() => window.Vitrium && window.Vitrium.liveConnected(), null, { timeout: 10000 });
   const en = await page.evaluate(() => ({ lang: window.Vitrium.lang(), power: document.querySelector('#powerBtn').textContent, title: document.title,
     pedals: [...document.querySelectorAll('.pedal .ptitle')].map((e) => e.textContent), status: document.querySelector('#status').textContent }));
-  check('English UI by default (system language en-US)', en.lang === 'en' && en.power === 'POWER ON' && en.pedals.includes('COMPRESSOR') && /^Vitrium – guitar amp/.test(en.title) && /is ready/.test(en.status), `${en.power} • ${en.pedals.join(', ')} • ${en.status}`);
+  check('English UI by default (system language en-US)', en.lang === 'en' && en.power === 'Power on' && en.pedals.includes('Compressor') && /^Vitrium – guitar amp/.test(en.title) && /is ready/.test(en.status), `${en.power} • ${en.pedals.join(', ')} • ${en.status}`);
+  await page.waitForFunction(() => document.querySelector('#settings').classList.contains('open'), null, { timeout: 3000 }).catch(() => {});
+  check('first start opens the settings so the sound card can be chosen', await settingsOpen());
+  await sleep(350);
   const ui = await page.evaluate(() => ({
     live: window.Vitrium.isLive(), api: document.querySelector('#apiWrap').offsetParent !== null, buf: document.querySelector('#bufWrap').offsetParent !== null,
     apis: [...document.querySelectorAll('#apiSel option')].map((o) => o.value), devs: document.querySelector('#inSel').options.length, tag: !!document.querySelector('.livetag'),
   }));
   check('page opens in LIVE mode with driver + buffer choice', ui.live && ui.api && ui.buf && ui.apis.includes('fake') && ui.devs > 0 && ui.tag, JSON.stringify(ui));
+  await closeSettings();
+  check('Escape / Done closes the settings', !(await settingsOpen()));
 
   await page.evaluate(() => window.Vitrium.selectPreset('f:' + window.Vitrium.FACTORY.findIndex((p) => p.name.startsWith('Megadeth'))));
   await page.click('#powerBtn');
   await page.waitForFunction(() => window.Vitrium.isRunning() && window.Vitrium.liveInfo(), null, { timeout: 10000 });
   await sleep(2500);
   const run = await page.evaluate(() => ({ info: window.Vitrium.liveInfo(), stats: window.Vitrium.liveStats(), irLoads: window.Vitrium.irLoads(), lat: document.querySelector('#latency').textContent, status: document.querySelector('#status').textContent }));
-  check('POWER ON starts the engine stream', run.info && run.info.rate === 48000 && /Vitrium Live/.test(run.status), run.status);
+  check('Power on starts the engine stream', run.info && run.info.rate === 48000 && /Vitrium Live/.test(run.status), run.status);
   check('cabinet IR was sent to the engine', run.irLoads > 0, 'IR loads ' + run.irLoads);
   check('engine plays sound (params + IR applied)', run.stats && run.stats.outPk > 0.01, run.stats && `out peak ${run.stats.outPk.toFixed(3)}, cpu ${run.stats.cpu.toFixed(1)} %`);
   check('latency shown', /~\d+ ms/.test(run.lat), run.lat);
@@ -132,9 +141,12 @@ try {
   check('POST from a foreign Origin is refused', (await rawReq({ method: 'POST', path: '/api/stop', headers: { Origin: 'http://evil.example', 'X-Vitrium': '1' } })) === 403);
 
   // ---- input calibration: silence -> gate threshold, strumming -> input level
-  await page.click('#calBtn');
   await fakeCtl({ silent: true });
-  await sleep(2400);
+  await openSettings();
+  await page.click('#calBtn');
+  const tCal = Date.now();
+  await closeSettings();
+  await sleep(Math.max(0, 2400 - (Date.now() - tCal)));
   await fakeCtl({ silent: false });
   await page.waitForFunction(() => /^Done:/.test(document.querySelector('#status').textContent), null, { timeout: 12000 }).catch(() => {});
   const cal = await page.evaluate(() => ({ st: document.querySelector('#status').textContent, g: window.Vitrium.getState().input.gain, gate: window.Vitrium.getState().gate }));
@@ -144,7 +156,7 @@ try {
   await fakeCtl({ down: 4000 });
   await page.waitForFunction(() => !window.Vitrium.isRunning() && document.querySelector('#status').classList.contains('err'), null, { timeout: 8000 }).catch(() => {});
   const waiting = await page.evaluate(() => ({ st: document.querySelector('#status').textContent, btn: document.querySelector('#powerBtn').textContent }));
-  check('lost sound card: the page waits and the button stays on', /waiting for it to come back/.test(waiting.st) && waiting.btn === 'POWER OFF', `${waiting.btn} • ${waiting.st}`);
+  check('lost sound card: the page waits and the button stays on', /waiting for it to come back/.test(waiting.st) && waiting.btn === 'Power off', `${waiting.btn} • ${waiting.st}`);
   await page.waitForFunction(() => window.Vitrium.isRunning(), null, { timeout: 12000 }).catch(() => {});
   await sleep(1500);
   const back = await page.evaluate(() => ({ run: window.Vitrium.isRunning(), st: window.Vitrium.liveStats() }));
@@ -153,7 +165,7 @@ try {
   if (outDir) { const fs = await import('fs'); fs.mkdirSync(outDir, { recursive: true }); await page.screenshot({ path: path.join(outDir, 'gitamp_live.png'), fullPage: true }); }
   await page.click('#powerBtn');
   await page.waitForFunction(() => !window.Vitrium.isRunning(), null, { timeout: 5000 });
-  check('POWER OFF stops the stream', true);
+  check('Power off stops the stream', true);
   // ---- pure digital silence from the input (e.g. ASIO4ALL with the guitar input switched off) is reported
   await fakeCtl({ silent: true });
   await page.click('#powerBtn');
@@ -169,13 +181,15 @@ try {
   const devOpts = await page.evaluate(() => [...document.querySelectorAll('#inSel option')].map((o) => o.textContent));
   check('a newly plugged device appears without restarting', devOpts.includes('Test USB'), devOpts.join(', '));
   await fakeCtl({ extra: false });
+  await openSettings();
   await page.click('#langSw button[data-l="sk"]');
   await page.waitForFunction(() => window.Vitrium && window.Vitrium.lang() === 'sk' && window.Vitrium.liveConnected(), null, { timeout: 10000 });
   const sk = await page.evaluate(() => ({ power: document.querySelector('#powerBtn').textContent, pedals: [...document.querySelectorAll('.pedal .ptitle')].map((e) => e.textContent),
     help: document.querySelector('details.help li').textContent, status: document.querySelector('#status').textContent }));
   const clippedSk = await labelsClipped();
   check('Slovak UI: every knob label and title fits (in every mode)', clippedSk.length === 0, clippedSk.join(', '));
-  check('SK button switches everything to Slovak (and is remembered)', sk.power === 'ZAPNÚŤ' && sk.pedals.includes('KOMPRESOR') && /^Zapojenie/.test(sk.help) && /pripravený/.test(sk.status), `${sk.power} • ${sk.status}`);
+  check('SK button switches everything to Slovak (and is remembered)', sk.power === 'Zapnúť' && sk.pedals.includes('Kompresor') && /^Zapojenie/.test(sk.help) && /pripravený/.test(sk.status), `${sk.power} • ${sk.status}`);
+  await openSettings();
   await page.click('#langSw button[data-l="en"]');
   await page.waitForFunction(() => window.Vitrium && window.Vitrium.lang() === 'en', null, { timeout: 10000 });
   check('no errors in the page', errors.length === 0, errors.join(' | '));

@@ -29,9 +29,26 @@
 <div class="wrap">
   <header class="top">
     <div class="brand"><span class="mark" aria-hidden="true"></span><div><div class="name">Vitrium</div><small data-t>gitarový zosilňovač a efekty</small></div></div>
-    <button id="powerBtn" class="power" title="Zapnúť/vypnúť zvuk" data-t>ZAPNÚŤ</button>
+    <button id="powerBtn" class="power" title="Zapnúť/vypnúť zvuk" data-t>Zapnúť</button>
+    <div class="meters">
+      <span data-t>Vstup</span><div class="meter"><i id="mIn"></i></div><div class="clip" id="clipIn" title="Vstup je príliš silný (skreslenie na zvukovke)"></div>
+      <span data-t>Výstup</span><div class="meter"><i id="mOut"></i></div><span id="latency" title="Odhad z prehliadača – skutočná latencia môže byť vyššia"></span>
+    </div>
+    <div class="actions">
+      <button id="tunerBtn" class="small-btn" data-t>Ladička</button>
+      <button id="muteBtn" class="small-btn" data-t>Stlmiť</button>
+      <button id="setBtn" class="small-btn icon-btn" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h4l.4-2.6c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg><span data-t>Nastavenia</span></button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite" data-t>Nasaď si slúchadlá, potom klikni na Zapnúť a povoľ prístup k vstupu (mikrofónu).</div>
+  </header>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="settings" id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
+  <div class="set-head"><h2 id="setTitle" data-t>Nastavenia</h2><button id="setClose" class="small-btn" data-t>Hotovo</button></div>
+  <section>
+    <h3 data-t>Zvuk</h3>
     <div class="io">
-      <label id="apiWrap" style="display:none" title="ASIO má najmenšie oneskorenie (napr. ovládač ASIO4ALL)"><span data-t>Ovládač</span> <select id="apiSel"></select></label>
+      <label id="apiWrap" style="display:none" title="Vitrium Direct má najmenšie oneskorenie a nič netreba inštalovať"><span data-t>Ovládač</span> <select id="apiSel"></select></label>
       <label><span id="inLbl" data-t>Vstup</span> <select id="inSel"><option value="" data-t>(predvolený)</option></select></label>
       <label><span data-t>Kanál</span>
         <select id="chSel">
@@ -43,18 +60,27 @@
       <label id="outWrap"><span data-t>Výstup</span> <select id="outSel"><option value="" data-t>(predvolený)</option></select></label>
       <label id="bufWrap" style="display:none" title="Menší buffer = menšie oneskorenie. Ak zvuk praská, zvoľ väčší.">Buffer <select id="bufSel"></select></label>
     </div>
-    <div class="meters">
-      <span data-t>VSTUP</span><div class="meter"><i id="mIn"></i></div><div class="clip" id="clipIn" title="Vstup je príliš silný (skreslenie na zvukovke)"></div>
-      <span data-t>VÝSTUP</span><div class="meter"><i id="mOut"></i></div><span id="latency" title="Odhad z prehliadača – skutočná latencia môže byť vyššia"></span>
-    </div>
-    <div class="actions">
-      <button id="calBtn" class="small-btn" data-t title="Zmeria šum a tvoj najsilnejší úder, potom nastaví vstup a noise gate (a ak zvukovka orezáva, stíši mikrofón vo Windows)">Nastaviť vstup</button>
-      <button id="tunerBtn" class="small-btn" data-t>Ladička</button>
-      <button id="muteBtn" class="small-btn" data-t>Stlmiť</button>
-      <div class="seg lang" id="langSw" role="group" title="Jazyk"><button data-l="sk">SK</button><button data-l="en">EN</button></div>
-    </div>
-    <div class="status" id="status" role="status" aria-live="polite" data-t>Nasaď si slúchadlá, potom klikni na ZAPNÚŤ a povoľ prístup k vstupu (mikrofónu).</div>
-  </header>
+    <p class="set-note" id="setAudioInfo"></p>
+  </section>
+  <section>
+    <h3 data-t>Gitara</h3>
+    <div class="set-row"><button id="calBtn" class="small-btn" data-t>Nastaviť vstup</button></div>
+    <p class="set-note" data-t>Zmeria šum a tvoj najsilnejší úder, potom nastaví vstup a noise gate (a ak zvukovka orezáva, stíši mikrofón vo Windows).</p>
+    <label class="set-range" id="micWrap" hidden><span data-t>Úroveň mikrofónu vo Windows</span><input type="range" id="micLvl" min="-20" max="30" step="0.5"><output id="micVal"></output></label>
+  </section>
+  <section>
+    <h3 data-t>Aplikácia</h3>
+    <div class="set-row"><span data-t>Jazyk</span><div class="seg lang" id="langSw" role="group" title="Jazyk"><button data-l="sk">SK</button><button data-l="en">EN</button></div></div>
+    <label class="set-row chk" id="awakeWrap" hidden><span data-t>Počas hrania nenechať počítač zaspať</span><input type="checkbox" id="awakeChk"></label>
+    <label class="set-row chk"><span data-t>Farebné pozadie podľa zosilňovača</span><input type="checkbox" id="glowChk"></label>
+    <label class="set-row"><span data-t>Veľkosť rozhrania</span>
+      <select id="scaleSel"><option value="90">90 %</option><option value="100">100 %</option><option value="110">110 %</option><option value="125">125 %</option></select></label>
+  </section>
+  <section>
+    <h3 data-t>O programe</h3>
+    <p class="set-note" data-th="about">Vitrium – gitarový zosilňovač a efekty. Beží celý na tvojom počítači, nič sa neposiela na internet. Open source (licencia MIT). Písma Instrument Serif a Instrument Sans (SIL Open Font License).</p>
+  </section>
+</aside>
 
   <div class="tuner" id="tuner" hidden>
     <div class="tnote" id="tNote">–</div>
@@ -92,7 +118,7 @@
     <ul>
       <li data-th="help1"><b>Zapojenie:</b> gitara → zvuková karta (USB interface so vstupom „Hi-Z“/„Instrument“) → PC. Ide to aj cez mikrofónny vstup v PC, ale bude viac šumu.</li>
       <li data-th="help2"><b>Slúchadlá!</b> Ak máš ako vstup mikrofón v notebooku a hráš do reproduktorov, začne to pískať (spätná väzba).</li>
-      <li data-th="help3"><b>Hlasitosť vstupu:</b> brnkni naplno – pruh VSTUP má ísť do žltej, červená bodka sa nemá rozsvietiť. Zosilňovače sú počítané ako skutočné obvody, takže na sile vstupu záleží: slabý vstup = menej skreslenia. Dolaď gombíkom <i>Vstup</i>.</li>
+      <li data-th="help3"><b>Hlasitosť vstupu:</b> brnkni naplno – pruh Vstup má ísť do žltej, červená bodka sa nemá rozsvietiť. Zosilňovače sú počítané ako skutočné obvody, takže na sile vstupu záleží: slabý vstup = menej skreslenia. Dolaď gombíkom <i>Vstup</i>.</li>
       <li data-th="help4"><b>Mikrofón na reprobox:</b> v časti REPROBOX ťahaj písmeno <b>A</b> (alebo <b>B</b>) po reproduktore. Stred = najjasnejší a najostrejší zvuk, smerom k okraju je tmavší a mäkší. Vzdialenosť ubúda basy, náklon ubúda výšky, „zozadu“ (pri otvorenom boxe) je tmavý a basový zvuk s otočenou fázou. Pri 4x12 klikni na iný reproduktor v náhľade boxu.</li>
       <li data-th="help5"><b>Dva mikrofóny:</b> zapni mikrofón B a namiešaj ho k A (napr. dynamický + páskový). „Zarovnať fázu“ ich časovo zarovná; vypni ho, ak chceš počuť skutočný fázový rozdiel. Mikrofón „Room“ pridá miestnosť.</li>
       <li data-th="help6"><b>Predvoľby kapiel</b> sú priblíženia podľa verejne dostupných informácií o ich aparatúre – nie presné kópie. Veľa robí aj gitara, snímače, ladenie a hlavne tvoja ruka.</li>

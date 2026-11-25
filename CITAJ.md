@@ -7,23 +7,26 @@ ako skutočné obvody, reprobox má posúvateľné mikrofóny. Rozhranie je po s
 hore; predvolene podľa jazyka systému). Nič sa neposiela na internet.
 
 ## Ako spustiť
-- **Aplikácia pre Windows (odporúčané): `Vitrium.exe`** – dvojklik, nič sa neinštaluje. Prvé otvorenie trvá asi
-  8 sekúnd (aplikácia sa rozbaľuje). Windows môže ukázať „Systém Windows ochránil váš počítač“ (aplikácia nie je
-  digitálne podpísaná): klikni na **Ďalšie informácie → Spustiť aj tak**.
+- **Aplikácia pre Windows (odporúčané): `Vitrium-Setup.exe`** – nainštaluje Vitrium len pre teba (netreba práva
+  správcu), pridá skratku na plochu a potom sa Vitrium spustí asi za sekundu.
+- **Bez inštalácie: `Vitrium.exe`** – jeden súbor, dvojklik. Pri každom spustení sa rozbaľuje (asi 8–12 s, hneď sa
+  ukáže úvodný obrázok). Windows môže ukázať „Systém Windows ochránil váš počítač“ (aplikácia nie je digitálne
+  podpísaná): klikni na **Ďalšie informácie → Spustiť aj tak**.
+- Zvukovku, jazyk a ďalšie voľby nájdeš v **Nastaveniach** (ozubené koliesko vpravo hore).
 - **Stránka v prehliadači: `Vitrium.html`** – otvor v Chrome alebo Edge (funguje všade, ale na Windows má prehliadač
   oneskorenie 60 ms a viac).
 
 1. Gitaru zapoj do zvukovky (USB interface, vstup „Instrument/Hi-Z“) alebo do mikrofónového vstupu v PC (viac šumu).
 2. **Nasaď si slúchadlá.** Ak hráš do reproduktorov a vstup je mikrofón, začne to pískať.
 3. V aplikácii hore vyber **Ovládač**, **Vstup** (gitara v zdierke počítača = „Microphone (Realtek(R) Audio)“),
-   **Výstup** (kde máš slúchadlá) a **Buffer**, potom **ZAPNÚŤ**. Výber si aplikácia zapamätá.
-   (V prehliadači klikni na ZAPNÚŤ a povoľ prístup k mikrofónu – tak prehliadač volá každý zvukový vstup.)
-4. Brnkni naplno: pruh VSTUP má ísť do žltej a červená bodka sa nemá rozsvietiť. Zosilňovače sú počítané ako
+   **Výstup** (kde máš slúchadlá) a **Buffer**, potom **Zapnúť**. Výber si aplikácia zapamätá.
+   (V prehliadači klikni na Zapnúť a povoľ prístup k mikrofónu – tak prehliadač volá každý zvukový vstup.)
+4. Brnkni naplno: pruh Vstup má ísť do žltej a červená bodka sa nemá rozsvietiť. Zosilňovače sú počítané ako
    skutočné obvody, takže silnejší vstup = viac skreslenia.
 
 ## Najmenšie oneskorenie: Vitrium Direct
 Hore zvoľ Ovládač **Vitrium Direct (bez ASIO)**, potom Vstup (kde je gitara) a Výstup (kde máš slúchadlá) a klikni na
-**ZAPNÚŤ**. Vitrium si zvukovky na čas hrania vezme len pre seba v 3 ms blokoch – odozva asi 10 ms, nič netreba
+**Zapnúť**. Vitrium si zvukovky na čas hrania vezme len pre seba v 3 ms blokoch – odozva asi 10 ms, nič netreba
 inštalovať ani nastavovať. Iné programy (Spotify, Discord) ich medzitým nepočujú.
 
 Potom klikni na **Nastaviť vstup**: 2 s nehraj, potom 5 s brnkaj naplno. Vitrium nastaví gombík Vstup aj noise gate,
@@ -31,11 +34,11 @@ a keď zvukovka orezáva (skreslenie aj na čistom zvuku), samo stíši mikrofó
 
 ## Ovládač ASIO4ALL (ak ho chceš)
 ASIO4ALL je zadarmo (https://asio4all.org).
-1. Vo Vitriu zvoľ Ovládač **ASIO**, buffer **128** a klikni na **ZAPNÚŤ**.
+1. Vo Vitriu zvoľ Ovládač **ASIO**, buffer **128** a klikni na **Zapnúť**.
 2. Pri hodinách sa objaví zelená ikona ASIO4ALL – klikni na ňu a v okne dole vpravo na **kľúč** (rozšírené nastavenie).
 3. Zapni len zariadenia, ktoré používaš: napr. **Realtek** (rozbaľ a nechaj zapnutý len mikrofónový vstup, kde je
    gitara) a zvukovku so slúchadlami (pri nej len výstup). Ostatné (NVIDIA HDMI…) vypni. Buffer 128 (ak praská, 256).
-4. Vo Vitriu klikni na **VYPNÚŤ** a znova **ZAPNÚŤ**.
+4. Vo Vitriu klikni na **Vypnúť** a znova **Zapnúť**.
 Ak Vitrium hlási, že ASIO4ALL posiela zo vstupu úplné ticho, v kroku 3 nie je zapnutý vstup s gitarou.
 Cez WASAPI posiela vstup Realtek zvuk po 10 ms blokoch, takže odozva neklesne pod ~30 ms – menej dá len ASIO.
 

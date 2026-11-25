@@ -160,9 +160,12 @@ export function startEngine(opts = {}) {
 
   // ---------------- audio stream ----------------
   let S = null;               // running stream
-  let want = null;            // the setup the user started (kept while the sound card is lost, cleared by POWER OFF)
+  let want = null;            // the setup the user started (kept while the sound card is lost, cleared by Power off)
   let retryT = 0, retryN = 0;
-  const setWant = (cfg) => { const was = !!want; want = cfg; if (was !== !!want && opts.onActive) { try { opts.onActive(!!want); } catch (e) { /* ignore */ } } };
+  const prefs = { keepAwake: true };
+  let awake = false;
+  const syncAwake = () => { const on = !!want && prefs.keepAwake; if (on !== awake && opts.onActive) { awake = on; try { opts.onActive(on); } catch (e) { /* ignore */ } } };
+  const setWant = (cfg) => { want = cfg; syncAwake(); };
   let lastParams = null;      // last params from the page (applied to a new stream at once)
   const lastIR = { sim: null, user: null }; // { f: Float32Array, rate }
   const meter = { amp: null, fx: null };
@@ -515,6 +518,7 @@ export function startEngine(opts = {}) {
           try { const r = v.range(); const db = v.setDb(c.db); log(`Windows level of "${c.name}" set to ${db.toFixed(1)} dB`); json(res, { ok: true, db, min: r.min, max: r.max }); } finally { v.close(); }
           return;
         }
+        if (u.pathname === '/api/prefs') { const c = JSON.parse(body.toString('utf8') || '{}'); if ('keepAwake' in c) prefs.keepAwake = !!c.keepAwake; syncAwake(); json(res, { ok: true, prefs }); return; }
         if (u.pathname === '/api/lang') { const l = JSON.parse(body.toString('utf8') || '{}').lang; uiLang = l === 'sk' ? 'sk' : 'en'; json(res, { ok: true, lang: uiLang }); return; }
         if (u.pathname === '/api/params') {
           const p = JSON.parse(body.toString('utf8'));

@@ -9,9 +9,11 @@ looper you need to play without any other tool. The interface is in English and 
 ![Vitrium](docs/screenshot.png)
 
 ## Download
-- **Windows app:** download `Vitrium.exe` from the [Releases](../../releases) page and run it – nothing to install.
-  The first start takes about 8 seconds (the app unpacks itself). Windows may say *“Windows protected your PC”*
-  because the app is not code-signed: click **More info → Run anyway**.
+- **Windows app (recommended): `Vitrium-Setup.exe`** from the [Releases](../../releases) page – installs Vitrium for your
+  user only (no admin rights), adds a desktop shortcut and then starts in about a second.
+- **Without installing: `Vitrium.exe`** – a single file you just run. It unpacks itself on every start (about 8–12 s,
+  a splash picture shows right away). Windows may say *“Windows protected your PC”* because the app is not
+  code-signed: click **More info → Run anyway**.
 - **Browser:** open `Vitrium.html` in Chrome or Edge. It works on any system, but on Windows browsers add
   60 ms or more of latency – use the app there.
 
@@ -52,9 +54,9 @@ looper you need to play without any other tool. The interface is in English and 
 
 ### Setting up ASIO4ALL
 1. Install the free [ASIO4ALL](https://asio4all.org) driver and start Vitrium.
-2. Pick Driver **ASIO**, buffer **128** (256 if it crackles) and click **POWER ON**.
+2. Pick Driver **ASIO**, buffer **128** (256 if it crackles) and click **Power on**.
 3. Click the green ASIO4ALL icon next to the clock → the wrench (advanced view) → enable only the input your guitar is
-   plugged into and the output with your headphones. Then click **POWER OFF** and **POWER ON** again.
+   plugged into and the output with your headphones. Then click **Power off** and **Power on** again.
 
 If Vitrium says that ASIO4ALL delivers pure silence, the guitar input is switched off in step 3.
 With WASAPI a built-in Realtek input works in 10 ms blocks, so it cannot go below about 30 ms – use ASIO for less.
@@ -75,7 +77,7 @@ Guitar and headphones on the same sound card are the most stable; two different 
 Requirements: Python 3 and Node.js 18+ (Windows for the .exe).
 ```
 python build.py                          # -> Vitrium.html
-cd app && npm install && npm run dist    # -> app/dist/Vitrium.exe
+cd app && npm install && npm run dist    # -> app/dist/Vitrium-Setup.exe and app/dist/Vitrium.exe
 ```
 Without Electron, `Vitrium Live.cmd` starts the engine with Node.js and opens the page in your browser.
 

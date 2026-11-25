@@ -31,21 +31,21 @@ function sv(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag)
 // ---------------- amps ----------------
 // ordered from clean to the highest gain
 const AMP_LIST = [
-  ['jc', 'JAZZ CLEAN', 'Tranzistorový čistý zvuk s obrovskou rezervou (v štýle Roland JC-120) – ideálny s chorusom, pri plnom vytočení tvrdo oreže.'],
-  ['usclean', 'US CLEAN', 'Čistý americký zvuk s veľkou rezervou (v štýle Fender Blackface), koncové elektrónky 6L6.'],
-  ['tweed', 'TWEED', 'Malé americké kombo 50. rokov (v štýle Fender Tweed Deluxe): vstupná 12AY7, koncové 6V6, skoro sa zahryzne a pekne „dýcha“.'],
-  ['chime', 'BRIT CHIME', 'Britské 2x12 kombo s „top boost“ korekciou (v štýle Vox AC30): zvonivé výšky, koncové EL84, ktoré sa skoro prebudia.'],
-  ['britcrunch', 'BRIT CRUNCH', 'Britský crunch 60. a 70. rokov (v štýle Marshall Plexi), koncové EL34.'],
-  ['ods', 'BOUTIQUE OD', 'Butikový „overdrive special“ (v štýle Dumble ODS): korekcia pred skreslením, hladký, spevavý a dynamický overdrive, 6L6.'],
-  ['citrus', 'CITRUS', 'Britský „oranžový“ zvuk (v štýle Orange Rockerverb): hutné stredy, chlpaté skreslenie EL34.'],
-  ['brit800', 'BRIT 800', 'Klasický 80s rock a thrash (v štýle Marshall JCM800 so „studeným“ stupňom), koncové EL34.'],
-  ['hotrod', 'BRIT HOT ROD', 'Upravený britský lead (v štýle Friedman BE-100 / „hot-rod“ Marshall): stupeň navyše, tesnejšie basy, EL34.'],
-  ['slo', 'SUPER LEAD', 'Americký „super lead“ (v štýle Soldano SLO-100): hladký, spevavý kaskádový predzosilňovač, 6L6.'],
-  ['calimark', 'CALI MARK', 'Kalifornský lead: tónová korekcia pred skreslením + 5-pásmový EQ (v štýle Mesa/Boogie Mark IIC+), 6L6.'],
-  ['calirecto', 'CALI RECTO', 'Hutný moderný zvuk, voľnejšie basy a „prepad“ napájania (v štýle Mesa/Boogie Dual Rectifier), 6L6.'],
-  ['modern', 'MODERN', 'Veľmi vysoký zisk a tesné basy (v štýle moderných high-gain hláv), 6L6.'],
-  ['m51', 'MODERN 51', 'Moderný americký high-gain (v štýle Peavey 5150): päť kaskádových stupňov, veľmi tesné basy, 6L6.'],
-  ['german', 'GERMAN HG', 'Nemecký high-gain (v štýle Engl / Diezel): tesný, stredový, s veľkým koncovým stupňom 6550.'],
+  ['jc', 'Jazz Clean', 'Tranzistorový čistý zvuk s obrovskou rezervou (v štýle Roland JC-120) – ideálny s chorusom, pri plnom vytočení tvrdo oreže.'],
+  ['usclean', 'US Clean', 'Čistý americký zvuk s veľkou rezervou (v štýle Fender Blackface), koncové elektrónky 6L6.'],
+  ['tweed', 'Tweed', 'Malé americké kombo 50. rokov (v štýle Fender Tweed Deluxe): vstupná 12AY7, koncové 6V6, skoro sa zahryzne a pekne „dýcha“.'],
+  ['chime', 'Brit Chime', 'Britské 2x12 kombo s „top boost“ korekciou (v štýle Vox AC30): zvonivé výšky, koncové EL84, ktoré sa skoro prebudia.'],
+  ['britcrunch', 'Brit Crunch', 'Britský crunch 60. a 70. rokov (v štýle Marshall Plexi), koncové EL34.'],
+  ['ods', 'Boutique OD', 'Butikový „overdrive special“ (v štýle Dumble ODS): korekcia pred skreslením, hladký, spevavý a dynamický overdrive, 6L6.'],
+  ['citrus', 'Citrus', 'Britský „oranžový“ zvuk (v štýle Orange Rockerverb): hutné stredy, chlpaté skreslenie EL34.'],
+  ['brit800', 'Brit 800', 'Klasický 80s rock a thrash (v štýle Marshall JCM800 so „studeným“ stupňom), koncové EL34.'],
+  ['hotrod', 'Brit Hot Rod', 'Upravený britský lead (v štýle Friedman BE-100 / „hot-rod“ Marshall): stupeň navyše, tesnejšie basy, EL34.'],
+  ['slo', 'Super Lead', 'Americký „super lead“ (v štýle Soldano SLO-100): hladký, spevavý kaskádový predzosilňovač, 6L6.'],
+  ['calimark', 'Cali Mark', 'Kalifornský lead: tónová korekcia pred skreslením + 5-pásmový EQ (v štýle Mesa/Boogie Mark IIC+), 6L6.'],
+  ['calirecto', 'Cali Recto', 'Hutný moderný zvuk, voľnejšie basy a „prepad“ napájania (v štýle Mesa/Boogie Dual Rectifier), 6L6.'],
+  ['modern', 'Modern', 'Veľmi vysoký zisk a tesné basy (v štýle moderných high-gain hláv), 6L6.'],
+  ['m51', 'Modern 51', 'Moderný americký high-gain (v štýle Peavey 5150): päť kaskádových stupňov, veľmi tesné basy, 6L6.'],
+  ['german', 'German HG', 'Nemecký high-gain (v štýle Engl / Diezel): tesný, stredový, s veľkým koncovým stupňom 6550.'],
 ];
 const MODEL_MIGRATE = { clean: 'usclean', crunch: 'britcrunch', lead: 'calimark' };
 // background glow colours per amp (liquid glass look)
@@ -59,7 +59,8 @@ const AMP_TINT = {
 // ---------------- default settings ----------------
 const MIC_DEF = { on: true, type: 'd57', x: 0.25, y: 0.08, dist: 0.01, tilt: 0, back: false, spk: 0, level: 0, invert: false };
 const DEFAULT = {
-  io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveInName: '', liveOutName: '', liveFrames: 0, directSeen: false },
+  io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveInName: '', liveOutName: '', liveFrames: 0, directSeen: false, setupShown: false, keepAwake: true },
+  ui: { glow: true, scale: 100 },
   input: { gain: 0 },
   gate: { on: true, thresh: -62, release: 80 },
   comp: { on: false, sustain: 4, attack: 10, level: 0 },
@@ -323,39 +324,39 @@ function fmtDb(v) { return (v > 0 ? '+' : '') + (Math.round(v * 10) / 10); }
 
 // ---------------- pedals ----------------
 const PRE = [
-  { id: 'gate', title: 'NOISE GATE', cls: 'p-gate', knobs: [
+  { id: 'gate', title: 'Noise gate', cls: 'p-gate', knobs: [
     { k: 'thresh', label: 'Prah', min: -90, max: -20, def: -62, dec: 0, unit: ' dB' },
     { k: 'release', label: 'Doznie', min: 10, max: 400, def: 80, dec: 0, unit: ' ms', log: true }] },
-  { id: 'comp', title: 'KOMPRESOR', cls: 'p-comp', knobs: [
+  { id: 'comp', title: 'Kompresor', cls: 'p-comp', knobs: [
     K10('sustain', 'Sustain', 4), { k: 'attack', label: 'Attack', min: 1, max: 50, def: 10, dec: 0, unit: ' ms', log: true },
     { k: 'level', label: 'Level', min: -12, max: 12, def: 0, unit: ' dB' }] },
-  { id: 'wah', title: 'WAH / FILTER', cls: 'p-wah', modes: [['wah', 'Wah (pedál)'], ['autowah', 'Auto-wah'], ['autofilter', 'Auto filter']],
+  { id: 'wah', title: 'Wah / filter', cls: 'p-wah', modes: [['wah', 'Wah (pedál)'], ['autowah', 'Auto-wah'], ['autofilter', 'Auto filter']],
     knobs: [{ ...K10('pedal', 'Pedál'), byMode: { autowah: 'Citliv.', autofilter: 'Hĺbka' } }, K10('q', 'Rezon.', 6),
       { k: 'rate', label: 'Tempo', min: 0.05, max: 8, def: 1, dec: 2, unit: ' Hz', log: true, onlyIn: ['autofilter'] },
       { k: 'mix', label: 'Mix', min: 0, max: 100, def: 100, dec: 0, unit: ' %' }] },
-  { id: 'pitch', title: 'PITCH / OKTÁVA', cls: 'p-pitch',
+  { id: 'pitch', title: 'Pitch / oktáva', cls: 'p-pitch',
     modes: [['octdown', 'Oktáva dole'], ['octup', 'Oktáva hore'], ['dual', 'Obe oktávy'], ['fifth', 'Kvinta +7'], ['shift', 'Vlastný posun'], ['detune', 'Detune (zdvojenie)']],
     knobs: [{ k: 'interval', label: 'Interval', min: -12, max: 12, def: 7, step: 1, fmt: (v) => (v > 0 ? '+' : '') + Math.round(v) + tr(' pt'), onlyIn: ['shift'] },
       { k: 'mix', label: 'Mix', min: 0, max: 100, def: 50, dec: 0, unit: ' %' }] },
-  { id: 'drive', title: 'DRIVE', cls: 'p-drive',
+  { id: 'drive', title: 'Drive', cls: 'p-drive',
     modes: [['boost', 'Boost'], ['od', 'Overdrive'], ['klon', 'Transparent OD'], ['dist', 'Distortion'], ['metal', 'Metal'], ['fuzz', 'Fuzz'], ['muff', 'Sustain fuzz'], ['octfuzz', 'Octave fuzz']],
     knobs: [K10('drive', 'Drive', 3), K10('tone', 'Tone'), K10('level', 'Level', 6)] },
 ];
 const POST = [
   { id: 'eq', title: 'EQ', cls: 'p-eq', eq: true, knobs: [{ k: 'level', label: 'Level', min: -12, max: 12, def: 0, unit: ' dB' }] },
-  { id: 'doubler', title: 'DOUBLER', cls: 'p-dbl', knobs: [
+  { id: 'doubler', title: 'Doubler', cls: 'p-dbl', knobs: [
     { k: 'width', label: 'Šírka', min: 0, max: 100, def: 80, dec: 0, unit: ' %' },
     { k: 'time', label: 'Posun', min: 8, max: 35, def: 18, dec: 0, unit: ' ms' }] },
-  { id: 'mod', title: 'MODULÁCIA', cls: 'p-mod',
+  { id: 'mod', title: 'Modulácia', cls: 'p-mod',
     modes: [['chorus', 'Chorus'], ['flanger', 'Flanger'], ['phaser', 'Phaser'], ['tremolo', 'Tremolo'], ['vibrato', 'Vibrato'], ['univibe', 'Vibe'],
       ['rotary', 'Rotačný reproduktor'], ['autopan', 'Auto-pan'], ['ring', 'Ring mod']],
     knobs: [{ k: 'rate', label: 'Tempo', byMode: { ring: 'Nosná', rotary: 'Rýchlosť' }, min: 0.05, max: 8, def: 0.8, dec: 2, unit: ' Hz', log: true }, K10('depth', 'Hĺbka'), K10('mix', 'Mix')] },
-  { id: 'delay', title: 'DELAY', cls: 'p-delay', tap: true,
+  { id: 'delay', title: 'Delay', cls: 'p-delay', tap: true,
     modes: [['stereo', 'Digitálny'], ['pingpong', 'Ping-pong'], ['analog', 'Analógový'], ['tape', 'Páskový'], ['reverse', 'Reverzný']],
     knobs: [{ k: 'time', label: 'Čas', min: 20, max: 1500, def: 380, dec: 0, unit: ' ms', log: true },
       { k: 'feedback', label: 'Opakov.', min: 0, max: 95, def: 30, dec: 0, unit: ' %' },
       { k: 'mix', label: 'Mix', min: 0, max: 100, def: 25, dec: 0, unit: ' %' }, K10('tone', 'Tone', 6)] },
-  { id: 'reverb', title: 'REVERB', cls: 'p-rev', modes: [['room', 'Izba'], ['hall', 'Sála'], ['plate', 'Plate'], ['spring', 'Pružinový'], ['shimmer', 'Shimmer']],
+  { id: 'reverb', title: 'Reverb', cls: 'p-rev', modes: [['room', 'Izba'], ['hall', 'Sála'], ['plate', 'Plate'], ['spring', 'Pružinový'], ['shimmer', 'Shimmer']],
     knobs: [{ k: 'decay', label: 'Dĺžka', min: 0.3, max: 10, def: 1.8, dec: 1, unit: ' s', log: true },
       { k: 'predelay', label: 'Predelay', min: 0, max: 200, def: 15, dec: 0, unit: ' ms' },
       K10('tone', 'Tone', 6), { k: 'mix', label: 'Mix', min: 0, max: 100, def: 15, dec: 0, unit: ' %' }] },
@@ -394,7 +395,7 @@ function buildPedal(d) {
   });
   p.append(kb);
   if (d.tap) {
-    const t = el('button', 'tap', 'TAP'); t.title = tr('Ťukni do rytmu – nastaví čas delayu');
+    const t = el('button', 'tap', 'Tap'); t.title = tr('Ťukni do rytmu – nastaví čas delayu');
     let taps = [];
     t.addEventListener('click', () => {
       const now = performance.now();
@@ -443,7 +444,7 @@ function buildAmp() {
     ['6V6', '6V6 (malé americké kombá)'], ['KT88', 'KT88 (veľká rezerva)'], ['6550', '6550 (veľká rezerva)']]);
   bindSelect(pa, () => state.amp.pa, (v) => { state.amp.pa = v; changed(true); });
   paL.append(pa); opts.append(paL);
-  const geq = el('div', 'geq'); geq.append(el('span', 'ttl', '5-PÁSMOVÝ EQ'));
+  const geq = el('div', 'geq'); geq.append(el('span', 'ttl', '5-pásmový EQ'));
   ['80', '240', '750', '2.2k', '6.6k'].forEach((lab, i) => geq.append(vslider(lab, () => state.amp.geq[i], (v) => { state.amp.geq[i] = v; changed(true); }, -12, 12)));
   refreshers.push(() => { geq.hidden = state.amp.model !== 'calimark'; });
   opts.append(geq);
@@ -460,7 +461,7 @@ function buildCab() {
   const p = el('div', 'cabpanel');
   // column 1: cab, speaker, overview
   const c1 = el('div', 'cabcol');
-  c1.append(el('div', 'ptitle', 'REPROBOX'));
+  c1.append(el('div', 'ptitle', 'Reprobox'));
   const modeL = el('label', null, 'Režim');
   const modeS = options(el('select'), [['sim', 'Simulácia s mikrofónmi'], ['ir', 'Vlastný IR súbor (.wav)'], ['off', 'Vypnutý (priamy signál)']]);
   bindSelect(modeS, () => state.cab.mode, (v) => { state.cab.mode = v; changed(true); applyCabRouting(); requestIR(true); refreshAll(); });
@@ -482,7 +483,7 @@ function buildCab() {
   c1.append(cabView, el('div', 'muted', 'Klikni na reproduktor, na ktorý má mieriť vybraný mikrofón.'));
   // column 2: zoomed speaker with draggable microphones
   const c2 = el('div', 'cabcol');
-  c2.append(el('div', 'ptitle', 'POLOHA MIKROFÓNU'));
+  c2.append(el('div', 'ptitle', 'Poloha mikrofónu'));
   spkView = sv('svg', { class: 'spkview', viewBox: '-200 -200 400 400' });
   c2.append(spkView);
   const pb = el('div', 'posbtns');
@@ -551,7 +552,7 @@ function buildCab() {
   c3.append(micBox, roomBox, alL);
   // column 4: response graph, cut filters, IR file
   const c4 = el('div', 'cabcol');
-  c4.append(el('div', 'ptitle', 'FREKVENČNÁ ODOZVA'));
+  c4.append(el('div', 'ptitle', 'Frekvenčná odozva'));
   respSvg = sv('svg', { class: 'resp', viewBox: '0 0 300 130' });
   drawRespGrid();
   c4.append(respSvg);
@@ -703,7 +704,7 @@ function loopSend(act) { loopN++; loopHist = loopHist.concat({ n: loopN, act }).
 function loopReset() { loopInfo = { m: 0, len: 0, pos: 0, max: loopInfo.max }; }
 function buildLooper() {
   const p = el('div', 'pedal p-loop looper');
-  p.append(el('div', 'ptitle', 'LOOPER'));
+  p.append(el('div', 'ptitle', 'Looper'));
   const led = el('div', 'led'); p.append(led);
   const stat = el('div', 'loopstat');
   const bar = el('div', 'loopbar'), fill = el('i'); bar.append(fill);
@@ -739,16 +740,16 @@ function buildLooper() {
 // ---------------- master ----------------
 function buildMaster() {
   const m = el('div', 'master');
-  m.append(el('div', 'ptitle', 'HLASITOSŤ'));
+  m.append(el('div', 'ptitle', 'Hlasitosť'));
   m.append(makeKnob({ k: 'volume', label: 'Master', min: -40, max: 6, def: -8, unit: ' dB' }, () => state.master.volume, (v) => setParam('master', 'volume', v), 'l'));
-  const lim = el('div', 'limit', 'LIMIT'); lim.id = 'limLed'; lim.title = tr('Svieti, keď ochranný limiter stláča príliš hlasný zvuk');
+  const lim = el('div', 'limit', 'Limit'); lim.id = 'limLed'; lim.title = tr('Svieti, keď ochranný limiter stláča príliš hlasný zvuk');
   m.append(lim);
   return m;
 }
 
 function buildUI() {
   const rowPre = $('#rowPre'), rowAmp = $('#rowAmp'), rowCab = $('#rowCab'), rowPost = $('#rowPost');
-  rowPre.append(el('div', 'flowlabel', 'VSTUP ▸'));
+  rowPre.append(el('div', 'flowlabel', 'Vstup ▸'));
   PRE.forEach((d) => rowPre.append(buildPedal(d)));
   rowAmp.append(buildAmp());
   rowCab.append(buildCab());
@@ -939,7 +940,7 @@ async function powerOn() {
     applyCabRouting(); requestIR(true); sendParams();
     await refreshDevices();
     const trk = inStream.getAudioTracks()[0];
-    status(tr('Beží • {input} • {rate} Hz. Brnkni a sleduj pruh VSTUP.', { input: trk && trk.label ? trk.label : tr('vstup'), rate: ctx.sampleRate }));
+    status(tr('Beží • {input} • {rate} Hz. Brnkni a sleduj pruh Vstup.', { input: trk && trk.label ? trk.label : tr('vstup'), rate: ctx.sampleRate }));
     updateLatency();
     if (tunerOn) startTuner();
   } catch (e) {
@@ -951,7 +952,7 @@ async function powerOn() {
     await powerOff(true);
   }
 }
-function setPowerBtn(on) { const b = $('#powerBtn'); b.textContent = tr(on ? 'VYPNÚŤ' : 'ZAPNÚŤ'); b.classList.toggle('on', on); }
+function setPowerBtn(on) { const b = $('#powerBtn'); b.textContent = tr(on ? 'Vypnúť' : 'Zapnúť'); b.classList.toggle('on', on); }
 async function powerOff(keepStatus) {
   if (LIVE) return livePowerOff(keepStatus);
   running = false; loopReset(); stopTuner();
@@ -1008,7 +1009,9 @@ function liveConnect() {
     const d = JSON.parse(e.data);
     Live.connected = true; Live.apis = d.apis || [];
     livePost('/api/lang', { lang: I18N.lang }).catch(() => { /* older engine */ }); // engine messages in our language
+    sendPrefs();
     fillLiveDevices();
+    if (!state.io.setupShown && !d.running) { state.io.setupShown = true; changed(false); setTimeout(() => openSettings(true), 400); }
     if (d.running && d.info) { liveAttach(d.info); return; }
     if (running) liveDetach();
     if (d.retrying) { liveWaiting(''); return; }
@@ -1042,19 +1045,74 @@ function liveConnect() {
 // ---------------- input calibration: noise -> gate, hardest strum -> input level (and Windows' mic level) ----------------
 let calRun = null;
 const dbOf = (x) => 20 * Math.log10(Math.max(x, 1e-6));
+function liveInName() { // the input device chosen now (running or not)
+  if (Live.info) return Live.info.api === 'asio' ? '' : Live.info.inName;
+  const api = $('#apiSel').value, o = $('#inSel').selectedOptions[0];
+  return api === 'asio' || !o ? '' : o.textContent;
+}
 async function liveMic(db) { // Windows' level of the input device (Vitrium Direct / WASAPI only)
-  if (!LIVE || !Live.info || Live.info.api === 'asio') return null;
+  const name = LIVE ? liveInName() : '';
+  if (!name) return null;
   try {
     if (db === undefined) {
-      const r = await fetch('/api/miclevel?name=' + encodeURIComponent(Live.info.inName), { cache: 'no-store' });
+      const r = await fetch('/api/miclevel?name=' + encodeURIComponent(name), { cache: 'no-store' });
       const j = await r.json(); return j.ok ? j : null;
     }
-    const j = await livePost('/api/miclevel', { name: Live.info.inName, db }); return j.ok ? j : null;
+    const j = await livePost('/api/miclevel', { name, db }); return j.ok ? j : null;
   } catch (e) { return null; }
+}
+
+// ---------------- settings panel ----------------
+let setOpen = false, micTimer = 0;
+function openSettings(open) {
+  const p = $('#settings'), sc = $('#scrim');
+  setOpen = open !== undefined ? open : !setOpen;
+  $('#setBtn').setAttribute('aria-expanded', String(setOpen));
+  if (setOpen) {
+    p.hidden = false; sc.hidden = false;
+    requestAnimationFrame(() => { p.classList.add('open'); sc.classList.add('open'); });
+    refreshSettings();
+    setTimeout(() => { const f = p.querySelector('select, button, input'); if (f) f.focus(); }, 60);
+  } else {
+    p.classList.remove('open'); sc.classList.remove('open');
+    setTimeout(() => { if (!setOpen) { p.hidden = true; sc.hidden = true; } }, 330);
+    $('#setBtn').focus();
+  }
+}
+async function refreshSettings() {
+  $('#awakeWrap').hidden = !LIVE;
+  $('#awakeChk').checked = state.io.keepAwake !== false;
+  $('#glowChk').checked = state.ui.glow !== false;
+  $('#scaleSel').value = String(state.ui.scale || 100);
+  const s = Live.stats, i = Live.info;
+  $('#setAudioInfo').textContent = LIVE && running && i ? tr('Beží: odozva ~{ms} ms • procesor {cpu} % • výpadky {x}', { ms: Math.round(s && s.latencyMs ? s.latencyMs : i.latencyMs), cpu: s ? s.cpu.toFixed(0) : '–', x: s ? s.xruns + s.drops : 0 })
+    : LIVE ? tr('Vyber, kam máš zapojenú gitaru (Vstup) a slúchadlá (Výstup).') : tr('V prehliadači sa zvukovka vyberá pri zapnutí zvuku; najmenšie oneskorenie má aplikácia Vitrium.');
+  const m = await liveMic();
+  const w = $('#micWrap'); w.hidden = !m;
+  if (m) { const r = $('#micLvl'); r.min = String(m.min); r.max = String(m.max); r.step = '0.5'; r.value = String(m.db); $('#micVal').textContent = m.db.toFixed(1) + ' dB'; }
+}
+function applyUi() {
+  document.body.classList.toggle('noglow', state.ui.glow === false);
+  document.body.style.zoom = String((state.ui.scale || 100) / 100);
+}
+function sendPrefs() { if (LIVE && Live.connected) livePost('/api/prefs', { keepAwake: state.io.keepAwake !== false }).catch(() => { /* older engine */ }); }
+function setupSettings() {
+  $('#setBtn').addEventListener('click', () => openSettings());
+  $('#setClose').addEventListener('click', () => openSettings(false));
+  $('#scrim').addEventListener('click', () => openSettings(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && setOpen) openSettings(false); });
+  $('#awakeChk').addEventListener('change', (e) => { state.io.keepAwake = e.target.checked; changed(false); sendPrefs(); });
+  $('#glowChk').addEventListener('change', (e) => { state.ui.glow = e.target.checked; changed(false); applyUi(); });
+  $('#scaleSel').addEventListener('change', (e) => { state.ui.scale = +e.target.value; changed(false); applyUi(); });
+  $('#micLvl').addEventListener('input', (e) => {
+    const db = +e.target.value; $('#micVal').textContent = db.toFixed(1) + ' dB';
+    clearTimeout(micTimer); micTimer = setTimeout(() => liveMic(db), 120);
+  });
+  applyUi();
 }
 async function calibrateInput() {
   if (calRun) return;
-  if (!running) { status('Najprv zapni zvuk (ZAPNÚŤ), potom nastav vstup.', true); return; }
+  if (!running) { status('Najprv zapni zvuk (Zapnúť), potom nastav vstup.', true); return; }
   const btn = $('#calBtn'); btn.disabled = true;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const measure = async (ms) => { calRun = { pk: 0 }; await wait(250); calRun.pk = 0; await wait(ms); return calRun.pk; };
@@ -1090,7 +1148,7 @@ async function calibrateInput() {
 
 function liveReadyStatus() {
   const any = Live.apis.some((a) => a.devices && a.devices.length);
-  status(any ? tr('{name} je pripravený: vyber ovládač a zvukovku, potom klikni na ZAPNÚŤ.', { name: LIVE_NAME }) +
+  status(any ? tr('{name} je pripravený: vyber ovládač a zvukovku, potom klikni na Zapnúť.', { name: LIVE_NAME }) +
     (liveHasAsio() || Live.apis.some((a) => a.id === 'direct' && a.devices.length) ? '' : tr(' Tip: s ovládačom ASIO4ALL (zadarmo) bude oneskorenie ešte menšie – pozri Návod.')) : tr('{name} nenašiel žiadnu zvukovku.', { name: LIVE_NAME }), !any);
 }
 // the sound card was lost (sleep, unplugged, driver reset): the engine keeps trying, the button stays on so it can be stopped
@@ -1111,7 +1169,7 @@ function liveAttach(info) {
     if (irRaw) decodeIR().catch((e) => status(tr('IR súbor sa nepodarilo načítať: {err}', { err: e.message }), true));
   }
   const excl = info.api === 'direct' ? tr(' Zvukovky má teraz Vitrium len pre seba – iné programy ich počas hrania nepočujú.') : '';
-  status(tr('{name} • {api} • {dev} • {rate} Hz • buffer {frames} ({ms} ms). Brnkni a sleduj pruh VSTUP.', {
+  status(tr('{name} • {api} • {dev} • {rate} Hz • buffer {frames} ({ms} ms). Brnkni a sleduj pruh Vstup.', {
     name: LIVE_NAME, api: tr(info.apiName), dev: tr(info.inName) + (info.outName !== info.inName ? ' → ' + tr(info.outName) : ''),
     rate: info.rate, frames: info.frames, ms: (1000 * info.frames / info.rate).toFixed(1),
   }) + excl);
@@ -1430,6 +1488,7 @@ function init() {
   }
   $('#muteBtn').addEventListener('click', () => { muted = !muted; $('#muteBtn').classList.toggle('on', muted); $('#muteBtn').textContent = tr(muted ? 'Stlmené' : 'Stlmiť'); sendParams(); });
   $('#calBtn').addEventListener('click', () => calibrateInput());
+  setupSettings();
   $('#tunerBtn').addEventListener('click', () => {
     tunerOn = !tunerOn; $('#tuner').hidden = !tunerOn; $('#tunerBtn').classList.toggle('on', tunerOn);
     if (tunerOn) startTuner(); else stopTuner();

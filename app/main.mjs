@@ -21,8 +21,31 @@ function keepAwake(on) {
   else if (!on && awakeId >= 0) { powerSaveBlocker.stop(awakeId); awakeId = -1; }
 }
 
+// a small window right away, so starting is visible (the engine and the page need a moment)
+let splash = null;
+function showSplash() {
+  splash = new BrowserWindow({ width: 460, height: 280, frame: false, resizable: false, movable: true, show: false, center: true,
+    backgroundColor: '#0a0b0f', icon: path.join(here, 'icon.png'), skipTaskbar: false, title: 'Vitrium',
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false } });
+  splash.once('ready-to-show', () => splash && splash.show());
+  splash.on('closed', () => { splash = null; });
+  splash.loadFile(path.join(here, 'splash.html'), { query: { lang: /^(sk|cs)/i.test(app.getLocale()) ? 'sk' : 'en' } }).catch(() => {});
+}
+// the main window fades in over the splash, then the splash goes away
+function revealMain() {
+  if (!win) return;
+  win.setOpacity(0); win.show(); win.focus();
+  let o = 0;
+  const t = setInterval(() => {
+    o = Math.min(1, o + 0.12);
+    if (win && !win.isDestroyed()) win.setOpacity(o);
+    if (o >= 1) { clearInterval(t); if (splash && !splash.isDestroyed()) splash.close(); }
+  }, 16);
+}
+
 async function start() {
   Menu.setApplicationMenu(null);
+  showSplash();
   const { startEngine } = await import(pathToFileURL(path.join(root, 'live', 'engine.mjs')).href);
   const audify = FAKE ? null : require('audify');
   // Vitrium Direct (own WASAPI exclusive backend): koffi's native part lives outside the asar archive
@@ -46,7 +69,7 @@ async function start() {
   win.webContents.on('before-input-event', (e, input) => {
     if (input.type === 'keyDown' && input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
   });
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', revealMain);
   win.on('closed', () => { win = null; });
   await win.loadURL(engine.url + '&app');
 }
