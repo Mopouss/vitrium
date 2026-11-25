@@ -44,6 +44,14 @@ function thd(id, gain) {
 check('US Clean at gain 5 is clean (THD < 3 %)', thd('usclean', 5) < 3, thd('usclean', 5).toFixed(1) + ' %');
 check('US Clean breaks up at gain 10 (THD > 5 %)', thd('usclean', 10) > 5, thd('usclean', 10).toFixed(1) + ' %');
 for (const id of ['brit800', 'calimark', 'calirecto', 'modern']) check(`${id} at gain 7 distorts (THD > 20 %)`, thd(id, 7) > 20, thd(id, 7).toFixed(0) + ' %');
+// the newer amp families
+for (const id of ['tweed', 'chime', 'ods']) {
+  check(`${id} at gain 2 is clean (THD < 3 %)`, thd(id, 2) < 3, thd(id, 2).toFixed(1) + ' %');
+  check(`${id} breaks up at gain 9 (THD > 8 %)`, thd(id, 9) > 8, thd(id, 9).toFixed(1) + ' %');
+}
+check('jc (solid-state clean) stays clean at gain 5 even with a hot signal (THD < 1 %)', thd('jc', 5) < 1, thd('jc', 5).toFixed(2) + ' %');
+check('jc clips hard when pushed (gain 10)', thd('jc', 10) > 5, thd('jc', 10).toFixed(1) + ' %');
+for (const id of ['citrus', 'hotrod', 'slo', 'm51', 'german']) check(`${id} at gain 7 distorts (THD > 20 %)`, thd(id, 7) > 20, thd(id, 7).toFixed(0) + ' %');
 // 4) processors run without NaN for every amp
 {
   const Amp = D.registry['gitamp-amp'];

@@ -3,13 +3,15 @@
 // 2) live start with Chromium's fake audio input: meters, presets, dragging the microphone, screenshot
 import { createRequire } from 'module';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const htmlPath = path.resolve(here, '..', 'Vitrium.html');
-const outDir = process.argv[2] || here;
+const outDir = process.argv[2] || path.resolve(here, 'out'); // tests/out is not committed
+fs.mkdirSync(outDir, { recursive: true });
 
 const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });

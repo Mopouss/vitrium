@@ -206,6 +206,20 @@ body.app .wrap { padding-top: 46px; }
 .p-mod   { --pc: #a855f7; }
 .p-delay { --pc: #14b8a6; }
 .p-rev   { --pc: #6366f1; }
+.p-wah   { --pc: #f43f5e; }
+.p-pitch { --pc: #0ea5e9; }
+.p-loop  { --pc: #84cc16; }
+.led.green { --led: var(--ok); }
+
+/* ---------- looper: a transport strip (title, buttons, progress, status, level side by side) ---------- */
+.pedal.looper { flex: 1 1 320px; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; gap: 10px 16px; padding: 12px 18px; }
+.loopbtns { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.loopbtns .small-btn { padding: 7px 13px; font-size: 12px; }
+.loopmain { min-width: 118px; }
+.loopprog { flex: 1 1 220px; min-width: 180px; display: flex; flex-direction: column; gap: 7px; }
+.loopstat { font-size: 12px; color: rgba(255, 255, 255, .86); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loopbar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .13); overflow: hidden; }
+.loopbar i { display: block; height: 100%; width: 0; background: rgba(255, 255, 255, .92); border-radius: inherit; }
 
 /* ---------- amp head ---------- */
 .amp {
@@ -219,7 +233,7 @@ body.app .wrap { padding-top: 46px; }
   font-weight: 700; letter-spacing: .02em; font-size: 22px;
   background: linear-gradient(90deg, #fff, color-mix(in oklab, var(--tintA) 45%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.models { display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; background: rgba(0, 0, 0, .2); border: 1px solid var(--stroke); border-radius: 999px; }
+.models { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; padding: 3px; background: rgba(0, 0, 0, .2); border: 1px solid var(--stroke); border-radius: 999px; }
 .models button { background: transparent; border: 0; border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 700; letter-spacing: .03em; color: var(--muted); transition: background-color .2s var(--ease), color .2s; }
 .models button:hover { color: var(--text); background: rgba(255, 255, 255, .08); }
 .models button.sel { color: #111; background: rgba(255, 255, 255, .93); box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
@@ -300,6 +314,8 @@ svg.cabview, svg.spkview { width: 100%; height: auto; display: block; background
 .k-v { font-size: 10px; color: var(--muted); min-height: 13px; font-variant-numeric: tabular-nums; }
 .knob:focus-visible { box-shadow: 0 0 0 2px var(--accent2); }
 .knob.drag .k-v { color: #fff; }
+.knob { transition: opacity .2s var(--ease); }
+.knob.dim { opacity: .35; } /* the knob does nothing in the selected mode */
 
 /* ---------- tuner ---------- */
 .tuner { margin: 14px 0; padding: 14px 18px; display: grid; grid-template-columns: 120px 1fr; gap: 6px 18px; align-items: center; }
@@ -424,6 +440,8 @@ details.help li { margin: 5px 0; color: rgba(255, 255, 255, .86); }
       <li data-th="help8"><b>Najmenšie oneskorenie:</b> nainštaluj si bezplatný ovládač <b>ASIO4ALL</b> (asio4all.org), spusti Vitrium znova a hore zvoľ Ovládač <i>ASIO</i>, buffer 128 (ak praská, 256). V paneli ASIO4ALL (ikona pri hodinách) zapni len vstupy a výstupy, ktoré používaš. Bez ASIO beží cez WASAPI (asi 40 ms).</li>
       <li data-th="help9"><b>Gombíky:</b> ťahaj myšou hore/dole (so Shiftom jemnejšie), koliesko myši, dvojklik = pôvodná hodnota.</li>
       <li data-th="help10"><b>Vlastný IR:</b> v REPROBOXE zvoľ „Vlastný IR súbor“ a načítaj .wav (napr. stiahnutý balík IR zadarmo).</li>
+      <li data-th="help11"><b>Efekty:</b> WAH funguje ako pedál (gombík Pedál), ako auto-wah, ktorý reaguje na silu úderu, alebo ako auto filter. PITCH pridá oktávu dole alebo hore, kvintu alebo zdvojenie. Pri DRIVE, MODULÁCII, DELAYI a REVERBE vyber typ v rozbaľovacom zozname – gombíky, ktoré v danom type nič nerobia, sú stlmené.</li>
+      <li data-th="help12"><b>Looper:</b> klikni na <i>● Nahrávať</i>, zahraj frázu a klikni na <i>▶ Prehrávať</i> – fráza sa opakuje a môžeš hrať k nej. <i>● Dohrávať</i> pridá ďalšiu vrstvu, <i>Stop</i> zastaví, <i>Vymazať</i> začne odznova (najviac 60 s). Looper je až za efektmi, takže zmena zvuku nahratú slučku nezmení.</li>
     </ul>
   </details>
   <footer class="foot" data-th="foot">Vitrium beží celý v tvojom počítači – nič sa neposiela na internet. Názvy značiek slúžia len na popis štýlu; Vitrium s nimi nemá nič spoločné a nekopíruje ich produkty. Open source (licencia MIT).</footer>
@@ -627,9 +645,71 @@ function solveLinear(A, b) {
   return x;
 }
 
+// ---------------- building blocks for the effects ----------------
+
+// state-variable filter (topology-preserving transform): low-pass, band-pass and high-pass at once.
+// The cutoff may change every sample (wah, auto filter) without zipper noise.
+class SVF {
+  constructor() { this.ic1 = 0; this.ic2 = 0; this.a1 = 1; this.a2 = 0; this.a3 = 0; this.k = 1; this.lp = 0; this.bp = 0; this.hp = 0; }
+  set(fc, fs, q) {
+    const g = Math.tan(Math.PI * clamp(fc, 10, fs * 0.45) / fs), k = 1 / Math.max(0.05, q);
+    this.k = k; this.a1 = 1 / (1 + g * (g + k)); this.a2 = g * this.a1; this.a3 = g * this.a2;
+  }
+  reset() { this.ic1 = 0; this.ic2 = 0; }
+  // returns the band-pass normalised to 0 dB at the centre frequency
+  run(x) {
+    const v3 = x - this.ic2;
+    const v1 = this.a1 * this.ic1 + this.a2 * v3;
+    const v2 = this.ic2 + this.a2 * this.ic1 + this.a3 * v3;
+    this.ic1 = 2 * v1 - this.ic1; this.ic2 = 2 * v2 - this.ic2;
+    this.lp = v2; this.bp = v1; this.hp = x - this.k * v1 - v2;
+    return this.k * v1;
+  }
+}
+
+// first-order all-pass: y = a·x + x[n-1] - a·y[n-1]
+class Allpass1 {
+  constructor(a) { this.a = a || 0; this.x1 = 0; this.y1 = 0; }
+  reset() { this.x1 = 0; this.y1 = 0; }
+  run(x) { const y = this.a * x + this.x1 - this.a * this.y1; this.x1 = x; this.y1 = y; return y; }
+}
+
+// delay-line pitch shifter: two read taps sweep through a short window and cross-fade (sin^2 windows
+// add up to exactly 1), so any signal – also chords – is shifted by `ratio`. Like classic pitch pedals it
+// leaves a little "grain"; a longer window is smoother for low notes, a shorter one tighter.
+class PitchShifter {
+  constructor(fs, winMs) {
+    this.W = Math.max(64, Math.round((winMs || 46) * 0.001 * fs));
+    this.n = nextPow2(this.W + 8); this.mask = this.n - 1;
+    this.buf = new Float32Array(this.n); this.w = 0; this.ph = 0; this.ratio = 1;
+  }
+  reset() { this.buf.fill(0); this.ph = 0; }
+  read(d) {
+    const pos = this.w - d, i = Math.floor(pos), f = pos - i, b = this.buf, m = this.mask;
+    const a = b[i & m]; return a + f * (b[(i + 1) & m] - a);
+  }
+  run(x) {
+    this.buf[this.w] = x;
+    let ph = this.ph + (1 - this.ratio) / this.W;
+    ph -= Math.floor(ph);
+    this.ph = ph;
+    const ph2 = ph < 0.5 ? ph + 0.5 : ph - 0.5;
+    const s1 = Math.sin(Math.PI * ph), s2 = Math.sin(Math.PI * ph2);
+    const y = this.read(ph * this.W + 1) * s1 * s1 + this.read(ph2 * this.W + 1) * s2 * s2;
+    this.w = (this.w + 1) & this.mask;
+    return y;
+  }
+}
+
 // ===================== Vacuum tube preamp stages =====================
 // 12AX7 triode: Norman Koren's phenomenological model (MU=100 EX=1.4 KG1=1060 KP=600 KVB=300 RGI=2000)
 const TUBE_12AX7 = { mu: 100, ex: 1.4, kg1: 1060, kp: 600, kvb: 300, rgi: 2000, rp: 62500 };
+// lower-gain triodes (same model, typical parameters): 12AT7 (mu ~60) and 12AY7 (mu ~44, tweed amps)
+const TUBE_TYPES = {
+  '12AX7': TUBE_12AX7,
+  '12AT7': { mu: 60, ex: 1.35, kg1: 460, kp: 300, kvb: 300, rgi: 2000, rp: 11000 },
+  '12AY7': { mu: 44, ex: 1.35, kg1: 1250, kp: 400, kvb: 300, rgi: 2000, rp: 25000 },
+};
 
 function korenIp(t, vgk, vpk) {
   if (vpk <= 0) return 0;
@@ -643,10 +723,10 @@ function korenIp(t, vgk, vpk) {
 //  bypassed:   index = grid-cathode voltage (cathode held at its operating point by the bypass cap)
 //  unbypassed: index = grid-ground voltage (cathode resistor feedback solved exactly)
 const TUBE_TABLES = new Map();
-function tubeTable(Vb, Rp, Rk, bypassed) {
-  const key = Vb + '|' + Rp + '|' + Rk + '|' + (bypassed ? 1 : 0);
+function tubeTable(Vb, Rp, Rk, bypassed, tube) {
+  const t = TUBE_TYPES[tube] || TUBE_12AX7;
+  const key = Vb + '|' + Rp + '|' + Rk + '|' + (bypassed ? 1 : 0) + '|' + (TUBE_TYPES[tube] ? tube : '12AX7');
   if (TUBE_TABLES.has(key)) return TUBE_TABLES.get(key);
-  const t = TUBE_12AX7;
   const solve = (f) => { // root of ip - f(ip) (monotonic increasing) on [0, ipMax]
     let lo = 0, hi = Vb / Rp;
     for (let i = 0; i < 34; i++) { const m = 0.5 * (lo + hi); if (m - f(m) > 0) hi = m; else lo = m; }
@@ -681,13 +761,14 @@ function tubeLookup(T, v) {
 //  - grid conduction with source impedance and grid stopper
 //  - cathode resistor with (partial) bypass capacitor, cathode voltage follows the current
 //  - optional plate capacitor (treble roll-off)
-// cfg: { Vb, Rp, Rk, Ck (F, 0 = unbypassed), Cc (F, coupling cap at input), Rg (grid leak), Rgs (grid stopper), Cp (F) }
+// cfg: { Vb, Rp, Rk, Ck (F, 0 = unbypassed), Cc (F, coupling cap at input), Rg (grid leak), Rgs (grid stopper), Cp (F),
+//        tube ('12AX7' default, '12AT7', '12AY7') }
 // Rs: source impedance seen by this stage (output impedance of the previous block)
 class TubeStage {
   constructor(cfg, Rs, fo) {
-    const t = TUBE_12AX7;
+    const t = TUBE_TYPES[cfg.tube] || TUBE_12AX7;
     this.byp = cfg.Ck > 0;
-    this.T = tubeTable(cfg.Vb, cfg.Rp, cfg.Rk, this.byp);
+    this.T = tubeTable(cfg.Vb, cfg.Rp, cfg.Rk, this.byp, cfg.tube);
     const dt = 1 / fo;
     const Rg = cfg.Rg || 1e6, Cc = cfg.Cc || 1;
     this.kc = dt / (Rs * Cc);
@@ -750,6 +831,17 @@ class RCNetwork {
   }
   reset() { this.f.reset(); }
   run(x) { return this.f.run(x); }
+}
+
+// solid-state gain stage (op-amp / transistor, e.g. a transistor "jazz" amp): clean gain right up to the
+// supply rails, then a hard knee – no tube softness. cfg: { gain (dB), rail (V) }
+class SolidStateStage {
+  constructor(cfg) { this.g = db2g(cfg.gain || 20); this.rail = cfg.rail || 12; this.ir = 1 / this.rail; this.zout = 1000; }
+  reset() {}
+  run(x) {
+    const v = x * this.g * this.ir, a2 = v * v, a8 = a2 * a2 * a2 * a2;
+    return this.rail * v / Math.sqrt(Math.sqrt(Math.sqrt(1 + a8))); // v / (1 + |v|^8)^(1/8)
+  }
 }
 
 // ===================== Passive Treble/Middle/Bass tone stack =====================
@@ -849,13 +941,21 @@ const PA_TUBES = {
   EL34: { u0: 0.30, knee: 2.0, mism: 0.94, vfull: 26, vpi: 42, col: [1700, 0.9, 1.2] },
   '6L6': { u0: 0.40, knee: 3.0, mism: 0.97, vfull: 32, vpi: 52, col: [110, 0.8, 0.8] },
   KT88: { u0: 0.42, knee: 3.8, mism: 0.98, vfull: 38, vpi: 60, col: [75, 0.7, 0.8] },
+  // EL84 (small British combos): run hot, compress early and sound bright
+  EL84: { u0: 0.46, knee: 1.6, mism: 0.93, vfull: 22, vpi: 38, col: [2600, 0.9, 1.5] },
+  // 6V6 (small American combos): little headroom, soft early break-up
+  '6V6': { u0: 0.36, knee: 1.8, mism: 0.92, vfull: 19, vpi: 36, col: [1400, 0.8, 1.2] },
+  // 6550 (big tight power stage)
+  6550: { u0: 0.42, knee: 3.6, mism: 0.98, vfull: 40, vpi: 62, col: [90, 0.7, 1.0] },
+  // solid-state power amp: linear up to the rails, then a hard knee, no supply sag
+  SS: { ss: true, vfull: 12, vpi: 90, col: [1000, 0.7, 0] },
 };
 const PP_CACHE = {};
 function ppTable(name) {
   if (PP_CACHE[name]) return PP_CACHE[name];
   const tb = PA_TUBES[name];
   const g = (u) => { if (u <= 0) return 0; const y = Math.pow(u, 1.5); return y / Math.pow(1 + Math.pow(y, tb.knee), 1 / tb.knee); };
-  const pp = (x) => g(tb.u0 + x) - tb.mism * g(tb.u0 - x);
+  const pp = tb.ss ? (x) => x / Math.pow(1 + Math.pow(Math.abs(x), 8), 1 / 8) : (x) => g(tb.u0 + x) - tb.mism * g(tb.u0 - x);
   const h = 1e-5, s0 = (pp(h) - pp(-h)) / (2 * h), p0 = pp(0);
   const n = 4097, X = 5, tab = new Float64Array(n);
   for (let i = 0; i < n; i++) tab[i] = (pp(-X + 2 * X * i / (n - 1)) - p0) / s0;
@@ -892,7 +992,8 @@ class PowerAmp {
 }
 
 // ---- amp recipes ----
-// stage: 12AX7 common cathode   { Vb, Rp, Rk, Ck, Cc, Rg, Rgs, Cp }
+// stage: triode common cathode   { Vb, Rp, Rk, Ck, Cc, Rg, Rgs, Cp, tube ('12AX7' default, '12AT7', '12AY7') }
+// ss:    solid-state gain stage { gain (dB), rail (V) }
 // pot:   gain potentiometer     { R, Cb (bright cap), range (dB at knob 0), Cm (load capacitance) }
 // rc:    passive network         { Rs, Cs, Rp, Cp }
 // cf:    cathode follower
@@ -978,6 +1079,125 @@ const AMPS = {
       { t: 'ts', R1: 250e3, R2: 1e6, R3: 25e3, R4: 47e3, C1: 470e-12, C2: 22e-9, C3: 22e-9, RL: 1e6 },
     ],
   },
+  // ---- more amp families (same building blocks, typical values; approximations, not replicas) ----
+  tweed: { // small 1950s American combo: 12AY7 input, cathode-biased 6V6, lots of sag, early break-up
+    name: 'Tweed', pa: '6V6', sag: 0.55, inRs: 34e3,
+    master: [-14, 10], gc: 0.45, trim: 0, res: [110, 0.8], depth0: 3, presF: 3800,
+    chain: [
+      { t: 'stage', tube: '12AY7', Vb: 260, Rp: 100e3, Rk: 1.5e3, Ck: 25e-6, Cc: 1, Rg: 1e6, Rgs: 0 },
+      { t: 'pot', R: 1e6, Cb: 500e-12, range: 40, Cm: 100e-12 },
+      { t: 'stage', Vb: 250, Rp: 100e3, Rk: 1.5e3, Ck: 25e-6, Cc: 22e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'ts', R1: 100e3, R2: 1e6, R3: 10e3, R4: 100e3, C1: 500e-12, C2: 22e-9, C3: 22e-9, RL: 1e6 },
+    ],
+  },
+  chime: { // British 2x12 "top boost" combo: bright tone stack, EL84 power stage that breaks up early
+    name: 'Brit Chime', pa: 'EL84', sag: 0.45, inRs: 34e3,
+    master: [-18, 6], gc: 0.35, trim: 9, res: [120, 1.0], depth0: 2, presF: 5200,
+    chain: [
+      { t: 'stage', Vb: 270, Rp: 220e3, Rk: 1.5e3, Ck: 25e-6, Cc: 1, Rg: 1e6, Rgs: 0 },
+      { t: 'pot', R: 1e6, Cb: 0, range: 40, Cm: 30e-12 },
+      { t: 'stage', Vb: 270, Rp: 100e3, Rk: 1.5e3, Ck: 25e-6, Cc: 22e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'cf', vpos: 80, vneg: 140 },
+      { t: 'ts', R1: 100e3, R2: 1e6, R3: 10e3, R4: 100e3, C1: 50e-12, C2: 22e-9, C3: 22e-9, RL: 1e6 },
+    ],
+  },
+  ods: { // boutique "overdrive special" style: tone stack first, then a smooth, compressed overdrive
+    name: 'Boutique OD', pa: '6L6', sag: 0.3, inRs: 34e3,
+    master: [-20, 4], gc: 0.25, trim: 5, res: [100, 1.2], depth0: 3, presF: 3600,
+    chain: [
+      { t: 'stage', Vb: 280, Rp: 100e3, Rk: 1.5e3, Ck: 25e-6, Cc: 1, Rg: 1e6, Rgs: 0 },
+      { t: 'ts', R1: 100e3, R2: 250e3, R3: 10e3, R4: 100e3, C1: 470e-12, C2: 22e-9, C3: 22e-9, RL: 1e6 },
+      { t: 'pot', R: 1e6, Cb: 0, range: 40, Cm: 30e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.5e3, Ck: 0.68e-6, Cc: 22e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'rc', Rs: 470e3, Cs: 0, Rp: 470e3, Cp: 100e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 3.3e3, Ck: 0, Cc: 22e-9, Rg: 1e6, Rgs: 0, Cp: 470e-12 },
+      { t: 'cf', vpos: 90, vneg: 160 },
+    ],
+  },
+  citrus: { // British "orange" style: fat, mid-forward, hairy EL34 crunch
+    name: 'Citrus', pa: 'EL34', sag: 0.4, inRs: 34e3,
+    master: [-20, 4], gc: 0.25, trim: 0, res: [100, 2.0], depth0: 4, presF: 3200,
+    chain: [
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.5e3, Ck: 22e-6, Cc: 1, Rg: 1e6, Rgs: 0 },
+      { t: 'pot', R: 1e6, Cb: 0, range: 40, Cm: 47e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.5e3, Ck: 22e-6, Cc: 47e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'rc', Rs: 470e3, Cs: 0, Rp: 470e3, Cp: 100e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 2.7e3, Ck: 0, Cc: 22e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'cf', vpos: 85, vneg: 150 },
+      { t: 'ts', R1: 56e3, R2: 1e6, R3: 25e3, R4: 33e3, C1: 1e-9, C2: 47e-9, C3: 22e-9, RL: 1e6 },
+    ],
+  },
+  hotrod: { // hot-rodded British lead: an extra cascaded stage and a tighter low end
+    name: 'Brit Hot Rod', pa: 'EL34', sag: 0.25, inRs: 68e3,
+    master: [-22, 2], gc: 0.2, trim: 0, res: [100, 2.5], depth0: 5, presF: 4200,
+    chain: [
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 2.7e3, Ck: 0.68e-6, Cc: 1, Rg: 1e6, Rgs: 68e3 },
+      { t: 'rc', Rs: 470e3, Cs: 470e-12, Rp: 1e6, Cp: 20e-12 },
+      { t: 'pot', R: 1e6, Cb: 120e-12, range: 42, Cm: 30e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 10e3, Ck: 0, Cc: 6.8e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.5e3, Ck: 0.68e-6, Cc: 22e-9, Rg: 470e3, Rgs: 0, Cp: 220e-12 },
+      { t: 'rc', Rs: 220e3, Cs: 0, Rp: 220e3, Cp: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 820, Ck: 0.68e-6, Cc: 22e-9, Rg: 470e3, Rgs: 0 },
+      { t: 'cf', vpos: 85, vneg: 150 },
+      { t: 'ts', R1: 220e3, R2: 1e6, R3: 25e3, R4: 33e3, C1: 470e-12, C2: 22e-9, C3: 22e-9, RL: 1e6 },
+    ],
+  },
+  slo: { // American "super lead" style: smooth, singing cascaded preamp, 6L6
+    name: 'Super Lead', pa: '6L6', sag: 0.3, inRs: 68e3,
+    master: [-22, 2], gc: 0.2, trim: 0, res: [95, 2.0], depth0: 4, presF: 4400,
+    chain: [
+      { t: 'stage', Vb: 300, Rp: 220e3, Rk: 1.5e3, Ck: 1e-6, Cc: 1, Rg: 1e6, Rgs: 68e3 },
+      { t: 'pot', R: 1e6, Cb: 180e-12, range: 42, Cm: 30e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.5e3, Ck: 0.68e-6, Cc: 22e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'rc', Rs: 470e3, Cs: 470e-12, Rp: 470e3, Cp: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 10e3, Ck: 0, Cc: 22e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'rc', Rs: 470e3, Cs: 0, Rp: 470e3, Cp: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.5e3, Ck: 0, Cc: 22e-9, Rg: 470e3, Rgs: 0, Cp: 220e-12 },
+      { t: 'cf', vpos: 85, vneg: 150 },
+      { t: 'ts', R1: 47e3, R2: 1e6, R3: 25e3, R4: 33e3, C1: 470e-12, C2: 22e-9, C3: 22e-9, RL: 1e6 },
+    ],
+  },
+  m51: { // modern American high gain: five cascaded stages, very tight low end
+    name: 'Modern 51', pa: '6L6', sag: 0.15, inRs: 34e3,
+    master: [-24, 0], gc: 0.12, trim: 4, res: [80, 3.0], depth0: 6, presF: 5500,
+    chain: [
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.8e3, Ck: 0.68e-6, Cc: 1, Rg: 1e6, Rgs: 0 },
+      { t: 'pot', R: 1e6, Cb: 0, range: 44, Cm: 30e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.5e3, Ck: 0.47e-6, Cc: 2.2e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'rc', Rs: 470e3, Cs: 0, Rp: 150e3, Cp: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 10e3, Ck: 0, Cc: 22e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'rc', Rs: 220e3, Cs: 0, Rp: 220e3, Cp: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.5e3, Ck: 0.47e-6, Cc: 22e-9, Rg: 470e3, Rgs: 0, Cp: 220e-12 },
+      { t: 'rc', Rs: 220e3, Cs: 0, Rp: 220e3, Cp: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 10e3, Ck: 0, Cc: 22e-9, Rg: 470e3, Rgs: 0 },
+      { t: 'cf', vpos: 85, vneg: 150 },
+      { t: 'ts', R1: 250e3, R2: 1e6, R3: 25e3, R4: 47e3, C1: 470e-12, C2: 47e-9, C3: 22e-9, RL: 1e6 },
+    ],
+  },
+  german: { // German high gain style: tight, mid-focused, big power stage
+    name: 'German HG', pa: '6550', sag: 0.15, inRs: 34e3,
+    master: [-24, 0], gc: 0.15, trim: 0, res: [90, 2.5], depth0: 5, presF: 4800,
+    chain: [
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.5e3, Ck: 1e-6, Cc: 1, Rg: 1e6, Rgs: 0 },
+      { t: 'pot', R: 1e6, Cb: 100e-12, range: 52, Cm: 30e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 1.2e3, Ck: 0.68e-6, Cc: 4.7e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'rc', Rs: 470e3, Cs: 1e-9, Rp: 220e3, Cp: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 10e3, Ck: 0, Cc: 10e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 2.2e3, Ck: 2.2e-6, Cc: 22e-9, Rg: 470e3, Rgs: 0, Cp: 330e-12 },
+      { t: 'cf', vpos: 85, vneg: 150 },
+      { t: 'ts', R1: 100e3, R2: 1e6, R3: 50e3, R4: 47e3, C1: 680e-12, C2: 22e-9, C3: 47e-9, RL: 1e6 },
+    ],
+  },
+  jc: { // solid-state "jazz" clean: transistor stages, huge clean headroom, harsh when pushed hard
+    name: 'Jazz Clean', pa: 'SS', sag: 0, inRs: 34e3,
+    master: [-14, 10], gc: 0.5, trim: 12, res: [100, 0.5], depth0: 2, presF: 6000,
+    chain: [
+      { t: 'ss', gain: 20, rail: 13 },
+      { t: 'ts', R1: 100e3, R2: 1e6, R3: 10e3, R4: 47e3, C1: 220e-12, C2: 47e-9, C3: 47e-9, RL: 1e6 },
+      { t: 'pot', R: 50e3, Cb: 0, range: 40, Cm: 0 },
+      { t: 'ss', gain: 40, rail: 13 },
+    ],
+  },
 };
 const GEQ_F = [80, 240, 750, 2200, 6600];
 const potTaper = (p, decades) => (Math.pow(10, decades * p) - 1) / (Math.pow(10, decades) - 1);
@@ -1012,6 +1232,7 @@ class AmpEngine {
     for (const b of r.chain) {
       let blk;
       if (b.t === 'stage') blk = new TubeStage(b, zout, fo);
+      else if (b.t === 'ss') blk = new SolidStateStage(b);
       else if (b.t === 'pot') { blk = new GainPot(b, zout, fo); this.pot = blk; }
       else if (b.t === 'rc') { blk = new RCNetwork(); blk.set(b.Rs + zout, b.Cs, b.Rp, b.Cp, fo); }
       else if (b.t === 'cf') blk = new CathodeFollower(b);
@@ -1047,6 +1268,8 @@ class AmpEngine {
 // ===================== AudioWorklet processors =====================
 
 // ---------------- pedals + amplifier (mono) ----------------
+// gate -> compressor -> wah/filter -> pitch -> [4x oversampled: drive -> preamp -> power amp] -> output EQ
+const DRIVE_MODES = { boost: 0, od: 1, dist: 2, fuzz: 3, klon: 4, metal: 5, muff: 6, octfuzz: 7 };
 class AmpProcessor extends AudioWorkletProcessor {
   constructor(options) {
     super();
@@ -1065,16 +1288,24 @@ class AmpProcessor extends AudioWorkletProcessor {
 
     this.dcIn = new OnePole(); this.dcIn.set(12, fs);
     this.dcOut = new OnePole(); this.dcOut.set(10, fs);
-    this.dHP = new OnePole(); this.dLP1 = new OnePole(); this.dLP2 = new OnePole();
-    this.dGBW = new OnePole(); this.dDC = new OnePole(); this.dShelf = new Biquad();
+    this.dHP = new OnePole(); this.dLP1 = new OnePole(); this.dLP2 = new OnePole(); this.dLP3 = new OnePole(); this.dHP2 = new OnePole();
+    this.dGBW = new OnePole(); this.dDC = new OnePole(); this.dShelf = new Biquad(); this.dMid = new Biquad();
     this.depth = new Biquad(); this.pres = new Biquad(); this.color = new Biquad(); this.otLP = new Biquad();
     this.otLP.set('lp', fs, Math.min(17000, fs * 0.42), 0.6);
 
     this.gEnv = 0; this.gGain = 1; this.gHold = 0; this.gTarget = 1; this.gateOn = false;
     this.cEnv = 0;
     this.inG = 1; this.inGT = 1; this.paIn = 0.3; this.paInT = 0.3; this.outG = 0; this.outGT = 0;
-    this.dG = 1; this.dGT = 1; this.dLv = 1; this.dLvT = 1; this.dMix = 0; this.dMixT = 0; this.dMode = 1;
+    this.dG = 1; this.dGT = 1; this.dG2 = 1; this.dLv = 1; this.dLvT = 1; this.dMix = 0; this.dMixT = 0; this.dMode = 1; this.kBlend = 0.5;
     this.cMix = 0; this.cMixT = 0; this.cThr = -20; this.cSlope = 0.75; this.cMk = 0; this.cAtk = 0.1; this.cRel = 0.001;
+    // wah / filter
+    this.wSvf = new SVF(); this.wMix = 0; this.wMixT = 0; this.wMode = 0; this.wPos = 0.5; this.wPosT = 0.5;
+    this.wEnv = 0; this.wLfo = 0; this.wLfoInc = 0; this.wQ = 6; this.wSens = 5; this.wDepth = 0.5; this.wCnt = 0;
+    this.wEnvA = 1 - Math.exp(-1 / (0.002 * fs)); this.wEnvR = 1 - Math.exp(-1 / (0.12 * fs));
+    // pitch shifter
+    this.psA = new PitchShifter(fs, 46); this.psB = new PitchShifter(fs, 46);
+    this.pMix = 0; this.pMixT = 0; this.pTwo = false; this.pDown = true; this.pLp = new OnePole(); this.pLp.set(3500, fs);
+
     this.flip = 1e-18;
     this.meterN = 0; this.inPk = 0; this.outPk = 0; this.grPk = 0;
 
@@ -1105,33 +1336,79 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.cAtk = 1 - Math.exp(-1 / (Math.max(0.5, num(c.attack, 10)) * 0.001 * fs));
     this.cRel = 1 - Math.exp(-1 / (0.15 * fs));
 
+    // wah: pedal = position (wah), sensitivity (auto-wah) or sweep depth (auto filter)
+    const w = p.wah || {};
+    this.wMixT = w.on ? clamp(num(w.mix, 100), 0, 100) / 100 : 0;
+    this.wMode = w.mode === 'autowah' ? 1 : w.mode === 'autofilter' ? 2 : 0;
+    const pedal = clamp(num(w.pedal, 5), 0, 10) / 10;
+    this.wPosT = pedal; this.wSens = 0.5 + pedal * 9.5; this.wDepth = pedal;
+    this.wQ = 1.5 + clamp(num(w.q, 6), 0, 10) * 1.1;
+    this.wLfoInc = clamp(num(w.rate, 1), 0.05, 10) / fs;
+
+    // pitch: octave down/up, both, fifth, own interval, detune (two voices ±9 cents)
+    const ps = p.pitch || {};
+    this.pMixT = ps.on ? clamp(num(ps.mix, 50), 0, 100) / 100 : 0;
+    const iv = Math.round(clamp(num(ps.interval, 7), -12, 12)), st = (n) => Math.pow(2, n / 12);
+    let ra = 0.5, rb = 1, two = false;
+    if (ps.mode === 'octup') ra = 2;
+    else if (ps.mode === 'dual') { ra = 0.5; rb = 2; two = true; }
+    else if (ps.mode === 'fifth') ra = st(7);
+    else if (ps.mode === 'shift') ra = st(iv);
+    else if (ps.mode === 'detune') { ra = Math.pow(2, 9 / 1200); rb = Math.pow(2, -9 / 1200); two = true; }
+    this.psA.ratio = ra; this.psB.ratio = rb; this.pTwo = two;
+    this.pDown = ps.mode === 'octdown' || ps.mode === undefined || (ps.mode === 'shift' && iv < 0);
+
     const d = p.drive || {};
     this.dMixT = d.on ? 1 : 0;
-    const modes = { boost: 0, od: 1, dist: 2, fuzz: 3 };
-    this.dMode = modes[d.mode] !== undefined ? modes[d.mode] : 1;
+    this.dMode = DRIVE_MODES[d.mode] !== undefined ? DRIVE_MODES[d.mode] : 1;
     const dr = clamp(num(d.drive, 5), 0, 10), tn = clamp(num(d.tone, 5), 0, 10) / 10, lv = clamp(num(d.level, 5), 0, 10);
-    if (this.dMode === 0) {
+    if (this.dMode === 0) { // clean boost
       this.dGT = db2g(dr * 2);
       this.dShelf.set('high', fo, 1500, 0.7, (tn - 0.5) * 12);
       this.dLvT = db2g((lv - 5) * 3 - 6);
-    } else if (this.dMode === 1) {
+    } else if (this.dMode === 1) { // overdrive (mid hump, soft diodes in the feedback loop)
       this.dGT = db2g(12 + dr * 2.8);
       this.dHP.set(720, fo);
       this.dLP1.set(expMap(600, 6000, tn), fo);
       this.dLvT = db2g((lv - 5) * 3 - 14);
-    } else if (this.dMode === 2) {
+    } else if (this.dMode === 2) { // op-amp distortion with hard diodes
       this.dGT = db2g(10 + dr * 4.6);
       this.dHP.set(80, fo);
       this.dGBW.set(clamp(1.5e6 / this.dGT, 1500, 20000), fo);
       const f = expMap(800, 9000, tn);
       this.dLP1.set(f, fo); this.dLP2.set(f, fo);
       this.dLvT = db2g((lv - 5) * 3 - 20);
-    } else {
+    } else if (this.dMode === 3) { // germanium-style fuzz
       this.dGT = db2g(18 + dr * 3.2);
       this.dHP.set(100, fo); this.dDC.set(20, fo);
       const f = expMap(600, 7000, tn);
       this.dLP1.set(f, fo); this.dLP2.set(f, fo);
       this.dLvT = db2g((lv - 5) * 3 - 18);
+    } else if (this.dMode === 4) { // transparent overdrive: clean signal blended with soft clipping
+      this.dGT = db2g(4 + dr * 3.2);
+      this.dHP.set(90, fo);
+      this.dShelf.set('high', fo, 1800, 0.7, (tn - 0.5) * 14);
+      this.kBlend = clamp(0.7 - dr * 0.06, 0.1, 0.7);
+      this.dLvT = db2g((lv - 5) * 3 - 2);
+    } else if (this.dMode === 5) { // metal: tight input, huge gain, asymmetric clipping, tone = mids
+      this.dGT = db2g(26 + dr * 4.6);
+      this.dHP.set(140, fo);
+      this.dGBW.set(clamp(3e6 / this.dGT, 2500, 20000), fo);
+      this.dMid.set('peak', fo, 850, 0.9, (tn - 0.5) * 18);
+      this.dLP1.set(6500, fo); this.dLP2.set(6500, fo);
+      this.dLvT = db2g((lv - 5) * 3 - 22);
+    } else if (this.dMode === 6) { // sustain fuzz: two clipping stages, tone blends a low and a high branch
+      this.dGT = db2g(14 + dr * 3); this.dG2 = db2g(18);
+      this.dHP.set(80, fo); this.dHP2.set(120, fo);
+      this.dLP1.set(900, fo); this.dLP3.set(1300, fo);
+      this.kBlend = tn;
+      this.dLvT = db2g((lv - 5) * 3 - 12);
+    } else { // octave fuzz: full-wave rectification adds the octave above
+      this.dGT = db2g(16 + dr * 3);
+      this.dHP.set(150, fo); this.dDC.set(30, fo);
+      const f = expMap(1500, 8000, tn);
+      this.dLP1.set(f, fo); this.dLP2.set(f, fo);
+      this.dLvT = db2g((lv - 5) * 3 - 14);
     }
 
     const a = p.amp || {};
@@ -1166,10 +1443,26 @@ class AmpProcessor extends AudioWorkletProcessor {
       h = h > 1 ? 1 : h < -1 ? -1 : h;
       h = 1.5 * h - 0.5 * h * h * h;
       v = this.dLP2.lp(this.dLP1.lp(h));
-    } else {
+    } else if (m === 3) {
       let h = Math.tanh(this.dHP.hp(v) * this.dG + 0.3) - 0.2913126;
       h = h > 0.8 ? 0.8 : h < -0.8 ? -0.8 : h;
       v = this.dLP2.lp(this.dLP1.lp(this.dDC.hp(h)));
+    } else if (m === 4) {
+      const c = 1.4 * fastTanh(this.dHP.hp(v) * this.dG * 0.7);
+      v = this.dShelf.run(v * this.kBlend + c * (1 - this.kBlend));
+    } else if (m === 5) {
+      let h = this.dGBW.lp(this.dHP.hp(v) * this.dG);
+      if (h > 0) { const t = h > 1 ? 1 : h; h = t - t * t * t / 3; } else { const t = h < -0.75 ? -1 : h / 0.75; h = 0.75 * (t - t * t * t / 3); }
+      v = this.dLP2.lp(this.dLP1.lp(this.dMid.run(h)));
+    } else if (m === 6) {
+      const s1 = fastTanh(this.dHP.hp(v) * this.dG);
+      const s2 = fastTanh(this.dHP2.hp(s1) * this.dG2);
+      const lo = this.dLP1.lp(s2), hi = s2 - this.dLP3.lp(s2);
+      v = lo * (1 - this.kBlend) + hi * this.kBlend * 1.6;
+    } else {
+      const h = fastTanh(this.dHP.hp(v) * this.dG);
+      const r = this.dDC.hp(h < 0 ? -h : h);
+      v = this.dLP2.lp(this.dLP1.lp(fastTanh(1.5 * (0.6 * r + 0.4 * h))));
     }
     return v * this.dLv;
   }
@@ -1180,7 +1473,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     if (this.dirty && this.p) this.update();
     if (!this.p) { out.fill(0); return true; }
     const inp = inputs[0] && inputs[0][0];
-    const n = out.length, L = this.L, sm = this.sm, pa = this.pa;
+    const n = out.length, L = this.L, sm = this.sm, pa = this.pa, fs = this.fs;
     const swStep = 1 / (0.008 * this.fs);
     for (let i = 0; i < n; i++) {
       let x = inp ? inp[i] : 0;
@@ -1225,6 +1518,33 @@ class AmpProcessor extends AudioWorkletProcessor {
         x += this.cMix * (x * db2g(this.cMk - gr) - x);
       }
 
+      // wah / auto-wah / auto filter: resonant band-pass sweeping ~350 Hz .. 2.2 kHz
+      if (this.wMixT > 0 || this.wMix > 1e-4) {
+        this.wMix += sm * (this.wMixT - this.wMix);
+        let pos;
+        if (this.wMode === 0) { this.wPos += sm * (this.wPosT - this.wPos); pos = this.wPos; }
+        else if (this.wMode === 1) {
+          const a = x < 0 ? -x : x;
+          this.wEnv += (a > this.wEnv ? this.wEnvA : this.wEnvR) * (a - this.wEnv);
+          pos = clamp(this.wEnv * this.wSens * 4, 0, 1);
+        } else {
+          this.wLfo += this.wLfoInc; if (this.wLfo >= 1) this.wLfo -= 1;
+          pos = 0.5 + 0.5 * this.wDepth * Math.sin(TAU * this.wLfo);
+        }
+        if ((this.wCnt++ & 7) === 0) this.wSvf.set(350 * Math.pow(6.3, pos), fs, this.wQ);
+        const bp = this.wSvf.run(x);
+        x += this.wMix * (1.6 * bp + 0.25 * this.wSvf.lp - x);
+      }
+
+      // pitch shifter (before the drive, like a pitch pedal at the start of the board)
+      if (this.pMixT > 0 || this.pMix > 1e-4) {
+        this.pMix += sm * (this.pMixT - this.pMix);
+        let w = this.psA.run(x);
+        if (this.pTwo) w = 0.6 * (w + this.psB.run(x));
+        if (this.pDown) w = this.pLp.lp(w);
+        x += this.pMix * (w - x);
+      }
+
       const up = this.os.up(x);
       const eng = this.eng, paIn = this.paIn;
       for (let k = 0; k < L; k++) {
@@ -1251,17 +1571,23 @@ class AmpProcessor extends AudioWorkletProcessor {
   }
 
   resetAll() {
-    [this.dShelf, this.depth, this.pres, this.color, this.otLP].forEach((b) => b.reset());
-    [this.dcIn, this.dcOut, this.dHP, this.dLP1, this.dLP2, this.dGBW, this.dDC].forEach((o) => { o.y = 0; });
-    this.os.reset(); this.eng.reset(); this.pa.reset();
-    this.cEnv = 0; this.gEnv = 0;
+    [this.dShelf, this.dMid, this.depth, this.pres, this.color, this.otLP].forEach((b) => b.reset());
+    [this.dcIn, this.dcOut, this.dHP, this.dHP2, this.dLP1, this.dLP2, this.dLP3, this.dGBW, this.dDC, this.pLp].forEach((o) => { o.y = 0; });
+    this.os.reset(); this.eng.reset(); this.pa.reset(); this.wSvf.reset(); this.psA.reset(); this.psB.reset();
+    this.cEnv = 0; this.gEnv = 0; this.wEnv = 0;
   }
 }
 
 // ---------------- effects after the cabinet (stereo out) ----------------
+// EQ -> doubler -> modulation -> delay -> reverb -> looper -> master volume + safety limiter
 const EQ_F = [100, 200, 400, 800, 1600, 3200, 6400];
 const FDN_MS = [31.7, 37.1, 40.3, 44.1, 50.2, 56.9, 61.0, 68.9];
 const AP_MS = [4.77, 3.59, 12.73, 9.30];
+const MOD_MODES = { chorus: 0, flanger: 1, phaser: 2, tremolo: 3, vibrato: 4, univibe: 5, rotary: 6, autopan: 7, ring: 8 };
+const DELAY_MODES = { stereo: 0, pingpong: 1, analog: 2, tape: 3, reverse: 4 };
+const REVERB_MODES = { room: 0, hall: 1, plate: 2, spring: 3, shimmer: 4 };
+const REVERB_SCALE = [0.45, 1.0, 0.72, 0.55, 1.2], REVERB_AP = [0.55, 0.6, 0.72, 0.65, 0.62];
+const VIBE_F = [1, 1.6, 2.6, 4.2];
 
 class FxProcessor extends AudioWorkletProcessor {
   constructor(options) {
@@ -1277,20 +1603,38 @@ class FxProcessor extends AudioWorkletProcessor {
     this.dbW = 0; this.dbWT = 0; this.dbT = 0.018 * fs; this.dbPh1 = 0; this.dbPh2 = 0.37;
 
     this.mBuf = new Delay(Math.ceil(0.05 * fs));
-    this.ph = 0; this.phInc = 0; this.modMode = 0; this.modOn = 0; this.modOnT = 0; this.modDepth = 0.5; this.modMix = 0.5;
+    this.ph = 0; this.phInc = 0; this.modRate = 1; this.modMode = 0; this.modOn = 0; this.modOnT = 0; this.modDepth = 0.5; this.modMix = 0.5;
     this.apL = new Float64Array(4); this.apR = new Float64Array(4); this.phFbL = 0; this.phFbR = 0;
+    this.vibeL = VIBE_F.map(() => new Allpass1()); this.vibeR = VIBE_F.map(() => new Allpass1()); this.vibeCnt = 0;
+    this.rot = { h: new Delay(Math.ceil(0.006 * fs)), d: new Delay(Math.ceil(0.006 * fs)), xo: new OnePole(), hPh: 0, dPh: 0.25, hSpd: 0.8, dSpd: 0.7,
+      hA: 1 - Math.exp(-1 / (0.7 * fs)), dA: 1 - Math.exp(-1 / (2.5 * fs)) };
+    this.rot.xo.set(800, fs);
+    this.ringPh = 0; this.ringInc = 0;
 
     this.dlL = new Delay(Math.ceil(2.1 * fs)); this.dlR = new Delay(Math.ceil(2.1 * fs));
-    this.dlTL = new OnePole(); this.dlTR = new OnePole();
+    this.dlTL = new OnePole(); this.dlTR = new OnePole(); this.dlHPL = new OnePole(); this.dlHPR = new OnePole();
+    this.dlHPL.set(140, fs); this.dlHPR.set(140, fs);
     this.dlCur = 0.38 * fs; this.dlT = this.dlCur; this.dlSlew = 1 - Math.exp(-1 / (0.08 * fs));
-    this.dlFb = 0.3; this.dlWet = 0; this.dlWetT = 0; this.dlIn = 0; this.dlInT = 0; this.ping = false;
+    this.dlFb = 0.3; this.dlWet = 0; this.dlWetT = 0; this.dlIn = 0; this.dlInT = 0; this.ping = false; this.dlMode = 0;
+    this.wow = 0; this.flut = 0; this.revPos = 0;
 
     this.pre = new Delay(Math.ceil(0.25 * fs)); this.preN = 0;
     this.rvHP = new OnePole(); this.rvHP.set(150, fs);
     this.ap = AP_MS.map((ms) => ({ buf: new Float64Array(Math.max(1, Math.round(ms * 0.001 * fs))), i: 0 }));
-    this.lines = FDN_MS.map((ms) => { const n = Math.max(1, Math.round(ms * 0.001 * fs)); return { buf: new Float64Array(n), i: 0, n, g: 0.5, lp: 0 }; });
+    // delay lines are allocated for the largest reverb type; each type uses its own length
+    this.lines = FDN_MS.map((ms) => {
+      const n = Math.max(1, Math.round(ms * 0.001 * fs));
+      return { buf: new Float64Array(Math.ceil(ms * 1.25 * 0.001 * fs) + 1), i: 0, n, g: 0.5, lp: 0 };
+    });
     this.fv = new Float64Array(8);
-    this.rvDamp = 0.5; this.rvIn = 0; this.rvInT = 0; this.rvWet = 0; this.rvWetT = 0;
+    this.rvDamp = 0.5; this.rvIn = 0; this.rvInT = 0; this.rvWet = 0; this.rvWetT = 0; this.rvMode = 1; this.apG = 0.6;
+    this.spring = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new Allpass1(0.68));
+    this.spHPL = new OnePole(); this.spHPR = new OnePole(); this.spLPL = new OnePole(); this.spLPR = new OnePole();
+    this.spHPL.set(280, fs); this.spHPR.set(280, fs); this.spLPL.set(4200, fs); this.spLPR.set(4200, fs);
+    this.shim = new PitchShifter(fs, 80); this.shim.ratio = 2; this.shimAmt = 0; this.rvLast = 0;
+
+    // looper: 60 s stereo, allocated on the first recording
+    this.loop = null; this.lMode = 0; this.lPos = 0; this.lLen = 0; this.lCmd = null; this.lLvl = 1; this.lMax = Math.round(60 * fs);
 
     this.vol = 0; this.volT = 0;
     this.flip = 1e-18;
@@ -1318,32 +1662,82 @@ class FxProcessor extends AudioWorkletProcessor {
     this.dbT = clamp(num(db.time, 18), 5, 40) * 0.001 * fs;
 
     const md = p.mod || {};
-    const mm = { chorus: 0, flanger: 1, phaser: 2, tremolo: 3 };
-    this.modMode = mm[md.mode] !== undefined ? mm[md.mode] : 0;
+    this.modMode = MOD_MODES[md.mode] !== undefined ? MOD_MODES[md.mode] : 0;
     this.modOnT = md.on ? 1 : 0;
-    this.phInc = clamp(num(md.rate, 1), 0.02, 20) / fs;
+    this.modRate = clamp(num(md.rate, 1), 0.02, 20);
+    this.phInc = this.modRate / fs;
     this.modDepth = clamp(num(md.depth, 5), 0, 10) / 10;
     this.modMix = clamp(num(md.mix, 5), 0, 10) / 10;
+    // ring modulator: the Rate knob (0.05..8 Hz) picks the carrier, 30 Hz .. 2 kHz
+    this.ringInc = 30 * Math.pow(2000 / 30, clamp(Math.log(this.modRate / 0.05) / Math.log(160), 0, 1)) / fs;
 
     const dl = p.delay || {};
+    this.dlMode = DELAY_MODES[dl.mode] !== undefined ? DELAY_MODES[dl.mode] : 0;
+    this.ping = this.dlMode === 1;
     this.dlInT = dl.on ? 1 : 0;
-    this.dlT = clamp(num(dl.time, 380) * 0.001 * fs, 1, this.dlL.n - 4);
+    const maxT = this.dlMode === 4 ? fs : this.dlL.n - 4; // reverse needs room for 2x the time
+    this.dlT = clamp(num(dl.time, 380) * 0.001 * fs, 1, maxT);
     this.dlFb = clamp(num(dl.feedback, 30), 0, 95) / 100;
     this.dlWetT = clamp(num(dl.mix, 25), 0, 100) / 100;
-    const dtone = expMap(1500, 12000, clamp(num(dl.tone, 6), 0, 10) / 10);
+    const tone01 = clamp(num(dl.tone, 6), 0, 10) / 10;
+    const dtone = this.dlMode === 2 ? expMap(1200, 4500, tone01) : this.dlMode === 3 ? expMap(1500, 7000, tone01) : expMap(1500, 12000, tone01);
     this.dlTL.set(dtone, fs); this.dlTR.set(dtone, fs);
-    this.ping = dl.mode === 'pingpong';
 
     const rv = p.reverb || {};
+    const rmode = REVERB_MODES[rv.mode] !== undefined ? REVERB_MODES[rv.mode] : 1;
+    if (rmode !== this.rvMode) { // other room size: new line lengths, start clean
+      this.rvMode = rmode;
+      this.lines.forEach((ln, j) => { ln.n = clamp(Math.round(FDN_MS[j] * REVERB_SCALE[rmode] * 0.001 * fs), 8, ln.buf.length); ln.i = 0; ln.buf.fill(0); ln.lp = 0; });
+      this.ap.forEach((a) => a.buf.fill(0)); this.shim.reset(); this.rvLast = 0;
+    }
+    this.apG = REVERB_AP[rmode];
     this.rvInT = rv.on ? 1 : 0;
     const t60 = clamp(num(rv.decay, 2), 0.1, 20);
     this.lines.forEach((ln) => { ln.g = Math.pow(10, -3 * ln.n / (t60 * fs)); });
     this.preN = Math.round(clamp(num(rv.predelay, 15), 0, 220) * 0.001 * fs);
-    this.rvDamp = 1 - Math.exp(-TAU * expMap(1500, 14000, clamp(num(rv.tone, 6), 0, 10) / 10) / fs);
+    const damp = expMap(1500, 14000, clamp(num(rv.tone, 6), 0, 10) / 10) * (rmode === 0 ? 0.6 : rmode === 2 ? 1.4 : 1);
+    this.rvDamp = 1 - Math.exp(-TAU * Math.min(damp, fs * 0.45) / fs);
     this.rvWetT = clamp(num(rv.mix, 20), 0, 100) / 100 * 0.9 / Math.sqrt(1 + t60);
+    this.springOn = rmode === 3;
+    this.shimAmt = rmode === 4 ? 0.42 : 0;
+
+    // looper buttons arrive as numbered commands; the page sends the last few, so none is lost even if
+    // two clicks are merged into one parameter update
+    const lp = p.looper || {};
+    this.lLvl = clamp(num(lp.level, 100), 0, 150) / 100;
+    const hist = Array.isArray(lp.hist) ? lp.hist : (lp.act ? [{ n: num(lp.cmd, 0), act: lp.act }] : []);
+    const top = hist.reduce((m, h) => Math.max(m, num(h && h.n, 0)), num(lp.cmd, 0));
+    if (this.lCmd === null) this.lCmd = top; // first params: remember, never replay an old command
+    else for (const h of hist.slice().sort((a, b) => num(a.n, 0) - num(b.n, 0))) {
+      if (num(h.n, 0) > this.lCmd) { this.lCmd = num(h.n, 0); this.loopAction(h.act); }
+    }
 
     const ms = p.master || {};
     this.volT = ms.mute ? 0 : db2g(clamp(num(ms.volume, -6), -60, 12));
+  }
+
+  // looper: main button = record -> play -> overdub -> play ..., stop, clear
+  loopAction(act) {
+    const m = this.lMode;
+    if (act === 'clear') { this.lMode = 0; this.lLen = 0; this.lPos = 0; return; }
+    if (act === 'stop') {
+      if (m === 1) this.loopEndRec(this.lPos);
+      if (this.lMode !== 0) { this.lMode = 4; this.lPos = 0; }
+      return;
+    }
+    if (m === 0) {
+      if (!this.loop) this.loop = { L: new Float32Array(this.lMax), R: new Float32Array(this.lMax) };
+      this.lMode = 1; this.lPos = 0;
+    } else if (m === 1) this.loopEndRec(this.lPos);
+    else if (m === 2) this.lMode = 3;
+    else if (m === 3) this.lMode = 2;
+    else if (m === 4) { this.lMode = 2; this.lPos = 0; }
+  }
+  loopEndRec(len) { // close the loop: short fades at both ends so it repeats without a click
+    len = Math.max(256, Math.min(len, this.lMax));
+    const LB = this.loop.L, RB = this.loop.R, f = Math.min(Math.round(0.005 * this.fs), len >> 2);
+    for (let i = 0; i < f; i++) { const g = i / f; LB[i] *= g; RB[i] *= g; LB[len - 1 - i] *= g; RB[len - 1 - i] *= g; }
+    this.lLen = len; this.lMode = 2; this.lPos = 0;
   }
 
   process(inputs, outputs) {
@@ -1391,19 +1785,19 @@ class FxProcessor extends AudioWorkletProcessor {
         const s1 = Math.sin(TAU * this.ph), s2 = Math.cos(TAU * this.ph);
         const k = this.modOn * this.modMix;
         const mode = this.modMode;
-        if (mode === 0) {
+        if (mode === 0) { // chorus
           this.mBuf.write(m);
           const base = 0.007 * fs, dep = 0.005 * fs * this.modDepth;
           const wl = this.mBuf.read(base + dep * (0.5 + 0.5 * s1)), wr = this.mBuf.read(base + dep * (0.5 + 0.5 * s2));
           const nr = 1 / (1 + 0.5 * k);
           L = (m + k * wl) * nr; R = (m + k * wr) * nr;
-        } else if (mode === 1) {
+        } else if (mode === 1) { // flanger
           const base = 0.0005 * fs, dep = 0.004 * fs * this.modDepth;
           const wl = this.mBuf.read(base + dep * (0.5 + 0.5 * s1)), wr = this.mBuf.read(base + dep * (0.5 + 0.5 * s2));
           this.mBuf.write(m + 0.25 * (wl + wr));
           const nr = 1 / (1 + 0.6 * k);
           L = (m + k * wl) * nr; R = (m + k * wr) * nr;
-        } else if (mode === 2) {
+        } else if (mode === 2) { // phaser
           const al = this.apc(250 * Math.pow(12, 0.5 + 0.5 * s1 * this.modDepth));
           const ar = this.apc(250 * Math.pow(12, 0.5 + 0.5 * s2 * this.modDepth));
           let yl = m + 0.4 * this.phFbL, yr = m + 0.4 * this.phFbR;
@@ -1414,10 +1808,47 @@ class FxProcessor extends AudioWorkletProcessor {
           this.phFbL = yl; this.phFbR = yr;
           L = m * (1 - 0.5 * k) + 0.5 * k * yl; R = m * (1 - 0.5 * k) + 0.5 * k * yr;
           this.mBuf.write(m);
-        } else {
+        } else if (mode === 3) { // tremolo
           const dpt = this.modDepth * this.modOn;
           const sR = Math.sin(TAU * (this.ph + 0.5 * this.modMix));
           L = m * (1 - dpt * (0.5 + 0.5 * s1)); R = m * (1 - dpt * (0.5 + 0.5 * sR));
+          this.mBuf.write(m);
+        } else if (mode === 4) { // vibrato: pitch wobble only (Mix 100 % = no dry signal)
+          this.mBuf.write(m);
+          const w = this.mBuf.read(0.003 * fs + 0.0028 * fs * this.modDepth * (0.5 + 0.5 * s1));
+          L = R = m + k * (w - m);
+        } else if (mode === 5) { // vibe: four staggered all-pass stages swept by a "lamp" (skewed) LFO
+          this.mBuf.write(m);
+          if ((this.vibeCnt++ & 7) === 0) {
+            const lampL = (0.5 + 0.5 * s1) * (0.5 + 0.5 * s1), lampR = (0.5 + 0.5 * s2) * (0.5 + 0.5 * s2);
+            const fl = 160 * Math.pow(8, lampL * this.modDepth), fr = 160 * Math.pow(8, lampR * this.modDepth);
+            for (let s = 0; s < 4; s++) { this.vibeL[s].a = this.apc(fl * VIBE_F[s]); this.vibeR[s].a = this.apc(fr * VIBE_F[s]); }
+          }
+          let yl = m, yr = m;
+          for (let s = 0; s < 4; s++) { yl = this.vibeL[s].run(yl); yr = this.vibeR[s].run(yr); }
+          L = (m + k * yl) / (1 + k); R = (m + k * yr) / (1 + k);
+        } else if (mode === 6) { // rotary speaker: horn (highs) and drum (lows) turn, Doppler + loudness, 2 mics
+          const ro = this.rot;
+          ro.hSpd += ro.hA * (this.modRate - ro.hSpd); ro.dSpd += ro.dA * (this.modRate * 0.88 - ro.dSpd);
+          ro.hPh += ro.hSpd / fs; if (ro.hPh >= 1) ro.hPh -= 1;
+          ro.dPh += ro.dSpd / fs; if (ro.dPh >= 1) ro.dPh -= 1;
+          const lo = ro.xo.lp(m), hi = m - lo;
+          ro.h.write(hi); ro.d.write(lo);
+          const sh = Math.sin(TAU * ro.hPh), ch = Math.cos(TAU * ro.hPh), sd = Math.sin(TAU * ro.dPh), cd = Math.cos(TAU * ro.dPh);
+          const dep = this.modDepth, hd = 0.0012 * fs, hm = 0.00035 * fs * dep, dd = 0.0008 * fs, dm = 0.0002 * fs * dep;
+          const amH = 0.4 * dep, amD = 0.2 * dep;
+          const wl = ro.h.read(hd + hm * sh) * (1 + amH * sh) + ro.d.read(dd + dm * sd) * (1 + amD * sd);
+          const wr = ro.h.read(hd + hm * ch) * (1 + amH * ch) + ro.d.read(dd + dm * cd) * (1 + amD * cd);
+          L = m + k * (wl - m); R = m + k * (wr - m);
+          this.mBuf.write(m);
+        } else if (mode === 7) { // auto-pan (equal power)
+          const a = 0.5 + 0.5 * this.modDepth * s1;
+          L = m + k * (m * Math.cos(a * 1.5707963) * 1.4142136 - m);
+          R = m + k * (m * Math.sin(a * 1.5707963) * 1.4142136 - m);
+          this.mBuf.write(m);
+        } else { // ring modulator
+          this.ringPh += this.ringInc; if (this.ringPh >= 1) this.ringPh -= 1;
+          L = R = m + k * (m * Math.sin(TAU * this.ringPh) - m);
           this.mBuf.write(m);
         }
       } else this.mBuf.write(m);
@@ -1425,8 +1856,30 @@ class FxProcessor extends AudioWorkletProcessor {
 
       if (this.dlIn > 1e-4 || this.dlWet > 1e-4) {
         this.dlCur += this.dlSlew * (this.dlT - this.dlCur);
-        const yl = this.dlL.read(this.dlCur), yr = this.dlR.read(this.dlCur);
-        const fl = this.dlTL.lp(yl) * this.dlFb, fr = this.dlTR.lp(yr) * this.dlFb;
+        const mode = this.dlMode;
+        let yl, yr;
+        if (mode === 4) { // reverse: two grains read the last stretch backwards, sin^2 cross-fade
+          const T = Math.max(64, Math.round(this.dlCur));
+          this.revPos = this.revPos + 1 >= T ? 0 : this.revPos + 1;
+          const k1 = this.revPos, k2 = k1 + (T >> 1) >= T ? k1 + (T >> 1) - T : k1 + (T >> 1);
+          const w1 = Math.sin(Math.PI * k1 / T), w2 = Math.sin(Math.PI * k2 / T);
+          yl = this.dlL.readInt(2 * k1 + 1) * w1 * w1 + this.dlL.readInt(2 * k2 + 1) * w2 * w2;
+          yr = this.dlR.readInt(2 * k1 + 1) * w1 * w1 + this.dlR.readInt(2 * k2 + 1) * w2 * w2;
+        } else {
+          let d = this.dlCur;
+          if (mode === 2) { this.wow += 0.35 / fs; if (this.wow >= 1) this.wow -= 1; d += 0.0003 * fs * Math.sin(TAU * this.wow); }
+          else if (mode === 3) {
+            this.wow += 0.55 / fs; if (this.wow >= 1) this.wow -= 1;
+            this.flut += 6.5 / fs; if (this.flut >= 1) this.flut -= 1;
+            d += 0.0012 * fs * Math.sin(TAU * this.wow) + 0.00012 * fs * Math.sin(TAU * this.flut);
+          }
+          yl = this.dlL.read(d); yr = this.dlR.read(d);
+        }
+        let fl = this.dlTL.lp(yl) * this.dlFb, fr = this.dlTR.lp(yr) * this.dlFb;
+        if (mode === 2 || mode === 3) { // analog / tape: repeats saturate softly; tape also loses lows
+          fl = fastTanh(fl * 1.3) * 0.7692; fr = fastTanh(fr * 1.3) * 0.7692;
+          if (mode === 3) { fl = this.dlHPL.hp(fl); fr = this.dlHPR.hp(fr); }
+        }
         const il = L * this.dlIn, ir = R * this.dlIn;
         if (this.ping) { this.dlL.write((il + ir) * 0.5 + fr); this.dlR.write(fl); }
         else { this.dlL.write(il + fl); this.dlR.write(ir + fr); }
@@ -1434,16 +1887,20 @@ class FxProcessor extends AudioWorkletProcessor {
       }
 
       if (this.rvIn > 1e-4 || this.rvWet > 1e-4) {
-        this.pre.write(this.rvHP.hp((L + R) * 0.5) * this.rvIn);
+        let inp2 = this.rvHP.hp((L + R) * 0.5) * this.rvIn;
+        if (this.shimAmt > 0) inp2 += this.shimAmt * fastTanh(this.shim.run(this.rvLast)); // octave-up regeneration
+        this.pre.write(inp2);
         let x = this.pre.readInt(this.preN);
+        if (this.springOn) for (let s = 0; s < 8; s++) x = this.spring[s].run(x); // dispersion: the spring "chirp"
+        const apg = this.apG;
         for (let a = 0; a < 4; a++) {
-          const ap = aps[a], vd = ap.buf[ap.i], v = x + 0.6 * vd;
+          const ap = aps[a], vd = ap.buf[ap.i], v = x + apg * vd;
           ap.buf[ap.i] = v; if (++ap.i >= ap.buf.length) ap.i = 0;
-          x = vd - 0.6 * v;
+          x = vd - apg * v;
         }
         const damp = this.rvDamp;
         for (let j = 0; j < 8; j++) { const ln = lines[j]; ln.lp += damp * (ln.buf[ln.i] - ln.lp); fv[j] = ln.lp * ln.g; }
-        const wl = fv[0] - fv[2] + fv[4] - fv[6], wr = fv[1] - fv[3] + fv[5] - fv[7];
+        let wl = fv[0] - fv[2] + fv[4] - fv[6], wr = fv[1] - fv[3] + fv[5] - fv[7];
         for (let h = 1; h < 8; h <<= 1) {
           for (let s = 0; s < 8; s += h << 1) {
             for (let j = s; j < s + h; j++) { const a = fv[j], b = fv[j + h]; fv[j] = a + b; fv[j + h] = a - b; }
@@ -1454,7 +1911,24 @@ class FxProcessor extends AudioWorkletProcessor {
           ln.buf[ln.i] = fv[j] * 0.35355339 + ((j & 1) ? -0.5 : 0.5) * x;
           if (++ln.i >= ln.n) ln.i = 0;
         }
+        if (this.springOn) { wl = this.spLPL.lp(this.spHPL.hp(wl)) * 1.6; wr = this.spLPR.lp(this.spHPR.hp(wr)) * 1.6; }
+        this.rvLast = 0.5 * (wl + wr);
         L += wl * this.rvWet; R += wr * this.rvWet;
+      }
+
+      // looper (records everything above, plays it back under the live signal)
+      const lm = this.lMode;
+      if (lm !== 0 && lm !== 4) {
+        const LB = this.loop.L, RB = this.loop.R;
+        let pos = this.lPos;
+        if (lm === 1) { LB[pos] = L; RB[pos] = R; if (++pos >= this.lMax) { this.loopEndRec(pos); pos = 0; } }
+        else {
+          const pl = LB[pos], pr = RB[pos];
+          if (lm === 3) { LB[pos] = pl + L; RB[pos] = pr + R; }
+          L += pl * this.lLvl; R += pr * this.lLvl;
+          if (++pos >= this.lLen) pos = 0;
+        }
+        this.lPos = pos;
       }
 
       L *= this.vol; R *= this.vol;
@@ -1467,7 +1941,8 @@ class FxProcessor extends AudioWorkletProcessor {
       if (aR > this.pkR) this.pkR = aR;
     }
     if (++this.meterN >= 8) {
-      this.port.postMessage({ type: 'meter', pkL: Math.min(1, this.pkL), pkR: Math.min(1, this.pkR), lim: this.lim });
+      this.port.postMessage({ type: 'meter', pkL: Math.min(1, this.pkL), pkR: Math.min(1, this.pkR), lim: this.lim,
+        loop: { m: this.lMode, len: this.lLen / fs, pos: this.lPos / fs, max: this.lMax / fs } });
       this.meterN = 0; this.pkL = 0; this.pkR = 0; this.lim = 0;
     }
     return true;
@@ -1481,8 +1956,14 @@ class FxProcessor extends AudioWorkletProcessor {
     this.dbBuf.buf.fill(0); this.dbLP.y = 0;
     this.mBuf.buf.fill(0); this.dlL.buf.fill(0); this.dlR.buf.fill(0); this.pre.buf.fill(0);
     this.apL.fill(0); this.apR.fill(0); this.phFbL = 0; this.phFbR = 0; this.dlTL.y = 0; this.dlTR.y = 0; this.rvHP.y = 0;
+    this.dlHPL.y = 0; this.dlHPR.y = 0;
+    this.vibeL.forEach((a) => a.reset()); this.vibeR.forEach((a) => a.reset());
+    this.rot.h.buf.fill(0); this.rot.d.buf.fill(0); this.rot.xo.y = 0;
     this.ap.forEach((a) => a.buf.fill(0));
     this.lines.forEach((l) => { l.buf.fill(0); l.lp = 0; });
+    this.spring.forEach((a) => a.reset()); this.spHPL.y = 0; this.spHPR.y = 0; this.spLPL.y = 0; this.spLPR.y = 0;
+    this.shim.reset(); this.rvLast = 0;
+    if (this.loop) { this.loop.L.fill(0); this.loop.R.fill(0); this.lMode = 0; this.lLen = 0; this.lPos = 0; }
   }
 }
 
@@ -1528,6 +2009,26 @@ const I18N = (() => {
     '6L6 (americké)': '6L6 (American)', 'KT88 (veľká rezerva)': 'KT88 (big headroom)', '5-PÁSMOVÝ EQ': '5-BAND EQ',
     'Svieti, keď ochranný limiter stláča príliš hlasný zvuk': 'Lights up when the safety limiter tames a signal that is too loud',
     'otvorený': 'open', 'zavretý': 'closed', 'stláča −{x} dB': 'reducing −{x} dB',
+    'Wah (pedál)': 'Wah (pedal)', 'Pedál': 'Pedal', 'Citliv.': 'Sens', 'Rezon.': 'Reso',
+    'PITCH / OKTÁVA': 'PITCH / OCTAVE', 'Oktáva dole': 'Octave down', 'Oktáva hore': 'Octave up', 'Obe oktávy': 'Both octaves',
+    'Kvinta +7': 'Fifth +7', 'Vlastný posun': 'Custom shift', 'Detune (zdvojenie)': 'Detune (doubling)', ' pt': ' st',
+    'Rotačný reproduktor': 'Rotary speaker', 'Nosná': 'Carrier', 'Rýchlosť': 'Speed',
+    'Digitálny': 'Digital', 'Analógový': 'Analog', 'Páskový': 'Tape', 'Reverzný': 'Reverse',
+    'Izba': 'Room', 'Sála': 'Hall', 'Pružinový': 'Spring',
+    'EL84 (malé britské kombá)': 'EL84 (small British combos)', '6V6 (malé americké kombá)': '6V6 (small American combos)', '6550 (veľká rezerva)': '6550 (big headroom)',
+    'Vymazať': 'Clear', '● Nahrávať': '● Record', '▶ Prehrávať': '▶ Play', '● Dohrávať': '● Overdub',
+    'Zapni zvuk a nahraj frázu.': 'Turn the sound on and record a phrase.', 'Prázdny – najviac {max} s': 'Empty – up to {max} s',
+    'Nahráva… {t} s': 'Recording… {t} s', 'Hrá {t} / {len} s': 'Playing {t} / {len} s', 'Dohráva {t} / {len} s': 'Overdubbing {t} / {len} s',
+    'Zastavený ({len} s)': 'Stopped ({len} s)',
+    'Tranzistorový čistý zvuk s obrovskou rezervou (v štýle Roland JC-120) – ideálny s chorusom, pri plnom vytočení tvrdo oreže.': 'Solid-state clean tone with huge headroom (in the style of a Roland JC-120) – ideal with chorus, clips hard when fully cranked.',
+    'Malé americké kombo 50. rokov (v štýle Fender Tweed Deluxe): vstupná 12AY7, koncové 6V6, skoro sa zahryzne a pekne „dýcha“.': 'A small 1950s American combo (in the style of a Fender Tweed Deluxe): 12AY7 input tube, 6V6 power tubes, breaks up early and “breathes” nicely.',
+    'Britské 2x12 kombo s „top boost“ korekciou (v štýle Vox AC30): zvonivé výšky, koncové EL84, ktoré sa skoro prebudia.': 'A British 2x12 combo with a “top boost” tone circuit (in the style of a Vox AC30): chiming highs, EL84 power tubes that wake up early.',
+    'Butikový „overdrive special“ (v štýle Dumble ODS): korekcia pred skreslením, hladký, spevavý a dynamický overdrive, 6L6.': 'A boutique “overdrive special” (in the style of a Dumble ODS): tone stack before the distortion, a smooth, singing and dynamic overdrive, 6L6.',
+    'Britský „oranžový“ zvuk (v štýle Orange Rockerverb): hutné stredy, chlpaté skreslenie EL34.': 'The British “orange” tone (in the style of an Orange Rockerverb): thick mids, hairy EL34 distortion.',
+    'Upravený britský lead (v štýle Friedman BE-100 / „hot-rod“ Marshall): stupeň navyše, tesnejšie basy, EL34.': 'A modded British lead (in the style of a Friedman BE-100 / “hot-rodded” Marshall): an extra gain stage, tighter bass, EL34.',
+    'Americký „super lead“ (v štýle Soldano SLO-100): hladký, spevavý kaskádový predzosilňovač, 6L6.': 'An American “super lead” (in the style of a Soldano SLO-100): a smooth, singing cascaded preamp, 6L6.',
+    'Moderný americký high-gain (v štýle Peavey 5150): päť kaskádových stupňov, veľmi tesné basy, 6L6.': 'Modern American high-gain (in the style of a Peavey 5150): five cascaded stages, very tight bass, 6L6.',
+    'Nemecký high-gain (v štýle Engl / Diezel): tesný, stredový, s veľkým koncovým stupňom 6550.': 'German high-gain (in the style of Engl / Diezel): tight and mid-focused, with a big 6550 power stage.',
     'Čistý americký zvuk s veľkou rezervou (v štýle Fender Blackface), koncové elektrónky 6L6.': 'Clean American tone with lots of headroom (in the style of a Fender Blackface), 6L6 power tubes.',
     'Britský crunch 60. a 70. rokov (v štýle Marshall Plexi), koncové EL34.': 'British crunch of the 60s and 70s (in the style of a Marshall Plexi), EL34 power tubes.',
     'Klasický 80s rock a thrash (v štýle Marshall JCM800 so „studeným“ stupňom), koncové EL34.': 'Classic 80s rock and thrash (in the style of a Marshall JCM800 with a “cold” stage), EL34 power tubes.',
@@ -1561,6 +2062,43 @@ const I18N = (() => {
     'Lead sólo': 'Lead solo', 'Spevavé sólo: Mark-štýl s mierne vyzdvihnutými stredmi, delay a reverb.': 'A singing solo: Mark style with slightly boosted mids, delay and reverb.',
     'Čistý zvuk do veľkého priestoru: ping-pong delay a dlhý reverb.': 'Clean tone into a big space: ping-pong delay and a long reverb.',
     'Fuzz pedál do britského zosilňovača a phaser.': 'A fuzz pedal into a British amp and a phaser.',
+    'Rock a blues – štýly (priblíženia)': 'Rock & blues – styles (approximations)',
+    'Queen – Brian May (štýl)': 'Queen – Brian May (style)',
+    'Zosilňovač v štýle Vox AC30 s treble boosterom pred ním – Brian May podľa mnohých zdrojov hrá na AC30 s boosterom v štýle Rangemaster (a s vlastnou gitarou Red Special). Delay je priblíženie.':
+      'An amp in the style of a Vox AC30 with a treble booster in front of it – according to many sources Brian May plays AC30s with a Rangemaster-style booster (and his own Red Special guitar). The delay is an approximation.',
+    'Hendrix – fuzz a vibe (štýl)': 'Hendrix – fuzz and vibe (style)',
+    'Fuzz pedál, „vibe“ efekt a britský zosilňovač – Jimi Hendrix ich podľa zdrojov kombinoval (Fuzz Face, Uni-Vibe, Marshall), napríklad na Band of Gypsys. Nastavenia sú odhad.':
+      'A fuzz pedal, a “vibe” effect and a British amp – according to sources Jimi Hendrix combined them (Fuzz Face, Uni-Vibe, Marshall), for example on Band of Gypsys. The settings are an estimate.',
+    'Pink Floyd – Gilmour sólo (štýl)': 'Pink Floyd – Gilmour solo (style)',
+    'Fuzz so sustainom (v štýle Big Muff) do čistého zosilňovača s veľkou rezervou, delay a sála – David Gilmour podľa zdrojov používal Big Muff a zosilňovače Hiwatt; Hiwatt tu nie je, je to priblíženie.':
+      'A sustaining fuzz (in the style of a Big Muff) into a clean amp with lots of headroom, delay and a hall – according to sources David Gilmour used a Big Muff and Hiwatt amps; there is no Hiwatt here, so this is an approximation.',
+    'Van Halen – brown sound (štýl)': 'Van Halen – brown sound (style)',
+    'Britský zosilňovač vytočený naplno, jemný phaser a páskový delay – Eddie Van Halen podľa zdrojov hral na Marshall Super Lead (napätie stiahnuté variakom), s phaserom MXR a Echoplexom. Priblíženie.':
+      'A British amp fully cranked, a subtle phaser and a tape delay – according to sources Eddie Van Halen played a Marshall Super Lead (voltage lowered with a variac) with an MXR phaser and an Echoplex. An approximation.',
+    'Malé tweed kombo vytočené do crunchu – hrá podľa sily úderu: jemne čisto, naplno sa zahryzne. Neil Young podľa zdrojov roky hrá na Fender Deluxe z 50. rokov.':
+      'A small tweed combo cranked into crunch – it follows your picking: soft is clean, hard makes it bite. According to sources Neil Young has played a 1950s Fender Deluxe for decades.',
+    'Moderný high-gain v štýle Peavey 5150 s overdrive pedálom ako „tightenerom“ – bežná zostava v metale od 90. rokov.':
+      'Modern high-gain in the style of a Peavey 5150 with an overdrive pedal as a “tightener” – a common metal rig since the 90s.',
+    'German HG – rytmus': 'German HG – rhythm',
+    'Tesný, stredový nemecký high-gain (v štýle Engl / Diezel) na rytmické riffy.': 'Tight, mid-focused German high-gain (in the style of Engl / Diezel) for rhythm riffs.',
+    'Super Lead sólo': 'Super Lead solo', 'Spevavé, hladké sólo v štýle Soldano SLO-100 s delayom a sálou.': 'A singing, smooth solo in the style of a Soldano SLO-100 with delay and a hall.',
+    'Boutique OD sólo': 'Boutique OD solo',
+    'Hladký, spevavý overdrive v štýle Dumble ODS – dynamický lead, ktorý sa vyčistí ubraním hlasitosti na gitare.':
+      'A smooth, singing overdrive in the style of a Dumble ODS – a dynamic lead that cleans up when you roll back the guitar volume.',
+    'Jazz čistý (chorus)': 'Jazz clean (chorus)',
+    'Tranzistorový čistý zvuk so stereo chorusom – klasická kombinácia na jazz, funk a čisté arpeggiá.': 'Solid-state clean tone with stereo chorus – the classic combination for jazz, funk and clean arpeggios.',
+    'Auto-wah, ktorý reaguje na silu úderu, kompresor a čistý zosilňovač – na funkové „čikanie“.': 'An auto-wah that follows your picking, a compressor and a clean amp – for funky “chicken scratch” rhythm.',
+    'Surf (pružinový reverb)': 'Surf (spring reverb)',
+    'Čistý americký zosilňovač s výrazným pružinovým reverbom a tremolom – surf rock používal Fender zosilňovače a samostatné pružinové reverb jednotky.':
+      'A clean American amp with a pronounced spring reverb and tremolo – surf rock used Fender amps and separate spring reverb units.',
+    'Rotačný reproduktor – blues': 'Rotary speaker – blues',
+    'Crunch cez rotačný reproduktor: tempo (Rate) okolo 0,8 Hz je pomalý chorál, okolo 6 Hz rýchle tremolo.': 'Crunch through a rotary speaker: a rate around 0.8 Hz is the slow “chorale”, around 6 Hz the fast tremolo.',
+    'Shoegaze stena (shimmer)': 'Shoegaze wall (shimmer)',
+    'Hustá stena zvuku: sustain fuzz, chorus a shimmer reverb, ktorý pridáva oktávu navrchu.': 'A dense wall of sound: sustain fuzz, chorus and a shimmer reverb that adds an octave on top.',
+    'Oktávový fuzz – sólo': 'Octave fuzz – solo',
+    'Oktávový fuzz pridáva tón o oktávu vyššie – najlepšie znie na vyšších polohách bližšie k telu gitary.': 'An octave fuzz adds a tone an octave higher – it sounds best higher up the neck, closer to the guitar body.',
+    'Oktáva dole (basa)': 'Octave down (bass)',
+    'Oktáva dole primiešaná k gitare – hrubý zvuk ako gitara s basou naraz.': 'An octave down blended with the guitar – a fat sound, like guitar and bass at once.',
     // ---- cabinet & microphones
     'REPROBOX': 'CABINET', 'Režim': 'Mode', 'Simulácia s mikrofónmi': 'Simulation with microphones',
     'Vlastný IR súbor (.wav)': 'Your own IR file (.wav)', 'Vypnutý (priamy signál)': 'Off (direct signal)',
@@ -1586,6 +2124,7 @@ const I18N = (() => {
     '4x12 uzavretý': '4x12 closed', '2x12 uzavretý': '2x12 closed', '2x12 otvorený (combo)': '2x12 open (combo)', '1x12 combo otvorený': '1x12 open combo',
     'V30 štýl – agresívne stredy': 'V30 style – aggressive mids', 'Greenback štýl – teplý vintage': 'Greenback style – warm vintage',
     'T75 štýl – vyhĺbené stredy, ostré výšky': 'T75 style – scooped mids, sharp highs', 'Jensen štýl – americký čistý, iskrivý': 'Jensen style – American clean, sparkly',
+    'Alnico Blue štýl – zvonivý, jasný': 'Alnico Blue style – chiming, bright', 'Creamback štýl – plný, hladký': 'Creamback style – full, smooth',
     'Dynamický (57)': 'Dynamic (57)', 'Dynamický (421)': 'Dynamic (421)', 'Páskový (ribbon)': 'Ribbon', 'Kondenzátorový': 'Condenser',
     // ---- status messages (browser)
     'Chyba simulácie reproboxu: {err}': 'Cabinet simulation error: {err}', 'Spúšťam…': 'Starting…',
@@ -1628,6 +2167,8 @@ const I18N = (() => {
     help7: '<b>Latency:</b> on Windows the browser adds 60 ms or more – no page code can fix that. On a PC use the <b>Vitrium</b> app (Vitrium.exe): the sound goes straight through the sound card driver.',
     help8: '<b>Lowest latency:</b> install the free <b>ASIO4ALL</b> driver (asio4all.org), restart Vitrium and pick Driver <i>ASIO</i>, buffer 128 (256 if it crackles). In the ASIO4ALL panel (icon next to the clock) enable only the inputs and outputs you use. Without ASIO it runs via WASAPI (about 40 ms).',
     help9: '<b>Knobs:</b> drag up/down with the mouse (finer with Shift), mouse wheel, double-click = default value.',
+    help11: '<b>Effects:</b> WAH works as a pedal (the Pedal knob), as an auto-wah that follows your picking, or as an auto filter. PITCH adds an octave down or up, a fifth or doubling. For DRIVE, MODULATION, DELAY and REVERB pick the type in the drop-down – knobs that do nothing in that type are dimmed.',
+    help12: '<b>Looper:</b> click <i>● Record</i>, play a phrase and click <i>▶ Play</i> – the phrase repeats and you can play over it. <i>● Overdub</i> adds another layer, <i>Stop</i> stops it, <i>Clear</i> starts over (up to 60 s). The looper sits after the effects, so changing your tone does not change the recorded loop.',
     help10: '<b>Your own IR:</b> in CABINET choose “Your own IR file” and load a .wav (e.g. a free IR pack).',
     foot: 'Vitrium runs entirely on your computer – nothing is sent to the internet. Brand names only describe a style; Vitrium is not affiliated with them and does not copy their products. Open source (MIT license).',
   };
@@ -1762,6 +2303,16 @@ const CabSim = (() => {
       name: 'Jensen štýl – americký čistý, iskrivý', fb: 1300, hf: 6600, rise: [1000, 3500, 3],
       modes: [[1400, 3, 1, 1], [3000, 2.5, 3, 0], [3900, 5, -3, 1], [5500, 4, 2.5, 2], [7000, 6, -4, 3]],
       asym: [[2600, 4, 1.5], [4800, 5, -2]], cap: [3800, 2, 2],
+    },
+    blue: {
+      name: 'Alnico Blue štýl – zvonivý, jasný', fb: 1000, hf: 5600, rise: [1200, 3200, 6],
+      modes: [[1500, 3, 2, 1], [2700, 3, 5.5, 0], [3600, 5, -4, 1], [4700, 5, 4, 2], [6200, 6, -4, 3]],
+      asym: [[3200, 5, 2], [5200, 6, -2.5]], cap: [4500, 2.5, 3.5],
+    },
+    creamback: {
+      name: 'Creamback štýl – plný, hladký', fb: 1050, hf: 5000, rise: [850, 2300, 4],
+      modes: [[1250, 3.5, 1.5, 1], [2200, 3, 4, 0], [3000, 5, -5, 1], [3900, 4.5, 3, 2], [4900, 5.5, -4.5, 2], [6000, 6.5, 2, 3]],
+      asym: [[2700, 4.5, 2], [4300, 5.5, -2.5]], cap: [3900, 2.8, 3],
     },
   };
   const BETA = [0, 2.405, 5.520, 8.654];
@@ -2171,19 +2722,31 @@ function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.
 function sv(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
 
 // ---------------- amps ----------------
+// ordered from clean to the highest gain
 const AMP_LIST = [
+  ['jc', 'JAZZ CLEAN', 'Tranzistorový čistý zvuk s obrovskou rezervou (v štýle Roland JC-120) – ideálny s chorusom, pri plnom vytočení tvrdo oreže.'],
   ['usclean', 'US CLEAN', 'Čistý americký zvuk s veľkou rezervou (v štýle Fender Blackface), koncové elektrónky 6L6.'],
+  ['tweed', 'TWEED', 'Malé americké kombo 50. rokov (v štýle Fender Tweed Deluxe): vstupná 12AY7, koncové 6V6, skoro sa zahryzne a pekne „dýcha“.'],
+  ['chime', 'BRIT CHIME', 'Britské 2x12 kombo s „top boost“ korekciou (v štýle Vox AC30): zvonivé výšky, koncové EL84, ktoré sa skoro prebudia.'],
   ['britcrunch', 'BRIT CRUNCH', 'Britský crunch 60. a 70. rokov (v štýle Marshall Plexi), koncové EL34.'],
+  ['ods', 'BOUTIQUE OD', 'Butikový „overdrive special“ (v štýle Dumble ODS): korekcia pred skreslením, hladký, spevavý a dynamický overdrive, 6L6.'],
+  ['citrus', 'CITRUS', 'Britský „oranžový“ zvuk (v štýle Orange Rockerverb): hutné stredy, chlpaté skreslenie EL34.'],
   ['brit800', 'BRIT 800', 'Klasický 80s rock a thrash (v štýle Marshall JCM800 so „studeným“ stupňom), koncové EL34.'],
+  ['hotrod', 'BRIT HOT ROD', 'Upravený britský lead (v štýle Friedman BE-100 / „hot-rod“ Marshall): stupeň navyše, tesnejšie basy, EL34.'],
+  ['slo', 'SUPER LEAD', 'Americký „super lead“ (v štýle Soldano SLO-100): hladký, spevavý kaskádový predzosilňovač, 6L6.'],
   ['calimark', 'CALI MARK', 'Kalifornský lead: tónová korekcia pred skreslením + 5-pásmový EQ (v štýle Mesa/Boogie Mark IIC+), 6L6.'],
   ['calirecto', 'CALI RECTO', 'Hutný moderný zvuk, voľnejšie basy a „prepad“ napájania (v štýle Mesa/Boogie Dual Rectifier), 6L6.'],
   ['modern', 'MODERN', 'Veľmi vysoký zisk a tesné basy (v štýle moderných high-gain hláv), 6L6.'],
+  ['m51', 'MODERN 51', 'Moderný americký high-gain (v štýle Peavey 5150): päť kaskádových stupňov, veľmi tesné basy, 6L6.'],
+  ['german', 'GERMAN HG', 'Nemecký high-gain (v štýle Engl / Diezel): tesný, stredový, s veľkým koncovým stupňom 6550.'],
 ];
 const MODEL_MIGRATE = { clean: 'usclean', crunch: 'britcrunch', lead: 'calimark' };
 // background glow colours per amp (liquid glass look)
 const AMP_TINT = {
-  usclean: ['#1f7fd1', '#0fa3a0'], britcrunch: ['#d2802a', '#7a3412'], brit800: ['#c9302a', '#5b2378'],
-  calimark: ['#7c46ea', '#c92e5d'], calirecto: ['#a3163c', '#3e2290'], modern: ['#0f9486', '#2448b8'],
+  jc: ['#2aa7e0', '#55657d'], usclean: ['#1f7fd1', '#0fa3a0'], tweed: ['#c98b3c', '#6e4320'], chime: ['#d9a632', '#8f1f3a'],
+  britcrunch: ['#d2802a', '#7a3412'], ods: ['#219c8e', '#3b2a78'], citrus: ['#f07a18', '#93300f'], brit800: ['#c9302a', '#5b2378'],
+  hotrod: ['#e0204f', '#4b1fa0'], slo: ['#c2620e', '#1f3d93'], calimark: ['#7c46ea', '#c92e5d'], calirecto: ['#a3163c', '#3e2290'],
+  modern: ['#0f9486', '#2448b8'], m51: ['#d42020', '#2a1a4a'], german: ['#2a6ed8', '#24384f'],
 };
 
 // ---------------- default settings ----------------
@@ -2201,14 +2764,17 @@ const DEFAULT = {
     micB: { ...MIC_DEF, on: false, type: 'r121', x: 0.45, y: -0.1, dist: 0.04, level: -3 },
     room: { on: false, level: -12, size: 'medium', dist: 2 },
   },
+  wah: { on: false, mode: 'wah', pedal: 5, q: 6, rate: 1, mix: 100 },
+  pitch: { on: false, mode: 'octdown', interval: 7, mix: 50 },
   eq: { on: false, bands: [0, 0, 0, 0, 0, 0, 0], level: 0 },
   doubler: { on: false, width: 80, time: 18 },
   mod: { on: false, mode: 'chorus', rate: 0.8, depth: 5, mix: 5 },
   delay: { on: false, mode: 'stereo', time: 380, feedback: 30, mix: 25, tone: 6 },
-  reverb: { on: true, decay: 1.8, predelay: 15, tone: 6, mix: 15 },
+  reverb: { on: true, mode: 'hall', decay: 1.8, predelay: 15, tone: 6, mix: 15 },
+  looper: { level: 100 },
   master: { volume: -8 },
 };
-const PRESET_KEYS = ['gate', 'comp', 'drive', 'amp', 'cab', 'eq', 'doubler', 'mod', 'delay', 'reverb'];
+const PRESET_KEYS = ['gate', 'comp', 'wah', 'pitch', 'drive', 'amp', 'cab', 'eq', 'doubler', 'mod', 'delay', 'reverb'];
 
 // ---------------- factory presets ----------------
 const M = (o) => ({ ...MIC_DEF, ...o });
@@ -2281,6 +2847,77 @@ const FACTORY = [
     p: { drive: { on: true, mode: 'fuzz', drive: 7, tone: 6, level: 5 }, amp: { model: 'britcrunch', gain: 3, bass: 5.5, mid: 5.5, treble: 5, presence: 5, depth: 4, master: 6, level: 5 },
       cab: { mode: 'sim', cab: '2x12c', speaker: 'greenback', lowCut: 50, highCut: 10000, micA: M({ x: 0.4 }), micB: { on: false }, room: { on: false } },
       mod: { on: true, mode: 'phaser', rate: 0.5, depth: 7, mix: 6 }, reverb: { on: true, decay: 1.5, mix: 15 } } },
+  // ---- rock & blues band styles ----
+  { cat: 'rock', name: 'Queen – Brian May (štýl)',
+    desc: 'Zosilňovač v štýle Vox AC30 s treble boosterom pred ním – Brian May podľa mnohých zdrojov hrá na AC30 s boosterom v štýle Rangemaster (a s vlastnou gitarou Red Special). Delay je priblíženie.',
+    p: { drive: { on: true, mode: 'boost', drive: 6, tone: 9, level: 6 }, amp: { model: 'chime', gain: 7, bass: 4, mid: 6, treble: 6.5, presence: 6, depth: 2, master: 7, level: 3.5 },
+      cab: { mode: 'sim', cab: '2x12o', speaker: 'blue', lowCut: 70, highCut: 10000, micA: M({ x: 0.3, dist: 0.02 }), micB: { on: false }, room: { on: true, level: -18, size: 'medium', dist: 2 } },
+      delay: { on: true, mode: 'stereo', time: 800, feedback: 30, mix: 18, tone: 5 }, reverb: { on: true, mode: 'room', decay: 1.2, mix: 12 } } },
+  { cat: 'rock', name: 'Hendrix – fuzz a vibe (štýl)',
+    desc: 'Fuzz pedál, „vibe“ efekt a britský zosilňovač – Jimi Hendrix ich podľa zdrojov kombinoval (Fuzz Face, Uni-Vibe, Marshall), napríklad na Band of Gypsys. Nastavenia sú odhad.',
+    p: { drive: { on: true, mode: 'fuzz', drive: 7, tone: 6, level: 6 }, amp: { model: 'britcrunch', gain: 6, bass: 5, mid: 6, treble: 6, presence: 6, depth: 4, master: 7, level: 5 },
+      cab: { mode: 'sim', cab: '4x12', speaker: 'greenback', lowCut: 60, highCut: 10000, micA: M({ x: 0.3 }), micB: { on: false }, room: { on: true, level: -16, size: 'medium', dist: 2 } },
+      mod: { on: true, mode: 'univibe', rate: 1.2, depth: 7, mix: 6 }, reverb: { on: true, mode: 'room', decay: 1.2, mix: 10 } } },
+  { cat: 'rock', name: 'Pink Floyd – Gilmour sólo (štýl)',
+    desc: 'Fuzz so sustainom (v štýle Big Muff) do čistého zosilňovača s veľkou rezervou, delay a sála – David Gilmour podľa zdrojov používal Big Muff a zosilňovače Hiwatt; Hiwatt tu nie je, je to priblíženie.',
+    p: { drive: { on: true, mode: 'muff', drive: 6, tone: 5, level: 4 }, amp: { model: 'usclean', gain: 5, bass: 5, mid: 6, treble: 6, presence: 5, depth: 3, master: 6, level: 3.5 },
+      cab: { mode: 'sim', cab: '4x12', speaker: 'creamback', lowCut: 60, highCut: 9500, micA: M({ x: 0.28 }), micB: { on: false }, room: { on: false } },
+      delay: { on: true, mode: 'analog', time: 440, feedback: 35, mix: 25, tone: 5 }, reverb: { on: true, mode: 'hall', decay: 3, predelay: 30, mix: 22 } } },
+  { cat: 'rock', name: 'Van Halen – brown sound (štýl)',
+    desc: 'Britský zosilňovač vytočený naplno, jemný phaser a páskový delay – Eddie Van Halen podľa zdrojov hral na Marshall Super Lead (napätie stiahnuté variakom), s phaserom MXR a Echoplexom. Priblíženie.',
+    p: { amp: { model: 'britcrunch', gain: 9, bass: 6, mid: 6.5, treble: 7, presence: 6, depth: 5, master: 8, level: 7 },
+      cab: { mode: 'sim', cab: '4x12', speaker: 'greenback', lowCut: 70, highCut: 9500, micA: M({ x: 0.3 }), micB: { on: false }, room: { on: true, level: -16, size: 'large', dist: 3 } },
+      mod: { on: true, mode: 'phaser', rate: 0.6, depth: 5, mix: 4 }, delay: { on: true, mode: 'tape', time: 330, feedback: 20, mix: 15, tone: 5 }, reverb: { on: true, mode: 'plate', decay: 1.6, mix: 14 } } },
+  { cat: 'rock', name: 'Tweed blues',
+    desc: 'Malé tweed kombo vytočené do crunchu – hrá podľa sily úderu: jemne čisto, naplno sa zahryzne. Neil Young podľa zdrojov roky hrá na Fender Deluxe z 50. rokov.',
+    p: { amp: { model: 'tweed', gain: 6.5, bass: 5, mid: 6, treble: 6, presence: 5, depth: 3, master: 6, level: 5 },
+      cab: { mode: 'sim', cab: '1x12o', speaker: 'jensen', lowCut: 50, highCut: 11000, micA: M({ x: 0.35, dist: 0.03 }), micB: { on: false }, room: { on: true, level: -16, size: 'small', dist: 1.5 } },
+      reverb: { on: true, mode: 'room', decay: 1, mix: 12 } } },
+  // ---- more metal ----
+  { cat: 'metal', name: 'Modern 51 – riff',
+    desc: 'Moderný high-gain v štýle Peavey 5150 s overdrive pedálom ako „tightenerom“ – bežná zostava v metale od 90. rokov.',
+    p: { gate: { on: true, thresh: -54, release: 50 }, drive: { on: true, mode: 'od', drive: 0, tone: 6, level: 8 },
+      amp: { model: 'm51', pa: 'auto', gain: 6, bass: 6, mid: 5, treble: 6.5, presence: 6, depth: 6, master: 5, level: 5 },
+      cab: METAL_CAB({ micA: M({ x: 0.25, y: 0.05 }) }), doubler: { on: true, width: 90, time: 18 }, reverb: { on: true, mode: 'room', decay: 1, mix: 6 } } },
+  { cat: 'metal', name: 'German HG – rytmus',
+    desc: 'Tesný, stredový nemecký high-gain (v štýle Engl / Diezel) na rytmické riffy.',
+    p: { gate: { on: true, thresh: -55, release: 50 }, amp: { model: 'german', pa: 'auto', gain: 6, bass: 5.5, mid: 6, treble: 6, presence: 6, depth: 5, master: 5, level: 5 },
+      cab: METAL_CAB({ speaker: 'v30', micA: M({ x: 0.3, y: 0.05 }) }), doubler: { on: true, width: 85, time: 19 }, reverb: { on: true, mode: 'room', decay: 1, mix: 6 } } },
+  // ---- other sounds ----
+  { cat: 'other', name: 'Super Lead sólo', desc: 'Spevavé, hladké sólo v štýle Soldano SLO-100 s delayom a sálou.',
+    p: { amp: { model: 'slo', gain: 7, bass: 5, mid: 6.5, treble: 6, presence: 5.5, depth: 4, master: 5, level: 5 },
+      cab: METAL_CAB({ highCut: 9500, micA: M({ x: 0.3 }) }), delay: { on: true, mode: 'stereo', time: 420, feedback: 30, mix: 22, tone: 5 }, reverb: { on: true, mode: 'hall', decay: 2, mix: 16 } } },
+  { cat: 'other', name: 'Boutique OD sólo', desc: 'Hladký, spevavý overdrive v štýle Dumble ODS – dynamický lead, ktorý sa vyčistí ubraním hlasitosti na gitare.',
+    p: { amp: { model: 'ods', gain: 7, bass: 5, mid: 6, treble: 5.5, presence: 5, depth: 3, master: 6, level: 4.5 },
+      cab: { mode: 'sim', cab: '2x12o', speaker: 'creamback', lowCut: 60, highCut: 10000, micA: M({ x: 0.3, dist: 0.02 }), micB: { on: false }, room: { on: true, level: -18, size: 'medium', dist: 2 } },
+      delay: { on: true, mode: 'analog', time: 380, feedback: 25, mix: 18, tone: 5 }, reverb: { on: true, mode: 'plate', decay: 1.8, mix: 15 } } },
+  { cat: 'other', name: 'Jazz čistý (chorus)', desc: 'Tranzistorový čistý zvuk so stereo chorusom – klasická kombinácia na jazz, funk a čisté arpeggiá.',
+    p: { amp: { model: 'jc', gain: 4, bass: 5, mid: 5, treble: 6, presence: 5, depth: 2, master: 5, level: 7.5 },
+      cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 40, highCut: 12000, micA: M({ x: 0.3, dist: 0.03 }), micB: { on: false }, room: { on: false } },
+      mod: { on: true, mode: 'chorus', rate: 0.6, depth: 6, mix: 5 }, reverb: { on: true, mode: 'hall', decay: 2, mix: 18 } } },
+  { cat: 'other', name: 'Funk auto-wah', desc: 'Auto-wah, ktorý reaguje na silu úderu, kompresor a čistý zosilňovač – na funkové „čikanie“.',
+    p: { comp: { on: true, sustain: 5, attack: 5 }, wah: { on: true, mode: 'autowah', pedal: 6, q: 7, mix: 100 },
+      amp: { model: 'usclean', gain: 4, bass: 4.5, mid: 5, treble: 6.5, presence: 6, depth: 2, master: 5, level: 5.5 },
+      cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 70, highCut: 11000, micA: M({ x: 0.3, dist: 0.02 }), micB: { on: false }, room: { on: false } }, reverb: { on: true, mode: 'room', decay: 0.8, mix: 8 } } },
+  { cat: 'other', name: 'Surf (pružinový reverb)', desc: 'Čistý americký zosilňovač s výrazným pružinovým reverbom a tremolom – surf rock používal Fender zosilňovače a samostatné pružinové reverb jednotky.',
+    p: { amp: { model: 'usclean', gain: 5, bass: 4.5, mid: 5, treble: 7, presence: 6, depth: 2, master: 5, level: 5.5 },
+      cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 60, highCut: 12000, micA: M({ x: 0.3, dist: 0.02 }), micB: { on: false }, room: { on: false } },
+      mod: { on: true, mode: 'tremolo', rate: 5, depth: 4, mix: 5 }, reverb: { on: true, mode: 'spring', decay: 2.5, predelay: 0, tone: 7, mix: 35 } } },
+  { cat: 'other', name: 'Rotačný reproduktor – blues', desc: 'Crunch cez rotačný reproduktor: tempo (Rate) okolo 0,8 Hz je pomalý chorál, okolo 6 Hz rýchle tremolo.',
+    p: { amp: { model: 'citrus', gain: 3.5, bass: 5, mid: 6, treble: 5.5, presence: 5, depth: 3, master: 6, level: 5 },
+      cab: { mode: 'sim', cab: '2x12c', speaker: 'greenback', lowCut: 60, highCut: 10000, micA: M({ x: 0.35 }), micB: { on: false }, room: { on: true, level: -16, size: 'medium', dist: 2 } },
+      mod: { on: true, mode: 'rotary', rate: 0.8, depth: 7, mix: 8 }, reverb: { on: true, mode: 'room', decay: 1.2, mix: 10 } } },
+  { cat: 'other', name: 'Shoegaze stena (shimmer)', desc: 'Hustá stena zvuku: sustain fuzz, chorus a shimmer reverb, ktorý pridáva oktávu navrchu.',
+    p: { drive: { on: true, mode: 'muff', drive: 7, tone: 4, level: 6 }, amp: { model: 'chime', gain: 5, bass: 5, mid: 5, treble: 5, presence: 5, depth: 3, master: 6, level: 3 },
+      cab: { mode: 'sim', cab: '2x12o', speaker: 'blue', lowCut: 60, highCut: 9000, micA: M({ x: 0.4, dist: 0.03 }), micB: { on: false }, room: { on: false } },
+      mod: { on: true, mode: 'chorus', rate: 0.4, depth: 7, mix: 6 }, delay: { on: true, mode: 'reverse', time: 600, feedback: 30, mix: 20, tone: 5 },
+      reverb: { on: true, mode: 'shimmer', decay: 6, predelay: 30, tone: 6, mix: 45 } } },
+  { cat: 'other', name: 'Oktávový fuzz – sólo', desc: 'Oktávový fuzz pridáva tón o oktávu vyššie – najlepšie znie na vyšších polohách bližšie k telu gitary.',
+    p: { drive: { on: true, mode: 'octfuzz', drive: 6, tone: 6, level: 6 }, amp: { model: 'britcrunch', gain: 5, bass: 5, mid: 6, treble: 5.5, presence: 5, depth: 4, master: 6, level: 4 },
+      cab: { mode: 'sim', cab: '4x12', speaker: 'greenback', lowCut: 70, highCut: 9500, micA: M({ x: 0.3 }), micB: { on: false }, room: { on: false } }, reverb: { on: true, mode: 'room', decay: 1.2, mix: 10 } } },
+  { cat: 'other', name: 'Oktáva dole (basa)', desc: 'Oktáva dole primiešaná k gitare – hrubý zvuk ako gitara s basou naraz.',
+    p: { pitch: { on: true, mode: 'octdown', mix: 50 }, amp: { model: 'brit800', gain: 5, bass: 5, mid: 6, treble: 6, presence: 5, depth: 5, master: 5, level: 6 },
+      cab: METAL_CAB({ micA: M({ x: 0.3 }) }), reverb: { on: true, mode: 'room', decay: 1, mix: 8 } } },
 ];
 
 function migrate(obj) {
@@ -2385,7 +3022,16 @@ const PRE = [
   { id: 'comp', title: 'KOMPRESOR', cls: 'p-comp', knobs: [
     K10('sustain', 'Sustain', 4), { k: 'attack', label: 'Attack', min: 1, max: 50, def: 10, dec: 0, unit: ' ms', log: true },
     { k: 'level', label: 'Level', min: -12, max: 12, def: 0, unit: ' dB' }] },
-  { id: 'drive', title: 'DRIVE', cls: 'p-drive', modes: [['boost', 'Boost'], ['od', 'Overdrive'], ['dist', 'Distortion'], ['fuzz', 'Fuzz']],
+  { id: 'wah', title: 'WAH / FILTER', cls: 'p-wah', modes: [['wah', 'Wah (pedál)'], ['autowah', 'Auto-wah'], ['autofilter', 'Auto filter']],
+    knobs: [{ ...K10('pedal', 'Pedál'), byMode: { autowah: 'Citliv.', autofilter: 'Hĺbka' } }, K10('q', 'Rezon.', 6),
+      { k: 'rate', label: 'Tempo', min: 0.05, max: 8, def: 1, dec: 2, unit: ' Hz', log: true, onlyIn: ['autofilter'] },
+      { k: 'mix', label: 'Mix', min: 0, max: 100, def: 100, dec: 0, unit: ' %' }] },
+  { id: 'pitch', title: 'PITCH / OKTÁVA', cls: 'p-pitch',
+    modes: [['octdown', 'Oktáva dole'], ['octup', 'Oktáva hore'], ['dual', 'Obe oktávy'], ['fifth', 'Kvinta +7'], ['shift', 'Vlastný posun'], ['detune', 'Detune (zdvojenie)']],
+    knobs: [{ k: 'interval', label: 'Interval', min: -12, max: 12, def: 7, step: 1, fmt: (v) => (v > 0 ? '+' : '') + Math.round(v) + tr(' pt'), onlyIn: ['shift'] },
+      { k: 'mix', label: 'Mix', min: 0, max: 100, def: 50, dec: 0, unit: ' %' }] },
+  { id: 'drive', title: 'DRIVE', cls: 'p-drive',
+    modes: [['boost', 'Boost'], ['od', 'Overdrive'], ['klon', 'Transparent OD'], ['dist', 'Distortion'], ['metal', 'Metal'], ['fuzz', 'Fuzz'], ['muff', 'Sustain fuzz'], ['octfuzz', 'Octave fuzz']],
     knobs: [K10('drive', 'Drive', 3), K10('tone', 'Tone'), K10('level', 'Level', 6)] },
 ];
 const POST = [
@@ -2393,16 +3039,19 @@ const POST = [
   { id: 'doubler', title: 'DOUBLER', cls: 'p-dbl', knobs: [
     { k: 'width', label: 'Šírka', min: 0, max: 100, def: 80, dec: 0, unit: ' %' },
     { k: 'time', label: 'Posun', min: 8, max: 35, def: 18, dec: 0, unit: ' ms' }] },
-  { id: 'mod', title: 'MODULÁCIA', cls: 'p-mod', modes: [['chorus', 'Chorus'], ['flanger', 'Flanger'], ['phaser', 'Phaser'], ['tremolo', 'Tremolo']],
-    knobs: [{ k: 'rate', label: 'Tempo', min: 0.05, max: 8, def: 0.8, dec: 2, unit: ' Hz', log: true }, K10('depth', 'Hĺbka'), K10('mix', 'Mix')] },
-  { id: 'delay', title: 'DELAY', cls: 'p-delay', tap: true, modes: [['stereo', 'Stereo'], ['pingpong', 'Ping-pong']],
+  { id: 'mod', title: 'MODULÁCIA', cls: 'p-mod',
+    modes: [['chorus', 'Chorus'], ['flanger', 'Flanger'], ['phaser', 'Phaser'], ['tremolo', 'Tremolo'], ['vibrato', 'Vibrato'], ['univibe', 'Vibe'],
+      ['rotary', 'Rotačný reproduktor'], ['autopan', 'Auto-pan'], ['ring', 'Ring mod']],
+    knobs: [{ k: 'rate', label: 'Tempo', byMode: { ring: 'Nosná', rotary: 'Rýchlosť' }, min: 0.05, max: 8, def: 0.8, dec: 2, unit: ' Hz', log: true }, K10('depth', 'Hĺbka'), K10('mix', 'Mix')] },
+  { id: 'delay', title: 'DELAY', cls: 'p-delay', tap: true,
+    modes: [['stereo', 'Digitálny'], ['pingpong', 'Ping-pong'], ['analog', 'Analógový'], ['tape', 'Páskový'], ['reverse', 'Reverzný']],
     knobs: [{ k: 'time', label: 'Čas', min: 20, max: 1500, def: 380, dec: 0, unit: ' ms', log: true },
       { k: 'feedback', label: 'Opakov.', min: 0, max: 95, def: 30, dec: 0, unit: ' %' },
       { k: 'mix', label: 'Mix', min: 0, max: 100, def: 25, dec: 0, unit: ' %' }, K10('tone', 'Tone', 6)] },
-  { id: 'reverb', title: 'REVERB', cls: 'p-rev', knobs: [
-    { k: 'decay', label: 'Dĺžka', min: 0.3, max: 10, def: 1.8, dec: 1, unit: ' s', log: true },
-    { k: 'predelay', label: 'Predelay', min: 0, max: 200, def: 15, dec: 0, unit: ' ms' },
-    K10('tone', 'Tone', 6), { k: 'mix', label: 'Mix', min: 0, max: 100, def: 15, dec: 0, unit: ' %' }] },
+  { id: 'reverb', title: 'REVERB', cls: 'p-rev', modes: [['room', 'Izba'], ['hall', 'Sála'], ['plate', 'Plate'], ['spring', 'Pružinový'], ['shimmer', 'Shimmer']],
+    knobs: [{ k: 'decay', label: 'Dĺžka', min: 0.3, max: 10, def: 1.8, dec: 1, unit: ' s', log: true },
+      { k: 'predelay', label: 'Predelay', min: 0, max: 200, def: 15, dec: 0, unit: ' ms' },
+      K10('tone', 'Tone', 6), { k: 'mix', label: 'Mix', min: 0, max: 100, def: 15, dec: 0, unit: ' %' }] },
 ];
 const EQ_LABELS = ['100', '200', '400', '800', '1.6k', '3.2k', '6.4k'];
 const pedalInfo = {};
@@ -2420,14 +3069,22 @@ function buildPedal(d) {
   const p = el('div', 'pedal ' + d.cls + ' k' + d.knobs.length);
   p.append(el('div', 'ptitle', d.title));
   const led = el('div', 'led'); p.append(led);
-  if (d.modes) { const s = options(el('select'), d.modes); bindSelect(s, () => state[d.id].mode, (v) => { state[d.id].mode = v; changed(true); }); p.append(s); }
+  if (d.modes) { const s = options(el('select'), d.modes); s.setAttribute('aria-label', tr(d.title)); bindSelect(s, () => state[d.id].mode, (v) => { state[d.id].mode = v; changed(true); refreshAll(); }); p.append(s); }
   if (d.eq) {
     const box = el('div', 'eqs');
     EQ_LABELS.forEach((lab, b) => box.append(vslider(lab, () => state.eq.bands[b], (v) => { state.eq.bands[b] = v; changed(true); }, -12, 12)));
     p.append(box);
   }
   const kb = el('div', 'knobs');
-  d.knobs.forEach((k) => kb.append(makeKnob(k, () => state[d.id][k.k], (v) => setParam(d.id, k.k, v), 's')));
+  d.knobs.forEach((k) => {
+    const kn = makeKnob(k, () => state[d.id][k.k], (v) => setParam(d.id, k.k, v), 's');
+    if (k.byMode || k.onlyIn) refreshers.push(() => { // label follows the mode; knobs that do nothing in this mode fade out
+      const mode = state[d.id].mode;
+      if (k.byMode) { const lab = tr((k.byMode[mode]) || k.label); kn.querySelector('.k-lbl').textContent = lab; kn.setAttribute('aria-label', lab); }
+      if (k.onlyIn) kn.classList.toggle('dim', !k.onlyIn.includes(mode));
+    });
+    kb.append(kn);
+  });
   p.append(kb);
   if (d.tap) {
     const t = el('button', 'tap', 'TAP'); t.title = tr('Ťukni do rytmu – nastaví čas delayu');
@@ -2475,7 +3132,8 @@ function buildAmp() {
   f.append(kb);
   const opts = el('div', 'ampopts');
   const paL = el('label', null, 'Koncové elektrónky ');
-  const pa = options(el('select'), [['auto', 'podľa zosilňovača'], ['EL34', 'EL34 (britské)'], ['6L6', '6L6 (americké)'], ['KT88', 'KT88 (veľká rezerva)']]);
+  const pa = options(el('select'), [['auto', 'podľa zosilňovača'], ['EL34', 'EL34 (britské)'], ['6L6', '6L6 (americké)'], ['EL84', 'EL84 (malé britské kombá)'],
+    ['6V6', '6V6 (malé americké kombá)'], ['KT88', 'KT88 (veľká rezerva)'], ['6550', '6550 (veľká rezerva)']]);
   bindSelect(pa, () => state.amp.pa, (v) => { state.amp.pa = v; changed(true); });
   paL.append(pa); opts.append(paL);
   const geq = el('div', 'geq'); geq.append(el('span', 'ttl', '5-PÁSMOVÝ EQ'));
@@ -2730,6 +3388,47 @@ function drawResp(curve) {
   respLine.setAttribute('points', pts.join(' '));
 }
 
+// ---------------- looper ----------------
+// the buttons are numbered commands; the last few go with every parameter update (see FxProcessor)
+let loopN = 0, loopHist = [], loopInfo = { m: 0, len: 0, pos: 0, max: 60 }, loopView = null;
+function loopSend(act) { loopN++; loopHist = loopHist.concat({ n: loopN, act }).slice(-8); sendParams(); }
+// a new audio start makes a new (empty) looper; old commands stay numbered, so they are never replayed
+function loopReset() { loopInfo = { m: 0, len: 0, pos: 0, max: loopInfo.max }; }
+function buildLooper() {
+  const p = el('div', 'pedal p-loop looper');
+  p.append(el('div', 'ptitle', 'LOOPER'));
+  const led = el('div', 'led'); p.append(led);
+  const stat = el('div', 'loopstat');
+  const bar = el('div', 'loopbar'), fill = el('i'); bar.append(fill);
+  const prog = el('div', 'loopprog'); prog.append(stat, bar);
+  const btns = el('div', 'loopbtns');
+  const main = el('button', 'small-btn loopmain'); main.addEventListener('click', () => loopSend('main'));
+  const stop = el('button', 'small-btn', 'Stop'); stop.addEventListener('click', () => loopSend('stop'));
+  const clr = el('button', 'small-btn', 'Vymazať'); clr.addEventListener('click', () => loopSend('clear'));
+  btns.append(main, stop, clr);
+  const kb = el('div', 'knobs');
+  kb.append(makeKnob({ k: 'level', label: 'Level', min: 0, max: 150, def: 100, dec: 0, unit: ' %' }, () => state.looper.level, (v) => setParam('looper', 'level', v), 's'));
+  p.append(btns, prog, kb);
+  const MAIN = ['● Nahrávať', '▶ Prehrávať', '● Dohrávať', '▶ Prehrávať', '▶ Prehrávať'];
+  const setText = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+  let lastW = '';
+  loopView = () => { // called from the meter loop; touches the DOM only when something changed
+    const i = running ? loopInfo : { m: 0, len: 0, pos: 0, max: loopInfo.max };
+    setText(main, tr(MAIN[i.m] || MAIN[0]));
+    if (main.disabled === running) [main, stop, clr].forEach((b) => { b.disabled = !running; });
+    const s1 = i.pos.toFixed(1), s2 = i.len.toFixed(1);
+    setText(stat, !running ? tr('Zapni zvuk a nahraj frázu.') : i.m === 0 ? tr('Prázdny – najviac {max} s', { max: Math.round(i.max) })
+      : i.m === 1 ? tr('Nahráva… {t} s', { t: s1 }) : i.m === 2 ? tr('Hrá {t} / {len} s', { t: s1, len: s2 })
+        : i.m === 3 ? tr('Dohráva {t} / {len} s', { t: s1, len: s2 }) : tr('Zastavený ({len} s)', { len: s2 }));
+    const w = (i.m === 1 ? 100 * i.pos / i.max : i.len > 0 ? 100 * i.pos / i.len : 0).toFixed(1) + '%';
+    if (w !== lastW) { fill.style.width = w; lastW = w; }
+    led.classList.toggle('on', i.m === 1 || i.m === 2 || i.m === 3);
+    led.classList.toggle('green', i.m === 2);
+    p.classList.toggle('off', i.m === 0 || i.m === 4);
+  };
+  return p;
+}
+
 // ---------------- master ----------------
 function buildMaster() {
   const m = el('div', 'master');
@@ -2747,7 +3446,7 @@ function buildUI() {
   rowAmp.append(buildAmp());
   rowCab.append(buildCab());
   POST.forEach((d) => rowPost.append(buildPedal(d)));
-  rowPost.append(buildMaster());
+  rowPost.append(buildLooper(), buildMaster());
   $('#chSel').addEventListener('change', (e) => { state.io.channel = e.target.value; changed(false); applyChannel(); });
   refreshers.push(() => { $('#chSel').value = state.io.channel; });
   refreshAll(); drawCab(); updateIrLabel();
@@ -2759,6 +3458,7 @@ function dragging(on) { dragCount = Math.max(0, dragCount + (on ? 1 : -1)); }
 function workletParams() {
   const p = clone(state);
   p.master.mute = muted || (tunerOn && $('#tMute').checked);
+  p.looper = { level: state.looper.level, cmd: loopN, hist: loopHist };
   return p;
 }
 function sendParams() {
@@ -2947,7 +3647,7 @@ async function powerOn() {
 function setPowerBtn(on) { const b = $('#powerBtn'); b.textContent = tr(on ? 'VYPNÚŤ' : 'ZAPNÚŤ'); b.classList.toggle('on', on); }
 async function powerOff(keepStatus) {
   if (LIVE) return livePowerOff(keepStatus);
-  running = false; stopTuner();
+  running = false; loopReset(); stopTuner();
   if (inStream) { inStream.getTracks().forEach((t) => t.stop()); inStream = null; }
   if (ctx) { try { await ctx.close(); } catch (e) { /* ignore */ } }
   ctx = null; nodes = null; irBuf = null;
@@ -3044,7 +3744,7 @@ function liveAttach(info) {
   if (tunerOn) startTuner();
 }
 function liveDetach() {
-  running = false; Live.info = null; stopTuner();
+  running = false; Live.info = null; loopReset(); stopTuner();
   setPowerBtn(false);
   $('#latency').textContent = '';
 }
@@ -3153,7 +3853,7 @@ const mtr = { inPk: 0, out: 0, clipT: 0, lim: 0, gr: 0, gate: 1 };
 function onMeter(src, d) {
   if (!d || d.type !== 'meter') return;
   if (src === 'amp') { mtr.inPk = Math.max(mtr.inPk, d.inPk); if (d.inPk >= 0.98) mtr.clipT = performance.now(); mtr.gr = Math.max(mtr.gr * 0.85, d.gr); mtr.gate = d.gate; }
-  else { mtr.out = Math.max(mtr.out, d.pkL, d.pkR); if (d.lim) mtr.lim = performance.now(); }
+  else { mtr.out = Math.max(mtr.out, d.pkL, d.pkR); if (d.lim) mtr.lim = performance.now(); if (d.loop) loopInfo = d.loop; }
 }
 const toW = (pk) => Math.max(0, Math.min(100, (20 * Math.log10(pk + 1e-9) + 60) / 60 * 100));
 function meterLoop() {
@@ -3165,6 +3865,7 @@ function meterLoop() {
   mtr.inPk *= 0.88; mtr.out *= 0.88;
   if (pedalInfo.comp) pedalInfo.comp.textContent = running && state.comp.on ? tr('stláča −{x} dB', { x: mtr.gr.toFixed(1) }) : '';
   if (pedalInfo.gate) pedalInfo.gate.textContent = running && state.gate.on ? tr(mtr.gate > 0.5 ? 'otvorený' : 'zavretý') : '';
+  if (loopView) loopView();
   requestAnimationFrame(meterLoop);
 }
 
@@ -3224,7 +3925,7 @@ function userPresets() { try { const a = JSON.parse(LS.get(K_PRESETS) || '[]'); 
 function saveUserPresets(a) { if (!LS.set(K_PRESETS, JSON.stringify(a))) status('Predvoľby sa nepodarilo uložiť (prehliadač nepovolil úložisko).', true); }
 function renderPresets() {
   const s = $('#presetSel'); s.innerHTML = '';
-  const groups = [['metal', 'Metal – štýly kapiel (priblíženia)'], ['other', 'Ostatné']];
+  const groups = [['metal', 'Metal – štýly kapiel (priblíženia)'], ['rock', 'Rock a blues – štýly (priblíženia)'], ['other', 'Ostatné']];
   groups.forEach(([cat, label]) => {
     const g = el('optgroup'); g.label = tr(label);
     FACTORY.forEach((p, i) => { if (p.cat === cat) g.append(textOpt(tr(p.name), 'f:' + i)); });
@@ -3357,6 +4058,7 @@ window.Vitrium = {
   getState: () => state, isRunning: () => running, meters: () => ({ ...mtr }),
   buildIR: (cab, fs) => CabSim.build(cab, fs), cabActive: () => (nodes ? nodes.cabActive : null), irLoads: () => irLoads,
   selectPreset, setActiveMic: (m) => { activeMic = m; refreshAll(); drawCab(); },
+  looper: (act) => loopSend(act), looperInfo: () => ({ ...loopInfo }), tr: (s, v) => tr(s, v),
   isLive: () => LIVE, isApp: () => LIVE_APP, liveInfo: () => Live.info, liveStats: () => Live.stats,
 };
 })();

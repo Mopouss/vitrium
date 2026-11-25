@@ -265,7 +265,7 @@ export function startEngine(opts = {}) {
     if (!m || m.type !== 'meter') return;
     const o = meter[src];
     if (src === 'amp') meter.amp = o ? { inPk: Math.max(o.inPk, m.inPk), outPk: Math.max(o.outPk, m.outPk), gr: Math.max(o.gr, m.gr), gate: m.gate } : { inPk: m.inPk, outPk: m.outPk, gr: m.gr, gate: m.gate };
-    else meter.fx = o ? { pkL: Math.max(o.pkL, m.pkL), pkR: Math.max(o.pkR, m.pkR), lim: o.lim || m.lim } : { pkL: m.pkL, pkR: m.pkR, lim: m.lim };
+    else meter.fx = o ? { pkL: Math.max(o.pkL, m.pkL), pkR: Math.max(o.pkR, m.pkR), lim: o.lim || m.lim, loop: m.loop } : { pkL: m.pkL, pkR: m.pkR, lim: m.lim, loop: m.loop };
   }
   every(33, () => {
     if (!meter.amp && !meter.fx) return;

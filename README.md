@@ -2,9 +2,9 @@
 
 **Free, open-source guitar amp & effects with a liquid glass look – a Windows app and a single HTML page.**
 
-Vitrium computes tube amps from their circuits (12AX7 stages, tone stacks, EL34/6L6/KT88 power amps), mics a
-speaker cabinet with microphones you drag across the speaker, and adds the pedals you need. The interface is in
-English and Slovak.
+Vitrium computes tube amps from their circuits (12AX7/12AT7/12AY7 stages, tone stacks, EL34/6L6/EL84/6V6/KT88/6550
+power amps), mics a speaker cabinet with microphones you drag across the speaker, and has the pedals, effects and
+looper you need to play without any other tool. The interface is in English and Slovak.
 
 ![Vitrium](docs/screenshot.png)
 
@@ -16,14 +16,21 @@ English and Slovak.
   60 ms or more of latency – use the app there.
 
 ## Features
-- **6 amps computed from components:** US Clean, Brit Crunch, Brit 800, Cali Mark (with 5-band EQ), Cali Recto,
-  Modern; switchable power tubes (EL34 / 6L6 / KT88). The background glow takes the colours of the selected amp.
-- **Cabinet simulator:** 4 cabinets, 4 speaker types, 4 microphones; drag the mic across the speaker, distance, tilt,
+- **15 amps computed from components**, from clean to high gain: Jazz Clean (solid-state), US Clean, Tweed,
+  Brit Chime, Brit Crunch, Boutique OD, Citrus, Brit 800, Brit Hot Rod, Super Lead, Cali Mark (with 5-band EQ),
+  Cali Recto, Modern, Modern 51, German HG; switchable power tubes (EL34 / 6L6 / EL84 / 6V6 / KT88 / 6550).
+  The background glow takes the colours of the selected amp.
+- **Cabinet simulator:** 4 cabinets, 6 speaker types, 4 microphones; drag the mic across the speaker, distance, tilt,
   front/back, a second mic, a room mic, phase alignment, frequency response graph, low/high cut – or load your own IR (.wav).
-- **Pedals:** noise gate, compressor, drive (boost / overdrive / distortion / fuzz), 7-band EQ, doubler,
-  chorus / flanger / phaser / tremolo, delay with tap tempo, reverb.
-- **Band style presets** – approximations based on public information, each with a note on what is documented and
-  what is estimated.
+- **Before the amp:** noise gate, compressor, wah (pedal / auto-wah / auto filter), pitch (octave down, octave up,
+  both octaves, fifth, custom shift, detune), drive with 8 types (boost, overdrive, transparent OD, distortion, metal,
+  fuzz, sustain fuzz, octave fuzz).
+- **After the amp:** 7-band EQ, doubler, modulation with 9 types (chorus, flanger, phaser, tremolo, vibrato, vibe,
+  rotary speaker, auto-pan, ring mod), delay with 5 types (digital, ping-pong, analog, tape, reverse) and tap tempo,
+  reverb with 5 types (room, hall, plate, spring, shimmer).
+- **Looper:** up to 60 s in stereo – record, play, overdub more layers, stop, clear.
+- **30 presets**, including band styles (metal, rock and blues) – approximations based on public information, each
+  with a note on what is documented and what is estimated.
 - Tuner, your own presets with export/import, safety limiter.
 - **Low latency on Windows:** ASIO (e.g. the free ASIO4ALL) or WASAPI.
 - **English / Slovak:** follows the system language, switch with **SK | EN** at the top.
@@ -66,6 +73,7 @@ Without Electron, `Vitrium Live.cmd` starts the engine with Node.js and opens th
 ```
 node tests/test_amp.mjs                  # tube stages, tone stack, gain
 node tests/test_cab.mjs                  # speaker and microphone physics
+node tests/test_fx.mjs                   # every effect type and the looper
 node tests/test_live.mjs                 # convolver = direct convolution, same sound for every buffer size, speed
 node tests/test_dsp.mjs out              # the whole chain in Chromium (needs Playwright)
 node tests/test_live_page.mjs out        # page + engine with a test sound card, both languages

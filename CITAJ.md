@@ -42,16 +42,24 @@ Tip: **Doubler** posúva pravý kanál o 18–21 ms (tak vzniká dojem dvoch nah
 ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
 
 ## Čo obsahuje
-- **Pedále:** noise gate, kompresor, drive (Boost / Overdrive / Distortion / Fuzz)
-- **6 zosilňovačov** počítaných zo súčiastok (elektrónky 12AX7, tónová korekcia, koncový stupeň):
-  US Clean, Brit Crunch, Brit 800, Cali Mark (s 5-pásmovým EQ), Cali Recto, Modern. Farba pozadia sa mení
-  podľa zvoleného zosilňovača. Koncové elektrónky sa dajú prepnúť (EL34 / 6L6 / KT88).
-- **Reprobox s mikrofónmi:** 4 boxy, 4 typy reproduktorov, 4 typy mikrofónov, **mikrofón ťaháš myšou po
+- **Pedále pred zosilňovačom:** noise gate, kompresor, wah (pedál / auto-wah / auto filter), pitch (oktáva dole,
+  oktáva hore, obe oktávy, kvinta, vlastný posun, detune), drive s 8 typmi (Boost, Overdrive, Transparent OD,
+  Distortion, Metal, Fuzz, Sustain fuzz, Octave fuzz)
+- **15 zosilňovačov** počítaných zo súčiastok (elektrónky 12AX7/12AT7/12AY7, tónová korekcia, koncový stupeň),
+  od čistých po high-gain: Jazz Clean (tranzistorový), US Clean, Tweed, Brit Chime, Brit Crunch, Boutique OD,
+  Citrus, Brit 800, Brit Hot Rod, Super Lead, Cali Mark (s 5-pásmovým EQ), Cali Recto, Modern, Modern 51, German HG.
+  Farba pozadia sa mení podľa zvoleného zosilňovača. Koncové elektrónky sa dajú prepnúť
+  (EL34 / 6L6 / EL84 / 6V6 / KT88 / 6550).
+- **Reprobox s mikrofónmi:** 4 boxy, 6 typov reproduktorov, 4 typy mikrofónov, **mikrofón ťaháš myšou po
   reproduktore**, vzdialenosť, náklon, spredu/zozadu, druhý mikrofón B, „Room“ mikrofón, zarovnanie fázy,
   graf frekvenčnej odozvy, Low cut / High cut. Alebo vlastný IR súbor (.wav).
-- **Efekty:** 7-pásmový EQ, Doubler, Chorus/Flanger/Phaser/Tremolo, Delay (TAP), Reverb
-- **Predvoľby štýlov kapiel** (Metallica, Megadeth, Death, Deftones + ďalšie) – priblíženia podľa verejne
-  dostupných informácií, nie presné kópie. Popis pri každej hovorí, čo je overené a čo odhad.
+- **Efekty za zosilňovačom:** 7-pásmový EQ, Doubler, Modulácia s 9 typmi (chorus, flanger, phaser, tremolo, vibrato,
+  vibe, rotačný reproduktor, auto-pan, ring mod), Delay s 5 typmi (digitálny, ping-pong, analógový, páskový,
+  reverzný) a TAP, Reverb s 5 typmi (izba, sála, plate, pružinový, shimmer)
+- **Looper** do 60 s: nahrávanie, prehrávanie, dohrávanie ďalších vrstiev, stop, vymazanie.
+- **30 predvolieb** vrátane štýlov kapiel (Metallica, Megadeth, Death, Deftones, Queen, Hendrix, Pink Floyd,
+  Van Halen + ďalšie) – priblíženia podľa verejne dostupných informácií, nie presné kópie. Popis pri každej hovorí,
+  čo je overené a čo odhad.
 - Ladička, vlastné predvoľby (export/import), ochranný limiter.
 
 ## Ovládanie gombíkov

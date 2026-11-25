@@ -31,6 +31,19 @@ const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(String(e)));
+
+// labels that do not fit their knob/pedal, checked in every mode of every pedal
+const labelsClipped = () => page.evaluate(() => {
+  const bad = new Set();
+  const scan = () => document.querySelectorAll('.k-lbl, .pedal .ptitle, .loopbtns button').forEach((e) => { if (e.offsetParent && e.scrollWidth > e.clientWidth + 1) bad.add(e.textContent); });
+  scan();
+  for (const s of document.querySelectorAll('.pedal select')) {
+    const keep = s.value;
+    for (const o of s.options) { s.value = o.value; s.dispatchEvent(new Event('change')); scan(); }
+    s.value = keep; s.dispatchEvent(new Event('change'));
+  }
+  return [...bad];
+});
 try {
   await page.goto(url);
   await page.waitForFunction(() => window.Vitrium && window.Vitrium.liveConnected(), null, { timeout: 10000 });
@@ -62,6 +75,45 @@ try {
   check('tuner reads the input through the engine (A2 test string)', /^A2/.test(note), note);
   await page.click('#tunerBtn');
 
+  // ---- looper through the engine: record -> play -> overdub -> stop -> clear
+  const lInfo = () => page.evaluate(() => window.Vitrium.looperInfo());
+  const waitMode = async (m) => { for (let t = 0; t < 3000; t += 50) { const i = await lInfo(); if (i.m === m) return i; await sleep(50); } return lInfo(); };
+  const lBtn = (n) => page.click(`.looper .loopbtns button:nth-child(${n})`);
+  await lBtn(1); const rec = await waitMode(1);
+  await sleep(1200);
+  await lBtn(1); const play = await waitMode(2);
+  check('looper: records, then plays a ~1.2 s loop', rec.m === 1 && play.m === 2 && play.len > 0.8 && play.len < 2.5, `loop ${play.len.toFixed(2)} s`);
+  const lTxt = await page.evaluate(() => ({ main: document.querySelector('.looper .loopmain').textContent, stat: document.querySelector('.looper .loopstat').textContent }));
+  check('looper shows its state', /Overdub/.test(lTxt.main) && /^Playing/.test(lTxt.stat), `${lTxt.main} • ${lTxt.stat}`);
+  await lBtn(1); const dub = await waitMode(3);
+  await lBtn(2); const stp = await waitMode(4);
+  await lBtn(3); const clr = await waitMode(0);
+  check('looper: overdub, stop and clear', dub.m === 3 && stp.m === 4 && clr.m === 0, [dub.m, stp.m, clr.m].join(' → '));
+
+  // ---- knobs follow the selected mode (label changes, unused knobs fade out)
+  const wahKnobs = async (mode) => { await page.selectOption('.p-wah select', mode); return page.evaluate(() => [...document.querySelectorAll('.p-wah .knob')].map((k) => ({ l: k.querySelector('.k-lbl').textContent, dim: k.classList.contains('dim') }))); };
+  const w1 = await wahKnobs('wah'), w2 = await wahKnobs('autowah'), w3 = await wahKnobs('autofilter');
+  await page.selectOption('.p-wah select', 'wah');
+  check('knob labels follow the mode, unused knobs are dimmed', w1[0].l === 'Pedal' && w1[2].dim && w2[0].l === 'Sens' && w2[2].dim && w3[0].l === 'Depth' && !w3[2].dim,
+    [w1, w2, w3].map((w) => w.map((k) => k.l + (k.dim ? '(dim)' : '')).join('/')).join(' | '));
+
+  // ---- English UI: no Slovak text anywhere (all amps, presets, modes, help)
+  const skLeft = await page.evaluate(() => {
+    const re = /[áäčďéíĺľňóôŕšťúýžÁÄČĎÉÍĹĽŇÓÔŔŠŤÚÝŽ]/, out = new Set(), V = window.Vitrium;
+    const add = (t) => { if (t && re.test(t)) out.add(t.trim().slice(0, 90)); };
+    document.body.innerText.split('\n').forEach(add);
+    document.querySelectorAll('option').forEach((o) => add(o.textContent));
+    document.querySelectorAll('[title]').forEach((e) => add(e.title));
+    document.querySelectorAll('[aria-label]').forEach((e) => add(e.getAttribute('aria-label')));
+    document.querySelectorAll('details.help li').forEach((e) => add(e.textContent));
+    V.AMP_LIST.forEach((a) => { add(V.tr(a[1])); add(V.tr(a[2])); });
+    V.FACTORY.forEach((p) => { add(V.tr(p.name)); add(V.tr(p.desc)); });
+    return [...out];
+  });
+  check('English UI: no Slovak text left (amps, presets, pedals, help)', skLeft.length === 0, skLeft.length + ' left: ' + skLeft.slice(0, 5).join(' | '));
+  const clipped = await labelsClipped();
+  check('English UI: every knob label and title fits (in every mode)', clipped.length === 0, clipped.join(', '));
+
   const before = await page.evaluate(() => window.Vitrium.irLoads());
   await page.click('.posbtns button:nth-child(4)'); // mic to the cone edge
   await sleep(600);
@@ -85,6 +137,8 @@ try {
   await page.waitForFunction(() => window.Vitrium && window.Vitrium.lang() === 'sk' && window.Vitrium.liveConnected(), null, { timeout: 10000 });
   const sk = await page.evaluate(() => ({ power: document.querySelector('#powerBtn').textContent, pedals: [...document.querySelectorAll('.pedal .ptitle')].map((e) => e.textContent),
     help: document.querySelector('details.help li').textContent, status: document.querySelector('#status').textContent }));
+  const clippedSk = await labelsClipped();
+  check('Slovak UI: every knob label and title fits (in every mode)', clippedSk.length === 0, clippedSk.join(', '));
   check('SK button switches everything to Slovak (and is remembered)', sk.power === 'ZAPNÚŤ' && sk.pedals.includes('KOMPRESOR') && /^Zapojenie/.test(sk.help) && /pripravený/.test(sk.status), `${sk.power} • ${sk.status}`);
   await page.click('#langSw button[data-l="en"]');
   await page.waitForFunction(() => window.Vitrium && window.Vitrium.lang() === 'en', null, { timeout: 10000 });

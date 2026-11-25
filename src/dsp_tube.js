@@ -1,6 +1,12 @@
 // ===================== Vacuum tube preamp stages =====================
 // 12AX7 triode: Norman Koren's phenomenological model (MU=100 EX=1.4 KG1=1060 KP=600 KVB=300 RGI=2000)
 const TUBE_12AX7 = { mu: 100, ex: 1.4, kg1: 1060, kp: 600, kvb: 300, rgi: 2000, rp: 62500 };
+// lower-gain triodes (same model, typical parameters): 12AT7 (mu ~60) and 12AY7 (mu ~44, tweed amps)
+const TUBE_TYPES = {
+  '12AX7': TUBE_12AX7,
+  '12AT7': { mu: 60, ex: 1.35, kg1: 460, kp: 300, kvb: 300, rgi: 2000, rp: 11000 },
+  '12AY7': { mu: 44, ex: 1.35, kg1: 1250, kp: 400, kvb: 300, rgi: 2000, rp: 25000 },
+};
 
 function korenIp(t, vgk, vpk) {
   if (vpk <= 0) return 0;
@@ -14,10 +20,10 @@ function korenIp(t, vgk, vpk) {
 //  bypassed:   index = grid-cathode voltage (cathode held at its operating point by the bypass cap)
 //  unbypassed: index = grid-ground voltage (cathode resistor feedback solved exactly)
 const TUBE_TABLES = new Map();
-function tubeTable(Vb, Rp, Rk, bypassed) {
-  const key = Vb + '|' + Rp + '|' + Rk + '|' + (bypassed ? 1 : 0);
+function tubeTable(Vb, Rp, Rk, bypassed, tube) {
+  const t = TUBE_TYPES[tube] || TUBE_12AX7;
+  const key = Vb + '|' + Rp + '|' + Rk + '|' + (bypassed ? 1 : 0) + '|' + (TUBE_TYPES[tube] ? tube : '12AX7');
   if (TUBE_TABLES.has(key)) return TUBE_TABLES.get(key);
-  const t = TUBE_12AX7;
   const solve = (f) => { // root of ip - f(ip) (monotonic increasing) on [0, ipMax]
     let lo = 0, hi = Vb / Rp;
     for (let i = 0; i < 34; i++) { const m = 0.5 * (lo + hi); if (m - f(m) > 0) hi = m; else lo = m; }
@@ -52,13 +58,14 @@ function tubeLookup(T, v) {
 //  - grid conduction with source impedance and grid stopper
 //  - cathode resistor with (partial) bypass capacitor, cathode voltage follows the current
 //  - optional plate capacitor (treble roll-off)
-// cfg: { Vb, Rp, Rk, Ck (F, 0 = unbypassed), Cc (F, coupling cap at input), Rg (grid leak), Rgs (grid stopper), Cp (F) }
+// cfg: { Vb, Rp, Rk, Ck (F, 0 = unbypassed), Cc (F, coupling cap at input), Rg (grid leak), Rgs (grid stopper), Cp (F),
+//        tube ('12AX7' default, '12AT7', '12AY7') }
 // Rs: source impedance seen by this stage (output impedance of the previous block)
 class TubeStage {
   constructor(cfg, Rs, fo) {
-    const t = TUBE_12AX7;
+    const t = TUBE_TYPES[cfg.tube] || TUBE_12AX7;
     this.byp = cfg.Ck > 0;
-    this.T = tubeTable(cfg.Vb, cfg.Rp, cfg.Rk, this.byp);
+    this.T = tubeTable(cfg.Vb, cfg.Rp, cfg.Rk, this.byp, cfg.tube);
     const dt = 1 / fo;
     const Rg = cfg.Rg || 1e6, Cc = cfg.Cc || 1;
     this.kc = dt / (Rs * Cc);
@@ -121,4 +128,15 @@ class RCNetwork {
   }
   reset() { this.f.reset(); }
   run(x) { return this.f.run(x); }
+}
+
+// solid-state gain stage (op-amp / transistor, e.g. a transistor "jazz" amp): clean gain right up to the
+// supply rails, then a hard knee – no tube softness. cfg: { gain (dB), rail (V) }
+class SolidStateStage {
+  constructor(cfg) { this.g = db2g(cfg.gain || 20); this.rail = cfg.rail || 12; this.ir = 1 / this.rail; this.zout = 1000; }
+  reset() {}
+  run(x) {
+    const v = x * this.g * this.ir, a2 = v * v, a8 = a2 * a2 * a2 * a2;
+    return this.rail * v / Math.sqrt(Math.sqrt(Math.sqrt(1 + a8))); // v / (1 + |v|^8)^(1/8)
+  }
 }

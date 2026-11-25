@@ -198,6 +198,20 @@ body.app .wrap { padding-top: 46px; }
 .p-mod   { --pc: #a855f7; }
 .p-delay { --pc: #14b8a6; }
 .p-rev   { --pc: #6366f1; }
+.p-wah   { --pc: #f43f5e; }
+.p-pitch { --pc: #0ea5e9; }
+.p-loop  { --pc: #84cc16; }
+.led.green { --led: var(--ok); }
+
+/* ---------- looper: a transport strip (title, buttons, progress, status, level side by side) ---------- */
+.pedal.looper { flex: 1 1 320px; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; gap: 10px 16px; padding: 12px 18px; }
+.loopbtns { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.loopbtns .small-btn { padding: 7px 13px; font-size: 12px; }
+.loopmain { min-width: 118px; }
+.loopprog { flex: 1 1 220px; min-width: 180px; display: flex; flex-direction: column; gap: 7px; }
+.loopstat { font-size: 12px; color: rgba(255, 255, 255, .86); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loopbar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .13); overflow: hidden; }
+.loopbar i { display: block; height: 100%; width: 0; background: rgba(255, 255, 255, .92); border-radius: inherit; }
 
 /* ---------- amp head ---------- */
 .amp {
@@ -211,7 +225,7 @@ body.app .wrap { padding-top: 46px; }
   font-weight: 700; letter-spacing: .02em; font-size: 22px;
   background: linear-gradient(90deg, #fff, color-mix(in oklab, var(--tintA) 45%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.models { display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; background: rgba(0, 0, 0, .2); border: 1px solid var(--stroke); border-radius: 999px; }
+.models { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; padding: 3px; background: rgba(0, 0, 0, .2); border: 1px solid var(--stroke); border-radius: 999px; }
 .models button { background: transparent; border: 0; border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 700; letter-spacing: .03em; color: var(--muted); transition: background-color .2s var(--ease), color .2s; }
 .models button:hover { color: var(--text); background: rgba(255, 255, 255, .08); }
 .models button.sel { color: #111; background: rgba(255, 255, 255, .93); box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
@@ -292,6 +306,8 @@ svg.cabview, svg.spkview { width: 100%; height: auto; display: block; background
 .k-v { font-size: 10px; color: var(--muted); min-height: 13px; font-variant-numeric: tabular-nums; }
 .knob:focus-visible { box-shadow: 0 0 0 2px var(--accent2); }
 .knob.drag .k-v { color: #fff; }
+.knob { transition: opacity .2s var(--ease); }
+.knob.dim { opacity: .35; } /* the knob does nothing in the selected mode */
 
 /* ---------- tuner ---------- */
 .tuner { margin: 14px 0; padding: 14px 18px; display: grid; grid-template-columns: 120px 1fr; gap: 6px 18px; align-items: center; }

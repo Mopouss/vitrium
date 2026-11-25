@@ -193,3 +193,59 @@ function solveLinear(A, b) {
   }
   return x;
 }
+
+// ---------------- building blocks for the effects ----------------
+
+// state-variable filter (topology-preserving transform): low-pass, band-pass and high-pass at once.
+// The cutoff may change every sample (wah, auto filter) without zipper noise.
+class SVF {
+  constructor() { this.ic1 = 0; this.ic2 = 0; this.a1 = 1; this.a2 = 0; this.a3 = 0; this.k = 1; this.lp = 0; this.bp = 0; this.hp = 0; }
+  set(fc, fs, q) {
+    const g = Math.tan(Math.PI * clamp(fc, 10, fs * 0.45) / fs), k = 1 / Math.max(0.05, q);
+    this.k = k; this.a1 = 1 / (1 + g * (g + k)); this.a2 = g * this.a1; this.a3 = g * this.a2;
+  }
+  reset() { this.ic1 = 0; this.ic2 = 0; }
+  // returns the band-pass normalised to 0 dB at the centre frequency
+  run(x) {
+    const v3 = x - this.ic2;
+    const v1 = this.a1 * this.ic1 + this.a2 * v3;
+    const v2 = this.ic2 + this.a2 * this.ic1 + this.a3 * v3;
+    this.ic1 = 2 * v1 - this.ic1; this.ic2 = 2 * v2 - this.ic2;
+    this.lp = v2; this.bp = v1; this.hp = x - this.k * v1 - v2;
+    return this.k * v1;
+  }
+}
+
+// first-order all-pass: y = a·x + x[n-1] - a·y[n-1]
+class Allpass1 {
+  constructor(a) { this.a = a || 0; this.x1 = 0; this.y1 = 0; }
+  reset() { this.x1 = 0; this.y1 = 0; }
+  run(x) { const y = this.a * x + this.x1 - this.a * this.y1; this.x1 = x; this.y1 = y; return y; }
+}
+
+// delay-line pitch shifter: two read taps sweep through a short window and cross-fade (sin^2 windows
+// add up to exactly 1), so any signal – also chords – is shifted by `ratio`. Like classic pitch pedals it
+// leaves a little "grain"; a longer window is smoother for low notes, a shorter one tighter.
+class PitchShifter {
+  constructor(fs, winMs) {
+    this.W = Math.max(64, Math.round((winMs || 46) * 0.001 * fs));
+    this.n = nextPow2(this.W + 8); this.mask = this.n - 1;
+    this.buf = new Float32Array(this.n); this.w = 0; this.ph = 0; this.ratio = 1;
+  }
+  reset() { this.buf.fill(0); this.ph = 0; }
+  read(d) {
+    const pos = this.w - d, i = Math.floor(pos), f = pos - i, b = this.buf, m = this.mask;
+    const a = b[i & m]; return a + f * (b[(i + 1) & m] - a);
+  }
+  run(x) {
+    this.buf[this.w] = x;
+    let ph = this.ph + (1 - this.ratio) / this.W;
+    ph -= Math.floor(ph);
+    this.ph = ph;
+    const ph2 = ph < 0.5 ? ph + 0.5 : ph - 0.5;
+    const s1 = Math.sin(Math.PI * ph), s2 = Math.sin(Math.PI * ph2);
+    const y = this.read(ph * this.W + 1) * s1 * s1 + this.read(ph2 * this.W + 1) * s2 * s2;
+    this.w = (this.w + 1) & this.mask;
+    return y;
+  }
+}
