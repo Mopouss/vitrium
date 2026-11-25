@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitAmp – gitarový multiefekt</title>
+<style>
+:root {
+  --bg: #111214;
+  --panel: #1b1d21;
+  --panel2: #23262b;
+  --line: #34383f;
+  --text: #e9e6df;
+  --muted: #9a9890;
+  --accent: #f2a541;
+  --accent2: #ffcf7a;
+  --led: #ff3b30;
+  --ok: #39d353;
+  --warn: #ffcc00;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: radial-gradient(1200px 600px at 50% -10%, #2a2d33 0%, var(--bg) 60%) fixed, var(--bg);
+  color: var(--text);
+  font: 14px/1.4 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  min-height: 100vh;
+}
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+select {
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; max-width: 220px;
+}
+.wrap { max-width: 1280px; margin: 0 auto; padding: 12px 16px 40px; }
+
+/* ---------- top bar ---------- */
+.top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+}
+.brand { font-weight: 800; letter-spacing: .08em; font-size: 18px; }
+.brand span { color: var(--accent); }
+.brand small { display: block; font-weight: 400; letter-spacing: 0; font-size: 11px; color: var(--muted); }
+.power {
+  background: #2b2e33; border: 2px solid #555; border-radius: 999px; padding: 8px 18px; font-weight: 800; letter-spacing: .06em;
+}
+.power.on { background: #3a1412; border-color: var(--led); color: #fff; box-shadow: 0 0 14px rgba(255,59,48,.45); }
+.io { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.io label { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 12px; }
+.meters { display: grid; grid-template-columns: auto 160px auto; gap: 4px 8px; align-items: center; font-size: 11px; color: var(--muted); }
+.meter { height: 9px; background: #0b0c0d; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; position: relative; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #2fbf4a 0%, #2fbf4a 70%, #ffcc00 85%, #ff3b30 100%); background-size: 160px 100%; }
+.clip { width: 10px; height: 10px; border-radius: 50%; background: #3a1c1a; border: 1px solid #000; }
+.clip.on { background: var(--led); box-shadow: 0 0 8px var(--led); }
+.small-btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
+.small-btn.on { border-color: var(--accent); color: var(--accent2); }
+.status { width: 100%; font-size: 12px; color: var(--muted); }
+.status.err { color: #ff8a80; }
+
+/* ---------- presets ---------- */
+.presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.presets select { min-width: 220px; max-width: 320px; font-weight: 600; }
+.dirty { color: var(--accent); font-size: 12px; }
+
+/* ---------- signal chain ---------- */
+.chain { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+.flowlabel { align-self: center; color: var(--muted); font-size: 12px; letter-spacing: .1em; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; align-items: stretch; }
+
+.pedal {
+  --pc: #444;
+  position: relative; border-radius: 12px; padding: 10px 10px 12px; min-width: 150px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 85%, #fff 15%), var(--pc) 40%, color-mix(in srgb, var(--pc) 80%, #000 20%));
+  border: 1px solid rgba(0,0,0,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 14px rgba(0,0,0,.45);
+  display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1 1 224px;
+}
+.pedal.off { filter: saturate(.35) brightness(.7); }
+.pedal.k4 { flex: 1.3 1 292px; }
+.pedal.k1 { flex: 1 1 200px; }
+.pedal.k2 { flex: 1 1 170px; }
+.pedal .ptitle { font-weight: 800; letter-spacing: .12em; font-size: 12px; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.6); }
+.pedal select { background: rgba(0,0,0,.35); border-color: rgba(0,0,0,.5); font-size: 12px; }
+.knobs { display: flex; flex-wrap: wrap; gap: 4px 8px; justify-content: center; }
+.fs {
+  margin-top: auto; width: 46px; height: 46px; border-radius: 50%; border: 3px solid #777;
+  background: radial-gradient(circle at 35% 30%, #eee, #8a8a8a 55%, #444); box-shadow: 0 3px 6px rgba(0,0,0,.6);
+}
+.fs:active { transform: translateY(1px); }
+.led { width: 10px; height: 10px; border-radius: 50%; background: #3a1c1a; border: 1px solid #000; }
+.led.on { background: var(--led); box-shadow: 0 0 8px var(--led); }
+.led.green.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.pinfo { font-size: 11px; color: rgba(255,255,255,.75); min-height: 15px; }
+.tap { background: rgba(0,0,0,.35); border: 1px solid rgba(0,0,0,.5); border-radius: 6px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
+
+.p-gate  { --pc: #4a4f57; }
+.p-comp  { --pc: #2c5f9e; }
+.p-drive { --pc: #2f7d4f; }
+.p-eq    { --pc: #6b6f76; }
+.p-mod   { --pc: #6a3f9e; }
+.p-delay { --pc: #1f7a7a; }
+.p-rev   { --pc: #23395d; }
+
+/* amp head */
+.amp {
+  display: flex; flex-direction: column;
+  flex: 3 1 520px; border-radius: 14px; padding: 12px 16px 14px; position: relative;
+  background: repeating-linear-gradient(45deg, #161616 0 2px, #1b1b1b 2px 4px);
+  border: 2px solid #000; box-shadow: 0 8px 22px rgba(0,0,0,.6), inset 0 0 0 3px #2a2a2a;
+}
+.amp .face {
+  flex: 1; display: flex; flex-direction: column; justify-content: space-around;
+  border-radius: 8px; padding: 10px 12px; border: 2px solid #b08d4a;
+  background: linear-gradient(180deg, #2c2a26, #1d1c1a);
+}
+.amp .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.amp .logo { font-weight: 900; font-style: italic; letter-spacing: .1em; color: var(--accent2); font-size: 20px; }
+.models { display: flex; flex-wrap: wrap; gap: 4px; }
+.models button { background: #111; border: 1px solid #555; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 700; color: #bbb; }
+.models button.sel { border-color: var(--accent); color: #111; background: var(--accent); }
+.amp .knobs { justify-content: space-around; }
+
+.cab {
+  flex: 1 1 230px; border-radius: 14px; padding: 12px; background: #1a1a1a; border: 2px solid #000;
+  box-shadow: 0 8px 22px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 8px; align-items: center;
+}
+.cab .grill { width: 100%; height: 34px; border-radius: 6px; background: repeating-linear-gradient(90deg, #2b2b2b 0 3px, #222 3px 6px), #222; border: 1px solid #000; }
+.cab .ptitle { font-weight: 800; letter-spacing: .12em; font-size: 12px; }
+.irname { font-size: 11px; color: var(--muted); text-align: center; word-break: break-all; }
+.irname.warn { color: var(--warn); }
+
+/* master */
+.master { flex: 0 1 170px; border-radius: 12px; padding: 10px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.master .ptitle { font-weight: 800; letter-spacing: .12em; font-size: 12px; }
+.limit { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: #2b1a19; color: #775; }
+.limit.on { background: var(--led); color: #fff; }
+
+/* knob */
+.knob { width: 62px; text-align: center; user-select: none; touch-action: none; cursor: ns-resize; outline: none; }
+.knob.s { width: 60px; }
+.knob.s .k-lbl { font-size: 10px; }
+.knob.l { width: 70px; }
+.knob svg { width: 100%; height: auto; display: block; }
+.k-trk { fill: none; stroke: rgba(0,0,0,.55); stroke-width: 5; stroke-linecap: round; }
+.k-val { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+.pedal .k-val { stroke: #ffe9b0; }
+.k-cap { fill: url(#capGrad); stroke: #000; stroke-width: 1.5; }
+.k-ptr { stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+.k-lbl { font-size: 11px; font-weight: 700; letter-spacing: .03em; color: #eee; text-transform: uppercase; margin-top: -2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-v { font-size: 10px; color: rgba(255,255,255,.65); min-height: 13px; }
+.knob:focus-visible .k-cap { stroke: var(--accent2); stroke-width: 2.5; }
+.knob.drag .k-v { color: #fff; }
+
+/* eq sliders */
+.eqs { display: flex; gap: 4px; align-items: flex-end; }
+.eqb { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px; color: rgba(255,255,255,.75); }
+.eqb input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 18px; height: 86px; accent-color: #ffe9b0; }
+
+/* tuner */
+.tuner { margin: 12px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; display: grid; grid-template-columns: 120px 1fr; gap: 6px 18px; align-items: center; }
+.tuner[hidden] { display: none; }
+.tnote { font-size: 54px; font-weight: 800; text-align: center; line-height: 1; }
+.tnote sub { font-size: 18px; color: var(--muted); }
+.tbar { position: relative; height: 34px; border-radius: 8px; background: linear-gradient(90deg, #4a1d1b, #3d3a18 35%, #1d4a25 47%, #1d4a25 53%, #3d3a18 65%, #4a1d1b); border: 1px solid var(--line); }
+.tbar .mid { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: #fff; opacity: .6; }
+.tbar .needle { position: absolute; top: 2px; bottom: 2px; width: 6px; margin-left: -3px; left: 50%; border-radius: 3px; background: var(--accent2); transition: left .08s linear; }
+.tbar .needle.ok { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+.tinfo { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+
+details.help { margin-top: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+details.help summary { cursor: pointer; font-weight: 700; }
+details.help li { margin: 4px 0; }
+.foot { margin-top: 10px; font-size: 11px; color: var(--muted); text-align: center; }
+
+@media (max-width: 640px) {
+  .meters { grid-template-columns: auto 1fr auto; width: 100%; }
+  .amp { flex-basis: 100%; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="capGrad" cx="38%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#5a5a5a"/><stop offset=".55" stop-color="#262626"/><stop offset="1" stop-color="#0d0d0d"/>
+    </radialGradient>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand">GIT<span>AMP</span><small>gitarový multiefekt</small></div>
+    <button id="powerBtn" class="power" title="Zapnúť/vypnúť zvuk">ZAPNÚŤ</button>
+    <div class="io">
+      <label>Vstup <select id="inSel"><option value="">(predvolený)</option></select></label>
+      <label>Kanál
+        <select id="chSel">
+          <option value="L">1 (ľavý)</option>
+          <option value="R">2 (pravý)</option>
+          <option value="LR">1 + 2</option>
+        </select>
+      </label>
+      <label id="outWrap">Výstup <select id="outSel"><option value="">(predvolený)</option></select></label>
+    </div>
+    <div class="meters">
+      <span>VSTUP</span><div class="meter"><i id="mIn"></i></div><div class="clip" id="clipIn" title="Vstup je príliš silný (skreslenie na zvukovke)"></div>
+      <span>VÝSTUP</span><div class="meter"><i id="mOut"></i></div><span id="latency" title="Odhad z prehliadača – skutočná latencia môže byť vyššia"></span>
+    </div>
+    <button id="tunerBtn" class="small-btn">Ladička</button>
+    <button id="muteBtn" class="small-btn">Stlmiť</button>
+    <div class="status" id="status">Nasaď si slúchadlá, potom klikni na ZAPNÚŤ a povoľ prístup k vstupu (mikrofónu).</div>
+  </div>
+
+  <div class="tuner" id="tuner" hidden>
+    <div class="tnote" id="tNote">–</div>
+    <div>
+      <div class="tbar"><div class="mid"></div><div class="needle" id="tNeedle"></div></div>
+      <div class="tinfo">
+        <span id="tHz">— Hz</span><span id="tCents">— centov</span>
+        <span>Štandardné ladenie: E2 A2 D3 G3 B3 E4</span>
+        <label><input type="checkbox" id="tMute" checked> stlmiť zvuk počas ladenia</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="presets">
+    <select id="presetSel" title="Predvoľby"></select>
+    <button class="small-btn" id="pSave" title="Prepísať vybranú vlastnú predvoľbu">Uložiť</button>
+    <button class="small-btn" id="pSaveAs">Uložiť ako…</button>
+    <button class="small-btn" id="pDel">Zmazať</button>
+    <button class="small-btn" id="pExport">Export</button>
+    <button class="small-btn" id="pImport">Import</button>
+    <input type="file" id="pImportFile" accept=".json,application/json" hidden>
+    <span class="dirty" id="pDirty"></span>
+  </div>
+
+  <div class="chain">
+    <div class="row" id="rowPre"></div>
+    <div class="row" id="rowAmp"></div>
+    <div class="row" id="rowPost"></div>
+  </div>
+
+  <details class="help">
+    <summary>Návod a tipy</summary>
+    <ul>
+      <li><b>Zapojenie:</b> gitara → zvuková karta (USB interface, napr. so vstupom „Hi-Z“/„Instrument“) → PC. Ide to aj cez mikrofónny vstup v PC, ale bude viac šumu.</li>
+      <li><b>Slúchadlá!</b> Ak máš ako vstup mikrofón v notebooku a hráš do reproduktorov, začne to pískať (spätná väzba).</li>
+      <li><b>Hlasitosť vstupu:</b> brnkni naplno – zelený pruh VSTUP má ísť do žltej, ale červená bodka sa nemá rozsvietiť. Nastav to gainom na zvukovke alebo gombíkom <i>Vstup</i> na zosilňovači.</li>
+      <li><b>Kanál:</b> ak máš gitaru v 1. vstupe zvukovky, nechaj „1 (ľavý)“.</li>
+      <li><b>Oneskorenie (latencia):</b> prehliadač má väčšie oneskorenie ako platené programy s ovládačom ASIO. Ak ti to vadí, zatvor ostatné programy, nastav vo Windows (Zvuk → vlastnosti zariadenia) formát 48000 Hz pre vstup aj výstup a vypni „Vylepšenia zvuku“.</li>
+      <li><b>Gombíky:</b> ťahaj myšou hore/dole (so Shiftom jemnejšie), koliesko myši, dvojklik = pôvodná hodnota.</li>
+      <li><b>Reprobox (IR):</b> môžeš načítať vlastný IR súbor (.wav) reproboxu – na internete je veľa zadarmo. Vyber „Vlastný IR“.</li>
+      <li><b>Predvoľby</b> sa ukladajú v tomto prehliadači. Cez Export/Import si ich vieš zálohovať do súboru.</li>
+    </ul>
+  </details>
+  <div class="foot">GitAmp beží celý v tvojom počítači – nič sa neposiela na internet.</div>
+</div>
+
+<!-- ==================== AUDIO WORKLET (DSP) ==================== -->
+<script type="text/plain" id="worklet-src">
+'use strict';
+const TAU = 2 * Math.PI;
+const db2g = (db) => Math.pow(10, db / 20);
+const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+const lerp = (a, b, t) => a + (b - a) * t;
+const expMap = (lo, hi, t) => lo * Math.pow(hi / lo, t);
+const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+const nextPow2 = (n) => { let p = 1; while (p < n) p <<= 1; return p; };
+const knob5 = (v) => (clamp(num(v, 5), 0, 10) - 5) / 5; // 0..10 -> -1..1
+
+// RBJ "Audio EQ Cookbook" biquad, transposed direct form II
+class Biquad {
+  constructor() { this.b0 = 1; this.b1 = 0; this.b2 = 0; this.a1 = 0; this.a2 = 0; this.z1 = 0; this.z2 = 0; }
+  reset() { this.z1 = 0; this.z2 = 0; }
+  set(type, fs, f0, Q, gainDb) {
+    f0 = clamp(f0, 5, fs * 0.45);
+    const w0 = TAU * f0 / fs, cw = Math.cos(w0), sw = Math.sin(w0);
+    const alpha = sw / (2 * Q);
+    const A = Math.pow(10, (gainDb || 0) / 40);
+    let b0, b1, b2, a0, a1, a2;
+    if (type === 'lp') { b0 = (1 - cw) / 2; b1 = 1 - cw; b2 = b0; a0 = 1 + alpha; a1 = -2 * cw; a2 = 1 - alpha; }
+    else if (type === 'hp') { b0 = (1 + cw) / 2; b1 = -(1 + cw); b2 = b0; a0 = 1 + alpha; a1 = -2 * cw; a2 = 1 - alpha; }
+    else if (type === 'peak') { b0 = 1 + alpha * A; b1 = -2 * cw; b2 = 1 - alpha * A; a0 = 1 + alpha / A; a1 = -2 * cw; a2 = 1 - alpha / A; }
+    else if (type === 'low') {
+      const s = 2 * Math.sqrt(A) * alpha;
+      b0 = A * ((A + 1) - (A - 1) * cw + s); b1 = 2 * A * ((A - 1) - (A + 1) * cw); b2 = A * ((A + 1) - (A - 1) * cw - s);
+      a0 = (A + 1) + (A - 1) * cw + s; a1 = -2 * ((A - 1) + (A + 1) * cw); a2 = (A + 1) + (A - 1) * cw - s;
+    } else if (type === 'high') {
+      const s = 2 * Math.sqrt(A) * alpha;
+      b0 = A * ((A + 1) + (A - 1) * cw + s); b1 = -2 * A * ((A - 1) + (A + 1) * cw); b2 = A * ((A + 1) + (A - 1) * cw - s);
+      a0 = (A + 1) - (A - 1) * cw + s; a1 = 2 * ((A - 1) - (A + 1) * cw); a2 = (A + 1) - (A - 1) * cw - s;
+    } else { b0 = 1; b1 = 0; b2 = 0; a0 = 1; a1 = 0; a2 = 0; }
+    this.b0 = b0 / a0; this.b1 = b1 / a0; this.b2 = b2 / a0; this.a1 = a1 / a0; this.a2 = a2 / a0;
+  }
+  run(x) {
+    const y = this.b0 * x + this.z1;
+    this.z1 = this.b1 * x - this.a1 * y + this.z2;
+    this.z2 = this.b2 * x - this.a2 * y;
+    return y;
+  }
+}
+
+// one-pole lowpass; hp() = input minus lowpass (first-order highpass)
+class OnePole {
+  constructor() { this.a = 1; this.y = 0; }
+  set(fc, fs) { this.a = 1 - Math.exp(-TAU * clamp(fc, 0.5, fs * 0.49) / fs); }
+  lp(x) { this.y += this.a * (x - this.y); return this.y; }
+  hp(x) { this.y += this.a * (x - this.y); return x - this.y; }
+}
+
+// Kaiser-windowed sinc lowpass, unity DC gain
+function kaiserLowpass(taps, fc, beta) {
+  const i0 = (x) => { let s = 1, t = 1; for (let k = 1; k < 60; k++) { t *= (x / (2 * k)) * (x / (2 * k)); s += t; if (t < 1e-14 * s) break; } return s; };
+  const h = new Float64Array(taps), M = taps - 1, den = i0(beta);
+  let sum = 0;
+  for (let n = 0; n < taps; n++) {
+    const m = n - M / 2;
+    const sinc = m === 0 ? 2 * fc : Math.sin(TAU * fc * m) / (Math.PI * m);
+    const r = 2 * n / M - 1;
+    h[n] = sinc * i0(beta * Math.sqrt(Math.max(0, 1 - r * r))) / den;
+    sum += h[n];
+  }
+  for (let n = 0; n < taps; n++) h[n] /= sum;
+  return h;
+}
+
+// polyphase FIR up/down sampler (factor L) so distortion does not alias as much
+class Oversampler {
+  constructor(L, taps) {
+    this.L = L; this.N = taps; this.K = taps / L;
+    const h = kaiserLowpass(taps, 0.45 / L, 8);
+    this.h = h;
+    this.ph = [];
+    for (let p = 0; p < L; p++) {
+      const a = new Float64Array(this.K);
+      for (let k = 0; k < this.K; k++) a[k] = h[k * L + p] * L;
+      this.ph.push(a);
+    }
+    this.xh = new Float64Array(this.K);
+    this.vh = new Float64Array(taps);
+    this.out = new Float64Array(L);
+  }
+  up(x) {
+    const xh = this.xh, K = this.K;
+    for (let k = K - 1; k > 0; k--) xh[k] = xh[k - 1];
+    xh[0] = x;
+    for (let p = 0; p < this.L; p++) {
+      const a = this.ph[p]; let s = 0;
+      for (let k = 0; k < K; k++) s += a[k] * xh[k];
+      this.out[p] = s;
+    }
+    return this.out;
+  }
+  down(buf) {
+    const vh = this.vh, N = this.N, L = this.L, h = this.h;
+    for (let k = N - 1; k >= L; k--) vh[k] = vh[k - L];
+    for (let p = 0; p < L; p++) vh[L - 1 - p] = buf[p];
+    let s = 0;
+    for (let j = 0; j < N; j++) s += h[j] * vh[j];
+    return s;
+  }
+}
+
+// circular delay line, power-of-two size
+class Delay {
+  constructor(size) { this.n = nextPow2(size); this.mask = this.n - 1; this.buf = new Float32Array(this.n); this.w = 0; }
+  write(x) { this.buf[this.w] = x; this.w = (this.w + 1) & this.mask; }
+  // d = samples behind the last written sample (fractional, linear interpolation)
+  read(d) {
+    const pos = this.w - 1 - d, i = Math.floor(pos), f = pos - i;
+    const a = this.buf[i & this.mask], b = this.buf[(i + 1) & this.mask];
+    return a + f * (b - a);
+  }
+  readInt(d) { return this.buf[(this.w - 1 - d) & this.mask]; }
+}
+
+// ---------------- amp models ----------------
+// stages: [gain, bias (asymmetry), coupling highpass Hz, lowpass Hz]
+const AMP_MODELS = {
+  clean: {
+    gain: [-18, 14], preHP: [60, 0.7], bright: [2500, 4], preEQ: null,
+    stages: [[1.3, 0.12, 25, 12000], [1.1, 0.22, 20, 9500]],
+    bassF: 120, midF: 600, midQ: 0.7, trebF: 2500, voice: [450, -4, 0.7],
+    power: [-12, 12], sag: 0.5, res: [100, 2], trim: 9.9, gc: 0.6,
+  },
+  crunch: {
+    gain: [-14, 20], preHP: [80, 0.7], bright: [3000, 2], preEQ: null,
+    stages: [[2.5, 0.2, 60, 10000], [2.5, 0.3, 90, 8000], [1.3, 0.2, 40, 8500]],
+    bassF: 110, midF: 750, midQ: 0.8, trebF: 3000, voice: [900, 2.5, 0.8],
+    power: [-10, 12], sag: 0.6, res: [110, 2], trim: -2.8, gc: 0.3,
+  },
+  lead: {
+    gain: [-12, 24], preHP: [110, 0.7], bright: [3000, 1], preEQ: [900, 3, 0.7],
+    stages: [[3, 0.2, 100, 9000], [3, 0.3, 120, 7500], [2.5, 0.25, 60, 7000], [1.3, 0.2, 40, 8000]],
+    bassF: 100, midF: 800, midQ: 0.8, trebF: 3200, voice: [800, 2, 0.7],
+    power: [-10, 10], sag: 0.4, res: [100, 2.5], trim: -8.1, gc: 0.15,
+  },
+  modern: {
+    gain: [-10, 26], preHP: [150, 0.7], bright: [3500, 0], preEQ: [1000, 5, 0.6],
+    stages: [[3.5, 0.2, 140, 8500], [3.5, 0.35, 160, 7000], [3, 0.3, 80, 6500], [1.5, 0.2, 40, 7500]],
+    bassF: 90, midF: 700, midQ: 0.9, trebF: 3500, voice: [550, -4, 0.9],
+    power: [-12, 8], sag: 0.2, res: [90, 3], trim: -8.5, gc: 0.05,
+  },
+};
+
+// speaker cabinet approximations: [type, Hz, Q, dB, reactsToMic]
+const CABS = {
+  '4x12': [['hp', 75, 0.9], ['peak', 115, 1.2, 3], ['peak', 450, 1.0, -3.5], ['peak', 2300, 1.6, 3.5, 1], ['lp', 5200, 0.8], ['lp', 6800, 0.6], ['peak', 8500, 2.0, -6]],
+  '2x12': [['hp', 85, 0.75], ['peak', 140, 1.0, 1.5], ['peak', 600, 1.0, -2.5], ['peak', 2800, 1.4, 3, 1], ['lp', 5800, 0.8], ['lp', 7500, 0.6]],
+  '1x12': [['hp', 95, 0.7], ['peak', 220, 1.0, 1.5], ['peak', 800, 1.2, -2], ['peak', 1700, 1.4, 2.5, 1], ['lp', 4800, 0.9], ['lp', 6200, 0.6]],
+};
+
+class AmpProcessor extends AudioWorkletProcessor {
+  constructor(options) {
+    super();
+    const fs = sampleRate;
+    this.fs = fs;
+    this.L = fs > 60000 ? 2 : 4;
+    this.fo = fs * this.L;
+    this.os = new Oversampler(this.L, 16 * this.L);
+    this.ob = new Float64Array(this.L);
+    this.sm = 1 - Math.exp(-1 / (0.015 * fs));
+
+    this.dcIn = new OnePole(); this.dcIn.set(15, fs);
+    this.dcOut = new OnePole(); this.dcOut.set(10, fs);
+    this.dHP = new OnePole(); this.dLP1 = new OnePole(); this.dLP2 = new OnePole();
+    this.dGBW = new OnePole(); this.dDC = new OnePole(); this.dShelf = new Biquad();
+    this.aPreHP = new Biquad(); this.aBright = new Biquad(); this.aPreEQ = new Biquad();
+    this.stHP = [0, 1, 2, 3].map(() => new OnePole());
+    this.stLP = [0, 1, 2, 3].map(() => new OnePole());
+    this.tsBass = new Biquad(); this.tsMid = new Biquad(); this.tsTreb = new Biquad(); this.tsVoice = new Biquad();
+    this.pHP = new OnePole();
+    this.presence = new Biquad(); this.reson = new Biquad();
+    this.cab = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new Biquad());
+    this.nCab = 0; this.cabOn = false;
+
+    this.model = null; this.stages = []; this.nStages = 0; this.hasPreEQ = false;
+    this.gEnv = 0; this.gGain = 1; this.gHold = 0; this.gTarget = 1; this.gateOn = false;
+    this.cEnv = 0; this.sagEnv = 0; this.sag = 0; this.sagA = 0; this.sagR = 0;
+    // smoothed values (current / target)
+    this.inG = 1; this.inGT = 1; this.aG = 1; this.aGT = 1; this.pG = 1; this.pGT = 1; this.outG = 0; this.outGT = 0;
+    this.dG = 1; this.dGT = 1; this.dLv = 1; this.dLvT = 1; this.dMix = 0; this.dMixT = 0; this.dMode = 1;
+    this.cMix = 0; this.cMixT = 0; this.cThr = -20; this.cSlope = 0.75; this.cMk = 0; this.cAtk = 0.1; this.cRel = 0.001;
+    this.flip = 1e-18;
+    this.meterN = 0; this.inPk = 0; this.outPk = 0; this.grPk = 0;
+
+    this.p = null; this.dirty = false;
+    if (options && options.processorOptions && options.processorOptions.params) { this.p = options.processorOptions.params; this.dirty = true; }
+    this.port.onmessage = (e) => { const d = e.data; if (d && d.type === 'params') { this.p = d.params; this.dirty = true; } };
+  }
+
+  update() {
+    this.dirty = false;
+    const p = this.p, fs = this.fs, fo = this.fo;
+    this.inGT = db2g(clamp(num(p.input && p.input.gain, 0), -24, 30));
+
+    const g = p.gate || {};
+    const thr = clamp(num(g.thresh, -60), -100, 0);
+    this.gateOn = !!g.on;
+    this.gOpen = db2g(thr); this.gClose = db2g(thr - 6);
+    this.gEnvDecay = Math.exp(-1 / (0.010 * fs));
+    this.gHoldN = Math.round(0.04 * fs);
+    this.gAtk = 1 - Math.exp(-1 / (0.0008 * fs));
+    this.gRel = 1 - Math.exp(-1 / (Math.max(5, num(g.release, 80)) * 0.001 * fs));
+
+    const c = p.comp || {};
+    this.cMixT = c.on ? 1 : 0;
+    this.cThr = -6 - clamp(num(c.sustain, 5), 0, 10) * 3.4;
+    const ratio = 4;
+    this.cSlope = 1 - 1 / ratio;
+    this.cMk = -this.cThr * this.cSlope * 0.5 + clamp(num(c.level, 0), -24, 24);
+    this.cAtk = 1 - Math.exp(-1 / (Math.max(0.5, num(c.attack, 10)) * 0.001 * fs));
+    this.cRel = 1 - Math.exp(-1 / (0.15 * fs));
+
+    const d = p.drive || {};
+    this.dMixT = d.on ? 1 : 0;
+    const modes = { boost: 0, od: 1, dist: 2, fuzz: 3 };
+    this.dMode = modes[d.mode] !== undefined ? modes[d.mode] : 1;
+    const dr = clamp(num(d.drive, 5), 0, 10), tn = clamp(num(d.tone, 5), 0, 10) / 10, lv = clamp(num(d.level, 5), 0, 10);
+    if (this.dMode === 0) {
+      this.dGT = db2g(dr * 2);
+      this.dShelf.set('high', fo, 1500, 0.7, (tn - 0.5) * 12);
+      this.dLvT = db2g((lv - 5) * 3 - 6);
+    } else if (this.dMode === 1) {
+      this.dGT = db2g(12 + dr * 2.8);
+      this.dHP.set(720, fo);
+      this.dLP1.set(expMap(600, 6000, tn), fo);
+      this.dLvT = db2g((lv - 5) * 3 - 14);
+    } else if (this.dMode === 2) {
+      this.dGT = db2g(10 + dr * 4.6);
+      this.dHP.set(80, fo);
+      this.dGBW.set(clamp(1.5e6 / this.dGT, 1500, 20000), fo);
+      const f = expMap(800, 9000, tn);
+      this.dLP1.set(f, fo); this.dLP2.set(f, fo);
+      this.dLvT = db2g((lv - 5) * 3 - 20);
+    } else {
+      this.dGT = db2g(18 + dr * 3.2);
+      this.dHP.set(100, fo); this.dDC.set(20, fo);
+      const f = expMap(600, 7000, tn);
+      this.dLP1.set(f, fo); this.dLP2.set(f, fo);
+      this.dLvT = db2g((lv - 5) * 3 - 18);
+    }
+
+    const a = p.amp || {};
+    const m = AMP_MODELS[a.model] || AMP_MODELS.crunch;
+    if (m !== this.model) {
+      this.model = m;
+      this.stages = m.stages.map((s) => ({ g: s[0], b: s[1], tb: Math.tanh(s[1]) }));
+      this.nStages = m.stages.length;
+      m.stages.forEach((s, k) => { this.stHP[k].set(s[2], fo); this.stLP[k].set(s[3], fo); this.stHP[k].y = 0; this.stLP[k].y = 0; });
+      this.aPreHP.set('hp', fo, m.preHP[0], m.preHP[1]);
+      this.aBright.set('high', fo, m.bright[0], 0.7, m.bright[1]);
+      this.hasPreEQ = !!m.preEQ;
+      if (m.preEQ) this.aPreEQ.set('peak', fo, m.preEQ[0], m.preEQ[2], m.preEQ[1]);
+      this.tsVoice.set('peak', fo, m.voice[0], m.voice[2], m.voice[1]);
+      this.pHP.set(25, fo);
+      this.reson.set('peak', fs, m.res[0], 1.0, m.res[1]);
+      this.sag = m.sag;
+      this.sagA = 1 - Math.exp(-1 / (0.005 * fo));
+      this.sagR = 1 - Math.exp(-1 / (0.12 * fo));
+    }
+    this.tsBass.set('low', fo, m.bassF, 0.7, knob5(a.bass) * 10);
+    this.tsMid.set('peak', fo, m.midF, m.midQ, knob5(a.mid) * 10);
+    this.tsTreb.set('high', fo, m.trebF, 0.7, knob5(a.treble) * 10);
+    // gc = partial loudness compensation of the Gain knob (clean amps would otherwise only get louder)
+    const gDb = lerp(m.gain[0], m.gain[1], clamp(num(a.gain, 5), 0, 10) / 10), gMid = (m.gain[0] + m.gain[1]) / 2;
+    this.aGT = db2g(gDb);
+    const pd = db2g(lerp(m.power[0], m.power[1], clamp(num(a.master, 5), 0, 10) / 10));
+    this.pGT = pd;
+    this.presence.set('high', fs, 3500, 0.7, knob5(a.presence) * 8);
+    this.outGT = db2g(knob5(a.level) * 15 + m.trim - m.gc * (gDb - gMid)) / (0.5 + 0.5 * pd);
+
+    const cb = p.cab || {};
+    const def = CABS[cb.type];
+    this.cabOn = !!def;
+    if (def) {
+      const mic = knob5(cb.mic);
+      def.forEach((e, k) => {
+        if (e[0] === 'lp') this.cab[k].set('lp', fs, e[1] * Math.pow(2, mic * 0.5), e[2]);
+        else this.cab[k].set(e[0], fs, e[1], e[2], (e[3] || 0) + (e[4] ? mic * 2.5 : 0));
+      });
+      if (this.nCab !== def.length || this.cabType !== cb.type) this.cab.forEach((b) => b.reset());
+      this.nCab = def.length; this.cabType = cb.type;
+    }
+  }
+
+  drive(v) {
+    const m = this.dMode;
+    if (m === 0) {
+      v = this.dShelf.run(v) * this.dG;
+      v = 2.5 * Math.tanh(v * 0.4);
+    } else if (m === 1) {
+      const h = this.dHP.hp(v);
+      v = v + 0.45 * Math.tanh(h * this.dG * 2.2222);
+      v = this.dLP1.lp(v);
+    } else if (m === 2) {
+      let h = this.dGBW.lp(this.dHP.hp(v) * this.dG);
+      h = h > 1 ? 1 : h < -1 ? -1 : h;
+      h = 1.5 * h - 0.5 * h * h * h;
+      v = this.dLP2.lp(this.dLP1.lp(h));
+    } else {
+      let h = Math.tanh(this.dHP.hp(v) * this.dG + 0.3) - 0.2913126;
+      h = h > 0.8 ? 0.8 : h < -0.8 ? -0.8 : h;
+      v = this.dLP2.lp(this.dLP1.lp(this.dDC.hp(h)));
+    }
+    return v * this.dLv;
+  }
+
+  process(inputs, outputs) {
+    const out = outputs[0] && outputs[0][0];
+    if (!out) return true;
+    if (this.dirty && this.p) this.update();
+    if (!this.p) { out.fill(0); return true; }
+    const inp = inputs[0] && inputs[0][0];
+    const n = out.length, L = this.L, sm = this.sm, st = this.stages, ns = this.nStages;
+    for (let i = 0; i < n; i++) {
+      let x = inp ? inp[i] : 0;
+      const ax = x < 0 ? -x : x;
+      if (ax > this.inPk) this.inPk = ax;
+
+      this.inG += sm * (this.inGT - this.inG);
+      this.aG += sm * (this.aGT - this.aG);
+      this.pG += sm * (this.pGT - this.pG);
+      this.outG += sm * (this.outGT - this.outG);
+      this.dG += sm * (this.dGT - this.dG);
+      this.dLv += sm * (this.dLvT - this.dLv);
+      this.dMix += sm * (this.dMixT - this.dMix);
+      this.cMix += sm * (this.cMixT - this.cMix);
+
+      x = this.dcIn.hp(x * this.inG) + this.flip;
+      this.flip = -this.flip;
+
+      // noise gate: detects on the input, mutes after the amp
+      if (this.gateOn) {
+        const a = x < 0 ? -x : x;
+        this.gEnv = a > this.gEnv ? a : this.gEnv * this.gEnvDecay;
+        if (this.gEnv > this.gOpen) { this.gTarget = 1; this.gHold = this.gHoldN; }
+        else if (this.gEnv < this.gClose) { if (this.gHold > 0) this.gHold--; else this.gTarget = 0; }
+      } else this.gTarget = 1;
+      this.gGain += (this.gTarget > this.gGain ? this.gAtk : this.gRel) * (this.gTarget - this.gGain);
+
+      // compressor (feed-forward, soft knee 6 dB, ratio 4:1)
+      if (this.cMix > 1e-4) {
+        const a = x < 0 ? -x : x;
+        this.cEnv += (a > this.cEnv ? this.cAtk : this.cRel) * (a - this.cEnv);
+        const over = 20 * Math.log10(this.cEnv + 1e-12) - this.cThr;
+        let gr = 0;
+        if (over > -3) gr = over < 3 ? this.cSlope * (over + 3) * (over + 3) / 12 : this.cSlope * over;
+        if (gr > this.grPk) this.grPk = gr;
+        const xc = x * db2g(this.cMk - gr);
+        x += this.cMix * (xc - x);
+      }
+
+      // oversampled part: drive pedal + preamp + tone stack + power amp
+      const up = this.os.up(x);
+      for (let k = 0; k < L; k++) {
+        let v = up[k];
+        if (this.dMix > 1e-4) { const w = this.drive(v); v += this.dMix * (w - v); }
+        v = this.aPreHP.run(v);
+        v = this.aBright.run(v);
+        if (this.hasPreEQ) v = this.aPreEQ.run(v);
+        v *= this.aG;
+        for (let s = 0; s < ns; s++) {
+          const S = st[s];
+          v = this.stHP[s].hp(v);
+          v = S.tb - Math.tanh(v * S.g + S.b); // asymmetric triode-like stage (inverting)
+          v = this.stLP[s].lp(v);
+        }
+        v = this.tsBass.run(v);
+        v = this.tsMid.run(v);
+        v = this.tsTreb.run(v);
+        v = this.tsVoice.run(v);
+        v = this.pHP.hp(v) * this.pG;
+        const av = v < 0 ? -v : v;
+        this.sagEnv += (av > this.sagEnv ? this.sagA : this.sagR) * (av - this.sagEnv);
+        this.ob[k] = Math.tanh(v / (1 + this.sag * this.sagEnv));
+      }
+      let y = this.os.down(this.ob);
+
+      y = this.presence.run(y);
+      y = this.reson.run(y);
+      y *= this.gGain;
+      if (this.cabOn) { const nc = this.nCab, cab = this.cab; for (let c = 0; c < nc; c++) y = cab[c].run(y); }
+      y = this.dcOut.hp(y) * this.outG;
+      if (!(y === y)) { y = 0; this.resetAll(); }
+      out[i] = y;
+      const ay = y < 0 ? -y : y;
+      if (ay > this.outPk) this.outPk = ay;
+    }
+    if (++this.meterN >= 8) {
+      this.port.postMessage({ type: 'meter', inPk: this.inPk, outPk: this.outPk, gr: this.grPk, gate: this.gGain });
+      this.meterN = 0; this.inPk = 0; this.outPk = 0; this.grPk = 0;
+    }
+    return true;
+  }
+
+  resetAll() {
+    // safety net: if anything ever produced NaN, clear all filter states
+    const bq = [this.dShelf, this.aPreHP, this.aBright, this.aPreEQ, this.tsBass, this.tsMid, this.tsTreb, this.tsVoice, this.presence, this.reson, ...this.cab];
+    bq.forEach((b) => b.reset());
+    [this.dcIn, this.dcOut, this.dHP, this.dLP1, this.dLP2, this.dGBW, this.dDC, this.pHP, ...this.stHP, ...this.stLP].forEach((o) => { o.y = 0; });
+    this.os.xh.fill(0); this.os.vh.fill(0);
+    this.sagEnv = 0; this.cEnv = 0; this.gEnv = 0;
+  }
+}
+
+// ---------------- effects after the amp (stereo) ----------------
+const EQ_F = [100, 200, 400, 800, 1600, 3200, 6400];
+const FDN_MS = [31.7, 37.1, 40.3, 44.1, 50.2, 56.9, 61.0, 68.9];
+const AP_MS = [4.77, 3.59, 12.73, 9.30];
+
+class FxProcessor extends AudioWorkletProcessor {
+  constructor(options) {
+    super();
+    const fs = sampleRate;
+    this.fs = fs;
+    this.sm = 1 - Math.exp(-1 / (0.02 * fs));
+    this.eq = EQ_F.map(() => new Biquad());
+    this.eqOn = 0; this.eqOnT = 0; this.eqLv = 1;
+
+    this.mBuf = new Delay(Math.ceil(0.05 * fs));
+    this.ph = 0; this.phInc = 0; this.modMode = 0; this.modOn = 0; this.modOnT = 0; this.modDepth = 0.5; this.modMix = 0.5;
+    this.apL = new Float64Array(4); this.apR = new Float64Array(4); this.phFbL = 0; this.phFbR = 0;
+
+    this.dlL = new Delay(Math.ceil(2.1 * fs)); this.dlR = new Delay(Math.ceil(2.1 * fs));
+    this.dlTL = new OnePole(); this.dlTR = new OnePole();
+    this.dlCur = 0.38 * fs; this.dlT = this.dlCur; this.dlSlew = 1 - Math.exp(-1 / (0.08 * fs));
+    this.dlFb = 0.3; this.dlWet = 0; this.dlWetT = 0; this.dlIn = 0; this.dlInT = 0; this.ping = false;
+
+    this.pre = new Delay(Math.ceil(0.25 * fs)); this.preN = 0;
+    this.rvHP = new OnePole(); this.rvHP.set(150, fs);
+    this.ap = AP_MS.map((ms) => ({ buf: new Float64Array(Math.max(1, Math.round(ms * 0.001 * fs))), i: 0 }));
+    this.lines = FDN_MS.map((ms) => { const n = Math.max(1, Math.round(ms * 0.001 * fs)); return { buf: new Float64Array(n), i: 0, n, g: 0.5, lp: 0 }; });
+    this.fv = new Float64Array(8);
+    this.rvDamp = 0.5; this.rvIn = 0; this.rvInT = 0; this.rvWet = 0; this.rvWetT = 0;
+
+    this.vol = 0; this.volT = 0;
+    this.flip = 1e-18;
+    this.meterN = 0; this.pkL = 0; this.pkR = 0; this.lim = 0;
+
+    this.p = null; this.dirty = false;
+    if (options && options.processorOptions && options.processorOptions.params) { this.p = options.processorOptions.params; this.dirty = true; }
+    this.port.onmessage = (e) => { const d = e.data; if (d && d.type === 'params') { this.p = d.params; this.dirty = true; } };
+  }
+
+  update() {
+    this.dirty = false;
+    const p = this.p, fs = this.fs;
+    const eq = p.eq || {}, bands = Array.isArray(eq.bands) ? eq.bands : [];
+    this.eqOnT = eq.on ? 1 : 0;
+    for (let b = 0; b < EQ_F.length; b++) this.eq[b].set('peak', fs, EQ_F[b], 1.1, clamp(num(bands[b], 0), -15, 15));
+    this.eqLv = db2g(clamp(num(eq.level, 0), -24, 24));
+
+    const md = p.mod || {};
+    const mm = { chorus: 0, flanger: 1, phaser: 2, tremolo: 3 };
+    this.modMode = mm[md.mode] !== undefined ? mm[md.mode] : 0;
+    this.modOnT = md.on ? 1 : 0;
+    this.phInc = clamp(num(md.rate, 1), 0.02, 20) / fs;
+    this.modDepth = clamp(num(md.depth, 5), 0, 10) / 10;
+    this.modMix = clamp(num(md.mix, 5), 0, 10) / 10;
+
+    const dl = p.delay || {};
+    this.dlInT = dl.on ? 1 : 0;
+    this.dlT = clamp(num(dl.time, 380) * 0.001 * fs, 1, this.dlL.n - 4);
+    this.dlFb = clamp(num(dl.feedback, 30), 0, 95) / 100;
+    this.dlWetT = clamp(num(dl.mix, 25), 0, 100) / 100;
+    const dtone = expMap(1500, 12000, clamp(num(dl.tone, 6), 0, 10) / 10);
+    this.dlTL.set(dtone, fs); this.dlTR.set(dtone, fs);
+    this.ping = dl.mode === 'pingpong';
+
+    const rv = p.reverb || {};
+    this.rvInT = rv.on ? 1 : 0;
+    const t60 = clamp(num(rv.decay, 2), 0.1, 20);
+    this.lines.forEach((ln) => { ln.g = Math.pow(10, -3 * ln.n / (t60 * fs)); });
+    this.preN = Math.round(clamp(num(rv.predelay, 15), 0, 220) * 0.001 * fs);
+    this.rvDamp = 1 - Math.exp(-TAU * expMap(1500, 14000, clamp(num(rv.tone, 6), 0, 10) / 10) / fs);
+    this.rvWetT = clamp(num(rv.mix, 20), 0, 100) / 100 * 0.9 / Math.sqrt(1 + t60);
+
+    const ms = p.master || {};
+    this.volT = ms.mute ? 0 : db2g(clamp(num(ms.volume, -6), -60, 12));
+  }
+
+  process(inputs, outputs) {
+    const o = outputs[0];
+    if (!o || !o[0]) return true;
+    if (this.dirty && this.p) this.update();
+    const outL = o[0], outR = o[1] || o[0];
+    if (!this.p) { outL.fill(0); outR.fill(0); return true; }
+    const inp = inputs[0] && inputs[0][0];
+    const n = outL.length, sm = this.sm, fs = this.fs;
+    const fv = this.fv, lines = this.lines, aps = this.ap;
+    for (let i = 0; i < n; i++) {
+      let m = (inp ? inp[i] : 0) + this.flip;
+      this.flip = -this.flip;
+      this.eqOn += sm * (this.eqOnT - this.eqOn);
+      this.modOn += sm * (this.modOnT - this.modOn);
+      this.dlIn += sm * (this.dlInT - this.dlIn);
+      this.dlWet += sm * (this.dlWetT - this.dlWet);
+      this.rvIn += sm * (this.rvInT - this.rvIn);
+      this.rvWet += sm * (this.rvWetT - this.rvWet);
+      this.vol += sm * (this.volT - this.vol);
+
+      // graphic EQ
+      if (this.eqOn > 1e-4) {
+        let e = m;
+        for (let b = 0; b < 7; b++) e = this.eq[b].run(e);
+        m += this.eqOn * (e * this.eqLv - m);
+      }
+
+      // modulation (mono in -> stereo)
+      let L = m, R = m;
+      if (this.modOn > 1e-4) {
+        this.ph += this.phInc; if (this.ph >= 1) this.ph -= 1;
+        const s1 = Math.sin(TAU * this.ph), s2 = Math.cos(TAU * this.ph);
+        const k = this.modOn * this.modMix;
+        const mode = this.modMode;
+        if (mode === 0) {
+          this.mBuf.write(m);
+          const base = 0.007 * fs, dep = 0.005 * fs * this.modDepth;
+          const wl = this.mBuf.read(base + dep * (0.5 + 0.5 * s1)), wr = this.mBuf.read(base + dep * (0.5 + 0.5 * s2));
+          const nr = 1 / (1 + 0.5 * k);
+          L = (m + k * wl) * nr; R = (m + k * wr) * nr;
+        } else if (mode === 1) {
+          const base = 0.0005 * fs, dep = 0.004 * fs * this.modDepth;
+          const wl = this.mBuf.read(base + dep * (0.5 + 0.5 * s1)), wr = this.mBuf.read(base + dep * (0.5 + 0.5 * s2));
+          this.mBuf.write(m + 0.25 * (wl + wr));
+          const nr = 1 / (1 + 0.6 * k);
+          L = (m + k * wl) * nr; R = (m + k * wr) * nr;
+        } else if (mode === 2) {
+          const al = this.apc(250 * Math.pow(12, 0.5 + 0.5 * s1 * this.modDepth));
+          const ar = this.apc(250 * Math.pow(12, 0.5 + 0.5 * s2 * this.modDepth));
+          let yl = m + 0.4 * this.phFbL, yr = m + 0.4 * this.phFbR;
+          for (let s = 0; s < 4; s++) {
+            const ol = al * yl + this.apL[s]; this.apL[s] = yl - al * ol; yl = ol;
+            const or = ar * yr + this.apR[s]; this.apR[s] = yr - ar * or; yr = or;
+          }
+          this.phFbL = yl; this.phFbR = yr;
+          L = m * (1 - 0.5 * k) + 0.5 * k * yl; R = m * (1 - 0.5 * k) + 0.5 * k * yr;
+          this.mBuf.write(m);
+        } else {
+          const dpt = this.modDepth * this.modOn;
+          const sR = Math.sin(TAU * (this.ph + 0.5 * this.modMix));
+          L = m * (1 - dpt * (0.5 + 0.5 * s1)); R = m * (1 - dpt * (0.5 + 0.5 * sR));
+          this.mBuf.write(m);
+        }
+      } else this.mBuf.write(m);
+
+      // delay (trails continue after switching off)
+      if (this.dlIn > 1e-4 || this.dlWet > 1e-4) {
+        this.dlCur += this.dlSlew * (this.dlT - this.dlCur);
+        const yl = this.dlL.read(this.dlCur), yr = this.dlR.read(this.dlCur);
+        const fl = this.dlTL.lp(yl) * this.dlFb, fr = this.dlTR.lp(yr) * this.dlFb;
+        const il = L * this.dlIn, ir = R * this.dlIn;
+        if (this.ping) { this.dlL.write((il + ir) * 0.5 + fr); this.dlR.write(fl); }
+        else { this.dlL.write(il + fl); this.dlR.write(ir + fr); }
+        L += yl * this.dlWet; R += yr * this.dlWet;
+      }
+
+      // reverb: predelay -> 4 allpass diffusers -> 8-line feedback delay network
+      if (this.rvIn > 1e-4 || this.rvWet > 1e-4) {
+        this.pre.write(this.rvHP.hp((L + R) * 0.5) * this.rvIn);
+        let x = this.pre.readInt(this.preN);
+        for (let a = 0; a < 4; a++) {
+          const ap = aps[a], vd = ap.buf[ap.i], v = x + 0.6 * vd;
+          ap.buf[ap.i] = v; if (++ap.i >= ap.buf.length) ap.i = 0;
+          x = vd - 0.6 * v;
+        }
+        const damp = this.rvDamp;
+        for (let j = 0; j < 8; j++) { const ln = lines[j]; ln.lp += damp * (ln.buf[ln.i] - ln.lp); fv[j] = ln.lp * ln.g; }
+        const wl = fv[0] - fv[2] + fv[4] - fv[6], wr = fv[1] - fv[3] + fv[5] - fv[7];
+        for (let h = 1; h < 8; h <<= 1) {
+          for (let s = 0; s < 8; s += h << 1) {
+            for (let j = s; j < s + h; j++) { const a = fv[j], b = fv[j + h]; fv[j] = a + b; fv[j + h] = a - b; }
+          }
+        }
+        for (let j = 0; j < 8; j++) {
+          const ln = lines[j];
+          ln.buf[ln.i] = fv[j] * 0.35355339 + ((j & 1) ? -0.5 : 0.5) * x;
+          if (++ln.i >= ln.n) ln.i = 0;
+        }
+        L += wl * this.rvWet; R += wr * this.rvWet;
+      }
+
+      L *= this.vol; R *= this.vol;
+      const aL = L < 0 ? -L : L, aR = R < 0 ? -R : R;
+      if (aL > 0.8) { L = (L < 0 ? -1 : 1) * (0.8 + 0.2 * Math.tanh((aL - 0.8) * 5)); this.lim = 1; }
+      if (aR > 0.8) { R = (R < 0 ? -1 : 1) * (0.8 + 0.2 * Math.tanh((aR - 0.8) * 5)); this.lim = 1; }
+      if (!(L === L) || !(R === R)) { L = 0; R = 0; this.resetAll(); }
+      outL[i] = L; outR[i] = R;
+      if (aL > this.pkL) this.pkL = aL;
+      if (aR > this.pkR) this.pkR = aR;
+    }
+    if (++this.meterN >= 8) {
+      this.port.postMessage({ type: 'meter', pkL: Math.min(1, this.pkL), pkR: Math.min(1, this.pkR), lim: this.lim });
+      this.meterN = 0; this.pkL = 0; this.pkR = 0; this.lim = 0;
+    }
+    return true;
+  }
+
+  apc(f) { const t = Math.tan(Math.PI * f / this.fs); return (t - 1) / (t + 1); }
+
+  resetAll() {
+    this.eq.forEach((b) => b.reset());
+    this.mBuf.buf.fill(0); this.dlL.buf.fill(0); this.dlR.buf.fill(0); this.pre.buf.fill(0);
+    this.apL.fill(0); this.apR.fill(0); this.phFbL = 0; this.phFbR = 0; this.dlTL.y = 0; this.dlTR.y = 0; this.rvHP.y = 0;
+    this.ap.forEach((a) => a.buf.fill(0));
+    this.lines.forEach((l) => { l.buf.fill(0); l.lp = 0; });
+  }
+}
+
+registerProcessor('gitamp-amp', AmpProcessor);
+registerProcessor('gitamp-fx', FxProcessor);
+</script>
+
+<!-- ==================== APP / UI ==================== -->
+<script>
+'use strict';
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const LS = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
+};
+const K_STATE = 'gitamp.state.v1', K_PRESETS = 'gitamp.presets.v1', K_IR = 'gitamp.ir.v1';
+
+function mergeDeep(base, over) {
+  if (!over || typeof over !== 'object') return base;
+  for (const k of Object.keys(over)) {
+    const v = over[k];
+    if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) mergeDeep(base[k], v);
+    else if (k in base) base[k] = Array.isArray(v) ? v.slice() : v;
+  }
+  return base;
+}
+
+// ---------------- default settings & factory presets ----------------
+const DEFAULT = {
+  io: { inputId: '', outputId: '', channel: 'L' },
+  input: { gain: 0 },
+  gate: { on: true, thresh: -62, release: 80 },
+  comp: { on: false, sustain: 4, attack: 10, level: 0 },
+  drive: { on: false, mode: 'od', drive: 3, tone: 5, level: 6 },
+  amp: { model: 'crunch', gain: 5, bass: 5, mid: 5, treble: 5, presence: 5, master: 5, level: 5 },
+  cab: { type: '4x12', mic: 5, irLevel: 0 },
+  eq: { on: false, bands: [0, 0, 0, 0, 0, 0, 0], level: 0 },
+  mod: { on: false, mode: 'chorus', rate: 0.8, depth: 5, mix: 5 },
+  delay: { on: false, mode: 'stereo', time: 380, feedback: 30, mix: 25, tone: 6 },
+  reverb: { on: true, decay: 1.8, predelay: 15, tone: 6, mix: 18 },
+  master: { volume: -8 },
+};
+const PRESET_KEYS = ['gate', 'comp', 'drive', 'amp', 'cab', 'eq', 'mod', 'delay', 'reverb'];
+
+const FACTORY = [
+  { name: 'Čistý (Clean)', p: {
+    comp: { on: true, sustain: 3 },
+    amp: { model: 'clean', gain: 4, bass: 5.5, mid: 4.5, treble: 6, presence: 5.5, master: 5, level: 5 },
+    cab: { type: '2x12', mic: 5.5 },
+    mod: { on: true, mode: 'chorus', rate: 0.7, depth: 4, mix: 4 },
+    reverb: { on: true, decay: 2.2, mix: 22 } } },
+  { name: 'Blues crunch', p: {
+    drive: { on: true, mode: 'od', drive: 2, tone: 5, level: 6 },
+    amp: { model: 'crunch', gain: 4, bass: 5, mid: 6, treble: 5.5, presence: 5, master: 6, level: 5 },
+    cab: { type: '2x12' }, reverb: { on: true, decay: 1.6, mix: 15 } } },
+  { name: 'Classic rock', p: {
+    amp: { model: 'crunch', gain: 7, bass: 5.5, mid: 6.5, treble: 6, presence: 6, master: 6, level: 5 },
+    cab: { type: '4x12' }, reverb: { on: true, decay: 1.4, mix: 12 } } },
+  { name: 'Lead sólo', p: {
+    drive: { on: true, mode: 'od', drive: 1.5, tone: 5.5, level: 7 },
+    amp: { model: 'lead', gain: 7, bass: 5, mid: 6.5, treble: 5.5, presence: 5.5, master: 5, level: 5 },
+    cab: { type: '4x12' },
+    delay: { on: true, mode: 'stereo', time: 420, feedback: 28, mix: 22, tone: 5 },
+    reverb: { on: true, decay: 2, mix: 18 } } },
+  { name: 'Metal', p: {
+    gate: { on: true, thresh: -55, release: 60 },
+    drive: { on: true, mode: 'od', drive: 0, tone: 6, level: 8 },
+    amp: { model: 'modern', gain: 6.5, bass: 6, mid: 4.5, treble: 6, presence: 6, master: 5, level: 5 },
+    cab: { type: '4x12' }, reverb: { on: true, decay: 1.2, mix: 8 } } },
+  { name: 'Ambient', p: {
+    comp: { on: true, sustain: 5 },
+    amp: { model: 'clean', gain: 3.5, bass: 5, mid: 5, treble: 6.5, presence: 5, master: 5, level: 5 },
+    cab: { type: '2x12' },
+    mod: { on: true, mode: 'chorus', rate: 0.4, depth: 6, mix: 5 },
+    delay: { on: true, mode: 'pingpong', time: 520, feedback: 55, mix: 35, tone: 4 },
+    reverb: { on: true, decay: 6, predelay: 40, tone: 5, mix: 40 } } },
+  { name: 'Fuzz 70s', p: {
+    drive: { on: true, mode: 'fuzz', drive: 7, tone: 6, level: 5 },
+    amp: { model: 'crunch', gain: 3, bass: 5.5, mid: 5.5, treble: 5, presence: 5, master: 6, level: 5 },
+    cab: { type: '2x12' },
+    mod: { on: true, mode: 'phaser', rate: 0.5, depth: 7, mix: 6 },
+    reverb: { on: true, decay: 1.5, mix: 15 } } },
+];
+
+function presetParams(src) { const o = {}; PRESET_KEYS.forEach((k) => { o[k] = clone(src[k]); }); return o; }
+function factoryState(i) {
+  const s = clone(DEFAULT);
+  PRESET_KEYS.forEach((k) => { s[k] = clone(DEFAULT[k]); });
+  mergeDeep(s, clone(FACTORY[i].p));
+  return s;
+}
+
+function loadState() {
+  const s = factoryState(1);
+  try { const raw = LS.get(K_STATE); if (raw) mergeDeep(s, JSON.parse(raw)); } catch (e) { /* ignore broken storage */ }
+  return s;
+}
+
+let state = loadState();
+let presetSel = LS.get('gitamp.presetSel') || 'f:1';
+let dirty = false;
+let muted = false, tunerOn = false;
+let ctx = null, nodes = null, inStream = null, running = false;
+let irRaw = null, irName = '', irBuf = null;
+
+// ---------------- UI helpers ----------------
+const refreshers = [];
+function fmtVal(d, v) {
+  if (d.fmt) return d.fmt(v);
+  const dec = d.dec !== undefined ? d.dec : 1;
+  return v.toFixed(dec) + (d.unit || '');
+}
+function arcPath(a0, a1, r = 25) {
+  const pt = (a) => { const t = a * Math.PI / 180; return [32 + r * Math.sin(t), 32 - r * Math.cos(t)]; };
+  const [x0, y0] = pt(a0), [x1, y1] = pt(a1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+function makeKnob(d, get, set, size) {
+  const w = document.createElement('div');
+  w.className = 'knob ' + (size || '');
+  w.tabIndex = 0;
+  w.setAttribute('role', 'slider');
+  w.setAttribute('aria-label', d.label);
+  w.innerHTML = `<svg viewBox="0 0 64 64"><path class="k-trk" d="${arcPath(-135, 135)}"/><path class="k-val"/>` +
+    `<circle class="k-cap" cx="32" cy="32" r="18"/><line class="k-ptr" x1="32" y1="32" x2="32" y2="18"/></svg>` +
+    `<div class="k-lbl">${d.label}</div><div class="k-v"></div>`;
+  const valP = w.querySelector('.k-val'), ptr = w.querySelector('.k-ptr'), vt = w.querySelector('.k-v');
+  const toN = (v) => d.log ? Math.log(v / d.min) / Math.log(d.max / d.min) : (v - d.min) / (d.max - d.min);
+  const fromN = (t) => {
+    t = Math.min(1, Math.max(0, t));
+    let v = d.log ? d.min * Math.pow(d.max / d.min, t) : d.min + t * (d.max - d.min);
+    if (d.step) v = Math.round(v / d.step) * d.step;
+    return +Math.min(d.max, Math.max(d.min, v)).toFixed(4);
+  };
+  const render = () => {
+    const v = get();
+    const t = Math.min(1, Math.max(0, toN(v)));
+    const a = -135 + 270 * t;
+    valP.setAttribute('d', t > 0.004 ? arcPath(-135, a) : 'M0 0');
+    ptr.setAttribute('transform', `rotate(${a.toFixed(2)} 32 32)`);
+    vt.textContent = fmtVal(d, v);
+    w.setAttribute('aria-valuenow', String(v));
+  };
+  const apply = (v) => { set(v); render(); };
+  let drag = null;
+  w.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault(); w.focus();
+    w.setPointerCapture(e.pointerId);
+    drag = { y: e.clientY, t: toN(get()) };
+    w.classList.add('drag');
+  });
+  w.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const sens = e.shiftKey ? 900 : 220;
+    apply(fromN(drag.t + (drag.y - e.clientY) / sens));
+  });
+  const end = () => { drag = null; w.classList.remove('drag'); };
+  w.addEventListener('pointerup', end);
+  w.addEventListener('pointercancel', end);
+  w.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    apply(fromN(toN(get()) - Math.sign(e.deltaY) * (e.shiftKey ? 0.005 : 0.025)));
+  }, { passive: false });
+  w.addEventListener('dblclick', () => apply(d.def));
+  w.addEventListener('keydown', (e) => {
+    const s = e.shiftKey ? 0.005 : 0.02;
+    let t = toN(get());
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') t += s;
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') t -= s;
+    else return;
+    e.preventDefault(); apply(fromN(t));
+  });
+  refreshers.push(render);
+  render();
+  return w;
+}
+function setParam(sec, key, v) { state[sec][key] = v; changed(PRESET_KEYS.includes(sec)); }
+function bindSelect(sel, sec, key, after) {
+  sel.addEventListener('change', () => { state[sec][key] = sel.value; changed(true); if (after) after(); });
+  refreshers.push(() => { sel.value = state[sec][key]; });
+}
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+
+const K10 = (k, label, def) => ({ k, label, min: 0, max: 10, def: def !== undefined ? def : 5 });
+
+// ---------------- pedal definitions ----------------
+const PRE = [
+  { id: 'gate', title: 'NOISE GATE', cls: 'p-gate', info: 'gate', knobs: [
+    { k: 'thresh', label: 'Prah', min: -90, max: -20, def: -62, dec: 0, unit: ' dB' },
+    { k: 'release', label: 'Doznie', min: 10, max: 400, def: 80, dec: 0, unit: ' ms', log: true }] },
+  { id: 'comp', title: 'KOMPRESOR', cls: 'p-comp', info: 'comp', knobs: [
+    K10('sustain', 'Sustain', 4),
+    { k: 'attack', label: 'Attack', min: 1, max: 50, def: 10, dec: 0, unit: ' ms', log: true },
+    { k: 'level', label: 'Level', min: -12, max: 12, def: 0, unit: ' dB' }] },
+  { id: 'drive', title: 'DRIVE', cls: 'p-drive',
+    modes: [['boost', 'Boost'], ['od', 'Overdrive'], ['dist', 'Distortion'], ['fuzz', 'Fuzz']],
+    knobs: [K10('drive', 'Drive', 3), K10('tone', 'Tone'), K10('level', 'Level', 6)] },
+];
+const POST = [
+  { id: 'eq', title: 'EQ', cls: 'p-eq', eq: true, knobs: [{ k: 'level', label: 'Level', min: -12, max: 12, def: 0, unit: ' dB' }] },
+  { id: 'mod', title: 'MODULÁCIA', cls: 'p-mod',
+    modes: [['chorus', 'Chorus'], ['flanger', 'Flanger'], ['phaser', 'Phaser'], ['tremolo', 'Tremolo']],
+    knobs: [{ k: 'rate', label: 'Rýchlosť', min: 0.05, max: 8, def: 0.8, dec: 2, unit: ' Hz', log: true }, K10('depth', 'Hĺbka'), K10('mix', 'Mix')] },
+  { id: 'delay', title: 'DELAY', cls: 'p-delay', tap: true,
+    modes: [['stereo', 'Stereo'], ['pingpong', 'Ping-pong']],
+    knobs: [
+      { k: 'time', label: 'Čas', min: 20, max: 1500, def: 380, dec: 0, unit: ' ms', log: true },
+      { k: 'feedback', label: 'Opakov.', min: 0, max: 95, def: 30, dec: 0, unit: ' %' },
+      { k: 'mix', label: 'Mix', min: 0, max: 100, def: 25, dec: 0, unit: ' %' },
+      K10('tone', 'Tone', 6)] },
+  { id: 'reverb', title: 'REVERB', cls: 'p-rev', knobs: [
+    { k: 'decay', label: 'Dĺžka', min: 0.3, max: 10, def: 1.8, dec: 1, unit: ' s', log: true },
+    { k: 'predelay', label: 'Predelay', min: 0, max: 200, def: 15, dec: 0, unit: ' ms' },
+    K10('tone', 'Tone', 6),
+    { k: 'mix', label: 'Mix', min: 0, max: 100, def: 18, dec: 0, unit: ' %' }] },
+];
+const EQ_LABELS = ['100', '200', '400', '800', '1.6k', '3.2k', '6.4k'];
+
+const pedalInfo = {};
+function buildPedal(d) {
+  const p = el('div', 'pedal ' + d.cls + ' k' + d.knobs.length);
+  p.append(el('div', 'ptitle', d.title));
+  if (d.modes) {
+    const s = el('select');
+    d.modes.forEach(([v, t]) => { const o = el('option', null, t); o.value = v; s.append(o); });
+    bindSelect(s, d.id, 'mode');
+    p.append(s);
+  }
+  if (d.eq) {
+    const box = el('div', 'eqs');
+    EQ_LABELS.forEach((lab, b) => {
+      const c = el('div', 'eqb');
+      const r = el('input'); r.type = 'range'; r.min = -12; r.max = 12; r.step = 0.5;
+      r.title = lab + ' Hz';
+      r.addEventListener('input', () => { state.eq.bands[b] = +r.value; changed(true); val.textContent = fmtDb(+r.value); });
+      r.addEventListener('dblclick', () => { r.value = 0; r.dispatchEvent(new Event('input')); });
+      const val = el('span', null, '0');
+      c.append(val, r, el('span', null, lab));
+      refreshers.push(() => { r.value = state.eq.bands[b]; val.textContent = fmtDb(state.eq.bands[b]); });
+      box.append(c);
+    });
+    p.append(box);
+  }
+  const kb = el('div', 'knobs');
+  d.knobs.forEach((k) => kb.append(makeKnob(k, () => state[d.id][k.k], (v) => setParam(d.id, k.k, v), 's')));
+  p.append(kb);
+  if (d.tap) {
+    const t = el('button', 'tap', 'TAP');
+    t.title = 'Ťukni do rytmu – nastaví čas delayu';
+    let taps = [];
+    t.addEventListener('click', () => {
+      const now = performance.now();
+      if (taps.length && now - taps[taps.length - 1] > 2000) taps = [];
+      taps.push(now);
+      if (taps.length > 4) taps.shift();
+      if (taps.length >= 2) {
+        const iv = (taps[taps.length - 1] - taps[0]) / (taps.length - 1);
+        setParam('delay', 'time', Math.round(Math.min(1500, Math.max(20, iv))));
+        refreshAll();
+      }
+    });
+    p.append(t);
+  }
+  const info = el('div', 'pinfo');
+  p.append(info);
+  pedalInfo[d.id] = info;
+  const fsw = el('button', 'fs'); fsw.title = 'Zapnúť / vypnúť';
+  const led = el('div', 'led');
+  fsw.addEventListener('click', () => { state[d.id].on = !state[d.id].on; changed(true); refreshAll(); });
+  p.insertBefore(led, p.children[1]);
+  p.append(fsw);
+  refreshers.push(() => { const on = !!state[d.id].on; led.classList.toggle('on', on); p.classList.toggle('off', !on); });
+  return p;
+}
+function fmtDb(v) { return (v > 0 ? '+' : '') + (Math.round(v * 10) / 10); }
+
+function buildAmp() {
+  const a = el('div', 'amp');
+  const f = el('div', 'face');
+  const head = el('div', 'head');
+  head.append(el('div', 'logo', 'GitAmp'));
+  const models = el('div', 'models');
+  [['clean', 'CLEAN'], ['crunch', 'CRUNCH'], ['lead', 'LEAD'], ['modern', 'MODERN']].forEach(([v, t]) => {
+    const b = el('button', null, t);
+    b.addEventListener('click', () => { state.amp.model = v; changed(true); refreshAll(); });
+    refreshers.push(() => b.classList.toggle('sel', state.amp.model === v));
+    models.append(b);
+  });
+  head.append(models);
+  f.append(head);
+  const kb = el('div', 'knobs');
+  kb.append(makeKnob({ k: 'gain', label: 'Vstup', min: -12, max: 24, def: 0, unit: ' dB' }, () => state.input.gain, (v) => setParam('input', 'gain', v), 's'));
+  [['gain', 'Gain'], ['bass', 'Bass'], ['mid', 'Middle'], ['treble', 'Treble'], ['presence', 'Presence'], ['master', 'Master'], ['level', 'Level']]
+    .forEach(([k, lab]) => kb.append(makeKnob(K10(k, lab), () => state.amp[k], (v) => setParam('amp', k, v), 'l')));
+  f.append(kb);
+  a.append(f);
+  return a;
+}
+
+let irLabel;
+function buildCab() {
+  const c = el('div', 'cab');
+  c.append(el('div', 'ptitle', 'REPROBOX'), el('div', 'grill'));
+  const s = el('select');
+  [['4x12', '4x12 uzavretý'], ['2x12', '2x12 otvorený'], ['1x12', '1x12 combo'], ['ir', 'Vlastný IR (.wav)'], ['off', 'Vypnutý (DI)']]
+    .forEach(([v, t]) => { const o = el('option', null, t); o.value = v; s.append(o); });
+  bindSelect(s, 'cab', 'type', () => { applyRouting(); updateIrLabel(); });
+  c.append(s);
+  const kb = el('div', 'knobs');
+  kb.append(makeKnob({ k: 'mic', label: 'Mic', min: 0, max: 10, def: 5, fmt: (v) => v < 4 ? 'tmavší' : v > 6 ? 'jasnejší' : 'stred' }, () => state.cab.mic, (v) => setParam('cab', 'mic', v), 's'));
+  kb.append(makeKnob({ k: 'irLevel', label: 'IR hlas.', min: -18, max: 18, def: 0, unit: ' dB' }, () => state.cab.irLevel, (v) => { setParam('cab', 'irLevel', v); applyRouting(); }, 's'));
+  c.append(kb);
+  const b = el('button', 'small-btn', 'Načítať IR…');
+  const fi = el('input'); fi.type = 'file'; fi.accept = '.wav,audio/wav,audio/x-wav,audio/*'; fi.hidden = true;
+  b.addEventListener('click', () => fi.click());
+  fi.addEventListener('change', async () => {
+    const file = fi.files && fi.files[0]; fi.value = '';
+    if (!file) return;
+    try {
+      const ab = await file.arrayBuffer();
+      irRaw = ab; irName = file.name;
+      storeIR(ab, file.name);
+      if (ctx) await decodeIR();
+      state.cab.type = 'ir'; changed(true); refreshAll(); applyRouting();
+      status(`IR „${file.name}“ načítaný.`);
+    } catch (e) { status('IR sa nepodarilo načítať: ' + e.message, true); }
+  });
+  irLabel = el('div', 'irname');
+  c.append(b, fi, irLabel);
+  return c;
+}
+function updateIrLabel() {
+  if (!irLabel) return;
+  const wantIR = state.cab.type === 'ir';
+  irLabel.classList.toggle('warn', wantIR && !irRaw);
+  irLabel.textContent = irRaw ? 'IR: ' + irName : (wantIR ? 'Najprv načítaj IR súbor (.wav)' : 'žiadny IR súbor');
+}
+
+function buildMaster() {
+  const m = el('div', 'master');
+  m.append(el('div', 'ptitle', 'HLASITOSŤ'));
+  m.append(makeKnob({ k: 'volume', label: 'Master', min: -40, max: 6, def: -8, unit: ' dB' }, () => state.master.volume, (v) => setParam('master', 'volume', v), 'l'));
+  const lim = el('div', 'limit', 'LIMIT'); lim.id = 'limLed'; lim.title = 'Svieti, keď ochranný limiter stláča príliš hlasný zvuk';
+  m.append(lim);
+  return m;
+}
+
+function buildUI() {
+  const rowPre = $('#rowPre'), rowAmp = $('#rowAmp'), rowPost = $('#rowPost');
+  rowPre.append(el('div', 'flowlabel', 'VSTUP ▸'));
+  PRE.forEach((d) => rowPre.append(buildPedal(d)));
+  rowAmp.append(buildAmp(), buildCab());
+  POST.forEach((d) => rowPost.append(buildPedal(d)));
+  rowPost.append(buildMaster());
+  $('#chSel').addEventListener('change', (e) => { state.io.channel = e.target.value; changed(false); applyChannel(); });
+  refreshers.push(() => { $('#chSel').value = state.io.channel; });
+  refreshAll();
+  updateIrLabel();
+}
+function refreshAll() { refreshers.forEach((f) => f()); }
+
+// ---------------- state changes -> audio ----------------
+let sendPending = false, saveTimer = 0;
+function workletParams() {
+  const p = clone(state);
+  p.master.mute = muted || (tunerOn && $('#tMute').checked);
+  if (p.cab.type === 'ir' && !irBuf) p.cab.type = 'off';
+  return p;
+}
+function sendParams() {
+  if (sendPending) return;
+  sendPending = true;
+  setTimeout(() => {
+    sendPending = false;
+    if (!nodes) return;
+    const p = workletParams();
+    nodes.amp.port.postMessage({ type: 'params', params: p });
+    nodes.fx.port.postMessage({ type: 'params', params: p });
+  }, 0);
+}
+function changed(isTone) {
+  sendParams();
+  if (isTone && !dirty) { dirty = true; $('#pDirty').textContent = '● zmenené'; }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => LS.set(K_STATE, JSON.stringify(state)), 400);
+}
+
+// ---------------- audio engine ----------------
+function status(msg, err) { const s = $('#status'); s.textContent = msg; s.classList.toggle('err', !!err); }
+
+async function loadWorklet(context) {
+  const src = $('#worklet-src').textContent;
+  // Chrome refuses blob: worklet modules on file:// pages (origin "null"), but accepts data: URLs.
+  const dataUrl = () => 'data:application/javascript;base64,' + btoa(unescape(encodeURIComponent(src)));
+  if (location.protocol === 'file:') { await context.audioWorklet.addModule(dataUrl()); return; }
+  const blobUrl = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
+  try { await context.audioWorklet.addModule(blobUrl); }
+  catch (e) { await context.audioWorklet.addModule(dataUrl()); }
+  finally { URL.revokeObjectURL(blobUrl); }
+}
+
+function buildGraph() {
+  const n = {};
+  n.split = ctx.createChannelSplitter(2);
+  n.gL = ctx.createGain(); n.gR = ctx.createGain();
+  n.mix = ctx.createGain(); n.mix.channelCount = 1; n.mix.channelCountMode = 'explicit';
+  n.split.connect(n.gL, 0); n.split.connect(n.gR, 1);
+  n.gL.connect(n.mix); n.gR.connect(n.mix);
+  const p = workletParams();
+  n.amp = new AudioWorkletNode(ctx, 'gitamp-amp', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { params: p } });
+  n.fx = new AudioWorkletNode(ctx, 'gitamp-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit', processorOptions: { params: p } });
+  n.mix.connect(n.amp);
+  n.an = ctx.createAnalyser(); n.an.fftSize = 4096; n.mix.connect(n.an);
+  n.cabDry = ctx.createGain();
+  n.conv = ctx.createConvolver(); n.conv.normalize = false;
+  n.irG = ctx.createGain(); n.irG.gain.value = 0;
+  n.amp.connect(n.cabDry); n.cabDry.connect(n.fx);
+  n.amp.connect(n.conv); n.conv.connect(n.irG); n.irG.connect(n.fx);
+  n.fx.connect(ctx.destination);
+  n.amp.port.onmessage = (e) => onMeter('amp', e.data);
+  n.fx.port.onmessage = (e) => onMeter('fx', e.data);
+  nodes = n;
+  applyChannel();
+  applyRouting();
+}
+
+function applyChannel() {
+  if (!nodes) return;
+  const c = state.io.channel, t = ctx.currentTime;
+  const [l, r] = c === 'R' ? [0, 1] : c === 'LR' ? [0.5, 0.5] : [1, 0];
+  nodes.gL.gain.setTargetAtTime(l, t, 0.01);
+  nodes.gR.gain.setTargetAtTime(r, t, 0.01);
+}
+function applyRouting() {
+  updateIrLabel();
+  if (!nodes) return;
+  const useIR = state.cab.type === 'ir' && !!irBuf, t = ctx.currentTime;
+  nodes.cabDry.gain.setTargetAtTime(useIR ? 0 : 1, t, 0.01);
+  nodes.irG.gain.setTargetAtTime(useIR ? Math.pow(10, state.cab.irLevel / 20) : 0, t, 0.01);
+  sendParams();
+}
+
+async function openInput(id) {
+  if (inStream) { inStream.getTracks().forEach((t) => t.stop()); inStream = null; }
+  if (nodes && nodes.src) { nodes.src.disconnect(); nodes.src = null; }
+  const c = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 }, latency: { ideal: 0 } };
+  if (id) c.deviceId = { exact: id };
+  try { inStream = await navigator.mediaDevices.getUserMedia({ audio: c }); }
+  catch (e) {
+    if (!id || !(e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) throw e;
+    delete c.deviceId; state.io.inputId = '';
+    inStream = await navigator.mediaDevices.getUserMedia({ audio: c });
+  }
+  nodes.src = ctx.createMediaStreamSource(inStream);
+  nodes.src.connect(nodes.split);
+}
+
+async function refreshDevices() {
+  let list = [];
+  try { list = await navigator.mediaDevices.enumerateDevices(); } catch (e) { return; }
+  const fill = (sel, kind, cur) => {
+    sel.innerHTML = '';
+    const d0 = el('option', null, '(predvolený)'); d0.value = ''; sel.append(d0);
+    list.filter((d) => d.kind === kind && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications')
+      .forEach((d, i) => { const o = el('option', null, d.label || `${kind === 'audioinput' ? 'Vstup' : 'Výstup'} ${i + 1}`); o.value = d.deviceId; sel.append(o); });
+    sel.value = cur || '';
+    if (sel.value !== (cur || '')) sel.value = '';
+  };
+  fill($('#inSel'), 'audioinput', state.io.inputId);
+  if (canSink()) fill($('#outSel'), 'audiooutput', state.io.outputId);
+}
+const canSink = () => typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype;
+
+async function powerOn() {
+  status('Spúšťam…');
+  try {
+    if (!window.AudioContext || !window.AudioWorkletNode) throw new Error('Tento prehliadač nepodporuje AudioWorklet. Použi aktuálny Chrome alebo Edge.');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Prehliadač nedovolil prístup k vstupu zvuku. Otvor súbor v Chrome alebo Edge.');
+    ctx = new AudioContext({ latencyHint: 'interactive' });
+    await loadWorklet(ctx);
+    buildGraph();
+    await openInput(state.io.inputId);
+    if (irRaw) await decodeIR();
+    if (canSink() && state.io.outputId) { try { await ctx.setSinkId(state.io.outputId); } catch (e) { state.io.outputId = ''; } }
+    await ctx.resume();
+    running = true;
+    $('#powerBtn').textContent = 'VYPNÚŤ'; $('#powerBtn').classList.add('on');
+    await refreshDevices();
+    const tr = inStream.getAudioTracks()[0];
+    status(`Beží • ${tr ? tr.label || 'vstup' : 'vstup'} • ${ctx.sampleRate} Hz. Brnkni a sleduj pruh VSTUP.`);
+    updateLatency();
+    if (tunerOn) startTuner();
+  } catch (e) {
+    console.error(e);
+    let msg = e && e.message ? e.message : String(e);
+    if (e && e.name === 'NotAllowedError') msg = 'Prístup k vstupu bol zamietnutý. Klikni na ikonu zámku/kamery vedľa adresy a povoľ mikrofón, potom skús znova.';
+    if (e && e.name === 'NotFoundError') msg = 'Nenašiel som žiadny vstup zvuku. Pripoj zvukovku (alebo mikrofón) a skús znova.';
+    status('Chyba: ' + msg, true);
+    await powerOff(true);
+  }
+}
+async function powerOff(keepStatus) {
+  running = false;
+  stopTuner();
+  if (inStream) { inStream.getTracks().forEach((t) => t.stop()); inStream = null; }
+  if (ctx) { try { await ctx.close(); } catch (e) { /* ignore */ } }
+  ctx = null; nodes = null; irBuf = null;
+  $('#powerBtn').textContent = 'ZAPNÚŤ'; $('#powerBtn').classList.remove('on');
+  $('#latency').textContent = '';
+  if (!keepStatus) status('Vypnuté.');
+}
+
+function updateLatency() {
+  if (!ctx) return;
+  let ms = (ctx.baseLatency || 0) + (ctx.outputLatency || 0);
+  try { const s = inStream.getAudioTracks()[0].getSettings(); if (typeof s.latency === 'number') ms += s.latency; } catch (e) { /* ignore */ }
+  $('#latency').textContent = ms > 0 ? `~${Math.round(ms * 1000)} ms` : '';
+}
+
+// ---------------- IR (speaker cabinet impulse response) ----------------
+function storeIR(ab, name) {
+  if (ab.byteLength > 2.5 * 1024 * 1024) { LS.del(K_IR); return; }
+  const bytes = new Uint8Array(ab); let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  if (!LS.set(K_IR, JSON.stringify({ name, b64: btoa(s) }))) LS.del(K_IR);
+}
+function restoreIR() {
+  try {
+    const raw = LS.get(K_IR); if (!raw) return;
+    const o = JSON.parse(raw); const bin = atob(o.b64);
+    const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    irRaw = u.buffer; irName = o.name || 'IR';
+  } catch (e) { irRaw = null; }
+}
+// average gain of the IR between 200 Hz and 3 kHz, so it sits at a similar level as the built-in cabs
+function irPassbandDb(x, fs) {
+  let sum = 0, cnt = 0;
+  for (let f = 200; f <= 3000; f *= 1.12) {
+    const w = 2 * Math.PI * f / fs, c = Math.cos(w), s = Math.sin(w);
+    let re = 0, im = 0, pr = 1, pi = 0;
+    for (let n = 0; n < x.length; n++) {
+      re += x[n] * pr; im -= x[n] * pi;
+      const npr = pr * c - pi * s; pi = pr * s + pi * c; pr = npr;
+    }
+    sum += 10 * Math.log10(re * re + im * im + 1e-20); cnt++;
+  }
+  return sum / cnt;
+}
+async function decodeIR() {
+  if (!ctx || !irRaw) return;
+  const buf = await ctx.decodeAudioData(irRaw.slice(0));
+  const len = Math.min(buf.length, Math.round(ctx.sampleRate * 1.0));
+  const src = buf.getChannelData(0).subarray(0, len);
+  const x = new Float32Array(len); x.set(src);
+  const fade = Math.min(len, Math.round(ctx.sampleRate * 0.01));
+  for (let i = 0; i < fade; i++) x[len - 1 - i] *= i / fade;
+  const k = Math.pow(10, -Math.max(-40, Math.min(40, irPassbandDb(x, ctx.sampleRate))) / 20);
+  for (let i = 0; i < len; i++) x[i] *= k;
+  const ab = ctx.createBuffer(1, len, ctx.sampleRate);
+  ab.copyToChannel(x, 0);
+  irBuf = ab;
+  if (nodes) nodes.conv.buffer = ab;
+  applyRouting();
+}
+
+// ---------------- meters ----------------
+const mtr = { inPk: 0, out: 0, clipT: 0, lim: 0, gr: 0, gate: 1 };
+function onMeter(src, d) {
+  if (!d || d.type !== 'meter') return;
+  if (src === 'amp') {
+    mtr.inPk = Math.max(mtr.inPk, d.inPk);
+    if (d.inPk >= 0.98) mtr.clipT = performance.now();
+    mtr.gr = Math.max(mtr.gr * 0.85, d.gr); mtr.gate = d.gate;
+  } else {
+    mtr.out = Math.max(mtr.out, d.pkL, d.pkR);
+    if (d.lim) mtr.lim = performance.now();
+  }
+}
+const toW = (pk) => Math.max(0, Math.min(100, (20 * Math.log10(pk + 1e-9) + 60) / 60 * 100));
+function meterLoop() {
+  const now = performance.now();
+  $('#mIn').style.width = toW(mtr.inPk) + '%';
+  $('#mOut').style.width = toW(mtr.out) + '%';
+  $('#clipIn').classList.toggle('on', now - mtr.clipT < 1200);
+  const lim = $('#limLed'); if (lim) lim.classList.toggle('on', now - mtr.lim < 300);
+  mtr.inPk *= 0.88; mtr.out *= 0.88;
+  if (pedalInfo.comp) pedalInfo.comp.textContent = running && state.comp.on ? `stláča −${mtr.gr.toFixed(1)} dB` : '';
+  if (pedalInfo.gate) pedalInfo.gate.textContent = running && state.gate.on ? (mtr.gate > 0.5 ? 'otvorený' : 'zavretý') : '';
+  requestAnimationFrame(meterLoop);
+}
+
+// ---------------- tuner (YIN pitch detection) ----------------
+let tunerTimer = 0, tBuf = null, tD = null, tHist = [];
+const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+function yin(buf, sr) {
+  const N = buf.length;
+  let rms = 0; for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
+  if (Math.sqrt(rms / N) < 0.002) return 0;
+  const tauMin = Math.floor(sr / 1200), tauMax = Math.min(Math.floor(sr / 60), (N >> 1) - 2);
+  const W = N - tauMax - 2;
+  if (!tD || tD.length < tauMax + 2) tD = new Float64Array(tauMax + 2);
+  const d = tD;
+  for (let tau = 1; tau <= tauMax + 1; tau++) {
+    let s = 0;
+    for (let j = 0; j < W; j++) { const df = buf[j] - buf[j + tau]; s += df * df; }
+    d[tau] = s;
+  }
+  let run = 0; d[0] = 1;
+  for (let tau = 1; tau <= tauMax + 1; tau++) { run += d[tau]; d[tau] = run > 0 ? d[tau] * tau / run : 1; }
+  let tau = -1;
+  for (let t = Math.max(2, tauMin); t <= tauMax; t++) {
+    if (d[t] < 0.15) { while (t + 1 <= tauMax && d[t + 1] < d[t]) t++; tau = t; break; }
+  }
+  if (tau < 0) return 0;
+  const x0 = d[tau - 1], x1 = d[tau], x2 = d[tau + 1], den = x0 + x2 - 2 * x1;
+  const sh = Math.abs(den) > 1e-12 ? 0.5 * (x0 - x2) / den : 0;
+  return sr / (tau + Math.max(-1, Math.min(1, sh)));
+}
+function tunerTick() {
+  if (!nodes || !ctx) return;
+  if (!tBuf || tBuf.length !== nodes.an.fftSize) tBuf = new Float32Array(nodes.an.fftSize);
+  nodes.an.getFloatTimeDomainData(tBuf);
+  const f = yin(tBuf, ctx.sampleRate);
+  if (!f) { tHist = []; $('#tNeedle').classList.remove('ok'); return; }
+  tHist.push(f); if (tHist.length > 5) tHist.shift();
+  const fm = tHist.slice().sort((a, b) => a - b)[tHist.length >> 1];
+  const midi = 69 + 12 * Math.log2(fm / 440), nn = Math.round(midi), cents = (midi - nn) * 100;
+  $('#tNote').innerHTML = `${NOTES[((nn % 12) + 12) % 12]}<sub>${Math.floor(nn / 12) - 1}</sub>`;
+  $('#tHz').textContent = fm.toFixed(1) + ' Hz';
+  $('#tCents').textContent = (cents > 0 ? '+' : '') + cents.toFixed(0) + ' centov';
+  const nd = $('#tNeedle');
+  nd.style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%';
+  nd.classList.toggle('ok', Math.abs(cents) < 4);
+}
+function startTuner() { stopTuner(); if (nodes) tunerTimer = setInterval(tunerTick, 60); }
+function stopTuner() { clearInterval(tunerTimer); tunerTimer = 0; }
+
+// ---------------- presets ----------------
+function userPresets() { try { const a = JSON.parse(LS.get(K_PRESETS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function saveUserPresets(a) { if (!LS.set(K_PRESETS, JSON.stringify(a))) status('Predvoľby sa nepodarilo uložiť (prehliadač nepovolil úložisko).', true); }
+function renderPresets() {
+  const s = $('#presetSel'); s.innerHTML = '';
+  const g1 = el('optgroup'); g1.label = 'Vstavané';
+  FACTORY.forEach((p, i) => { const o = el('option', null, p.name); o.value = 'f:' + i; g1.append(o); });
+  s.append(g1);
+  const up = userPresets();
+  if (up.length) {
+    const g2 = el('optgroup'); g2.label = 'Moje';
+    up.forEach((p, i) => { const o = el('option', null, p.name); o.value = 'u:' + i; g2.append(o); });
+    s.append(g2);
+  }
+  s.value = presetSel;
+  if (s.value !== presetSel) { s.value = 'f:1'; presetSel = 'f:1'; }
+  $('#pSave').disabled = !presetSel.startsWith('u:');
+  $('#pDel').disabled = !presetSel.startsWith('u:');
+}
+function applyPresetParams(params) {
+  PRESET_KEYS.forEach((k) => { state[k] = clone(DEFAULT[k]); });
+  mergeDeep(state, clone(params));
+  dirty = false; $('#pDirty').textContent = '';
+  refreshAll(); applyRouting(); changed(false);
+}
+function selectPreset(v) {
+  presetSel = v; LS.set('gitamp.presetSel', v);
+  const [t, i] = v.split(':');
+  if (t === 'f' && FACTORY[+i]) applyPresetParams(FACTORY[+i].p);
+  else if (t === 'u') { const up = userPresets()[+i]; if (up) applyPresetParams(up.params); }
+  renderPresets();
+}
+function setupPresets() {
+  renderPresets();
+  $('#presetSel').addEventListener('change', (e) => selectPreset(e.target.value));
+  $('#pSaveAs').addEventListener('click', () => {
+    const name = (prompt('Názov predvoľby:', 'Môj zvuk') || '').trim();
+    if (!name) return;
+    const up = userPresets(); up.push({ name: name.slice(0, 40), params: presetParams(state) }); saveUserPresets(up);
+    presetSel = 'u:' + (up.length - 1); LS.set('gitamp.presetSel', presetSel);
+    dirty = false; $('#pDirty').textContent = ''; renderPresets();
+  });
+  $('#pSave').addEventListener('click', () => {
+    if (!presetSel.startsWith('u:')) return;
+    const up = userPresets(), i = +presetSel.slice(2);
+    if (!up[i]) return;
+    up[i].params = presetParams(state); saveUserPresets(up);
+    dirty = false; $('#pDirty').textContent = ''; status(`Uložené do „${up[i].name}“.`);
+  });
+  $('#pDel').addEventListener('click', () => {
+    if (!presetSel.startsWith('u:')) return;
+    const up = userPresets(), i = +presetSel.slice(2);
+    if (!up[i] || !confirm(`Zmazať predvoľbu „${up[i].name}“?`)) return;
+    up.splice(i, 1); saveUserPresets(up); presetSel = 'f:1'; LS.set('gitamp.presetSel', presetSel); renderPresets();
+  });
+  $('#pExport').addEventListener('click', () => {
+    const opt = $('#presetSel').selectedOptions[0];
+    const data = { app: 'GitAmp', version: 1, presets: [{ name: opt ? opt.textContent : 'Preset', params: presetParams(state) }, ...userPresets()] };
+    const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    a.download = 'gitamp-predvolby.json'; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $('#pImport').addEventListener('click', () => $('#pImportFile').click());
+  $('#pImportFile').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const o = JSON.parse(await f.text());
+      const list = Array.isArray(o.presets) ? o.presets : (o.params ? [o] : []);
+      const ok = list.filter((p) => p && typeof p.name === 'string' && p.params && typeof p.params === 'object');
+      if (!ok.length) throw new Error('v súbore nie sú žiadne predvoľby');
+      const up = userPresets();
+      ok.forEach((p) => up.push({ name: p.name.slice(0, 40), params: presetParams(mergeDeep(clone(DEFAULT), p.params)) }));
+      saveUserPresets(up); renderPresets(); status(`Importované predvoľby: ${ok.length}.`);
+    } catch (err) { status('Import zlyhal: ' + err.message, true); }
+  });
+}
+
+// ---------------- wire up ----------------
+function init() {
+  restoreIR();
+  buildUI();
+  setupPresets();
+  if (!canSink()) $('#outWrap').style.display = 'none';
+  $('#powerBtn').addEventListener('click', () => (running ? powerOff() : powerOn()));
+  $('#inSel').addEventListener('change', async (e) => {
+    state.io.inputId = e.target.value; changed(false);
+    if (running) { try { await openInput(state.io.inputId); status('Vstup zmenený.'); } catch (err) { status('Vstup sa nepodarilo otvoriť: ' + err.message, true); } }
+  });
+  $('#outSel').addEventListener('change', async (e) => {
+    state.io.outputId = e.target.value; changed(false);
+    if (ctx && canSink()) { try { await ctx.setSinkId(state.io.outputId); updateLatency(); } catch (err) { status('Výstup sa nepodarilo zmeniť: ' + err.message, true); } }
+  });
+  $('#muteBtn').addEventListener('click', () => { muted = !muted; $('#muteBtn').classList.toggle('on', muted); $('#muteBtn').textContent = muted ? 'Stlmené' : 'Stlmiť'; sendParams(); });
+  $('#tunerBtn').addEventListener('click', () => {
+    tunerOn = !tunerOn; $('#tuner').hidden = !tunerOn; $('#tunerBtn').classList.toggle('on', tunerOn);
+    if (tunerOn) startTuner(); else stopTuner();
+    sendParams();
+  });
+  $('#tMute').addEventListener('change', sendParams);
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { if (running) refreshDevices(); });
+  setInterval(updateLatency, 2000);
+  requestAnimationFrame(meterLoop);
+}
+init();
+
+// hooks for automated tests (harmless in normal use)
+window.GitAmp = {
+  DEFAULT, FACTORY, PRESET_KEYS, factoryState, workletParams, mergeDeep, clone, yin, loadWorklet,
+  workletSource: () => $('#worklet-src').textContent,
+  getState: () => state, isRunning: () => running, meters: () => ({ ...mtr }),
+};
+})();
+</script>
+</body>
+</html>
