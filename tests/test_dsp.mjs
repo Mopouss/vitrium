@@ -1,4 +1,4 @@
-// Browser tests for GitAmp.html (run: node tests/test_dsp.mjs <folder for screenshots>)
+// Browser tests for Vitrium.html (run: node tests/test_dsp.mjs <folder for screenshots>)
 // 1) offline renders of a synthetic guitar through the real chain: amp worklet -> cabinet IR (convolver) -> fx worklet
 // 2) live start with Chromium's fake audio input: meters, presets, dragging the microphone, screenshot
 import { createRequire } from 'module';
@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const htmlPath = path.resolve(here, '..', 'GitAmp.html');
+const htmlPath = path.resolve(here, '..', 'Vitrium.html');
 const outDir = process.argv[2] || here;
 
 const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
@@ -17,10 +17,10 @@ const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(String(e)));
 await page.goto('file://' + htmlPath);
-await page.waitForFunction(() => !!window.GitAmp);
+await page.waitForFunction(() => !!window.Vitrium);
 
 const results = await page.evaluate(async () => {
-  const G = window.GitAmp;
+  const G = window.Vitrium;
   let seed = 12345;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 * 2 - 1; };
   function pluck(out, fs, start, freq, amp, dur) {
@@ -172,28 +172,28 @@ console.log('ALIAS (inharmonic vs harmonic energy, dB):', JSON.stringify(results
 
 // ---------- live path with Chromium's fake microphone ----------
 await page.click('#powerBtn');
-await page.waitForFunction(() => window.GitAmp.isRunning() || document.querySelector('#status').classList.contains('err'), null, { timeout: 15000 });
+await page.waitForFunction(() => window.Vitrium.isRunning() || document.querySelector('#status').classList.contains('err'), null, { timeout: 15000 });
 await page.waitForTimeout(2000);
-const live1 = await page.evaluate(() => ({ running: window.GitAmp.isRunning(), cab: window.GitAmp.cabActive(), m: window.GitAmp.meters() }));
+const live1 = await page.evaluate(() => ({ running: window.Vitrium.isRunning(), cab: window.Vitrium.cabActive(), m: window.Vitrium.meters() }));
 // walk through every preset
-const presetCount = await page.evaluate(() => window.GitAmp.FACTORY.length);
+const presetCount = await page.evaluate(() => window.Vitrium.FACTORY.length);
 for (let i = 0; i < presetCount; i++) { await page.selectOption('#presetSel', 'f:' + i); await page.waitForTimeout(150); }
 await page.selectOption('#presetSel', 'f:1');
 await page.waitForTimeout(400);
 // drag microphone A across the speaker and check that the cabinet IR is rebuilt (A/B convolver swaps)
-const before = await page.evaluate(() => window.GitAmp.irLoads());
+const before = await page.evaluate(() => window.Vitrium.irLoads());
 const box = await page.locator('svg.spkview').boundingBox();
 await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.45);
 await page.mouse.down();
 for (let i = 0; i <= 12; i++) { await page.mouse.move(box.x + box.width * (0.55 + 0.02 * i), box.y + box.height * (0.45 - 0.01 * i)); await page.waitForTimeout(40); }
 await page.mouse.up();
 await page.waitForTimeout(300);
-const after = await page.evaluate(() => ({ cab: window.GitAmp.irLoads(), mic: window.GitAmp.getState().cab.micA }));
+const after = await page.evaluate(() => ({ cab: window.Vitrium.irLoads(), mic: window.Vitrium.getState().cab.micA }));
 // mic B tab + room on, back position
 await page.click('.mictabs button.b'); await page.waitForTimeout(100);
 await page.click('.mictabs button.r'); await page.waitForTimeout(100);
 await page.click('.mictabs button.a'); await page.waitForTimeout(100);
-const live2 = await page.evaluate(() => ({ running: window.GitAmp.isRunning(), m: window.GitAmp.meters() }));
+const live2 = await page.evaluate(() => ({ running: window.Vitrium.isRunning(), m: window.Vitrium.meters() }));
 console.log('LIVE start', JSON.stringify(live1));
 console.log('LIVE mic drag: IR reloads before', before, 'after', after.cab, 'mic A now x/y', after.mic.x, after.mic.y);
 console.log('LIVE end', JSON.stringify(live2));

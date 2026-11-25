@@ -1,0 +1,158 @@
+// ===================== Vitrium – language (Slovak / English) =====================
+// The UI is written in Slovak; EN maps every Slovak text to English. tr(text, vars) returns the text
+// in the current language and fills {placeholders}. Language: saved choice, else the system language
+// (Slovak/Czech -> Slovak, everything else -> English).
+const I18N = (() => {
+  const EN = {
+    // ---- window, top bar, presets, tuner
+    'Vitrium – gitarový zosilňovač a efekty': 'Vitrium – guitar amp & effects',
+    'gitarový zosilňovač a efekty': 'guitar amp & effects',
+    'ZAPNÚŤ': 'POWER ON', 'VYPNÚŤ': 'POWER OFF', 'Zapnúť/vypnúť zvuk': 'Turn the sound on/off',
+    'Ovládač': 'Driver', 'Vstup': 'Input', 'Výstup': 'Output', 'Kanál': 'Channel', 'Zariadenie': 'Device', 'Jazyk': 'Language',
+    'ASIO má najmenšie oneskorenie (napr. ovládač ASIO4ALL)': 'ASIO has the lowest latency (e.g. the ASIO4ALL driver)',
+    '(predvolený)': '(default)', '1 (ľavý)': '1 (left)', '2 (pravý)': '2 (right)',
+    'Menší buffer = menšie oneskorenie. Ak zvuk praská, zvoľ väčší.': 'Smaller buffer = lower latency. If the sound crackles, pick a larger one.',
+    'VSTUP': 'INPUT', 'VÝSTUP': 'OUTPUT', 'VSTUP ▸': 'INPUT ▸',
+    'Vstup je príliš silný (skreslenie na zvukovke)': 'The input is too hot (clipping in the sound card)',
+    'Odhad z prehliadača – skutočná latencia môže byť vyššia': 'Browser estimate – the real latency can be higher',
+    'Ladička': 'Tuner', 'Stlmiť': 'Mute', 'Stlmené': 'Muted',
+    'Nasaď si slúchadlá, potom klikni na ZAPNÚŤ a povoľ prístup k vstupu (mikrofónu).': 'Put on headphones, then click POWER ON and allow access to the input (microphone).',
+    '— centov': '— cents', '{c} centov': '{c} cents',
+    'Štandardné ladenie: E2 A2 D3 G3 B3 E4': 'Standard tuning: E2 A2 D3 G3 B3 E4', 'stlmiť zvuk počas ladenia': 'mute while tuning',
+    'Predvoľby': 'Presets', 'Prepísať vybranú vlastnú predvoľbu': 'Overwrite the selected preset of yours',
+    'Uložiť': 'Save', 'Uložiť ako…': 'Save as…', 'Zmazať': 'Delete', '● zmenené': '● modified',
+    'Metal – štýly kapiel (priblíženia)': 'Metal – band styles (approximations)', 'Ostatné': 'Other', 'Moje': 'Mine',
+    'Návod a tipy': 'Help & tips',
+    // ---- pedals, amp, master
+    'KOMPRESOR': 'COMPRESSOR', 'MODULÁCIA': 'MODULATION', 'HLASITOSŤ': 'VOLUME',
+    'Prah': 'Thresh', 'Doznie': 'Release', 'Šírka': 'Width', 'Posun': 'Offset', 'Tempo': 'Rate', 'Hĺbka': 'Depth',
+    'Čas': 'Time', 'Opakov.': 'Feedback', 'Dĺžka': 'Decay',
+    'Ťukni do rytmu – nastaví čas delayu': 'Tap in time – sets the delay time', 'Zapnúť / vypnúť': 'On / off',
+    'Citlivosť vstupu – silnejší vstup = viac skreslenia': 'Input sensitivity – a hotter input = more distortion',
+    'Koncové elektrónky ': 'Power tubes ', 'podľa zosilňovača': 'amp default', 'EL34 (britské)': 'EL34 (British)',
+    '6L6 (americké)': '6L6 (American)', 'KT88 (veľká rezerva)': 'KT88 (big headroom)', '5-PÁSMOVÝ EQ': '5-BAND EQ',
+    'Svieti, keď ochranný limiter stláča príliš hlasný zvuk': 'Lights up when the safety limiter tames a signal that is too loud',
+    'otvorený': 'open', 'zavretý': 'closed', 'stláča −{x} dB': 'reducing −{x} dB',
+    'Čistý americký zvuk s veľkou rezervou (v štýle Fender Blackface), koncové elektrónky 6L6.': 'Clean American tone with lots of headroom (in the style of a Fender Blackface), 6L6 power tubes.',
+    'Britský crunch 60. a 70. rokov (v štýle Marshall Plexi), koncové EL34.': 'British crunch of the 60s and 70s (in the style of a Marshall Plexi), EL34 power tubes.',
+    'Klasický 80s rock a thrash (v štýle Marshall JCM800 so „studeným“ stupňom), koncové EL34.': 'Classic 80s rock and thrash (in the style of a Marshall JCM800 with a “cold” stage), EL34 power tubes.',
+    'Kalifornský lead: tónová korekcia pred skreslením + 5-pásmový EQ (v štýle Mesa/Boogie Mark IIC+), 6L6.': 'Californian lead: tone stack before the distortion + 5-band EQ (in the style of a Mesa/Boogie Mark IIC+), 6L6.',
+    'Hutný moderný zvuk, voľnejšie basy a „prepad“ napájania (v štýle Mesa/Boogie Dual Rectifier), 6L6.': 'Thick modern tone, looser bass and power supply “sag” (in the style of a Mesa/Boogie Dual Rectifier), 6L6.',
+    'Veľmi vysoký zisk a tesné basy (v štýle moderných high-gain hláv), 6L6.': 'Very high gain and tight bass (in the style of modern high-gain heads), 6L6.',
+    // ---- factory presets
+    'Metallica – Master of Puppets (štýl)': 'Metallica – Master of Puppets (style)',
+    'Predzosilňovač v štýle Mesa/Boogie Mark IIC+ do koncového stupňa s EL34 – viaceré zdroje uvádzajú Mark IIC+ ako predzosilňovač do koncového stupňa Marshall JCM800. V-tvar EQ (hore 80 Hz, dole 750 Hz) je odhad z návodov fanúšikov. Ladenie: E štandard.':
+      'A Mesa/Boogie Mark IIC+ style preamp into an EL34 power stage – several sources name the Mark IIC+ as the preamp into a Marshall JCM800 power amp. The V-shaped EQ (80 Hz up, 750 Hz down) is an estimate from fan guides. Tuning: E standard.',
+    'Megadeth – 80s thrash (štýl)': 'Megadeth – 80s thrash (style)',
+    'Zosilňovač v štýle Marshall JCM800 s overdrive pedálom ako „boostom“ – JCM800 sa spája s prvými albumami. Pri Rust in Peace zdroje uvádzajú inú zostavu (predzosilňovač od Bognera/Haflera + koncový VHT), takže to je len priblíženie.':
+      'An amp in the style of a Marshall JCM800 with an overdrive pedal as a “boost” – the JCM800 is linked with the early albums. For Rust in Peace sources name a different rig (Bogner/Hafler preamp + VHT power amp), so this is only an approximation.',
+    'Death – Chuck Schuldiner (štýl)': 'Death – Chuck Schuldiner (style)',
+    'Zosilňovač v štýle Marshall JCM800 (na turné v roku 1990 je vidieť JCM800 2210) s overdrive pedálom pred zosilňovačom (pedál je údaj z fanúšikovského zdroja). Ladenie podľa zdrojov E štandard alebo D štandard.':
+      'An amp in the style of a Marshall JCM800 (a JCM800 2210 is visible on the 1990 tour) with an overdrive pedal in front of it (the pedal comes from a fan source). Tuning per sources: E standard or D standard.',
+    'Death – sólo s chorusom (štýl)': 'Death – solo with chorus (style)',
+    'Rovnaký základ ako Death + jemný chorus, delay a reverb na sóla (chorus na sólach uvádzajú fanúšikovské zdroje).': 'The same base as Death + subtle chorus, delay and reverb for solos (fan sources mention chorus on the solos).',
+    'Deftones – Around the Fur (štýl)': 'Deftones – Around the Fur (style)',
+    'Stephen Carpenter podľa rozhovoru používal predzosilňovač ADA MP-1 a koncový zosilňovač Marshall (EL34). ADA tu nie je presne namodelovaný – je to priblíženie hutného, tmavého zvuku. Neskôr hral na 7- a 8-strunových gitarách v nízkom ladení.':
+      'According to an interview, Stephen Carpenter used an ADA MP-1 preamp and a Marshall power amp (EL34). The ADA is not modelled exactly here – it is an approximation of the thick, dark tone. Later he played 7- and 8-string guitars in low tunings.',
+    'Deftones – White Pony (štýl)': 'Deftones – White Pony (style)',
+    'Zdroje uvádzajú Mesa/Boogie Dual Rectifier, ale priamo od kapely som to potvrdené nenašiel – ber to ako odhad. White Pony je nahratý na 7-strunovej gitare.': 'Sources name a Mesa/Boogie Dual Rectifier, but it is not confirmed directly by the band – treat it as an estimate. White Pony was recorded on a 7-string guitar.',
+    'Deftones – čisté s chorusom (štýl)': 'Deftones – clean with chorus (style)',
+    'Všeobecný štartovací bod pre atmosférické čisté pasáže: čistý zosilňovač, chorus, delay a priestor.': 'A general starting point for atmospheric clean parts: clean amp, chorus, delay and space.',
+    'Moderný metal (tesný)': 'Modern metal (tight)',
+    'Všeobecný moderný metal: overdrive ako „tightener“ (drive 0, level hore) pred zosilňovačom s vysokým ziskom.': 'General modern metal: an overdrive as a “tightener” (drive 0, level up) in front of a high-gain amp.',
+    'Čistý (Clean)': 'Clean', 'Čistý americký zvuk s jemným kompresorom, chorusom a priestorom.': 'Clean American tone with a gentle compressor, chorus and space.',
+    'Britský crunch, overdrive na jemné dotlačenie.': 'British crunch, overdrive for a gentle push.',
+    'Britský zosilňovač vytočený do klasického rockového skreslenia.': 'A British amp cranked into classic rock distortion.',
+    'Lead sólo': 'Lead solo', 'Spevavé sólo: Mark-štýl s mierne vyzdvihnutými stredmi, delay a reverb.': 'A singing solo: Mark style with slightly boosted mids, delay and reverb.',
+    'Čistý zvuk do veľkého priestoru: ping-pong delay a dlhý reverb.': 'Clean tone into a big space: ping-pong delay and a long reverb.',
+    'Fuzz pedál do britského zosilňovača a phaser.': 'A fuzz pedal into a British amp and a phaser.',
+    // ---- cabinet & microphones
+    'REPROBOX': 'CABINET', 'Režim': 'Mode', 'Simulácia s mikrofónmi': 'Simulation with microphones',
+    'Vlastný IR súbor (.wav)': 'Your own IR file (.wav)', 'Vypnutý (priamy signál)': 'Off (direct signal)',
+    'Box': 'Cabinet', 'Reproduktory': 'Speakers', 'Klikni na reproduktor, na ktorý má mieriť vybraný mikrofón.': 'Click the speaker the selected microphone should point at.',
+    'POLOHA MIKROFÓNU': 'MICROPHONE POSITION', 'Stred': 'Center', 'Okraj capu': 'Cap edge', 'Kužeľ': 'Cone', 'Okraj': 'Edge', 'Mimo': 'Off speaker',
+    'Mikrofón A': 'Mic A', 'Mikrofón B': 'Mic B', 'zap.': 'on', 'vyp.': 'off', 'zapnutý': 'on', 'Typ mikrofónu': 'Microphone type',
+    'Spredu': 'Front', 'Zozadu': 'Back', 'Odstup': 'Distance', 'Vzdialenosť mikrofónu od mriežky': 'Distance from the grille',
+    'Náklon': 'Tilt', 'Náklon mikrofónu smerom do stredu reproduktora': 'Tilt toward the center of the speaker', 'Úroveň': 'Level',
+    'otočiť fázu': 'invert phase', 'malá': 'small', 'stredná': 'medium', 'veľká': 'large', 'Veľkosť miestnosti': 'Room size',
+    'Mikrofón v miestnosti pridá priestor a „vzduch“.': 'A room mic adds space and “air”.', 'zarovnať fázu mikrofónov A a B': 'align the phase of mics A and B',
+    'FREKVENČNÁ ODOZVA': 'FREQUENCY RESPONSE', 'Odstráni hlboké basy (metal: 80–100 Hz)': 'Removes deep bass (metal: 80–100 Hz)',
+    'Odstráni ostré výšky (metal: 8–10 kHz)': 'Removes harsh treble (metal: 8–10 kHz)', 'IR hlas.': 'IR level',
+    'Hlasitosť vlastného IR súboru': 'Level of your own IR file', 'Načítať IR súbor…': 'Load IR file…',
+    'IR „{name}“ načítaný.': 'IR “{name}” loaded.', 'IR sa nepodarilo načítať: {err}': 'Could not load the IR: {err}',
+    'IR súbor: {name}': 'IR file: {name}', 'Najprv načítaj IR súbor (.wav)': 'Load an IR file (.wav) first', 'Vlastný IR súbor nie je načítaný': 'No IR file loaded',
+    'Room mikrofón: {d} m od boxu': 'Room mic: {d} m from the cabinet', 'Room mikrofón stojí v miestnosti pred boxom.': 'The room mic stands in the room in front of the cabinet.',
+    'Mikrofón je ZA boxom (zozadu)': 'The mic is BEHIND the cabinet', 'Mikrofón je vypnutý': 'The mic is off',
+    'stred (dust cap) – najjasnejší': 'center (dust cap) – brightest', 'okraj dust capu – vyvážený': 'dust cap edge – balanced',
+    'kužeľ – tmavší, plnší': 'cone – darker, fuller', 'okraj kužeľa – tmavý': 'cone edge – dark', 'mimo reproduktora – veľmi tmavý': 'off the speaker – very dark',
+    'hore': 'up', 'dole': 'down', 'vpravo': 'right', 'vľavo': 'left', 'spredu': 'front', 'zozadu': 'back',
+    '{spk} reproduktor • {where}{dir} • {x} / {y} cm od stredu • {side} {dist} cm': '{spk} speaker • {where}{dir} • {x} / {y} cm from center • {side} {dist} cm',
+    'ľavý horný': 'top left', 'pravý horný': 'top right', 'ľavý dolný': 'bottom left', 'pravý dolný': 'bottom right', 'ľavý': 'left', 'pravý': 'right', 'reproduktor': 'single',
+    '4x12 uzavretý': '4x12 closed', '2x12 uzavretý': '2x12 closed', '2x12 otvorený (combo)': '2x12 open (combo)', '1x12 combo otvorený': '1x12 open combo',
+    'V30 štýl – agresívne stredy': 'V30 style – aggressive mids', 'Greenback štýl – teplý vintage': 'Greenback style – warm vintage',
+    'T75 štýl – vyhĺbené stredy, ostré výšky': 'T75 style – scooped mids, sharp highs', 'Jensen štýl – americký čistý, iskrivý': 'Jensen style – American clean, sparkly',
+    'Dynamický (57)': 'Dynamic (57)', 'Dynamický (421)': 'Dynamic (421)', 'Páskový (ribbon)': 'Ribbon', 'Kondenzátorový': 'Condenser',
+    // ---- status messages (browser)
+    'Chyba simulácie reproboxu: {err}': 'Cabinet simulation error: {err}', 'Spúšťam…': 'Starting…',
+    'Tento prehliadač nepodporuje AudioWorklet. Použi aktuálny Chrome alebo Edge.': 'This browser does not support AudioWorklet. Use a current Chrome or Edge.',
+    'Prehliadač nedovolil prístup k vstupu zvuku. Otvor súbor v Chrome alebo Edge.': 'The browser did not allow access to audio input. Open the file in Chrome or Edge.',
+    'Uložený IR súbor sa nepodarilo načítať.': 'Could not load the saved IR file.', 'vstup': 'input',
+    'Beží • {input} • {rate} Hz. Brnkni a sleduj pruh VSTUP.': 'Running • {input} • {rate} Hz. Strum and watch the INPUT meter.',
+    'Prístup k vstupu bol zamietnutý. Klikni na ikonu zámku/kamery vedľa adresy a povoľ mikrofón, potom skús znova.': 'Access to the input was denied. Click the lock/camera icon next to the address, allow the microphone and try again.',
+    'Nenašiel som žiadny vstup zvuku. Pripoj zvukovku (alebo mikrofón) a skús znova.': 'No audio input found. Connect a sound card (or microphone) and try again.',
+    'Chyba: {msg}': 'Error: {msg}', 'Vypnuté.': 'Off.', 'Vstup zmenený.': 'Input changed.',
+    'Vstup sa nepodarilo otvoriť: {err}': 'Could not open the input: {err}', 'Výstup sa nepodarilo zmeniť: {err}': 'Could not change the output: {err}',
+    'Predvoľby sa nepodarilo uložiť (prehliadač nepovolil úložisko).': 'Could not save presets (the browser blocked storage).',
+    'Názov predvoľby:': 'Preset name:', 'Môj zvuk': 'My sound', 'Uložené do „{name}“.': 'Saved to “{name}”.',
+    'Zmazať predvoľbu „{name}“?': 'Delete the preset “{name}”?', 'v súbore nie sú žiadne predvoľby': 'the file contains no presets',
+    'Importované predvoľby: {n}.': 'Imported presets: {n}.', 'Import zlyhal: {err}': 'Import failed: {err}',
+    // ---- status messages (sound engine: Vitrium app / Vitrium Live)
+    'oneskorenie podľa ovládača': 'latency reported by the driver', 'odhad': 'estimate',
+    '{name} • {api} • buffer {frames} • {how} vrátane 1 buffra na výpočet': '{name} • {api} • buffer {frames} • {how} incl. 1 buffer for processing',
+    ' • procesor {cpu} % • výpadky {x}': ' • CPU {cpu} % • dropouts {x}',
+    '{name} je pripravený: vyber ovládač a zvukovku, potom klikni na ZAPNÚŤ.': '{name} is ready: pick a driver and sound card, then click POWER ON.',
+    ' Tip: s ovládačom ASIO4ALL (zadarmo) bude oneskorenie ešte menšie – pozri Návod.': ' Tip: with the free ASIO4ALL driver the latency gets even lower – see Help.',
+    '{name} nenašiel žiadnu zvukovku.': '{name} found no sound card.', 'Zvuk sa zastavil: {reason}': 'Sound stopped: {reason}',
+    'Zvukový engine Vitrium neodpovedá – zatvor Vitrium a otvor ho znova.': 'The Vitrium sound engine does not respond – close Vitrium and open it again.',
+    'Nedá sa spojiť s programom Vitrium Live. Beží jeho okno? (spusti „Vitrium Live.cmd“)': 'Cannot connect to Vitrium Live. Is its window running? (start “Vitrium Live.cmd”)',
+    'Spojenie so zvukovým enginom sa prerušilo – skúšam sa znova pripojiť…': 'Lost the connection to the sound engine – reconnecting…',
+    'Spojenie s Vitrium Live sa prerušilo – beží ešte jeho okno? Skúšam sa znova pripojiť…': 'Lost the connection to Vitrium Live – is its window still running? Reconnecting…',
+    'IR súbor sa nepodarilo načítať: {err}': 'Could not load the IR file: {err}',
+    '{name} • {api} • {dev} • {rate} Hz • buffer {frames} ({ms} ms). Brnkni a sleduj pruh VSTUP.': '{name} • {api} • {dev} • {rate} Hz • buffer {frames} ({ms} ms). Strum and watch the INPUT meter.',
+    'Zvukový engine ešte nie je pripravený – skús to o chvíľu znova.': 'The sound engine is not ready yet – try again in a moment.',
+    'Vitrium Live nebeží – spusti „Vitrium Live.cmd“ a otvor stránku, ktorú otvorí.': 'Vitrium Live is not running – start “Vitrium Live.cmd” and use the page it opens.',
+    'Spúšťam zvuk…': 'Starting the sound…', 'neznáma chyba': 'unknown error', 'Pripájam sa k zvukovému enginu…': 'Connecting to the sound engine…',
+    'Test (bez zvukovky)': 'Test (no sound card)', 'Testovací vstup – umelá gitara': 'Test input – synthetic guitar',
+    // ---- help (HTML)
+    help1: '<b>Wiring:</b> guitar → sound card (USB interface with a “Hi-Z”/“Instrument” input) → PC. The microphone input of the PC works too, but with more noise.',
+    help2: '<b>Headphones!</b> If your input is a laptop microphone and you play through speakers, it will start to howl (feedback).',
+    help3: '<b>Input level:</b> strum hard – the INPUT meter should reach yellow and the red dot must not light up. The amps are computed like real circuits, so the input level matters: a weak input = less distortion. Adjust it with the <i>Input</i> knob.',
+    help4: '<b>Miking the cabinet:</b> in the CABINET section drag the letter <b>A</b> (or <b>B</b>) across the speaker. The center gives the brightest, sharpest tone; toward the edge it gets darker and softer. Distance takes away bass, tilt takes away treble, “back” (on an open cabinet) is a dark, bassy tone with inverted phase. On a 4x12, click another speaker in the cabinet view.',
+    help5: '<b>Two microphones:</b> turn on mic B and blend it with A (e.g. dynamic + ribbon). “Align phase” lines them up in time; switch it off to hear the real phase difference. The “Room” mic adds the room.',
+    help6: '<b>Band presets</b> are approximations based on public information about their gear – not exact copies. A lot also comes from the guitar, pickups, tuning and above all your hands.',
+    help7: '<b>Latency:</b> on Windows the browser adds 60 ms or more – no page code can fix that. On a PC use the <b>Vitrium</b> app (Vitrium.exe): the sound goes straight through the sound card driver.',
+    help8: '<b>Lowest latency:</b> install the free <b>ASIO4ALL</b> driver (asio4all.org), restart Vitrium and pick Driver <i>ASIO</i>, buffer 128 (256 if it crackles). In the ASIO4ALL panel (icon next to the clock) enable only the inputs and outputs you use. Without ASIO it runs via WASAPI (about 40 ms).',
+    help9: '<b>Knobs:</b> drag up/down with the mouse (finer with Shift), mouse wheel, double-click = default value.',
+    help10: '<b>Your own IR:</b> in CABINET choose “Your own IR file” and load a .wav (e.g. a free IR pack).',
+    foot: 'Vitrium runs entirely on your computer – nothing is sent to the internet. Brand names only describe a style; Vitrium is not affiliated with them and does not copy their products. Open source (MIT license).',
+  };
+  const KEY = 'vitrium.lang';
+  const sys = () => (/^(sk|cs)\b/i.test((typeof navigator !== 'undefined' && navigator.language) || '') ? 'sk' : 'en');
+  let lang = 'en';
+  try { const s = localStorage.getItem(KEY); lang = s === 'sk' || s === 'en' ? s : sys(); } catch (e) { lang = sys(); }
+  function tr(s, vars) {
+    let r = lang === 'en' && typeof s === 'string' && Object.prototype.hasOwnProperty.call(EN, s) ? EN[s] : s;
+    if (vars && typeof r === 'string') r = r.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m));
+    return r;
+  }
+  // static texts of the page: [data-t] = plain text, [data-th="key"] = HTML by key, titles
+  function translateDom(root) {
+    document.documentElement.lang = lang;
+    if (lang === 'sk') return;
+    root.querySelectorAll('[data-t]').forEach((e) => { e.textContent = tr(e.textContent.trim()); });
+    root.querySelectorAll('[data-th]').forEach((e) => { const h = EN[e.getAttribute('data-th')]; if (h) e.innerHTML = h; });
+    root.querySelectorAll('[title]').forEach((e) => { e.title = tr(e.title); });
+  }
+  function setLang(l) { try { localStorage.setItem(KEY, l); } catch (e) { /* ignore */ } location.reload(); }
+  return { get lang() { return lang; }, tr, translateDom, setLang, EN };
+})();

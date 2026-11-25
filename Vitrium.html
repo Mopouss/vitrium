@@ -3,204 +3,333 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GitAmp – gitarový multiefekt</title>
+<meta name="color-scheme" content="dark">
+<title>Vitrium – gitarový zosilňovač a efekty</title>
 <style>
+/* ===================== Vitrium – liquid glass look ===================== */
+/* the two glow colours follow the selected amp (set from app.js), registered so they can fade */
+@property --tintA { syntax: '<color>'; inherits: true; initial-value: #c9302a; }
+@property --tintB { syntax: '<color>'; inherits: true; initial-value: #5b2378; }
 :root {
-  --bg: #111214;
-  --panel: #1b1d21;
-  --panel2: #23262b;
-  --line: #34383f;
-  --text: #e9e6df;
-  --muted: #9a9890;
-  --accent: #f2a541;
-  --accent2: #ffcf7a;
-  --micA: #f2a541;
-  --micB: #5fb3ff;
-  --led: #ff3b30;
-  --ok: #39d353;
-  --warn: #ffcc00;
+  --tintA: #c9302a;
+  --tintB: #5b2378;
+  --bg: #07080b;
+  --text: #f5f3f0;
+  --muted: rgba(236, 237, 245, .66);
+  --faint: rgba(236, 237, 245, .45);
+  --stroke: rgba(255, 255, 255, .12);
+  --stroke-2: rgba(255, 255, 255, .22);
+  --accent: #ffb547;
+  --accent2: #ffd58f;
+  --micA: #ffb547;
+  --micB: #6cb8ff;
+  --led: #ff453a;
+  --ok: #32d74b;
+  --warn: #ffd60a;
+  --r-lg: 22px;
+  --r-md: 16px;
+  --r-sm: 11px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --shadow: 0 18px 40px rgba(0, 0, 0, .36), 0 2px 8px rgba(0, 0, 0, .22);
+  --hi: inset 0 1px 0 rgba(255, 255, 255, .17), inset 0 -1px 0 rgba(255, 255, 255, .04);
+  --sheen: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, .13), transparent 46%);
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .03));
+  transition: --tintA 1.4s var(--ease), --tintB 1.4s var(--ease);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
 body {
-  background: radial-gradient(1200px 600px at 50% -10%, #2a2d33 0%, var(--bg) 60%) fixed, var(--bg);
-  color: var(--text);
-  font: 14px/1.4 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   min-height: 100vh;
+  color: var(--text);
+  font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "SF Pro Text", Inter, Roboto, sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 720px at 6% -10%, color-mix(in oklab, var(--tintA) 62%, transparent), transparent 62%),
+    radial-gradient(1000px 760px at 102% -2%, color-mix(in oklab, var(--tintB) 58%, transparent), transparent 64%),
+    radial-gradient(1000px 760px at 42% 112%, color-mix(in oklab, var(--tintA) 30%, transparent), transparent 66%),
+    linear-gradient(180deg, #0c0d12, #06070a);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
 }
+/* thin glass scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, .3); }
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-select { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; max-width: 240px; }
-.wrap { max-width: 1320px; margin: 0 auto; padding: 12px 16px 40px; }
+:where(button, select, input, summary, a):focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+/* glass controls */
+select {
+  appearance: none; -webkit-appearance: none;
+  background: rgba(255, 255, 255, .08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ffffffb3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 10px 6px;
+  border: 1px solid var(--stroke); border-radius: var(--r-sm); padding: 6px 30px 6px 11px; max-width: 260px;
+  transition: background-color .15s, border-color .15s;
+}
+select:hover { background-color: rgba(255, 255, 255, .13); border-color: var(--stroke-2); }
+select option, select optgroup { background: #17181d; color: #f2f2f5; }
+.small-btn, .tap, .posbtns button {
+  border-radius: 999px; background: rgba(255, 255, 255, .08); border: 1px solid var(--stroke); font-weight: 600;
+  transition: background-color .15s, border-color .15s, color .15s, transform .15s var(--ease);
+}
+.small-btn { padding: 6px 15px; }
+.small-btn:hover:not(:disabled), .tap:hover, .posbtns button:hover { background: rgba(255, 255, 255, .15); border-color: var(--stroke-2); }
+.small-btn:active:not(:disabled), .tap:active, .posbtns button:active { transform: scale(.97); }
+.small-btn.on { background: rgba(255, 255, 255, .92); color: #111; border-color: transparent; }
+.small-btn:disabled { opacity: .4; cursor: default; }
+.seg { display: inline-flex; padding: 3px; gap: 2px; background: rgba(255, 255, 255, .07); border: 1px solid var(--stroke); border-radius: 999px; }
+.seg button { border: 0; background: transparent; color: var(--muted); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; transition: background-color .2s var(--ease), color .2s; }
+.seg button:hover { color: var(--text); }
+.seg button.sel { background: rgba(255, 255, 255, .92); color: #111; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+/* iOS-style switches */
+.chk input[type=checkbox], .tinfo input[type=checkbox] {
+  appearance: none; -webkit-appearance: none; flex: 0 0 auto; margin: 0; position: relative; cursor: pointer;
+  width: 38px; height: 22px; border-radius: 999px; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .16);
+  transition: background-color .2s var(--ease);
+}
+.chk input[type=checkbox]::before, .tinfo input[type=checkbox]::before {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .45); transition: transform .2s var(--ease);
+}
+.chk input[type=checkbox]:checked, .tinfo input[type=checkbox]:checked { background: var(--ok); border-color: transparent; }
+.chk input[type=checkbox]:checked::before, .tinfo input[type=checkbox]:checked::before { transform: translateX(16px); }
+
+/* ---------- window title bar (Vitrium.exe only) ---------- */
+.titlebar { display: none; }
+body.app .titlebar {
+  display: flex; align-items: center; gap: 9px; position: fixed; top: 0; left: 0; right: 0; height: 38px; padding: 0 14px; z-index: 50;
+  font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--muted); -webkit-app-region: drag; user-select: none;
+  background: linear-gradient(180deg, rgba(7, 8, 11, .62), rgba(7, 8, 11, .2));
+  -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+}
+body.app .titlebar .mark { width: 16px; height: 16px; border-radius: 5px; }
+body.app .wrap { padding-top: 46px; }
+
+
+.wrap { max-width: 1340px; margin: 0 auto; padding: 14px 18px 44px; }
+.mark {
+  display: inline-block; flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px;
+  background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, .95) 0, rgba(255, 255, 255, .35) 16%, transparent 40%),
+    linear-gradient(135deg, var(--tintA), var(--tintB));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px rgba(255, 255, 255, .18), 0 4px 14px rgba(0, 0, 0, .4);
+}
+
+/* ---------- glass surfaces ---------- */
+.top, .tuner, .amp, .cabpanel, .master, details.help, .pedal {
+  background: var(--sheen), var(--glass);
+  border: 1px solid var(--stroke);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow), var(--hi);
+}
 
 /* ---------- top bar ---------- */
-.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
-.brand { font-weight: 800; letter-spacing: .08em; font-size: 18px; }
-.brand span { color: var(--accent); }
-.brand small { display: block; font-weight: 400; letter-spacing: 0; font-size: 11px; color: var(--muted); }
-.power { background: #2b2e33; border: 2px solid #555; border-radius: 999px; padding: 8px 18px; font-weight: 800; letter-spacing: .06em; }
-.power.on { background: #3a1412; border-color: var(--led); color: #fff; box-shadow: 0 0 14px rgba(255,59,48,.45); }
+.top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 16px;
+  background: var(--sheen), linear-gradient(180deg, rgba(30, 31, 38, .58), rgba(18, 19, 24, .52));
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand .name {
+  font-size: 19px; font-weight: 700; letter-spacing: .01em; line-height: 1.1;
+  background: linear-gradient(90deg, #fff, color-mix(in oklab, var(--tintA) 45%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.brand small { display: block; font-size: 11px; color: var(--muted); letter-spacing: .02em; }
+.livetag { color: var(--ok); letter-spacing: .08em; font-weight: 700; }
+.power {
+  border-radius: 999px; padding: 9px 20px; font-weight: 700; letter-spacing: .06em; color: #111;
+  background: linear-gradient(180deg, #fff, #e6e6ea); border: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35), inset 0 1px 0 #fff;
+  transition: transform .15s var(--ease), box-shadow .25s, background .25s, color .25s;
+}
+.power:hover { transform: translateY(-1px); }
+.power:active { transform: scale(.98); }
+.power.on {
+  color: #fff; border-color: rgba(255, 255, 255, .35);
+  background: linear-gradient(180deg, #f2463c, #b9221b);
+  box-shadow: 0 0 0 1px rgba(255, 69, 58, .35), 0 8px 26px rgba(255, 69, 58, .45), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
 .io { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-.io label { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 12px; }
-.meters { display: grid; grid-template-columns: auto 160px auto; gap: 4px 8px; align-items: center; font-size: 11px; color: var(--muted); }
-.meter { height: 9px; background: #0b0c0d; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; position: relative; }
-.meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #2fbf4a 0%, #2fbf4a 70%, #ffcc00 85%, #ff3b30 100%); background-size: 160px 100%; }
-.clip { width: 10px; height: 10px; border-radius: 50%; background: #3a1c1a; border: 1px solid #000; }
-.clip.on { background: var(--led); box-shadow: 0 0 8px var(--led); }
-.small-btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
-.small-btn.on { border-color: var(--accent); color: var(--accent2); }
-.small-btn:disabled { opacity: .45; cursor: default; }
+.io label { display: flex; gap: 7px; align-items: center; color: var(--muted); font-size: 12px; }
+.meters { display: grid; grid-template-columns: auto 160px auto; gap: 5px 8px; align-items: center; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+.meter { height: 8px; background: rgba(0, 0, 0, .38); border: 1px solid rgba(255, 255, 255, .08); border-radius: 999px; overflow: hidden; position: relative; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: linear-gradient(90deg, #32d74b 0%, #32d74b 70%, #ffd60a 85%, #ff453a 100%); background-size: 160px 100%; }
+.clip { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 69, 58, .18); border: 1px solid rgba(255, 255, 255, .1); }
+.clip.on { background: var(--led); box-shadow: 0 0 10px var(--led); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .status { width: 100%; font-size: 12px; color: var(--muted); }
-.status.err { color: #ff8a80; }
-.livetag { color: var(--ok); letter-spacing: .08em; }
+.status.err { color: #ff9a8f; }
 
 /* ---------- presets ---------- */
-.presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 4px; }
-.presets select { min-width: 260px; max-width: 380px; font-weight: 600; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 6px; }
+.presets select { min-width: 270px; max-width: 400px; font-weight: 600; }
 .dirty { color: var(--accent); font-size: 12px; }
-.pdesc { font-size: 12px; color: var(--muted); margin: 0 0 12px; min-height: 16px; }
+.pdesc { font-size: 12px; color: var(--muted); margin: 0 0 14px; min-height: 16px; max-width: 1100px; }
 
 /* ---------- signal chain ---------- */
-.chain { display: flex; flex-direction: column; gap: 12px; }
-.row { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; align-items: stretch; }
-.flowlabel { align-self: center; color: var(--muted); font-size: 12px; letter-spacing: .1em; }
+.chain { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 14px; width: 100%; align-items: stretch; }
+.flowlabel { align-self: center; color: var(--faint); font-size: 12px; letter-spacing: .14em; }
 
 .pedal {
-  --pc: #444;
-  position: relative; border-radius: 12px; padding: 10px 10px 12px; min-width: 150px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 85%, #fff 15%), var(--pc) 40%, color-mix(in srgb, var(--pc) 80%, #000 20%));
-  border: 1px solid rgba(0,0,0,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 14px rgba(0,0,0,.45);
-  display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1 1 210px;
+  --pc: #8e96a8;
+  position: relative; padding: 12px 10px 14px; min-width: 150px;
+  background: radial-gradient(130% 80% at 0% 0%, rgba(255, 255, 255, .16), transparent 48%),
+    linear-gradient(165deg, color-mix(in oklab, var(--pc) 44%, transparent), color-mix(in oklab, var(--pc) 13%, transparent) 72%);
+  border-color: color-mix(in oklab, var(--pc) 42%, rgba(255, 255, 255, .14));
+  display: flex; flex-direction: column; align-items: center; gap: 7px; flex: 1 1 210px;
+  transition: filter .3s var(--ease), opacity .3s var(--ease);
 }
-.pedal.off { filter: saturate(.35) brightness(.7); }
+.pedal.off { filter: saturate(.25) brightness(.8); opacity: .82; }
 .pedal.k4 { flex: 1.3 1 262px; }
 .pedal.k1 { flex: 1 1 190px; }
 .pedal.k2 { flex: 1 1 150px; }
-.pedal .ptitle { font-weight: 800; letter-spacing: .12em; font-size: 12px; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.6); }
-.pedal select { background: rgba(0,0,0,.35); border-color: rgba(0,0,0,.5); font-size: 12px; }
+.pedal .ptitle { font-weight: 700; letter-spacing: .14em; font-size: 12px; color: #fff; }
+.pedal select { font-size: 12px; padding-top: 4px; padding-bottom: 4px; }
 .knobs { display: flex; flex-wrap: wrap; gap: 4px 6px; justify-content: center; }
-.fs { margin-top: auto; width: 46px; height: 46px; border-radius: 50%; border: 3px solid #777; background: radial-gradient(circle at 35% 30%, #eee, #8a8a8a 55%, #444); box-shadow: 0 3px 6px rgba(0,0,0,.6); }
-.fs:active { transform: translateY(1px); }
-.led { width: 10px; height: 10px; border-radius: 50%; background: #3a1c1a; border: 1px solid #000; }
-.led.on { background: var(--led); box-shadow: 0 0 8px var(--led); }
-.pinfo { font-size: 11px; color: rgba(255,255,255,.75); min-height: 15px; }
-.tap { background: rgba(0,0,0,.35); border: 1px solid rgba(0,0,0,.5); border-radius: 6px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
-.p-gate  { --pc: #4a4f57; }
-.p-comp  { --pc: #2c5f9e; }
-.p-drive { --pc: #2f7d4f; }
-.p-eq    { --pc: #6b6f76; }
-.p-dbl   { --pc: #8a5a2b; }
-.p-mod   { --pc: #6a3f9e; }
-.p-delay { --pc: #1f7a7a; }
-.p-rev   { --pc: #23395d; }
+.fs {
+  margin-top: auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .4);
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, .95), rgba(255, 255, 255, .38) 36%, rgba(255, 255, 255, .08) 70%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .35), inset 0 -2px 6px rgba(0, 0, 0, .28);
+  transition: transform .12s var(--ease);
+}
+.fs:active { transform: scale(.94); }
+.led { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 69, 58, .2); border: 1px solid rgba(255, 255, 255, .12); }
+.led.on { background: var(--led); box-shadow: 0 0 10px var(--led); }
+.pinfo { font-size: 11px; color: rgba(255, 255, 255, .78); min-height: 15px; }
+.tap { padding: 3px 12px; font-size: 12px; }
+.p-gate  { --pc: #8e96a8; }
+.p-comp  { --pc: #3b82f6; }
+.p-drive { --pc: #22c55e; }
+.p-eq    { --pc: #a7b0c0; }
+.p-dbl   { --pc: #f59e0b; }
+.p-mod   { --pc: #a855f7; }
+.p-delay { --pc: #14b8a6; }
+.p-rev   { --pc: #6366f1; }
 
 /* ---------- amp head ---------- */
-.amp { flex: 1 1 100%; border-radius: 14px; padding: 12px 16px 14px; display: flex; flex-direction: column;
-  background: repeating-linear-gradient(45deg, #161616 0 2px, #1b1b1b 2px 4px); border: 2px solid #000; box-shadow: 0 8px 22px rgba(0,0,0,.6), inset 0 0 0 3px #2a2a2a; }
-.amp .face { flex: 1; display: flex; flex-direction: column; gap: 8px; border-radius: 8px; padding: 10px 12px; border: 2px solid #b08d4a; background: linear-gradient(180deg, #2c2a26, #1d1c1a); }
-.amp .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.amp .logo { font-weight: 900; font-style: italic; letter-spacing: .1em; color: var(--accent2); font-size: 20px; }
-.models { display: flex; flex-wrap: wrap; gap: 4px; }
-.models button { background: #111; border: 1px solid #555; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 700; color: #bbb; }
-.models button.sel { border-color: var(--accent); color: #111; background: var(--accent); }
-.ampdesc { font-size: 12px; color: #cdbb91; min-height: 16px; }
+.amp {
+  flex: 1 1 100%; padding: 16px 20px; display: flex; flex-direction: column;
+  background: radial-gradient(90% 140% at 100% 0%, color-mix(in oklab, var(--tintA) 30%, transparent), transparent 58%),
+    radial-gradient(70% 120% at 0% 100%, color-mix(in oklab, var(--tintB) 22%, transparent), transparent 60%), var(--sheen), var(--glass);
+}
+.amp .face { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.amp .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.amp .logo {
+  font-weight: 700; letter-spacing: .02em; font-size: 22px;
+  background: linear-gradient(90deg, #fff, color-mix(in oklab, var(--tintA) 45%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.models { display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; background: rgba(0, 0, 0, .2); border: 1px solid var(--stroke); border-radius: 999px; }
+.models button { background: transparent; border: 0; border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 700; letter-spacing: .03em; color: var(--muted); transition: background-color .2s var(--ease), color .2s; }
+.models button:hover { color: var(--text); background: rgba(255, 255, 255, .08); }
+.models button.sel { color: #111; background: rgba(255, 255, 255, .93); box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+.ampdesc { font-size: 12px; color: var(--muted); min-height: 16px; }
 .amp .knobs { justify-content: space-around; }
 .ampopts { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 12px; color: var(--muted); }
-.geq { display: flex; gap: 8px; align-items: flex-end; padding: 6px 10px; border: 1px solid #4a3f2a; border-radius: 8px; background: rgba(0,0,0,.25); }
+.geq { display: flex; gap: 8px; align-items: flex-end; padding: 8px 12px; border: 1px solid var(--stroke); border-radius: var(--r-md); background: rgba(0, 0, 0, .18); }
 .geq[hidden] { display: none; }
-.geq .ttl { font-size: 10px; letter-spacing: .1em; color: #cdbb91; align-self: center; margin-right: 4px; }
+.geq .ttl { font-size: 10px; letter-spacing: .12em; color: var(--muted); align-self: center; margin-right: 4px; }
 
 /* sliders (EQ) */
 .eqs { display: flex; gap: 4px; align-items: flex-end; }
-.eqb { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px; color: rgba(255,255,255,.75); }
-.eqb input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 18px; height: 86px; accent-color: #ffe9b0; }
+.eqb { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: rgba(255, 255, 255, .78); }
+.eqb input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 18px; height: 86px; accent-color: #fff; }
 
 /* ---------- cabinet & microphones ---------- */
-.cabpanel { flex: 1 1 100%; border-radius: 14px; padding: 12px 14px; background: #191a1c; border: 2px solid #000; box-shadow: 0 8px 22px rgba(0,0,0,.6);
-  display: grid; grid-template-columns: minmax(170px, 210px) minmax(240px, 300px) minmax(260px, 1fr) minmax(250px, 330px); gap: 12px 16px; align-items: start; }
-.cabpanel .ptitle { font-weight: 800; letter-spacing: .12em; font-size: 12px; }
-.cabcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.cabcol label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
+.cabpanel {
+  flex: 1 1 100%; padding: 14px 16px;
+  display: grid; grid-template-columns: minmax(170px, 210px) minmax(240px, 300px) minmax(260px, 1fr) minmax(250px, 330px); gap: 12px 18px; align-items: start;
+}
+.cabpanel .ptitle { font-weight: 700; letter-spacing: .14em; font-size: 12px; }
+.cabcol { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.cabcol label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); }
 .cabcol label select { max-width: 100%; }
-.chk { flex-direction: row !important; align-items: center; gap: 6px !important; font-size: 12px !important; color: var(--text) !important; }
-svg.cabview, svg.spkview { width: 100%; height: auto; display: block; background: #121314; border-radius: 10px; border: 1px solid #2c2f34; touch-action: none; user-select: none; }
-.cabview .box { fill: #1e1e1e; stroke: #000; stroke-width: 8; }
-.cabview .grill { fill: #2a2a2a; }
-.cabview .spk { fill: #0f0f0f; stroke: #3c3c3c; stroke-width: 6; cursor: pointer; }
+.chk { flex-direction: row !important; align-items: center; gap: 8px !important; font-size: 12px !important; color: var(--text) !important; }
+svg.cabview, svg.spkview { width: 100%; height: auto; display: block; background: rgba(0, 0, 0, .28); border-radius: 14px; border: 1px solid var(--stroke); touch-action: none; user-select: none; }
+.cabview .box { fill: rgba(22, 23, 28, .92); stroke: rgba(255, 255, 255, .12); stroke-width: 8; }
+.cabview .grill { fill: rgba(255, 255, 255, .04); }
+.cabview .spk { fill: rgba(0, 0, 0, .55); stroke: rgba(255, 255, 255, .16); stroke-width: 6; cursor: pointer; transition: stroke .2s; }
+.cabview .spk:hover { stroke: rgba(255, 255, 255, .35); }
 .cabview .spk.sel { stroke: var(--accent); }
-.cabview .dot { stroke: #000; stroke-width: 6; }
-.spkview .cone { stroke: #2b2b2b; stroke-width: 2; }
-.spkview .surround { fill: none; stroke: #2e2e2e; stroke-width: 16; }
-.spkview .frame { fill: none; stroke: #3a3a3a; stroke-width: 6; }
+.cabview .dot { stroke: rgba(0, 0, 0, .6); stroke-width: 6; }
+.spkview .cone { stroke: #2b2c31; stroke-width: 2; }
+.spkview .surround { fill: none; stroke: #2e2f35; stroke-width: 16; }
+.spkview .frame { fill: none; stroke: rgba(255, 255, 255, .14); stroke-width: 6; }
 .spkview .cap { fill: url(#capFill); stroke: #111; stroke-width: 2; }
-.spkview .mk circle { stroke: #000; stroke-width: 2.5; cursor: grab; }
+.spkview .mk circle { stroke: rgba(0, 0, 0, .7); stroke-width: 2.5; cursor: grab; }
 .spkview .mk text { font-size: 15px; font-weight: 800; fill: #111; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
 .spkview .mk.dim { opacity: .45; }
-.spkview .hint { font-size: 11px; fill: #777; text-anchor: middle; }
-.mictabs { display: flex; gap: 4px; flex-wrap: wrap; }
-.mictabs button { background: #111; border: 1px solid #444; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 700; color: #bbb; }
-.mictabs button.sel.a { background: var(--micA); color: #111; border-color: var(--micA); }
-.mictabs button.sel.b { background: var(--micB); color: #111; border-color: var(--micB); }
-.mictabs button.sel.r { background: #b9b9b9; color: #111; border-color: #b9b9b9; }
-.mictabs button .st { font-weight: 400; opacity: .8; }
+.spkview .hint { font-size: 11px; fill: rgba(255, 255, 255, .55); text-anchor: middle; }
+.mictabs { display: flex; gap: 4px; flex-wrap: wrap; padding: 3px; background: rgba(255, 255, 255, .06); border: 1px solid var(--stroke); border-radius: 999px; }
+.mictabs button { background: transparent; border: 0; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; color: var(--muted); transition: background-color .2s var(--ease), color .2s; }
+.mictabs button:hover { color: var(--text); }
+.mictabs button.sel.a { background: var(--micA); color: #111; }
+.mictabs button.sel.b { background: var(--micB); color: #111; }
+.mictabs button.sel.r { background: rgba(255, 255, 255, .9); color: #111; }
+.mictabs button .st { font-weight: 500; opacity: .75; }
 .posbtns { display: flex; flex-wrap: wrap; gap: 4px; }
-.posbtns button { background: #222; border: 1px solid #3a3a3a; border-radius: 5px; padding: 2px 8px; font-size: 11px; }
+.posbtns button { padding: 3px 10px; font-size: 11px; }
 .micpos { font-size: 11px; color: var(--muted); }
-.seg { display: inline-flex; border: 1px solid #3a3a3a; border-radius: 6px; overflow: hidden; }
-.seg button { background: #1f1f1f; border: 0; padding: 3px 10px; font-size: 12px; color: #aaa; }
-.seg button.sel { background: #3a3a3a; color: #fff; }
-.resp { width: 100%; height: auto; display: block; background: #121314; border-radius: 10px; border: 1px solid #2c2f34; }
-.resp .grid { stroke: #2a2d31; stroke-width: 1; }
-.resp .axis { fill: #6d6d6d; font-size: 9px; }
-.resp .curve { fill: none; stroke: var(--accent2); stroke-width: 2; }
+.resp { width: 100%; height: auto; display: block; background: rgba(0, 0, 0, .28); border-radius: 14px; border: 1px solid var(--stroke); }
+.resp .grid { stroke: rgba(255, 255, 255, .07); stroke-width: 1; }
+.resp .axis { fill: rgba(255, 255, 255, .45); font-size: 9px; }
+.resp .curve { fill: none; stroke: color-mix(in oklab, var(--tintA) 30%, #fff); stroke-width: 2; }
 .irname { font-size: 11px; color: var(--muted); word-break: break-all; }
 .irname.warn { color: var(--warn); }
 .cabpanel .knobs { justify-content: flex-start; }
 .muted { color: var(--muted); font-size: 11px; }
 
 /* ---------- master ---------- */
-.master { flex: 0 1 130px; border-radius: 12px; padding: 10px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.master .ptitle { font-weight: 800; letter-spacing: .12em; font-size: 12px; }
-.limit { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: #2b1a19; color: #775; }
+.master { flex: 0 1 130px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.master .ptitle { font-weight: 700; letter-spacing: .14em; font-size: 12px; }
+.limit { font-size: 10px; font-weight: 700; letter-spacing: .08em; padding: 2px 8px; border-radius: 999px; background: rgba(255, 69, 58, .14); color: rgba(255, 255, 255, .4); transition: background-color .15s, color .15s; }
 .limit.on { background: var(--led); color: #fff; }
 
 /* ---------- knob ---------- */
-.knob { width: 62px; text-align: center; user-select: none; touch-action: none; cursor: ns-resize; outline: none; }
+.knob { width: 62px; text-align: center; user-select: none; touch-action: none; cursor: ns-resize; outline: none; border-radius: 12px; }
 .knob.s { width: 56px; }
 .knob.s .k-lbl { font-size: 10px; }
 .knob.l { width: 70px; }
-.knob svg { width: 100%; height: auto; display: block; }
-.k-trk { fill: none; stroke: rgba(0,0,0,.55); stroke-width: 5; stroke-linecap: round; }
-.k-val { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
-.pedal .k-val { stroke: #ffe9b0; }
-.k-cap { fill: url(#capGrad); stroke: #000; stroke-width: 1.5; }
+.knob svg { width: 100%; height: auto; display: block; overflow: visible; }
+.k-trk { fill: none; stroke: rgba(255, 255, 255, .13); stroke-width: 5; stroke-linecap: round; }
+.k-val { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 3px color-mix(in oklab, var(--accent) 65%, transparent)); }
+.pedal .k-val { stroke: rgba(255, 255, 255, .93); filter: drop-shadow(0 0 3px rgba(255, 255, 255, .45)); }
+.k-cap { fill: url(#capGrad); stroke: rgba(255, 255, 255, .24); stroke-width: 1; }
 .k-ptr { stroke: #fff; stroke-width: 3; stroke-linecap: round; }
-.k-lbl { font-size: 11px; font-weight: 700; letter-spacing: .03em; color: #eee; text-transform: uppercase; margin-top: -2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.k-v { font-size: 10px; color: rgba(255,255,255,.65); min-height: 13px; }
-.knob:focus-visible .k-cap { stroke: var(--accent2); stroke-width: 2.5; }
+.k-lbl { font-size: 11px; font-weight: 600; letter-spacing: .05em; color: rgba(255, 255, 255, .92); text-transform: uppercase; margin-top: -2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-v { font-size: 10px; color: var(--muted); min-height: 13px; font-variant-numeric: tabular-nums; }
+.knob:focus-visible { box-shadow: 0 0 0 2px var(--accent2); }
 .knob.drag .k-v { color: #fff; }
 
 /* ---------- tuner ---------- */
-.tuner { margin: 12px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; display: grid; grid-template-columns: 120px 1fr; gap: 6px 18px; align-items: center; }
+.tuner { margin: 14px 0; padding: 14px 18px; display: grid; grid-template-columns: 120px 1fr; gap: 6px 18px; align-items: center; }
 .tuner[hidden] { display: none; }
-.tnote { font-size: 54px; font-weight: 800; text-align: center; line-height: 1; }
+.tnote { font-size: 54px; font-weight: 700; text-align: center; line-height: 1; }
 .tnote sub { font-size: 18px; color: var(--muted); }
-.tbar { position: relative; height: 34px; border-radius: 8px; background: linear-gradient(90deg, #4a1d1b, #3d3a18 35%, #1d4a25 47%, #1d4a25 53%, #3d3a18 65%, #4a1d1b); border: 1px solid var(--line); }
+.tbar {
+  position: relative; height: 34px; border-radius: 999px; border: 1px solid var(--stroke);
+  background: linear-gradient(90deg, rgba(255, 69, 58, .32), rgba(255, 214, 10, .22) 35%, rgba(50, 215, 75, .35) 47%, rgba(50, 215, 75, .35) 53%, rgba(255, 214, 10, .22) 65%, rgba(255, 69, 58, .32));
+}
 .tbar .mid { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: #fff; opacity: .6; }
-.tbar .needle { position: absolute; top: 2px; bottom: 2px; width: 6px; margin-left: -3px; left: 50%; border-radius: 3px; background: var(--accent2); transition: left .08s linear; }
-.tbar .needle.ok { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
-.tinfo { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+.tbar .needle { position: absolute; top: 3px; bottom: 3px; width: 6px; margin-left: -3px; left: 50%; border-radius: 3px; background: #fff; box-shadow: 0 0 8px rgba(255, 255, 255, .6); transition: left .08s linear; }
+.tbar .needle.ok { background: var(--ok); box-shadow: 0 0 12px var(--ok); }
+.tinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+.tinfo label { display: inline-flex; align-items: center; gap: 8px; }
 
-details.help { margin-top: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+details.help { margin-top: 18px; padding: 12px 18px; }
 details.help summary { cursor: pointer; font-weight: 700; }
-details.help li { margin: 4px 0; }
-.foot { margin-top: 10px; font-size: 11px; color: var(--muted); text-align: center; }
+details.help li { margin: 5px 0; color: rgba(255, 255, 255, .86); }
+.foot { margin-top: 12px; font-size: 11px; color: var(--faint); text-align: center; }
 
 @media (max-width: 1100px) { .cabpanel { grid-template-columns: minmax(160px, 1fr) minmax(220px, 1.2fr); } }
 @media (max-width: 640px) {
   .meters { grid-template-columns: auto 1fr auto; width: 100%; }
   .cabpanel { grid-template-columns: 1fr; }
+
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { transition: none; }
+  *, *::before { transition: none !important; }
 }
 
 </style>
@@ -208,61 +337,66 @@ details.help li { margin: 4px 0; }
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <radialGradient id="capGrad" cx="38%" cy="32%" r="75%">
-      <stop offset="0" stop-color="#5a5a5a"/><stop offset=".55" stop-color="#262626"/><stop offset="1" stop-color="#0d0d0d"/>
+    <radialGradient id="capGrad" cx="38%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#8b8d96"/><stop offset=".45" stop-color="#3a3c44"/><stop offset="1" stop-color="#15161b"/>
     </radialGradient>
     <radialGradient id="coneFill" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#2a2a2a"/><stop offset=".25" stop-color="#1b1b1b"/><stop offset=".85" stop-color="#242424"/><stop offset="1" stop-color="#171717"/>
+      <stop offset="0" stop-color="#2c2d33"/><stop offset=".25" stop-color="#1c1d22"/><stop offset=".85" stop-color="#26272d"/><stop offset="1" stop-color="#18191d"/>
     </radialGradient>
     <radialGradient id="capFill" cx="40%" cy="35%" r="70%">
-      <stop offset="0" stop-color="#4a4a4a"/><stop offset="1" stop-color="#151515"/>
+      <stop offset="0" stop-color="#5a5c66"/><stop offset="1" stop-color="#16171b"/>
     </radialGradient>
   </defs>
 </svg>
 
+<div class="titlebar" aria-hidden="true"><span class="mark"></span>Vitrium</div>
+
 <div class="wrap">
-  <div class="top">
-    <div class="brand">GIT<span>AMP</span><small>gitarový multiefekt • verzia 2</small></div>
-    <button id="powerBtn" class="power" title="Zapnúť/vypnúť zvuk">ZAPNÚŤ</button>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><div><div class="name">Vitrium</div><small data-t>gitarový zosilňovač a efekty</small></div></div>
+    <button id="powerBtn" class="power" title="Zapnúť/vypnúť zvuk" data-t>ZAPNÚŤ</button>
     <div class="io">
-      <label id="apiWrap" style="display:none" title="ASIO má najmenšie oneskorenie (napr. ovládač ASIO4ALL)">Ovládač <select id="apiSel"></select></label>
-      <label><span id="inLbl">Vstup</span> <select id="inSel"><option value="">(predvolený)</option></select></label>
-      <label>Kanál
+      <label id="apiWrap" style="display:none" title="ASIO má najmenšie oneskorenie (napr. ovládač ASIO4ALL)"><span data-t>Ovládač</span> <select id="apiSel"></select></label>
+      <label><span id="inLbl" data-t>Vstup</span> <select id="inSel"><option value="" data-t>(predvolený)</option></select></label>
+      <label><span data-t>Kanál</span>
         <select id="chSel">
-          <option value="L">1 (ľavý)</option>
-          <option value="R">2 (pravý)</option>
+          <option value="L" data-t>1 (ľavý)</option>
+          <option value="R" data-t>2 (pravý)</option>
           <option value="LR">1 + 2</option>
         </select>
       </label>
-      <label id="outWrap">Výstup <select id="outSel"><option value="">(predvolený)</option></select></label>
+      <label id="outWrap"><span data-t>Výstup</span> <select id="outSel"><option value="" data-t>(predvolený)</option></select></label>
       <label id="bufWrap" style="display:none" title="Menší buffer = menšie oneskorenie. Ak zvuk praská, zvoľ väčší.">Buffer <select id="bufSel"></select></label>
     </div>
     <div class="meters">
-      <span>VSTUP</span><div class="meter"><i id="mIn"></i></div><div class="clip" id="clipIn" title="Vstup je príliš silný (skreslenie na zvukovke)"></div>
-      <span>VÝSTUP</span><div class="meter"><i id="mOut"></i></div><span id="latency" title="Odhad z prehliadača – skutočná latencia môže byť vyššia"></span>
+      <span data-t>VSTUP</span><div class="meter"><i id="mIn"></i></div><div class="clip" id="clipIn" title="Vstup je príliš silný (skreslenie na zvukovke)"></div>
+      <span data-t>VÝSTUP</span><div class="meter"><i id="mOut"></i></div><span id="latency" title="Odhad z prehliadača – skutočná latencia môže byť vyššia"></span>
     </div>
-    <button id="tunerBtn" class="small-btn">Ladička</button>
-    <button id="muteBtn" class="small-btn">Stlmiť</button>
-    <div class="status" id="status">Nasaď si slúchadlá, potom klikni na ZAPNÚŤ a povoľ prístup k vstupu (mikrofónu).</div>
-  </div>
+    <div class="actions">
+      <button id="tunerBtn" class="small-btn" data-t>Ladička</button>
+      <button id="muteBtn" class="small-btn" data-t>Stlmiť</button>
+      <div class="seg lang" id="langSw" role="group" title="Jazyk"><button data-l="sk">SK</button><button data-l="en">EN</button></div>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite" data-t>Nasaď si slúchadlá, potom klikni na ZAPNÚŤ a povoľ prístup k vstupu (mikrofónu).</div>
+  </header>
 
   <div class="tuner" id="tuner" hidden>
     <div class="tnote" id="tNote">–</div>
     <div>
       <div class="tbar"><div class="mid"></div><div class="needle" id="tNeedle"></div></div>
       <div class="tinfo">
-        <span id="tHz">— Hz</span><span id="tCents">— centov</span>
-        <span>Štandardné ladenie: E2 A2 D3 G3 B3 E4</span>
-        <label><input type="checkbox" id="tMute" checked> stlmiť zvuk počas ladenia</label>
+        <span id="tHz">— Hz</span><span id="tCents" data-t>— centov</span>
+        <span data-t>Štandardné ladenie: E2 A2 D3 G3 B3 E4</span>
+        <label><input type="checkbox" id="tMute" checked> <span data-t>stlmiť zvuk počas ladenia</span></label>
       </div>
     </div>
   </div>
 
   <div class="presets">
     <select id="presetSel" title="Predvoľby"></select>
-    <button class="small-btn" id="pSave" title="Prepísať vybranú vlastnú predvoľbu">Uložiť</button>
-    <button class="small-btn" id="pSaveAs">Uložiť ako…</button>
-    <button class="small-btn" id="pDel">Zmazať</button>
+    <button class="small-btn" id="pSave" title="Prepísať vybranú vlastnú predvoľbu" data-t>Uložiť</button>
+    <button class="small-btn" id="pSaveAs" data-t>Uložiť ako…</button>
+    <button class="small-btn" id="pDel" data-t>Zmazať</button>
     <button class="small-btn" id="pExport">Export</button>
     <button class="small-btn" id="pImport">Import</button>
     <input type="file" id="pImportFile" accept=".json,application/json" hidden>
@@ -270,29 +404,29 @@ details.help li { margin: 4px 0; }
   </div>
   <div class="pdesc" id="pDesc"></div>
 
-  <div class="chain">
+  <main class="chain">
     <div class="row" id="rowPre"></div>
     <div class="row" id="rowAmp"></div>
     <div class="row" id="rowCab"></div>
     <div class="row" id="rowPost"></div>
-  </div>
+  </main>
 
   <details class="help">
-    <summary>Návod a tipy</summary>
+    <summary data-t>Návod a tipy</summary>
     <ul>
-      <li><b>Zapojenie:</b> gitara → zvuková karta (USB interface so vstupom „Hi-Z“/„Instrument“) → PC. Ide to aj cez mikrofónny vstup v PC, ale bude viac šumu.</li>
-      <li><b>Slúchadlá!</b> Ak máš ako vstup mikrofón v notebooku a hráš do reproduktorov, začne to pískať (spätná väzba).</li>
-      <li><b>Hlasitosť vstupu:</b> brnkni naplno – pruh VSTUP má ísť do žltej, červená bodka sa nemá rozsvietiť. Zosilňovače sú počítané ako skutočné obvody, takže na sile vstupu záleží: slabý vstup = menej skreslenia. Dolaď gombíkom <i>Vstup</i>.</li>
-      <li><b>Mikrofón na reprobox:</b> v časti REPROBOX ťahaj písmeno <b>A</b> (alebo <b>B</b>) po reproduktore. Stred = najjasnejší a najostrejší zvuk, smerom k okraju je tmavší a mäkší. Vzdialenosť ubúda basy, náklon ubúda výšky, „zozadu“ (pri otvorenom boxe) je tmavý a basový zvuk s otočenou fázou. Pri 4x12 klikni na iný reproduktor v náhľade boxu.</li>
-      <li><b>Dva mikrofóny:</b> zapni mikrofón B a namiešaj ho k A (napr. dynamický + páskový). „Zarovnať fázu“ ich časovo zarovná; vypni ho, ak chceš počuť skutočný fázový rozdiel. Mikrofón „Room“ pridá miestnosť.</li>
-      <li><b>Predvoľby kapiel</b> sú priblíženia podľa verejne dostupných informácií o ich aparatúre – nie presné kópie. Veľa robí aj gitara, snímače, ladenie a hlavne tvoja ruka.</li>
-      <li><b>Oneskorenie (latencia):</b> prehliadač má na Windows oneskorenie 60 ms a viac – to sa kódom zmenšiť nedá. Na PC preto spusti <b>GitAmp Live</b> (súbor „GitAmp Live.cmd“): zvuk potom ide priamo cez ovládač zvukovky a táto stránka je len ovládací panel.</li>
-      <li><b>GitAmp Live – najmenšie oneskorenie:</b> nainštaluj si bezplatný ovládač <b>ASIO4ALL</b> (asio4all.org), spusti GitAmp Live znova a hore zvoľ Ovládač <i>ASIO</i>, buffer 128 (ak praská, 256). V paneli ASIO4ALL (ikona pri hodinách) nechaj zapnutú len svoju zvukovku. Bez ASIO beží cez WASAPI (asi 30 ms).</li>
-      <li><b>Gombíky:</b> ťahaj myšou hore/dole (so Shiftom jemnejšie), koliesko myši, dvojklik = pôvodná hodnota.</li>
-      <li><b>Vlastný IR:</b> v REPROBOXE zvoľ „Vlastný IR súbor“ a načítaj .wav (napr. stiahnutý balík IR zadarmo).</li>
+      <li data-th="help1"><b>Zapojenie:</b> gitara → zvuková karta (USB interface so vstupom „Hi-Z“/„Instrument“) → PC. Ide to aj cez mikrofónny vstup v PC, ale bude viac šumu.</li>
+      <li data-th="help2"><b>Slúchadlá!</b> Ak máš ako vstup mikrofón v notebooku a hráš do reproduktorov, začne to pískať (spätná väzba).</li>
+      <li data-th="help3"><b>Hlasitosť vstupu:</b> brnkni naplno – pruh VSTUP má ísť do žltej, červená bodka sa nemá rozsvietiť. Zosilňovače sú počítané ako skutočné obvody, takže na sile vstupu záleží: slabý vstup = menej skreslenia. Dolaď gombíkom <i>Vstup</i>.</li>
+      <li data-th="help4"><b>Mikrofón na reprobox:</b> v časti REPROBOX ťahaj písmeno <b>A</b> (alebo <b>B</b>) po reproduktore. Stred = najjasnejší a najostrejší zvuk, smerom k okraju je tmavší a mäkší. Vzdialenosť ubúda basy, náklon ubúda výšky, „zozadu“ (pri otvorenom boxe) je tmavý a basový zvuk s otočenou fázou. Pri 4x12 klikni na iný reproduktor v náhľade boxu.</li>
+      <li data-th="help5"><b>Dva mikrofóny:</b> zapni mikrofón B a namiešaj ho k A (napr. dynamický + páskový). „Zarovnať fázu“ ich časovo zarovná; vypni ho, ak chceš počuť skutočný fázový rozdiel. Mikrofón „Room“ pridá miestnosť.</li>
+      <li data-th="help6"><b>Predvoľby kapiel</b> sú priblíženia podľa verejne dostupných informácií o ich aparatúre – nie presné kópie. Veľa robí aj gitara, snímače, ladenie a hlavne tvoja ruka.</li>
+      <li data-th="help7"><b>Oneskorenie (latencia):</b> prehliadač má na Windows oneskorenie 60 ms a viac – to sa kódom stránky zmenšiť nedá. Na PC preto používaj aplikáciu <b>Vitrium</b> (Vitrium.exe): zvuk ide priamo cez ovládač zvukovky.</li>
+      <li data-th="help8"><b>Najmenšie oneskorenie:</b> nainštaluj si bezplatný ovládač <b>ASIO4ALL</b> (asio4all.org), spusti Vitrium znova a hore zvoľ Ovládač <i>ASIO</i>, buffer 128 (ak praská, 256). V paneli ASIO4ALL (ikona pri hodinách) zapni len vstupy a výstupy, ktoré používaš. Bez ASIO beží cez WASAPI (asi 40 ms).</li>
+      <li data-th="help9"><b>Gombíky:</b> ťahaj myšou hore/dole (so Shiftom jemnejšie), koliesko myši, dvojklik = pôvodná hodnota.</li>
+      <li data-th="help10"><b>Vlastný IR:</b> v REPROBOXE zvoľ „Vlastný IR súbor“ a načítaj .wav (napr. stiahnutý balík IR zadarmo).</li>
     </ul>
   </details>
-  <div class="foot">GitAmp beží celý v tvojom počítači – nič sa neposiela na internet. Názvy značiek slúžia len na popis štýlu; nejde o kópie ich produktov.</div>
+  <footer class="foot" data-th="foot">Vitrium beží celý v tvojom počítači – nič sa neposiela na internet. Názvy značiek slúžia len na popis štýlu; Vitrium s nimi nemá nič spoločné a nekopíruje ich produkty. Open source (licencia MIT).</footer>
 </div>
 
 <!-- ==================== AUDIO WORKLET (DSP) ==================== -->
@@ -1359,6 +1493,165 @@ registerProcessor('gitamp-fx', FxProcessor);
 
 <!-- ==================== APP / UI ==================== -->
 <script>
+// ===================== Vitrium – language (Slovak / English) =====================
+// The UI is written in Slovak; EN maps every Slovak text to English. tr(text, vars) returns the text
+// in the current language and fills {placeholders}. Language: saved choice, else the system language
+// (Slovak/Czech -> Slovak, everything else -> English).
+const I18N = (() => {
+  const EN = {
+    // ---- window, top bar, presets, tuner
+    'Vitrium – gitarový zosilňovač a efekty': 'Vitrium – guitar amp & effects',
+    'gitarový zosilňovač a efekty': 'guitar amp & effects',
+    'ZAPNÚŤ': 'POWER ON', 'VYPNÚŤ': 'POWER OFF', 'Zapnúť/vypnúť zvuk': 'Turn the sound on/off',
+    'Ovládač': 'Driver', 'Vstup': 'Input', 'Výstup': 'Output', 'Kanál': 'Channel', 'Zariadenie': 'Device', 'Jazyk': 'Language',
+    'ASIO má najmenšie oneskorenie (napr. ovládač ASIO4ALL)': 'ASIO has the lowest latency (e.g. the ASIO4ALL driver)',
+    '(predvolený)': '(default)', '1 (ľavý)': '1 (left)', '2 (pravý)': '2 (right)',
+    'Menší buffer = menšie oneskorenie. Ak zvuk praská, zvoľ väčší.': 'Smaller buffer = lower latency. If the sound crackles, pick a larger one.',
+    'VSTUP': 'INPUT', 'VÝSTUP': 'OUTPUT', 'VSTUP ▸': 'INPUT ▸',
+    'Vstup je príliš silný (skreslenie na zvukovke)': 'The input is too hot (clipping in the sound card)',
+    'Odhad z prehliadača – skutočná latencia môže byť vyššia': 'Browser estimate – the real latency can be higher',
+    'Ladička': 'Tuner', 'Stlmiť': 'Mute', 'Stlmené': 'Muted',
+    'Nasaď si slúchadlá, potom klikni na ZAPNÚŤ a povoľ prístup k vstupu (mikrofónu).': 'Put on headphones, then click POWER ON and allow access to the input (microphone).',
+    '— centov': '— cents', '{c} centov': '{c} cents',
+    'Štandardné ladenie: E2 A2 D3 G3 B3 E4': 'Standard tuning: E2 A2 D3 G3 B3 E4', 'stlmiť zvuk počas ladenia': 'mute while tuning',
+    'Predvoľby': 'Presets', 'Prepísať vybranú vlastnú predvoľbu': 'Overwrite the selected preset of yours',
+    'Uložiť': 'Save', 'Uložiť ako…': 'Save as…', 'Zmazať': 'Delete', '● zmenené': '● modified',
+    'Metal – štýly kapiel (priblíženia)': 'Metal – band styles (approximations)', 'Ostatné': 'Other', 'Moje': 'Mine',
+    'Návod a tipy': 'Help & tips',
+    // ---- pedals, amp, master
+    'KOMPRESOR': 'COMPRESSOR', 'MODULÁCIA': 'MODULATION', 'HLASITOSŤ': 'VOLUME',
+    'Prah': 'Thresh', 'Doznie': 'Release', 'Šírka': 'Width', 'Posun': 'Offset', 'Tempo': 'Rate', 'Hĺbka': 'Depth',
+    'Čas': 'Time', 'Opakov.': 'Feedback', 'Dĺžka': 'Decay',
+    'Ťukni do rytmu – nastaví čas delayu': 'Tap in time – sets the delay time', 'Zapnúť / vypnúť': 'On / off',
+    'Citlivosť vstupu – silnejší vstup = viac skreslenia': 'Input sensitivity – a hotter input = more distortion',
+    'Koncové elektrónky ': 'Power tubes ', 'podľa zosilňovača': 'amp default', 'EL34 (britské)': 'EL34 (British)',
+    '6L6 (americké)': '6L6 (American)', 'KT88 (veľká rezerva)': 'KT88 (big headroom)', '5-PÁSMOVÝ EQ': '5-BAND EQ',
+    'Svieti, keď ochranný limiter stláča príliš hlasný zvuk': 'Lights up when the safety limiter tames a signal that is too loud',
+    'otvorený': 'open', 'zavretý': 'closed', 'stláča −{x} dB': 'reducing −{x} dB',
+    'Čistý americký zvuk s veľkou rezervou (v štýle Fender Blackface), koncové elektrónky 6L6.': 'Clean American tone with lots of headroom (in the style of a Fender Blackface), 6L6 power tubes.',
+    'Britský crunch 60. a 70. rokov (v štýle Marshall Plexi), koncové EL34.': 'British crunch of the 60s and 70s (in the style of a Marshall Plexi), EL34 power tubes.',
+    'Klasický 80s rock a thrash (v štýle Marshall JCM800 so „studeným“ stupňom), koncové EL34.': 'Classic 80s rock and thrash (in the style of a Marshall JCM800 with a “cold” stage), EL34 power tubes.',
+    'Kalifornský lead: tónová korekcia pred skreslením + 5-pásmový EQ (v štýle Mesa/Boogie Mark IIC+), 6L6.': 'Californian lead: tone stack before the distortion + 5-band EQ (in the style of a Mesa/Boogie Mark IIC+), 6L6.',
+    'Hutný moderný zvuk, voľnejšie basy a „prepad“ napájania (v štýle Mesa/Boogie Dual Rectifier), 6L6.': 'Thick modern tone, looser bass and power supply “sag” (in the style of a Mesa/Boogie Dual Rectifier), 6L6.',
+    'Veľmi vysoký zisk a tesné basy (v štýle moderných high-gain hláv), 6L6.': 'Very high gain and tight bass (in the style of modern high-gain heads), 6L6.',
+    // ---- factory presets
+    'Metallica – Master of Puppets (štýl)': 'Metallica – Master of Puppets (style)',
+    'Predzosilňovač v štýle Mesa/Boogie Mark IIC+ do koncového stupňa s EL34 – viaceré zdroje uvádzajú Mark IIC+ ako predzosilňovač do koncového stupňa Marshall JCM800. V-tvar EQ (hore 80 Hz, dole 750 Hz) je odhad z návodov fanúšikov. Ladenie: E štandard.':
+      'A Mesa/Boogie Mark IIC+ style preamp into an EL34 power stage – several sources name the Mark IIC+ as the preamp into a Marshall JCM800 power amp. The V-shaped EQ (80 Hz up, 750 Hz down) is an estimate from fan guides. Tuning: E standard.',
+    'Megadeth – 80s thrash (štýl)': 'Megadeth – 80s thrash (style)',
+    'Zosilňovač v štýle Marshall JCM800 s overdrive pedálom ako „boostom“ – JCM800 sa spája s prvými albumami. Pri Rust in Peace zdroje uvádzajú inú zostavu (predzosilňovač od Bognera/Haflera + koncový VHT), takže to je len priblíženie.':
+      'An amp in the style of a Marshall JCM800 with an overdrive pedal as a “boost” – the JCM800 is linked with the early albums. For Rust in Peace sources name a different rig (Bogner/Hafler preamp + VHT power amp), so this is only an approximation.',
+    'Death – Chuck Schuldiner (štýl)': 'Death – Chuck Schuldiner (style)',
+    'Zosilňovač v štýle Marshall JCM800 (na turné v roku 1990 je vidieť JCM800 2210) s overdrive pedálom pred zosilňovačom (pedál je údaj z fanúšikovského zdroja). Ladenie podľa zdrojov E štandard alebo D štandard.':
+      'An amp in the style of a Marshall JCM800 (a JCM800 2210 is visible on the 1990 tour) with an overdrive pedal in front of it (the pedal comes from a fan source). Tuning per sources: E standard or D standard.',
+    'Death – sólo s chorusom (štýl)': 'Death – solo with chorus (style)',
+    'Rovnaký základ ako Death + jemný chorus, delay a reverb na sóla (chorus na sólach uvádzajú fanúšikovské zdroje).': 'The same base as Death + subtle chorus, delay and reverb for solos (fan sources mention chorus on the solos).',
+    'Deftones – Around the Fur (štýl)': 'Deftones – Around the Fur (style)',
+    'Stephen Carpenter podľa rozhovoru používal predzosilňovač ADA MP-1 a koncový zosilňovač Marshall (EL34). ADA tu nie je presne namodelovaný – je to priblíženie hutného, tmavého zvuku. Neskôr hral na 7- a 8-strunových gitarách v nízkom ladení.':
+      'According to an interview, Stephen Carpenter used an ADA MP-1 preamp and a Marshall power amp (EL34). The ADA is not modelled exactly here – it is an approximation of the thick, dark tone. Later he played 7- and 8-string guitars in low tunings.',
+    'Deftones – White Pony (štýl)': 'Deftones – White Pony (style)',
+    'Zdroje uvádzajú Mesa/Boogie Dual Rectifier, ale priamo od kapely som to potvrdené nenašiel – ber to ako odhad. White Pony je nahratý na 7-strunovej gitare.': 'Sources name a Mesa/Boogie Dual Rectifier, but it is not confirmed directly by the band – treat it as an estimate. White Pony was recorded on a 7-string guitar.',
+    'Deftones – čisté s chorusom (štýl)': 'Deftones – clean with chorus (style)',
+    'Všeobecný štartovací bod pre atmosférické čisté pasáže: čistý zosilňovač, chorus, delay a priestor.': 'A general starting point for atmospheric clean parts: clean amp, chorus, delay and space.',
+    'Moderný metal (tesný)': 'Modern metal (tight)',
+    'Všeobecný moderný metal: overdrive ako „tightener“ (drive 0, level hore) pred zosilňovačom s vysokým ziskom.': 'General modern metal: an overdrive as a “tightener” (drive 0, level up) in front of a high-gain amp.',
+    'Čistý (Clean)': 'Clean', 'Čistý americký zvuk s jemným kompresorom, chorusom a priestorom.': 'Clean American tone with a gentle compressor, chorus and space.',
+    'Britský crunch, overdrive na jemné dotlačenie.': 'British crunch, overdrive for a gentle push.',
+    'Britský zosilňovač vytočený do klasického rockového skreslenia.': 'A British amp cranked into classic rock distortion.',
+    'Lead sólo': 'Lead solo', 'Spevavé sólo: Mark-štýl s mierne vyzdvihnutými stredmi, delay a reverb.': 'A singing solo: Mark style with slightly boosted mids, delay and reverb.',
+    'Čistý zvuk do veľkého priestoru: ping-pong delay a dlhý reverb.': 'Clean tone into a big space: ping-pong delay and a long reverb.',
+    'Fuzz pedál do britského zosilňovača a phaser.': 'A fuzz pedal into a British amp and a phaser.',
+    // ---- cabinet & microphones
+    'REPROBOX': 'CABINET', 'Režim': 'Mode', 'Simulácia s mikrofónmi': 'Simulation with microphones',
+    'Vlastný IR súbor (.wav)': 'Your own IR file (.wav)', 'Vypnutý (priamy signál)': 'Off (direct signal)',
+    'Box': 'Cabinet', 'Reproduktory': 'Speakers', 'Klikni na reproduktor, na ktorý má mieriť vybraný mikrofón.': 'Click the speaker the selected microphone should point at.',
+    'POLOHA MIKROFÓNU': 'MICROPHONE POSITION', 'Stred': 'Center', 'Okraj capu': 'Cap edge', 'Kužeľ': 'Cone', 'Okraj': 'Edge', 'Mimo': 'Off speaker',
+    'Mikrofón A': 'Mic A', 'Mikrofón B': 'Mic B', 'zap.': 'on', 'vyp.': 'off', 'zapnutý': 'on', 'Typ mikrofónu': 'Microphone type',
+    'Spredu': 'Front', 'Zozadu': 'Back', 'Odstup': 'Distance', 'Vzdialenosť mikrofónu od mriežky': 'Distance from the grille',
+    'Náklon': 'Tilt', 'Náklon mikrofónu smerom do stredu reproduktora': 'Tilt toward the center of the speaker', 'Úroveň': 'Level',
+    'otočiť fázu': 'invert phase', 'malá': 'small', 'stredná': 'medium', 'veľká': 'large', 'Veľkosť miestnosti': 'Room size',
+    'Mikrofón v miestnosti pridá priestor a „vzduch“.': 'A room mic adds space and “air”.', 'zarovnať fázu mikrofónov A a B': 'align the phase of mics A and B',
+    'FREKVENČNÁ ODOZVA': 'FREQUENCY RESPONSE', 'Odstráni hlboké basy (metal: 80–100 Hz)': 'Removes deep bass (metal: 80–100 Hz)',
+    'Odstráni ostré výšky (metal: 8–10 kHz)': 'Removes harsh treble (metal: 8–10 kHz)', 'IR hlas.': 'IR level',
+    'Hlasitosť vlastného IR súboru': 'Level of your own IR file', 'Načítať IR súbor…': 'Load IR file…',
+    'IR „{name}“ načítaný.': 'IR “{name}” loaded.', 'IR sa nepodarilo načítať: {err}': 'Could not load the IR: {err}',
+    'IR súbor: {name}': 'IR file: {name}', 'Najprv načítaj IR súbor (.wav)': 'Load an IR file (.wav) first', 'Vlastný IR súbor nie je načítaný': 'No IR file loaded',
+    'Room mikrofón: {d} m od boxu': 'Room mic: {d} m from the cabinet', 'Room mikrofón stojí v miestnosti pred boxom.': 'The room mic stands in the room in front of the cabinet.',
+    'Mikrofón je ZA boxom (zozadu)': 'The mic is BEHIND the cabinet', 'Mikrofón je vypnutý': 'The mic is off',
+    'stred (dust cap) – najjasnejší': 'center (dust cap) – brightest', 'okraj dust capu – vyvážený': 'dust cap edge – balanced',
+    'kužeľ – tmavší, plnší': 'cone – darker, fuller', 'okraj kužeľa – tmavý': 'cone edge – dark', 'mimo reproduktora – veľmi tmavý': 'off the speaker – very dark',
+    'hore': 'up', 'dole': 'down', 'vpravo': 'right', 'vľavo': 'left', 'spredu': 'front', 'zozadu': 'back',
+    '{spk} reproduktor • {where}{dir} • {x} / {y} cm od stredu • {side} {dist} cm': '{spk} speaker • {where}{dir} • {x} / {y} cm from center • {side} {dist} cm',
+    'ľavý horný': 'top left', 'pravý horný': 'top right', 'ľavý dolný': 'bottom left', 'pravý dolný': 'bottom right', 'ľavý': 'left', 'pravý': 'right', 'reproduktor': 'single',
+    '4x12 uzavretý': '4x12 closed', '2x12 uzavretý': '2x12 closed', '2x12 otvorený (combo)': '2x12 open (combo)', '1x12 combo otvorený': '1x12 open combo',
+    'V30 štýl – agresívne stredy': 'V30 style – aggressive mids', 'Greenback štýl – teplý vintage': 'Greenback style – warm vintage',
+    'T75 štýl – vyhĺbené stredy, ostré výšky': 'T75 style – scooped mids, sharp highs', 'Jensen štýl – americký čistý, iskrivý': 'Jensen style – American clean, sparkly',
+    'Dynamický (57)': 'Dynamic (57)', 'Dynamický (421)': 'Dynamic (421)', 'Páskový (ribbon)': 'Ribbon', 'Kondenzátorový': 'Condenser',
+    // ---- status messages (browser)
+    'Chyba simulácie reproboxu: {err}': 'Cabinet simulation error: {err}', 'Spúšťam…': 'Starting…',
+    'Tento prehliadač nepodporuje AudioWorklet. Použi aktuálny Chrome alebo Edge.': 'This browser does not support AudioWorklet. Use a current Chrome or Edge.',
+    'Prehliadač nedovolil prístup k vstupu zvuku. Otvor súbor v Chrome alebo Edge.': 'The browser did not allow access to audio input. Open the file in Chrome or Edge.',
+    'Uložený IR súbor sa nepodarilo načítať.': 'Could not load the saved IR file.', 'vstup': 'input',
+    'Beží • {input} • {rate} Hz. Brnkni a sleduj pruh VSTUP.': 'Running • {input} • {rate} Hz. Strum and watch the INPUT meter.',
+    'Prístup k vstupu bol zamietnutý. Klikni na ikonu zámku/kamery vedľa adresy a povoľ mikrofón, potom skús znova.': 'Access to the input was denied. Click the lock/camera icon next to the address, allow the microphone and try again.',
+    'Nenašiel som žiadny vstup zvuku. Pripoj zvukovku (alebo mikrofón) a skús znova.': 'No audio input found. Connect a sound card (or microphone) and try again.',
+    'Chyba: {msg}': 'Error: {msg}', 'Vypnuté.': 'Off.', 'Vstup zmenený.': 'Input changed.',
+    'Vstup sa nepodarilo otvoriť: {err}': 'Could not open the input: {err}', 'Výstup sa nepodarilo zmeniť: {err}': 'Could not change the output: {err}',
+    'Predvoľby sa nepodarilo uložiť (prehliadač nepovolil úložisko).': 'Could not save presets (the browser blocked storage).',
+    'Názov predvoľby:': 'Preset name:', 'Môj zvuk': 'My sound', 'Uložené do „{name}“.': 'Saved to “{name}”.',
+    'Zmazať predvoľbu „{name}“?': 'Delete the preset “{name}”?', 'v súbore nie sú žiadne predvoľby': 'the file contains no presets',
+    'Importované predvoľby: {n}.': 'Imported presets: {n}.', 'Import zlyhal: {err}': 'Import failed: {err}',
+    // ---- status messages (sound engine: Vitrium app / Vitrium Live)
+    'oneskorenie podľa ovládača': 'latency reported by the driver', 'odhad': 'estimate',
+    '{name} • {api} • buffer {frames} • {how} vrátane 1 buffra na výpočet': '{name} • {api} • buffer {frames} • {how} incl. 1 buffer for processing',
+    ' • procesor {cpu} % • výpadky {x}': ' • CPU {cpu} % • dropouts {x}',
+    '{name} je pripravený: vyber ovládač a zvukovku, potom klikni na ZAPNÚŤ.': '{name} is ready: pick a driver and sound card, then click POWER ON.',
+    ' Tip: s ovládačom ASIO4ALL (zadarmo) bude oneskorenie ešte menšie – pozri Návod.': ' Tip: with the free ASIO4ALL driver the latency gets even lower – see Help.',
+    '{name} nenašiel žiadnu zvukovku.': '{name} found no sound card.', 'Zvuk sa zastavil: {reason}': 'Sound stopped: {reason}',
+    'Zvukový engine Vitrium neodpovedá – zatvor Vitrium a otvor ho znova.': 'The Vitrium sound engine does not respond – close Vitrium and open it again.',
+    'Nedá sa spojiť s programom Vitrium Live. Beží jeho okno? (spusti „Vitrium Live.cmd“)': 'Cannot connect to Vitrium Live. Is its window running? (start “Vitrium Live.cmd”)',
+    'Spojenie so zvukovým enginom sa prerušilo – skúšam sa znova pripojiť…': 'Lost the connection to the sound engine – reconnecting…',
+    'Spojenie s Vitrium Live sa prerušilo – beží ešte jeho okno? Skúšam sa znova pripojiť…': 'Lost the connection to Vitrium Live – is its window still running? Reconnecting…',
+    'IR súbor sa nepodarilo načítať: {err}': 'Could not load the IR file: {err}',
+    '{name} • {api} • {dev} • {rate} Hz • buffer {frames} ({ms} ms). Brnkni a sleduj pruh VSTUP.': '{name} • {api} • {dev} • {rate} Hz • buffer {frames} ({ms} ms). Strum and watch the INPUT meter.',
+    'Zvukový engine ešte nie je pripravený – skús to o chvíľu znova.': 'The sound engine is not ready yet – try again in a moment.',
+    'Vitrium Live nebeží – spusti „Vitrium Live.cmd“ a otvor stránku, ktorú otvorí.': 'Vitrium Live is not running – start “Vitrium Live.cmd” and use the page it opens.',
+    'Spúšťam zvuk…': 'Starting the sound…', 'neznáma chyba': 'unknown error', 'Pripájam sa k zvukovému enginu…': 'Connecting to the sound engine…',
+    'Test (bez zvukovky)': 'Test (no sound card)', 'Testovací vstup – umelá gitara': 'Test input – synthetic guitar',
+    // ---- help (HTML)
+    help1: '<b>Wiring:</b> guitar → sound card (USB interface with a “Hi-Z”/“Instrument” input) → PC. The microphone input of the PC works too, but with more noise.',
+    help2: '<b>Headphones!</b> If your input is a laptop microphone and you play through speakers, it will start to howl (feedback).',
+    help3: '<b>Input level:</b> strum hard – the INPUT meter should reach yellow and the red dot must not light up. The amps are computed like real circuits, so the input level matters: a weak input = less distortion. Adjust it with the <i>Input</i> knob.',
+    help4: '<b>Miking the cabinet:</b> in the CABINET section drag the letter <b>A</b> (or <b>B</b>) across the speaker. The center gives the brightest, sharpest tone; toward the edge it gets darker and softer. Distance takes away bass, tilt takes away treble, “back” (on an open cabinet) is a dark, bassy tone with inverted phase. On a 4x12, click another speaker in the cabinet view.',
+    help5: '<b>Two microphones:</b> turn on mic B and blend it with A (e.g. dynamic + ribbon). “Align phase” lines them up in time; switch it off to hear the real phase difference. The “Room” mic adds the room.',
+    help6: '<b>Band presets</b> are approximations based on public information about their gear – not exact copies. A lot also comes from the guitar, pickups, tuning and above all your hands.',
+    help7: '<b>Latency:</b> on Windows the browser adds 60 ms or more – no page code can fix that. On a PC use the <b>Vitrium</b> app (Vitrium.exe): the sound goes straight through the sound card driver.',
+    help8: '<b>Lowest latency:</b> install the free <b>ASIO4ALL</b> driver (asio4all.org), restart Vitrium and pick Driver <i>ASIO</i>, buffer 128 (256 if it crackles). In the ASIO4ALL panel (icon next to the clock) enable only the inputs and outputs you use. Without ASIO it runs via WASAPI (about 40 ms).',
+    help9: '<b>Knobs:</b> drag up/down with the mouse (finer with Shift), mouse wheel, double-click = default value.',
+    help10: '<b>Your own IR:</b> in CABINET choose “Your own IR file” and load a .wav (e.g. a free IR pack).',
+    foot: 'Vitrium runs entirely on your computer – nothing is sent to the internet. Brand names only describe a style; Vitrium is not affiliated with them and does not copy their products. Open source (MIT license).',
+  };
+  const KEY = 'vitrium.lang';
+  const sys = () => (/^(sk|cs)\b/i.test((typeof navigator !== 'undefined' && navigator.language) || '') ? 'sk' : 'en');
+  let lang = 'en';
+  try { const s = localStorage.getItem(KEY); lang = s === 'sk' || s === 'en' ? s : sys(); } catch (e) { lang = sys(); }
+  function tr(s, vars) {
+    let r = lang === 'en' && typeof s === 'string' && Object.prototype.hasOwnProperty.call(EN, s) ? EN[s] : s;
+    if (vars && typeof r === 'string') r = r.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m));
+    return r;
+  }
+  // static texts of the page: [data-t] = plain text, [data-th="key"] = HTML by key, titles
+  function translateDom(root) {
+    document.documentElement.lang = lang;
+    if (lang === 'sk') return;
+    root.querySelectorAll('[data-t]').forEach((e) => { e.textContent = tr(e.textContent.trim()); });
+    root.querySelectorAll('[data-th]').forEach((e) => { const h = EN[e.getAttribute('data-th')]; if (h) e.innerHTML = h; });
+    root.querySelectorAll('[title]').forEach((e) => { e.title = tr(e.title); });
+  }
+  function setLang(l) { try { localStorage.setItem(KEY, l); } catch (e) { /* ignore */ } location.reload(); }
+  return { get lang() { return lang; }, tr, translateDom, setLang, EN };
+})();
+
 // ===================== Speaker cabinet + microphone simulator =====================
 // Builds an impulse response (IR) from a physical-ish model, so the microphone can be moved
 // anywhere on the speaker (center, edge, up/down/left/right), farther away, tilted, or behind the cab.
@@ -1847,10 +2140,11 @@ const CabSim = (() => {
   return { build, SPEAKERS, CABINETS, MICS, CURVE_F, fft, minPhase, R_CONE, _micSpectrum: micSpectrum };
 })();
 
-// ===================== GitAmp application (UI, audio graph, presets) =====================
+// ===================== Vitrium application (UI, audio graph, presets) =====================
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
+const tr = I18N.tr; // texts are written in Slovak, tr() gives the current language (see i18n.js)
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const db2lin = (db) => Math.pow(10, db / 20);
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -1870,7 +2164,10 @@ function mergeDeep(base, over) {
   }
   return base;
 }
-function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function textOpt(text, value) { const o = document.createElement('option'); o.textContent = text; o.value = value; return o; }
+// text given here is translated (tr returns it unchanged when there is no translation); for text that comes
+// from outside (device names, preset names) use textContent / textOpt instead – it must never become HTML
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = typeof html === 'string' ? tr(html) : html; return e; }
 function sv(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
 
 // ---------------- amps ----------------
@@ -1883,6 +2180,11 @@ const AMP_LIST = [
   ['modern', 'MODERN', 'Veľmi vysoký zisk a tesné basy (v štýle moderných high-gain hláv), 6L6.'],
 ];
 const MODEL_MIGRATE = { clean: 'usclean', crunch: 'britcrunch', lead: 'calimark' };
+// background glow colours per amp (liquid glass look)
+const AMP_TINT = {
+  usclean: ['#1f7fd1', '#0fa3a0'], britcrunch: ['#d2802a', '#7a3412'], brit800: ['#c9302a', '#5b2378'],
+  calimark: ['#7c46ea', '#c92e5d'], calirecto: ['#a3163c', '#3e2290'], modern: ['#0f9486', '#2448b8'],
+};
 
 // ---------------- default settings ----------------
 const MIC_DEF = { on: true, type: 'd57', x: 0.25, y: 0.08, dist: 0.01, tilt: 0, back: false, spk: 0, level: 0, invert: false };
@@ -2008,10 +2310,11 @@ let dirty = false, muted = false, tunerOn = false;
 let ctx = null, nodes = null, inStream = null, running = false;
 let irRaw = null, irName = '', irBuf = null;
 let activeMic = 'micA';
-// GitAmp Live: the page was opened by the low-latency engine on this PC (live/engine.mjs). The sound
+// Live mode: the page was opened by the low-latency engine on this PC (live/engine.mjs). The sound
 // then runs in that program (ASIO / WASAPI) and this page is only its control panel.
 const LIVE = /^https?:$/.test(location.protocol) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).has('live');
-const LIVE_APP = LIVE && new URLSearchParams(location.search).has('app'); // inside the GitAmp.exe window
+const LIVE_APP = LIVE && new URLSearchParams(location.search).has('app'); // inside the Vitrium.exe window
+const LIVE_NAME = LIVE_APP ? 'Vitrium' : 'Vitrium Live';
 const Live = { es: null, apis: [], info: null, rate: 48000, connected: false, stats: null, tunerBusy: false };
 
 // ---------------- knobs & controls ----------------
@@ -2025,11 +2328,11 @@ function arcPath(a0, a1, r = 25) {
 }
 function makeKnob(d, get, set, size) {
   const w = el('div', 'knob ' + (size || ''));
-  w.tabIndex = 0; w.setAttribute('role', 'slider'); w.setAttribute('aria-label', d.label);
-  if (d.title) w.title = d.title;
+  w.tabIndex = 0; w.setAttribute('role', 'slider'); w.setAttribute('aria-label', tr(d.label));
+  if (d.title) w.title = tr(d.title);
   w.innerHTML = `<svg viewBox="0 0 64 64"><path class="k-trk" d="${arcPath(-135, 135)}"/><path class="k-val"/>` +
     `<circle class="k-cap" cx="32" cy="32" r="18"/><line class="k-ptr" x1="32" y1="32" x2="32" y2="18"/></svg>` +
-    `<div class="k-lbl">${d.label}</div><div class="k-v"></div>`;
+    `<div class="k-lbl">${tr(d.label)}</div><div class="k-v"></div>`;
   const valP = w.querySelector('.k-val'), ptr = w.querySelector('.k-ptr'), vt = w.querySelector('.k-v');
   const toN = (v) => d.log ? Math.log(v / d.min) / Math.log(d.max / d.min) : (v - d.min) / (d.max - d.min);
   const fromN = (t) => {
@@ -2127,7 +2430,7 @@ function buildPedal(d) {
   d.knobs.forEach((k) => kb.append(makeKnob(k, () => state[d.id][k.k], (v) => setParam(d.id, k.k, v), 's')));
   p.append(kb);
   if (d.tap) {
-    const t = el('button', 'tap', 'TAP'); t.title = 'Ťukni do rytmu – nastaví čas delayu';
+    const t = el('button', 'tap', 'TAP'); t.title = tr('Ťukni do rytmu – nastaví čas delayu');
     let taps = [];
     t.addEventListener('click', () => {
       const now = performance.now();
@@ -2138,7 +2441,7 @@ function buildPedal(d) {
     p.append(t);
   }
   const info = el('div', 'pinfo'); p.append(info); pedalInfo[d.id] = info;
-  const fsw = el('button', 'fs'); fsw.title = 'Zapnúť / vypnúť';
+  const fsw = el('button', 'fs'); fsw.title = tr('Zapnúť / vypnúť'); fsw.setAttribute('aria-label', tr(d.title) + ': ' + tr('Zapnúť / vypnúť'));
   fsw.addEventListener('click', () => { state[d.id].on = !state[d.id].on; changed(true); refreshAll(); });
   p.append(fsw);
   refreshers.push(() => { const on = !!state[d.id].on; led.classList.toggle('on', on); p.classList.toggle('off', !on); });
@@ -2148,17 +2451,22 @@ function buildPedal(d) {
 // ---------------- amp head ----------------
 function buildAmp() {
   const a = el('div', 'amp'), f = el('div', 'face'), head = el('div', 'head');
-  head.append(el('div', 'logo', 'GitAmp'));
+  head.append(el('div', 'logo', 'Vitrium'));
   const models = el('div', 'models');
   AMP_LIST.forEach(([v, t, desc]) => {
-    const b = el('button', null, t); b.title = desc;
+    const b = el('button', null, t); b.title = tr(desc);
     b.addEventListener('click', () => { state.amp.model = v; changed(true); refreshAll(); });
     refreshers.push(() => b.classList.toggle('sel', state.amp.model === v));
     models.append(b);
   });
   head.append(models); f.append(head);
   const desc = el('div', 'ampdesc');
-  refreshers.push(() => { const m = AMP_LIST.find(([id]) => id === state.amp.model); desc.textContent = m ? m[2] : ''; });
+  refreshers.push(() => {
+    const m = AMP_LIST.find(([id]) => id === state.amp.model); desc.textContent = m ? tr(m[2]) : '';
+    // the background glow takes the colours of the selected amp
+    const c = AMP_TINT[state.amp.model] || AMP_TINT.brit800, rs = document.documentElement.style;
+    rs.setProperty('--tintA', c[0]); rs.setProperty('--tintB', c[1]);
+  });
   f.append(desc);
   const kb = el('div', 'knobs');
   kb.append(makeKnob({ k: 'gain', label: 'Vstup', min: -12, max: 24, def: 0, unit: ' dB', title: 'Citlivosť vstupu – silnejší vstup = viac skreslenia' }, () => state.input.gain, (v) => setParam('input', 'gain', v), 's'));
@@ -2226,13 +2534,13 @@ function buildCab() {
   [['micA', 'Mikrofón A', 'a'], ['micB', 'Mikrofón B', 'b'], ['room', 'Room', 'r']].forEach(([id, t, cls]) => {
     const b = el('button', cls);
     b.addEventListener('click', () => { activeMic = id; refreshAll(); drawCab(); });
-    refreshers.push(() => { b.classList.toggle('sel', activeMic === id); b.innerHTML = `${t} <span class="st">${state.cab[id].on ? 'zap.' : 'vyp.'}</span>`; });
+    refreshers.push(() => { b.classList.toggle('sel', activeMic === id); b.innerHTML = `${tr(t)} <span class="st">${tr(state.cab[id].on ? 'zap.' : 'vyp.')}</span>`; });
     tabs.append(b);
   });
   c3.append(tabs);
   const micBox = el('div', 'cabcol'), roomBox = el('div', 'cabcol');
   // mic controls
-  const onL = el('label', 'chk'); const onC = el('input'); onC.type = 'checkbox'; onL.append(onC, document.createTextNode('zapnutý'));
+  const onL = el('label', 'chk'); const onC = el('input'); onC.type = 'checkbox'; onL.append(onC, document.createTextNode(tr('zapnutý')));
   onC.addEventListener('change', () => { curMic().on = onC.checked; cabChanged(); refreshAll(); });
   refreshers.push(() => { if (activeMic !== 'room') onC.checked = !!curMic().on; });
   const typeL = el('label', null, 'Typ mikrofónu');
@@ -2252,12 +2560,12 @@ function buildCab() {
     () => (activeMic === 'room' ? 0 : curMic().tilt), (v) => { curMic().tilt = v; cabChanged(); }, 's'));
   mk.append(makeKnob({ label: 'Úroveň', min: -24, max: 6, def: 0, unit: ' dB' },
     () => (activeMic === 'room' ? 0 : curMic().level), (v) => { curMic().level = v; cabChanged(); }, 's'));
-  const invL = el('label', 'chk'); const invC = el('input'); invC.type = 'checkbox'; invL.append(invC, document.createTextNode('otočiť fázu'));
+  const invL = el('label', 'chk'); const invC = el('input'); invC.type = 'checkbox'; invL.append(invC, document.createTextNode(tr('otočiť fázu')));
   invC.addEventListener('change', () => { curMic().invert = invC.checked; cabChanged(); });
   refreshers.push(() => { if (activeMic !== 'room') invC.checked = !!curMic().invert; });
   micBox.append(onL, typeL, side, mk, invL);
   // room controls
-  const rOnL = el('label', 'chk'); const rOn = el('input'); rOn.type = 'checkbox'; rOnL.append(rOn, document.createTextNode('zapnutý'));
+  const rOnL = el('label', 'chk'); const rOn = el('input'); rOn.type = 'checkbox'; rOnL.append(rOn, document.createTextNode(tr('zapnutý')));
   rOn.addEventListener('change', () => { state.cab.room.on = rOn.checked; cabChanged(); refreshAll(); });
   refreshers.push(() => { rOn.checked = !!state.cab.room.on; });
   const rSize = el('div', 'seg');
@@ -2272,7 +2580,7 @@ function buildCab() {
   rk.append(makeKnob({ label: 'Odstup', min: 0.5, max: 4, def: 2, dec: 1, unit: ' m' }, () => state.cab.room.dist, (v) => { state.cab.room.dist = v; cabChanged(); }, 's'));
   roomBox.append(rOnL, el('div', 'muted', 'Veľkosť miestnosti'), rSize, rk, el('div', 'muted', 'Mikrofón v miestnosti pridá priestor a „vzduch“.'));
   refreshers.push(() => { micBox.hidden = activeMic === 'room'; roomBox.hidden = activeMic !== 'room'; });
-  const alL = el('label', 'chk'); const alC = el('input'); alC.type = 'checkbox'; alL.append(alC, document.createTextNode('zarovnať fázu mikrofónov A a B'));
+  const alL = el('label', 'chk'); const alC = el('input'); alC.type = 'checkbox'; alL.append(alC, document.createTextNode(tr('zarovnať fázu mikrofónov A a B')));
   alC.addEventListener('change', () => { state.cab.align = alC.checked; cabChanged(); });
   refreshers.push(() => { alC.checked = !!state.cab.align; });
   c3.append(micBox, roomBox, alL);
@@ -2298,8 +2606,8 @@ function buildCab() {
       irRaw = ab; irName = file.name; storeIR(ab, file.name);
       if (ctx || (LIVE && running)) await decodeIR();
       state.cab.mode = 'ir'; changed(true); refreshAll(); applyCabRouting();
-      status(`IR „${file.name}“ načítaný.`);
-    } catch (e) { status('IR sa nepodarilo načítať: ' + e.message, true); }
+      status(tr('IR „{name}“ načítaný.', { name: file.name }));
+    } catch (e) { status(tr('IR sa nepodarilo načítať: {err}', { err: e.message }), true); }
   });
   irLabel = el('div', 'irname');
   c4.append(irBtn, fi, irLabel);
@@ -2323,7 +2631,7 @@ function drawCab() {
   cab.spk.forEach((s, i) => {
     const c = sv('circle', { class: 'spk' + (i === micSpk ? ' sel' : ''), cx: cx + s[0] * 1000, cy: cy - s[1] * 1000, r: 150 }, cabView);
     c.addEventListener('click', () => { if (activeMic === 'room') return; curMic().spk = i; cabChanged(); refreshAll(); });
-    sv('title', {}, c).textContent = cab.labels[i];
+    sv('title', {}, c).textContent = tr(cab.labels[i]);
   });
   ['micA', 'micB'].forEach((m) => {
     const mc = state.cab[m];
@@ -2343,8 +2651,8 @@ function drawSpk() {
   for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; sv('line', { x1: 38 * Math.cos(a), y1: 38 * Math.sin(a), x2: 118 * Math.cos(a), y2: 118 * Math.sin(a), stroke: '#202020', 'stroke-width': 1 }, spkView); }
   sv('circle', { class: 'cap', cx: 0, cy: 0, r: 33 }, spkView);
   if (activeMic === 'room') {
-    const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = `Room mikrofón: ${state.cab.room.dist.toFixed(1)} m od boxu`;
-    micPosTxt.textContent = 'Room mikrofón stojí v miestnosti pred boxom.';
+    const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = tr('Room mikrofón: {d} m od boxu', { d: state.cab.room.dist.toFixed(1) });
+    micPosTxt.textContent = tr('Room mikrofón stojí v miestnosti pred boxom.');
     return;
   }
   const spk = curMic().spk;
@@ -2356,19 +2664,22 @@ function drawSpk() {
     sv('text', { x: 0, y: 1 }, g).textContent = m === 'micA' ? 'A' : 'B';
   });
   const mc = curMic();
-  if (mc.back) { const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = 'Mikrofón je ZA boxom (zozadu)'; }
-  else if (!mc.on) { const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = 'Mikrofón je vypnutý'; }
+  if (mc.back) { const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = tr('Mikrofón je ZA boxom (zozadu)'); }
+  else if (!mc.on) { const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = tr('Mikrofón je vypnutý'); }
   micPosTxt.textContent = describePos(mc);
 }
 
 function describePos(m) {
   const r = Math.hypot(m.x, m.y);
-  let where = r < 0.18 ? 'stred (dust cap) – najjasnejší' : r < 0.36 ? 'okraj dust capu – vyvážený' : r < 0.75 ? 'kužeľ – tmavší, plnší' : r <= 1.02 ? 'okraj kužeľa – tmavý' : 'mimo reproduktora – veľmi tmavý';
+  const where = tr(r < 0.18 ? 'stred (dust cap) – najjasnejší' : r < 0.36 ? 'okraj dust capu – vyvážený' : r < 0.75 ? 'kužeľ – tmavší, plnší' : r <= 1.02 ? 'okraj kužeľa – tmavý' : 'mimo reproduktora – veľmi tmavý');
   const dir = [];
-  if (m.y > 0.12) dir.push('hore'); else if (m.y < -0.12) dir.push('dole');
-  if (m.x > 0.12) dir.push('vpravo'); else if (m.x < -0.12) dir.push('vľavo');
+  if (m.y > 0.12) dir.push(tr('hore')); else if (m.y < -0.12) dir.push(tr('dole'));
+  if (m.x > 0.12) dir.push(tr('vpravo')); else if (m.x < -0.12) dir.push(tr('vľavo'));
   const cab = CabSim.CABINETS[state.cab.cab];
-  return `${cab.labels[Math.min(m.spk, cab.labels.length - 1)]} reproduktor • ${where}${dir.length ? ' • ' + dir.join(' ') : ''} • ${(m.x * 12).toFixed(1)} / ${(m.y * 12).toFixed(1)} cm od stredu • ${m.back ? 'zozadu' : 'spredu'} ${(m.dist * 100).toFixed(1)} cm`;
+  return tr('{spk} reproduktor • {where}{dir} • {x} / {y} cm od stredu • {side} {dist} cm', {
+    spk: tr(cab.labels[Math.min(m.spk, cab.labels.length - 1)]), where, dir: dir.length ? ' • ' + dir.join(' ') : '',
+    x: (m.x * 12).toFixed(1), y: (m.y * 12).toFixed(1), side: tr(m.back ? 'zozadu' : 'spredu'), dist: (m.dist * 100).toFixed(1),
+  });
 }
 
 function setupSpkDrag() {
@@ -2424,7 +2735,7 @@ function buildMaster() {
   const m = el('div', 'master');
   m.append(el('div', 'ptitle', 'HLASITOSŤ'));
   m.append(makeKnob({ k: 'volume', label: 'Master', min: -40, max: 6, def: -8, unit: ' dB' }, () => state.master.volume, (v) => setParam('master', 'volume', v), 'l'));
-  const lim = el('div', 'limit', 'LIMIT'); lim.id = 'limLed'; lim.title = 'Svieti, keď ochranný limiter stláča príliš hlasný zvuk';
+  const lim = el('div', 'limit', 'LIMIT'); lim.id = 'limLed'; lim.title = tr('Svieti, keď ochranný limiter stláča príliš hlasný zvuk');
   m.append(lim);
   return m;
 }
@@ -2464,7 +2775,7 @@ function sendParams() {
 }
 function changed(isTone) {
   sendParams();
-  if (isTone && !dirty) { dirty = true; $('#pDirty').textContent = '● zmenené'; }
+  if (isTone && !dirty) { dirty = true; $('#pDirty').textContent = tr('● zmenené'); }
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => LS.set(K_STATE, JSON.stringify(state)), 400);
 }
@@ -2481,7 +2792,7 @@ function runIR() {
   if (state.cab.mode !== 'sim') { applyCabRouting(); return; }
   const fs = LIVE ? Live.rate : ctx ? ctx.sampleRate : 48000;
   let res;
-  try { res = CabSim.build(state.cab, fs); } catch (e) { console.error(e); status('Chyba simulácie reproboxu: ' + e.message, true); return; }
+  try { res = CabSim.build(state.cab, fs); } catch (e) { console.error(e); status(tr('Chyba simulácie reproboxu: {err}', { err: e.message }), true); return; }
   drawResp(res.curve);
   if (LIVE) { if (running) { liveSendIR('sim', res.ir); irLoads++; irBusyUntil = performance.now() + 60; } }
   else if (ctx && nodes) loadSimIR(res.ir);
@@ -2524,11 +2835,11 @@ function updateIrLabel() {
   if (!irLabel) return;
   const wantIR = state.cab.mode === 'ir';
   irLabel.classList.toggle('warn', wantIR && !irRaw);
-  irLabel.textContent = irRaw ? 'IR súbor: ' + irName : (wantIR ? 'Najprv načítaj IR súbor (.wav)' : 'Vlastný IR súbor nie je načítaný');
+  irLabel.textContent = irRaw ? tr('IR súbor: {name}', { name: irName }) : tr(wantIR ? 'Najprv načítaj IR súbor (.wav)' : 'Vlastný IR súbor nie je načítaný');
 }
 
 // ---------------- audio engine ----------------
-function status(msg, err) { const s = $('#status'); s.textContent = msg; s.classList.toggle('err', !!err); }
+function status(msg, err) { const s = $('#status'); s.textContent = tr(msg); s.classList.toggle('err', !!err); }
 
 async function loadWorklet(context) {
   const src = $('#worklet-src').textContent;
@@ -2597,7 +2908,7 @@ async function refreshDevices() {
     sel.innerHTML = '';
     const d0 = el('option', null, '(predvolený)'); d0.value = ''; sel.append(d0);
     list.filter((d) => d.kind === kind && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications')
-      .forEach((d, i) => { const o = el('option', null, d.label || `${kind === 'audioinput' ? 'Vstup' : 'Výstup'} ${i + 1}`); o.value = d.deviceId; sel.append(o); });
+      .forEach((d, i) => sel.append(textOpt(d.label || `${tr(kind === 'audioinput' ? 'Vstup' : 'Výstup')} ${i + 1}`, d.deviceId)));
     sel.value = cur || ''; if (sel.value !== (cur || '')) sel.value = '';
   };
   fill($('#inSel'), 'audioinput', state.io.inputId);
@@ -2607,8 +2918,8 @@ async function powerOn() {
   if (LIVE) return livePowerOn();
   status('Spúšťam…');
   try {
-    if (!window.AudioContext || !window.AudioWorkletNode) throw new Error('Tento prehliadač nepodporuje AudioWorklet. Použi aktuálny Chrome alebo Edge.');
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Prehliadač nedovolil prístup k vstupu zvuku. Otvor súbor v Chrome alebo Edge.');
+    if (!window.AudioContext || !window.AudioWorkletNode) throw new Error(tr('Tento prehliadač nepodporuje AudioWorklet. Použi aktuálny Chrome alebo Edge.'));
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error(tr('Prehliadač nedovolil prístup k vstupu zvuku. Otvor súbor v Chrome alebo Edge.'));
     ctx = new AudioContext({ latencyHint: 'interactive' });
     await loadWorklet(ctx);
     buildGraph();
@@ -2617,29 +2928,30 @@ async function powerOn() {
     if (canSink() && state.io.outputId) { try { await ctx.setSinkId(state.io.outputId); } catch (e) { state.io.outputId = ''; } }
     await ctx.resume();
     running = true;
-    $('#powerBtn').textContent = 'VYPNÚŤ'; $('#powerBtn').classList.add('on');
+    setPowerBtn(true);
     applyCabRouting(); requestIR(true); sendParams();
     await refreshDevices();
-    const tr = inStream.getAudioTracks()[0];
-    status(`Beží • ${tr ? tr.label || 'vstup' : 'vstup'} • ${ctx.sampleRate} Hz. Brnkni a sleduj pruh VSTUP.`);
+    const trk = inStream.getAudioTracks()[0];
+    status(tr('Beží • {input} • {rate} Hz. Brnkni a sleduj pruh VSTUP.', { input: trk && trk.label ? trk.label : tr('vstup'), rate: ctx.sampleRate }));
     updateLatency();
     if (tunerOn) startTuner();
   } catch (e) {
     console.error(e);
     let msg = e && e.message ? e.message : String(e);
-    if (e && e.name === 'NotAllowedError') msg = 'Prístup k vstupu bol zamietnutý. Klikni na ikonu zámku/kamery vedľa adresy a povoľ mikrofón, potom skús znova.';
-    if (e && e.name === 'NotFoundError') msg = 'Nenašiel som žiadny vstup zvuku. Pripoj zvukovku (alebo mikrofón) a skús znova.';
-    status('Chyba: ' + msg, true);
+    if (e && e.name === 'NotAllowedError') msg = tr('Prístup k vstupu bol zamietnutý. Klikni na ikonu zámku/kamery vedľa adresy a povoľ mikrofón, potom skús znova.');
+    if (e && e.name === 'NotFoundError') msg = tr('Nenašiel som žiadny vstup zvuku. Pripoj zvukovku (alebo mikrofón) a skús znova.');
+    status(tr('Chyba: {msg}', { msg }), true);
     await powerOff(true);
   }
 }
+function setPowerBtn(on) { const b = $('#powerBtn'); b.textContent = tr(on ? 'VYPNÚŤ' : 'ZAPNÚŤ'); b.classList.toggle('on', on); }
 async function powerOff(keepStatus) {
   if (LIVE) return livePowerOff(keepStatus);
   running = false; stopTuner();
   if (inStream) { inStream.getTracks().forEach((t) => t.stop()); inStream = null; }
   if (ctx) { try { await ctx.close(); } catch (e) { /* ignore */ } }
   ctx = null; nodes = null; irBuf = null;
-  $('#powerBtn').textContent = 'ZAPNÚŤ'; $('#powerBtn').classList.remove('on');
+  setPowerBtn(false);
   $('#latency').textContent = '';
   if (!keepStatus) status('Vypnuté.');
 }
@@ -2648,8 +2960,8 @@ function updateLatency() {
     const lat = $('#latency'), i = Live.info, s = Live.stats;
     if (!running || !i) { lat.textContent = ''; return; }
     lat.textContent = `~${Math.round(i.latencyMs)} ms`;
-    lat.title = `GitAmp Live • ${i.apiName} • buffer ${i.frames} • ${i.latencyExact ? 'oneskorenie podľa ovládača' : 'odhad'} vrátane 1 buffra na výpočet` +
-      (s ? ` • procesor ${s.cpu.toFixed(0)} % • výpadky ${s.xruns + s.drops}` : '');
+    lat.title = tr('{name} • {api} • buffer {frames} • {how} vrátane 1 buffra na výpočet', { name: LIVE_NAME, api: i.apiName, frames: i.frames, how: tr(i.latencyExact ? 'oneskorenie podľa ovládača' : 'odhad') }) +
+      (s ? tr(' • procesor {cpu} % • výpadky {x}', { cpu: s.cpu.toFixed(0), x: s.xruns + s.drops }) : '');
     return;
   }
   if (!ctx) return;
@@ -2658,10 +2970,10 @@ function updateLatency() {
   $('#latency').textContent = s > 0 ? `~${Math.round(s * 1000)} ms` : '';
 }
 
-// ---------------- GitAmp Live client (the engine runs live/engine.mjs on this PC) ----------------
+// ---------------- sound engine client (Vitrium app / Vitrium Live: live/engine.mjs on this PC) ----------------
 async function livePost(path, body, binary) {
-  const r = await fetch(path, { method: 'POST', headers: { 'X-GitAmp': '1', 'Content-Type': binary ? 'application/octet-stream' : 'application/json' }, body: binary ? body : JSON.stringify(body || {}) });
-  if (!r.ok) throw new Error('GitAmp Live odpovedal chybou ' + r.status);
+  const r = await fetch(path, { method: 'POST', headers: { 'X-Vitrium': '1', 'Content-Type': binary ? 'application/octet-stream' : 'application/json' }, body: binary ? body : JSON.stringify(body || {}) });
+  if (!r.ok) throw new Error(`${LIVE_NAME}: HTTP ${r.status}`);
   return r.json();
 }
 // one request at a time per kind and the newest data wins, so knob changes never arrive out of order
@@ -2688,28 +3000,29 @@ function liveConnect() {
   es.addEventListener('hello', (e) => {
     const d = JSON.parse(e.data);
     Live.connected = true; Live.apis = d.apis || [];
+    livePost('/api/lang', { lang: I18N.lang }).catch(() => { /* older engine */ }); // engine messages in our language
     fillLiveDevices();
     if (d.running && d.info) { liveAttach(d.info); return; }
     if (running) liveDetach();
     const any = Live.apis.some((a) => a.devices && a.devices.length);
-    status(any ? 'GitAmp Live je pripravený: vyber ovládač a zvukovku, potom klikni na ZAPNÚŤ.' +
-      (liveHasAsio() ? '' : ' Tip: s ovládačom ASIO4ALL (zadarmo) bude oneskorenie ešte menšie – pozri Návod.') : 'GitAmp Live nenašiel žiadnu zvukovku.', !any);
+    status(any ? tr('{name} je pripravený: vyber ovládač a zvukovku, potom klikni na ZAPNÚŤ.', { name: LIVE_NAME }) +
+      (liveHasAsio() ? '' : tr(' Tip: s ovládačom ASIO4ALL (zadarmo) bude oneskorenie ešte menšie – pozri Návod.')) : tr('{name} nenašiel žiadnu zvukovku.', { name: LIVE_NAME }), !any);
   });
   es.addEventListener('meter', (e) => { const d = JSON.parse(e.data); if (d.amp) onMeter('amp', { type: 'meter', ...d.amp }); if (d.fx) onMeter('fx', { type: 'meter', ...d.fx }); });
   es.addEventListener('stats', (e) => { Live.stats = JSON.parse(e.data); });
   es.addEventListener('status', (e) => {
     const d = JSON.parse(e.data);
     if (d.running && d.info) liveAttach(d.info);
-    else if (!d.running && running) { liveDetach(); status(d.reason ? 'Zvuk sa zastavil: ' + d.reason : 'Vypnuté.', !!d.reason); }
+    else if (!d.running && running) { liveDetach(); status(d.reason ? tr('Zvuk sa zastavil: {reason}', { reason: d.reason }) : 'Vypnuté.', !!d.reason); }
   });
   es.onerror = () => {
     if (!Live.connected) {
-      status(LIVE_APP ? 'Zvukový engine GitAmp neodpovedá – zatvor GitAmp a otvor ho znova.' : 'Nedá sa spojiť s programom GitAmp Live. Beží jeho okno? (spusti „GitAmp Live.cmd“)', true);
+      status(LIVE_APP ? 'Zvukový engine Vitrium neodpovedá – zatvor Vitrium a otvor ho znova.' : 'Nedá sa spojiť s programom Vitrium Live. Beží jeho okno? (spusti „Vitrium Live.cmd“)', true);
       return;
     }
     Live.connected = false;
     if (running) liveDetach();
-    status(LIVE_APP ? 'Spojenie so zvukovým enginom sa prerušilo – skúšam sa znova pripojiť…' : 'Spojenie s GitAmp Live sa prerušilo – beží ešte jeho okno? Skúšam sa znova pripojiť…', true);
+    status(LIVE_APP ? 'Spojenie so zvukovým enginom sa prerušilo – skúšam sa znova pripojiť…' : 'Spojenie s Vitrium Live sa prerušilo – beží ešte jeho okno? Skúšam sa znova pripojiť…', true);
   };
 }
 function liveAttach(info) {
@@ -2717,31 +3030,34 @@ function liveAttach(info) {
   const same = running && i0 && ['api', 'inId', 'outId', 'rate', 'frames'].every((k) => i0[k] === info[k]);
   Live.info = info; Live.rate = info.rate;
   running = true;
-  $('#powerBtn').textContent = 'VYPNÚŤ'; $('#powerBtn').classList.add('on');
+  setPowerBtn(true);
   if (!same) { // a new stream (or this page was reloaded): send everything
     liveSendParams();
     requestIR(true);
-    if (irRaw) decodeIR().catch((e) => status('IR súbor sa nepodarilo načítať: ' + e.message, true));
+    if (irRaw) decodeIR().catch((e) => status(tr('IR súbor sa nepodarilo načítať: {err}', { err: e.message }), true));
   }
-  status(`GitAmp Live • ${info.apiName} • ${info.inName}${info.outName !== info.inName ? ' → ' + info.outName : ''} • ${info.rate} Hz • buffer ${info.frames} (${(1000 * info.frames / info.rate).toFixed(1)} ms). Brnkni a sleduj pruh VSTUP.`);
+  status(tr('{name} • {api} • {dev} • {rate} Hz • buffer {frames} ({ms} ms). Brnkni a sleduj pruh VSTUP.', {
+    name: LIVE_NAME, api: tr(info.apiName), dev: tr(info.inName) + (info.outName !== info.inName ? ' → ' + tr(info.outName) : ''),
+    rate: info.rate, frames: info.frames, ms: (1000 * info.frames / info.rate).toFixed(1),
+  }));
   updateLatency();
   if (tunerOn) startTuner();
 }
 function liveDetach() {
   running = false; Live.info = null; stopTuner();
-  $('#powerBtn').textContent = 'ZAPNÚŤ'; $('#powerBtn').classList.remove('on');
+  setPowerBtn(false);
   $('#latency').textContent = '';
 }
 async function livePowerOn() {
-  if (!Live.connected) { status(LIVE_APP ? 'Zvukový engine ešte nie je pripravený – skús to o chvíľu znova.' : 'GitAmp Live nebeží – spusti „GitAmp Live.cmd“ a otvor stránku, ktorú otvorí.', true); return; }
-  status('Spúšťam zvuk v GitAmp Live…');
+  if (!Live.connected) { status(LIVE_APP ? 'Zvukový engine ešte nie je pripravený – skús to o chvíľu znova.' : 'Vitrium Live nebeží – spusti „Vitrium Live.cmd“ a otvor stránku, ktorú otvorí.', true); return; }
+  status('Spúšťam zvuk…');
   try {
     const r = await livePost('/api/start', { api: $('#apiSel').value, inId: $('#inSel').value, outId: $('#outSel').value, frames: +$('#bufSel').value || 0 });
-    if (!r.ok) throw new Error(r.error || 'neznáma chyba');
+    if (!r.ok) throw new Error(r.error || tr('neznáma chyba'));
     state.io.liveApi = r.api; state.io.liveIn = String(r.inId); state.io.liveOut = String(r.outId); state.io.liveFrames = r.frames; changed(false);
     liveAttach(r);
     fillLiveDevSel();
-  } catch (e) { status('Chyba: ' + e.message, true); }
+  } catch (e) { status(tr('Chyba: {msg}', { msg: e.message }), true); }
 }
 async function livePowerOff(keepStatus) {
   try { await livePost('/api/stop'); } catch (e) { /* engine gone */ }
@@ -2752,7 +3068,7 @@ function fillLiveDevices() {
   const apiSel = $('#apiSel');
   const apis = Live.apis.filter((a) => a.devices && a.devices.length);
   apiSel.innerHTML = '';
-  apis.forEach((a) => { const o = el('option', null, a.name); o.value = a.id; apiSel.append(o); });
+  apis.forEach((a) => apiSel.append(textOpt(tr(a.name), a.id)));
   const want = apis.find((a) => a.id === state.io.liveApi) || apis.find((a) => a.id === 'asio') || apis[0];
   if (want) apiSel.value = want.id;
   fillLiveDevSel();
@@ -2764,7 +3080,7 @@ function fillLiveDevSel() {
   if (!api) return;
   const asio = api.id === 'asio';
   const fill = (sel, ok, cur, def) => {
-    api.devices.filter(ok).forEach((d) => { const o = el('option', null, d.name); o.value = String(d.id); sel.append(o); });
+    api.devices.filter(ok).forEach((d) => sel.append(textOpt(tr(d.name), String(d.id))));
     sel.value = String(cur);
     if (sel.selectedIndex < 0) sel.value = String(def);
     if (sel.selectedIndex < 0 && sel.options.length) sel.selectedIndex = 0;
@@ -2772,7 +3088,7 @@ function fillLiveDevSel() {
   fill(inSel, (d) => asio || d.inputChannels > 0, state.io.liveIn, api.defIn);
   fill(outSel, (d) => d.outputChannels > 0, state.io.liveOut, api.defOut);
   $('#outWrap').style.display = asio ? 'none' : ''; // ASIO: one driver does input and output
-  $('#inLbl').textContent = asio ? 'Zariadenie' : 'Vstup';
+  $('#inLbl').textContent = tr(asio ? 'Zariadenie' : 'Vstup');
   // WASAPI (shared mode) works in 10 ms periods, smaller buffers would not lower the delay there
   const sizes = asio ? [32, 64, 128, 256, 512] : [480, 960], def = asio ? 128 : 480, rate = Live.rate || 48000;
   sizes.forEach((n) => { const o = el('option', null, `${n} (${(1000 * n / rate).toFixed(1)} ms)`); o.value = String(n); bufSel.append(o); });
@@ -2847,8 +3163,8 @@ function meterLoop() {
   $('#clipIn').classList.toggle('on', now - mtr.clipT < 1200);
   const lim = $('#limLed'); if (lim) lim.classList.toggle('on', now - mtr.lim < 300);
   mtr.inPk *= 0.88; mtr.out *= 0.88;
-  if (pedalInfo.comp) pedalInfo.comp.textContent = running && state.comp.on ? `stláča −${mtr.gr.toFixed(1)} dB` : '';
-  if (pedalInfo.gate) pedalInfo.gate.textContent = running && state.gate.on ? (mtr.gate > 0.5 ? 'otvorený' : 'zavretý') : '';
+  if (pedalInfo.comp) pedalInfo.comp.textContent = running && state.comp.on ? tr('stláča −{x} dB', { x: mtr.gr.toFixed(1) }) : '';
+  if (pedalInfo.gate) pedalInfo.gate.textContent = running && state.gate.on ? tr(mtr.gate > 0.5 ? 'otvorený' : 'zavretý') : '';
   requestAnimationFrame(meterLoop);
 }
 
@@ -2897,7 +3213,7 @@ function tunerShow(buf, sr) {
   const midi = 69 + 12 * Math.log2(fm / 440), nn = Math.round(midi), cents = (midi - nn) * 100;
   $('#tNote').innerHTML = `${NOTES[((nn % 12) + 12) % 12]}<sub>${Math.floor(nn / 12) - 1}</sub>`;
   $('#tHz').textContent = fm.toFixed(1) + ' Hz';
-  $('#tCents').textContent = (cents > 0 ? '+' : '') + cents.toFixed(0) + ' centov';
+  $('#tCents').textContent = tr('{c} centov', { c: (cents > 0 ? '+' : '') + cents.toFixed(0) });
   const nd = $('#tNeedle'); nd.style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%'; nd.classList.toggle('ok', Math.abs(cents) < 4);
 }
 function startTuner() { stopTuner(); if (nodes || (LIVE && running)) tunerTimer = setInterval(tunerTick, 60); }
@@ -2910,18 +3226,19 @@ function renderPresets() {
   const s = $('#presetSel'); s.innerHTML = '';
   const groups = [['metal', 'Metal – štýly kapiel (priblíženia)'], ['other', 'Ostatné']];
   groups.forEach(([cat, label]) => {
-    const g = el('optgroup'); g.label = label;
-    FACTORY.forEach((p, i) => { if (p.cat === cat) { const o = el('option', null, p.name); o.value = 'f:' + i; g.append(o); } });
+    const g = el('optgroup'); g.label = tr(label);
+    FACTORY.forEach((p, i) => { if (p.cat === cat) g.append(textOpt(tr(p.name), 'f:' + i)); });
     s.append(g);
   });
   const up = userPresets();
-  if (up.length) { const g = el('optgroup'); g.label = 'Moje'; up.forEach((p, i) => { const o = el('option', null, p.name); o.value = 'u:' + i; g.append(o); }); s.append(g); }
+  // names of own/imported presets are plain text (never HTML)
+  if (up.length) { const g = el('optgroup'); g.label = tr('Moje'); up.forEach((p, i) => g.append(textOpt(String(p.name), 'u:' + i))); s.append(g); }
   s.value = presetSel;
   if (s.value !== presetSel) { s.value = DEFAULT_PRESET; presetSel = DEFAULT_PRESET; }
   $('#pSave').disabled = !presetSel.startsWith('u:');
   $('#pDel').disabled = !presetSel.startsWith('u:');
   const [t, i] = presetSel.split(':');
-  $('#pDesc').textContent = t === 'f' && FACTORY[+i] ? FACTORY[+i].desc : '';
+  $('#pDesc').textContent = t === 'f' && FACTORY[+i] ? tr(FACTORY[+i].desc) : '';
 }
 function applyPresetParams(params) {
   PRESET_KEYS.forEach((k) => { state[k] = clone(DEFAULT[k]); });
@@ -2940,7 +3257,7 @@ function setupPresets() {
   renderPresets();
   $('#presetSel').addEventListener('change', (e) => selectPreset(e.target.value));
   $('#pSaveAs').addEventListener('click', () => {
-    const name = (prompt('Názov predvoľby:', 'Môj zvuk') || '').trim();
+    const name = (prompt(tr('Názov predvoľby:'), tr('Môj zvuk')) || '').trim();
     if (!name) return;
     const up = userPresets(); up.push({ name: name.slice(0, 50), params: presetParams(state) }); saveUserPresets(up);
     presetSel = 'u:' + (up.length - 1); LS.set('gitamp.presetSel', presetSel);
@@ -2951,19 +3268,19 @@ function setupPresets() {
     const up = userPresets(), i = +presetSel.slice(2);
     if (!up[i]) return;
     up[i].params = presetParams(state); saveUserPresets(up);
-    dirty = false; $('#pDirty').textContent = ''; status(`Uložené do „${up[i].name}“.`);
+    dirty = false; $('#pDirty').textContent = ''; status(tr('Uložené do „{name}“.', { name: up[i].name }));
   });
   $('#pDel').addEventListener('click', () => {
     if (!presetSel.startsWith('u:')) return;
     const up = userPresets(), i = +presetSel.slice(2);
-    if (!up[i] || !confirm(`Zmazať predvoľbu „${up[i].name}“?`)) return;
+    if (!up[i] || !confirm(tr('Zmazať predvoľbu „{name}“?', { name: up[i].name }))) return;
     up.splice(i, 1); saveUserPresets(up); presetSel = DEFAULT_PRESET; LS.set('gitamp.presetSel', presetSel); renderPresets();
   });
   $('#pExport').addEventListener('click', () => {
     const opt = $('#presetSel').selectedOptions[0];
-    const data = { app: 'GitAmp', version: 2, presets: [{ name: opt ? opt.textContent : 'Preset', params: presetParams(state) }, ...userPresets()] };
+    const data = { app: 'Vitrium', version: 2, presets: [{ name: opt ? opt.textContent : 'Preset', params: presetParams(state) }, ...userPresets()] };
     const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-    a.download = 'gitamp-predvolby.json'; document.body.append(a); a.click(); a.remove();
+    a.download = I18N.lang === 'sk' ? 'vitrium-predvolby.json' : 'vitrium-presets.json'; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
   $('#pImport').addEventListener('click', () => $('#pImportFile').click());
@@ -2974,16 +3291,24 @@ function setupPresets() {
       const o = JSON.parse(await f.text());
       const list = Array.isArray(o.presets) ? o.presets : (o.params ? [o] : []);
       const ok = list.filter((p) => p && typeof p.name === 'string' && p.params && typeof p.params === 'object');
-      if (!ok.length) throw new Error('v súbore nie sú žiadne predvoľby');
+      if (!ok.length) throw new Error(tr('v súbore nie sú žiadne predvoľby'));
       const up = userPresets();
       ok.forEach((p) => up.push({ name: p.name.slice(0, 50), params: presetParams(migrate(mergeDeep(clone(DEFAULT), p.params))) }));
-      saveUserPresets(up); renderPresets(); status(`Importované predvoľby: ${ok.length}.`);
-    } catch (err) { status('Import zlyhal: ' + err.message, true); }
+      saveUserPresets(up); renderPresets(); status(tr('Importované predvoľby: {n}.', { n: ok.length }));
+    } catch (err) { status(tr('Import zlyhal: {err}', { err: err.message }), true); }
   });
 }
 
 // ---------------- wire up ----------------
 function init() {
+  I18N.translateDom(document); // static texts of the page
+  document.title = tr('Vitrium – gitarový zosilňovač a efekty');
+  document.querySelectorAll('#langSw button').forEach((b) => {
+    b.classList.toggle('sel', b.dataset.l === I18N.lang);
+    b.setAttribute('aria-pressed', String(b.dataset.l === I18N.lang));
+    b.addEventListener('click', () => { if (b.dataset.l !== I18N.lang) I18N.setLang(b.dataset.l); });
+  });
+  if (LIVE_APP) document.body.classList.add('app'); // own window: custom title bar
   restoreIR();
   buildUI();
   setupPresets();
@@ -2992,26 +3317,26 @@ function init() {
   if (LIVE) {
     document.body.classList.add('live');
     $('#apiWrap').style.display = ''; $('#bufWrap').style.display = '';
-    $('.brand small').innerHTML = 'gitarový multiefekt • verzia 2 • <b class="livetag">LIVE</b>';
+    $('.brand small').innerHTML = tr('gitarový zosilňovač a efekty') + ' • <b class="livetag">LIVE</b>';
     const restart = () => { if (running) livePowerOn(); };
     $('#apiSel').addEventListener('change', (e) => { state.io.liveApi = e.target.value; changed(false); fillLiveDevSel(); restart(); });
     $('#inSel').addEventListener('change', (e) => { state.io.liveIn = e.target.value; changed(false); restart(); });
     $('#outSel').addEventListener('change', (e) => { state.io.liveOut = e.target.value; changed(false); restart(); });
     $('#bufSel').addEventListener('change', (e) => { state.io.liveFrames = +e.target.value; changed(false); restart(); });
-    status('Pripájam sa ku GitAmp Live…');
+    status('Pripájam sa k zvukovému enginu…');
     liveConnect();
   } else {
     if (!canSink()) $('#outWrap').style.display = 'none';
     $('#inSel').addEventListener('change', async (e) => {
       state.io.inputId = e.target.value; changed(false);
-      if (running) { try { await openInput(state.io.inputId); status('Vstup zmenený.'); } catch (err) { status('Vstup sa nepodarilo otvoriť: ' + err.message, true); } }
+      if (running) { try { await openInput(state.io.inputId); status('Vstup zmenený.'); } catch (err) { status(tr('Vstup sa nepodarilo otvoriť: {err}', { err: err.message }), true); } }
     });
     $('#outSel').addEventListener('change', async (e) => {
       state.io.outputId = e.target.value; changed(false);
-      if (ctx && canSink()) { try { await ctx.setSinkId(state.io.outputId); updateLatency(); } catch (err) { status('Výstup sa nepodarilo zmeniť: ' + err.message, true); } }
+      if (ctx && canSink()) { try { await ctx.setSinkId(state.io.outputId); updateLatency(); } catch (err) { status(tr('Výstup sa nepodarilo zmeniť: {err}', { err: err.message }), true); } }
     });
   }
-  $('#muteBtn').addEventListener('click', () => { muted = !muted; $('#muteBtn').classList.toggle('on', muted); $('#muteBtn').textContent = muted ? 'Stlmené' : 'Stlmiť'; sendParams(); });
+  $('#muteBtn').addEventListener('click', () => { muted = !muted; $('#muteBtn').classList.toggle('on', muted); $('#muteBtn').textContent = tr(muted ? 'Stlmené' : 'Stlmiť'); sendParams(); });
   $('#tunerBtn').addEventListener('click', () => {
     tunerOn = !tunerOn; $('#tuner').hidden = !tunerOn; $('#tunerBtn').classList.toggle('on', tunerOn);
     if (tunerOn) startTuner(); else stopTuner();
@@ -3025,7 +3350,8 @@ function init() {
 init();
 
 // hooks for automated tests (harmless in normal use)
-window.GitAmp = {
+window.Vitrium = {
+  lang: () => I18N.lang, liveConnected: () => Live.connected,
   DEFAULT, FACTORY, PRESET_KEYS, AMP_LIST, factoryState, workletParams, mergeDeep, clone, yin, loadWorklet,
   workletSource: () => $('#worklet-src').textContent,
   getState: () => state, isRunning: () => running, meters: () => ({ ...mtr }),

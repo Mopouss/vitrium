@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// ===================== GitAmp Live – low-latency engine (Windows: ASIO / WASAPI) =====================
-// Plays GitAmp's sound straight through the sound card driver instead of the browser's audio stack
-// (which adds 60+ ms on Windows). The DSP is the same code as in GitAmp.html. The page itself is the
+// ===================== Vitrium sound engine – low latency (Windows: ASIO / WASAPI) =====================
+// Plays Vitrium's sound straight through the sound card driver instead of the browser's audio stack
+// (which adds 60+ ms on Windows). The DSP is the same code as in Vitrium.html. The page itself is the
 // control panel, served at http://127.0.0.1:8737/?live (only this computer can connect).
 //
 // Used two ways:
-//   - as a program:  node engine.mjs [--port 8737] [--no-open] [--fake-audio]   (GitAmp Live.cmd)
-//   - as a module:   startEngine({...}) from the GitAmp.exe desktop app (app/main.mjs)
+//   - as a program:  node engine.mjs [--port 8737] [--no-open] [--fake-audio]   (Vitrium Live.cmd)
+//   - as a module:   startEngine({...}) from the Vitrium.exe desktop app (app/main.mjs)
 //   --fake-audio  no sound card: a synthetic guitar is played into the chain (for tests)
 import http from 'http';
 import os from 'os';
@@ -17,8 +17,24 @@ import { createRequire } from 'module';
 import { exec } from 'child_process';
 import { extractWorkletSource, LiveChain } from './dsp_host.mjs';
 
-export const VERSION = '1.1';
+export const VERSION = '1.2';
 const here = path.dirname(fileURLToPath(import.meta.url));
+// messages shown in the page, in its language: [Slovak, English]
+const MSG = {
+  noDevice: ['Nenašiel som žiadnu zvukovku.', 'No sound card found.'],
+  asioNoIn: ['ASIO nemá zapnutý žiadny vstup – v paneli ASIO4ALL zapni vstup, kde máš gitaru.', 'ASIO has no input enabled – in the ASIO4ALL panel, enable the input your guitar is plugged into.'],
+  noIn: ['Vybrané zariadenie nemá vstup zvuku.', 'The selected device has no audio input.'],
+  asioNoOut: ['ASIO nemá zapnutý žiadny výstup – v paneli ASIO4ALL zapni výstup, kde máš slúchadlá.', 'ASIO has no output enabled – in the ASIO4ALL panel, enable the output your headphones are on.'],
+  noOut: ['Vybrané zariadenie nemá výstup zvuku.', 'The selected device has no audio output.'],
+  openFail: ['Zvukovku sa nepodarilo otvoriť ({api}): {err}', 'Could not open the sound card ({api}): {err}'],
+  startFail: ['Zvukovku sa nepodarilo spustiť ({api}): {err}', 'Could not start the sound card ({api}): {err}'],
+  driverStop: ['Ovládač zvukovky zastavil zvuk: {err}', 'The sound card driver stopped the audio: {err}'],
+  noInput: ['Zvukovka neposiela zvuk – je pripojená a nepoužíva ju iný program?', 'The sound card sends no audio – is it connected and not used by another program?'],
+  closed: ['Okno Vitrium sa zavrelo.', 'The Vitrium window was closed.'],
+  badParams: ['zlé parametre', 'bad parameters'],
+  tooBig: ['príliš veľké dáta', 'data too large'],
+  noHtml: ['Chýba Vitrium.html.', 'Vitrium.html is missing.'],
+};
 const API_DEFS = [['asio', 'WINDOWS_ASIO', 'ASIO', /asio/i], ['wasapi', 'WINDOWS_WASAPI', 'WASAPI (Windows)', /wasapi/i]];
 
 // ---------------- fake sound card (tests) ----------------
@@ -63,14 +79,20 @@ function pickRate(inDev, outDev) {
   return [48000, 44100, 96000, 88200].find(ok) || outDev.preferredSampleRate || 48000;
 }
 
-// opts: { port = 8737, fake, audify (module, required unless fake), htmlPath, log, reuseExisting }
+// opts: { port = 8737, fake, audify (module, required unless fake), htmlPath, log, reuseExisting, lang }
 // resolves to { port, url, origin, close(), existing }
 export function startEngine(opts = {}) {
   const FAKE = !!opts.fake;
   const audify = opts.audify || null;
-  if (!FAKE && !audify) throw new Error('Chýba knižnica audify.');
-  const HTML_PATH = opts.htmlPath || path.resolve(here, '..', 'GitAmp.html');
-  const log = opts.log || ((...a) => console.log('[GitAmp Live]', ...a));
+  if (!FAKE && !audify) throw new Error('The audify library is missing.');
+  const HTML_PATH = opts.htmlPath || path.resolve(here, '..', 'Vitrium.html');
+  const log = opts.log || ((...a) => console.log('[Vitrium]', ...a));
+  let uiLang = opts.lang === 'sk' ? 'sk' : 'en'; // the page tells us its language (POST /api/lang)
+  const M = (key, vars) => {
+    let s = MSG[key] ? MSG[key][uiLang === 'sk' ? 0 : 1] : key;
+    if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+    return s;
+  };
   const timers = [];
   const every = (ms, f) => timers.push(setInterval(f, ms));
 
@@ -91,7 +113,7 @@ export function startEngine(opts = {}) {
     for (const [id, , name, re] of API_DEFS) {
       try {
         const rt = rtFor(id);
-        if (!re.test(rt.getApi())) throw new Error('nie je k dispozícii');
+        if (!re.test(rt.getApi())) throw new Error('not available');
         const devices = rt.getDevices().map((d) => ({ id: d.id, name: d.name, inputChannels: d.inputChannels, outputChannels: d.outputChannels, rates: d.sampleRates || [], preferredSampleRate: d.preferredSampleRate }));
         let defIn = 0, defOut = 0;
         try { defIn = rt.getDefaultInputDevice(); defOut = rt.getDefaultOutputDevice(); } catch (e) { /* ignore */ }
@@ -115,7 +137,7 @@ export function startEngine(opts = {}) {
     try { s.rt.closeStream(); } catch (e) { /* ignore */ }
     if (silent) return;
     emit('status', { running: false, reason: reason || '' });
-    log('Zvuk zastavený.' + (reason ? ' ' + reason : ''));
+    log('Sound stopped.' + (reason ? ' ' + reason : ''));
   }
 
   function startStream(cfg, attempt = 0) {
@@ -128,7 +150,7 @@ export function startEngine(opts = {}) {
     };
     pick();
     if (!api || !api.devices.length) { apis = listApis(true); pick(); }
-    if (!api) throw new Error('Nenašiel som žiadnu zvukovku.');
+    if (!api) throw new Error(M('noDevice'));
     const byId = (id, f) => api.devices.find((d) => String(d.id) === String(id) && f(d));
     const hasIn = (d) => d.inputChannels > 0, hasOut = (d) => d.outputChannels > 0;
     let inDev, outDev;
@@ -138,8 +160,8 @@ export function startEngine(opts = {}) {
       inDev = byId(cfg.inId, hasIn) || byId(api.defIn, hasIn) || api.devices.find(hasIn);
       outDev = byId(cfg.outId, hasOut) || byId(api.defOut, hasOut) || api.devices.find(hasOut);
     }
-    if (!inDev || !hasIn(inDev)) throw new Error(api.id === 'asio' ? 'ASIO nemá zapnutý žiadny vstup – v paneli ASIO4ALL zapni vstup zvukovky, kde máš gitaru.' : 'Vybrané zariadenie nemá vstup zvuku.');
-    if (!outDev || !hasOut(outDev)) throw new Error(api.id === 'asio' ? 'ASIO nemá zapnutý žiadny výstup – v paneli ASIO4ALL zapni výstup, kde máš slúchadlá.' : 'Vybrané zariadenie nemá výstup zvuku.');
+    if (!inDev || !hasIn(inDev)) throw new Error(M(api.id === 'asio' ? 'asioNoIn' : 'noIn'));
+    if (!outDev || !hasOut(outDev)) throw new Error(M(api.id === 'asio' ? 'asioNoOut' : 'noOut'));
     const inCh = Math.min(2, inDev.inputChannels), outCh = Math.min(2, outDev.outputChannels);
     let rate = pickRate(inDev, outDev);
     let frames = Math.round(Number(cfg.frames) || 0);
@@ -180,16 +202,16 @@ export function startEngine(opts = {}) {
     // RtAudio also reports harmless warnings here. If the stream really died, open it again: ASIO4ALL
     // resets the stream e.g. when it adjusts its buffer size or its settings change.
     const onError = (type, msg) => {
-      log('Hlásenie zvukovky:', msg);
+      log('Driver message:', msg);
       setTimeout(() => {
         if (S !== st || st.rt.isStreamRunning()) return;
         const n = performance.now() - st.t0 > 15000 ? 1 : st.attempt + 1; // a long healthy run starts the count again
-        if (n > 3) { stopStream('Ovládač zvukovky zastavil zvuk: ' + msg); return; }
-        log(`Ovládač zastavil zvuk, otváram zvukovku znova (${n}/3)…`);
+        if (n > 3) { stopStream(M('driverStop', { err: msg })); return; }
+        log(`The driver stopped the stream, opening the sound card again (${n}/3)…`);
         stopStream(null, true);
         setTimeout(() => {
           try { startStream({ ...st.cfg, frames: n >= 2 && st.api === 'asio' ? 0 : st.cfg.frames }, n); }
-          catch (e) { emit('status', { running: false, reason: e.message }); log('Zvuk zastavený.', e.message); }
+          catch (e) { emit('status', { running: false, reason: e.message }); log('Sound stopped.', e.message); }
         }, 250 * n);
       }, 100);
     };
@@ -205,8 +227,8 @@ export function startEngine(opts = {}) {
       const flags = RtAudioStreamFlags.RTAUDIO_MINIMIZE_LATENCY | RtAudioStreamFlags.RTAUDIO_SCHEDULE_REALTIME;
       try {
         frames = rt.openStream({ deviceId: outDev.id, nChannels: outCh, firstChannel: 0 }, { deviceId: inDev.id, nChannels: inCh, firstChannel: 0 },
-          RtAudioFormat.RTAUDIO_FLOAT32, rate, frames, 'GitAmp Live', onInput, onPlayed, flags, onError);
-      } catch (e) { apiCache = null; throw new Error(`Zvukovku sa nepodarilo otvoriť (${api.name}): ${e.message}`); }
+          RtAudioFormat.RTAUDIO_FLOAT32, rate, frames, 'Vitrium', onInput, onPlayed, flags, onError);
+      } catch (e) { apiCache = null; throw new Error(M('openFail', { api: api.name, err: e.message })); }
       const actual = rt.getStreamSampleRate();
       if (actual > 0) rate = actual;
     }
@@ -226,10 +248,10 @@ export function startEngine(opts = {}) {
     st.latencyExact = api.id === 'asio' && lat > 0;
     st.lastInputs = 0; st.lastInputT = performance.now();
     S = st;
-    try { rt.start(); } catch (e) { S = null; try { rt.closeStream(); } catch (e2) { /* ignore */ } throw new Error(`Zvukovku sa nepodarilo spustiť (${api.name}): ${e.message}`); }
+    try { rt.start(); } catch (e) { S = null; try { rt.closeStream(); } catch (e2) { /* ignore */ } throw new Error(M('startFail', { api: api.name, err: e.message })); }
     const info = streamInfo();
     emit('status', { running: true, info });
-    log(`Zvuk beží: ${api.name} • ${inDev.name}${outDev !== inDev ? ' → ' + outDev.name : ''} • ${rate} Hz • buffer ${frames} (${(1000 * frames / rate).toFixed(1)} ms) • odhad oneskorenia ~${Math.round(st.latencyMs)} ms`);
+    log(`Sound running: ${api.name} • ${inDev.name}${outDev !== inDev ? ' → ' + outDev.name : ''} • ${rate} Hz • buffer ${frames} (${(1000 * frames / rate).toFixed(1)} ms) • latency ~${Math.round(st.latencyMs)} ms`);
     return info;
   }
 
@@ -254,7 +276,7 @@ export function startEngine(opts = {}) {
     if (!S) return;
     // watchdog: no input from the sound card for 3 s (unplugged, taken by another program…)
     if (S.inputs !== S.lastInputs) { S.lastInputs = S.inputs; S.lastInputT = performance.now(); }
-    else if (performance.now() - (S.lastInputT || 0) > 3000) { stopStream('Zvukovka neposiela zvuk – je pripojená a nepoužíva ju iný program?'); return; }
+    else if (performance.now() - (S.lastInputT || 0) > 3000) { stopStream(M('noInput')); return; }
     const period = 1000 * S.frames / S.rate;
     // device callbacks that found no data = underruns (approximate: a few "played" notes may still be on the way)
     let calls = 0; try { calls = Math.round(S.rt.streamTime * S.rate / S.frames); } catch (e) { /* ignore */ }
@@ -274,7 +296,7 @@ export function startEngine(opts = {}) {
   every(15000, () => { for (const c of clients) c.write(': ping\n\n'); });
   every(2000, () => { // nobody is looking at the page any more -> stop the sound
     if (clients.size) { noClientSince = performance.now(); return; }
-    if (S && performance.now() - noClientSince > 20000) stopStream('Okno GitAmp sa zavrelo.');
+    if (S && performance.now() - noClientSince > 20000) stopStream(M('closed'));
   });
 
   const hostOk = (req) => req.headers.host === `127.0.0.1:${port}` || req.headers.host === `localhost:${port}`;
@@ -282,7 +304,7 @@ export function startEngine(opts = {}) {
   const json = (res, o, code = 200) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); };
   const readBody = (req, limit) => new Promise((resolve, reject) => {
     const parts = []; let n = 0;
-    req.on('data', (c) => { n += c.length; if (n > limit) { reject(new Error('príliš veľké dáta')); req.destroy(); } else parts.push(c); });
+    req.on('data', (c) => { n += c.length; if (n > limit) { reject(new Error(M('tooBig'))); req.destroy(); } else parts.push(c); });
     req.on('end', () => resolve(Buffer.concat(parts)));
     req.on('error', reject);
   });
@@ -295,20 +317,20 @@ export function startEngine(opts = {}) {
       if (u.pathname === '/') {
         if (!u.searchParams.has('live')) { res.writeHead(302, { Location: '/?live' }); res.end(); return; }
         let html;
-        try { html = fs.readFileSync(HTML_PATH); } catch (e) { res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Chýba GitAmp.html.'); return; }
+        try { html = fs.readFileSync(HTML_PATH); } catch (e) { res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(M('noHtml')); return; }
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
         res.end(html);
         return;
       }
       if (u.pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
-      if (u.pathname === '/api/ping') { json(res, { app: 'GitAmp Live', version: VERSION }); return; }
+      if (u.pathname === '/api/ping') { json(res, { app: 'Vitrium Live', version: VERSION }); return; }
       if (u.pathname === '/api/devices') { json(res, { apis: listApis(!S && u.searchParams.has('refresh')), running: !!S }); return; }
       if (u.pathname === '/api/events') {
         res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
         res.write('retry: 1000\n\n');
         clients.add(res);
         req.on('close', () => { clients.delete(res); if (!clients.size) noClientSince = performance.now(); });
-        res.write(`event: hello\ndata: ${JSON.stringify({ app: 'GitAmp Live', version: VERSION, fake: FAKE, running: !!S, info: streamInfo(), apis: listApis(false) })}\n\n`);
+        res.write(`event: hello\ndata: ${JSON.stringify({ app: 'Vitrium Live', version: VERSION, fake: FAKE, running: !!S, info: streamInfo(), apis: listApis(false) })}\n\n`);
         return;
       }
       if (u.pathname === '/api/tuner') {
@@ -319,16 +341,17 @@ export function startEngine(opts = {}) {
         return;
       }
     } else if (req.method === 'POST') {
-      // only the GitAmp page itself may send commands (custom header = no cross-site form posts)
-      if (!originOk(req) || req.headers['x-gitamp'] !== '1') { res.writeHead(403); res.end(); return; }
+      // only the Vitrium page itself may send commands (custom header = no cross-site form posts)
+      if (!originOk(req) || req.headers['x-vitrium'] !== '1') { res.writeHead(403); res.end(); return; }
       let body;
       try { body = await readBody(req, 16 << 20); } catch (e) { json(res, { ok: false, error: e.message }, 413); return; }
       try {
         if (u.pathname === '/api/start') { json(res, { ok: true, ...startStream(JSON.parse(body.toString('utf8') || '{}')) }); return; }
         if (u.pathname === '/api/stop') { stopStream(); json(res, { ok: true }); return; }
+        if (u.pathname === '/api/lang') { const l = JSON.parse(body.toString('utf8') || '{}').lang; uiLang = l === 'sk' ? 'sk' : 'en'; json(res, { ok: true, lang: uiLang }); return; }
         if (u.pathname === '/api/params') {
           const p = JSON.parse(body.toString('utf8'));
-          if (!p || typeof p !== 'object') throw new Error('zlé parametre');
+          if (!p || typeof p !== 'object') throw new Error(M('badParams'));
           lastParams = p;
           if (S) S.chain.setParams(p);
           json(res, { ok: true });
@@ -353,7 +376,7 @@ export function startEngine(opts = {}) {
 
   const ping = (p) => new Promise((resolve) => {
     const r = http.get({ host: '127.0.0.1', port: p, path: '/api/ping', timeout: 800, headers: { Host: `127.0.0.1:${p}` } }, (res) => {
-      let s = ''; res.on('data', (c) => { s += c; }); res.on('end', () => { try { resolve(JSON.parse(s).app === 'GitAmp Live'); } catch (e) { resolve(false); } });
+      let s = ''; res.on('data', (c) => { s += c; }); res.on('end', () => { try { resolve(JSON.parse(s).app === 'Vitrium Live'); } catch (e) { resolve(false); } });
     });
     r.on('error', () => resolve(false)); r.on('timeout', () => { r.destroy(); resolve(false); });
   });
@@ -378,11 +401,11 @@ export function startEngine(opts = {}) {
     server.on('listening', () => {
       port = server.address().port;
       const origin = `http://127.0.0.1:${port}`;
-      log(`verzia ${VERSION} beží na ${origin}/?live${FAKE ? ' (testovací režim bez zvukovky)' : ''}`);
+      log(`version ${VERSION} running at ${origin}/?live${FAKE ? ' (test mode, no sound card)' : ''}`);
       if (!FAKE) {
         const apis = listApis(true);
-        for (const a of apis) log(`  ${a.name}: ${a.devices.length ? a.devices.map((d) => d.name).join(', ') : 'žiadne zariadenia' + (a.error ? ' (' + a.error + ')' : '')}`);
-        if (!apis.some((a) => a.id === 'asio' && a.devices.length)) log('  Tip: pre najnižšie oneskorenie nainštaluj ovládač ASIO4ALL (zadarmo) a spusti GitAmp znova.');
+        for (const a of apis) log(`  ${a.name}: ${a.devices.length ? a.devices.map((d) => d.name).join(', ') : 'no devices' + (a.error ? ' (' + a.error + ')' : '')}`);
+        if (!apis.some((a) => a.id === 'asio' && a.devices.length)) log('  Tip: for the lowest latency install the free ASIO4ALL driver and start Vitrium again.');
       }
       // the DSP runs on this process's main thread: let Windows schedule it ahead of ordinary programs
       try { os.setPriority(process.pid, os.constants.priority.PRIORITY_HIGH); } catch (e) { /* not allowed: keep normal priority */ }
@@ -393,7 +416,7 @@ export function startEngine(opts = {}) {
   });
 }
 
-// ---------------- command line: GitAmp Live.cmd ----------------
+// ---------------- command line: Vitrium Live.cmd ----------------
 async function runCli() {
   const argv = process.argv.slice(2);
   const flag = (n) => argv.includes('--' + n);
@@ -402,7 +425,7 @@ async function runCli() {
   let audify = null;
   if (!fake) {
     try { audify = createRequire(import.meta.url)('audify'); } catch (e) {
-      console.error('Chýba knižnica „audify“. Spusti „GitAmp Live.cmd“ (nainštaluje ju) alebo v priečinku live príkaz: npm install');
+      console.error('The audify library is missing. Run "Vitrium Live.cmd" (it installs it) or run npm install in the live folder.');
       console.error(e.message);
       process.exit(1);
     }
@@ -410,15 +433,15 @@ async function runCli() {
   const openBrowser = (url) => {
     if (flag('no-open')) return;
     const cmd = process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
-    exec(cmd, (e) => { if (e) console.log('[GitAmp Live] Otvor si v prehliadači:', url); });
+    exec(cmd, (e) => { if (e) console.log('[Vitrium] Open in your browser:', url); });
   };
   let eng;
   try { eng = await startEngine({ port: Number(optVal('port', 8737)), fake, audify, reuseExisting: true }); } catch (e) {
-    console.error('Server sa nepodarilo spustiť:', e.message);
+    console.error('Could not start the server:', e.message);
     process.exit(1);
   }
-  if (eng.existing) { console.log('[GitAmp Live] GitAmp Live už beží, otváram ho v prehliadači.'); openBrowser(eng.url); setTimeout(() => process.exit(0), 500); return; }
-  console.log('[GitAmp Live] Okno nechaj otvorené, kým hráš. Ukončenie: zavri ho alebo stlač Ctrl+C.');
+  if (eng.existing) { console.log('[Vitrium] Vitrium Live is already running, opening it in the browser.'); openBrowser(eng.url); setTimeout(() => process.exit(0), 500); return; }
+  console.log('[Vitrium] Keep this window open while you play. To quit, close it or press Ctrl+C.');
   process.on('SIGINT', () => { eng.close(); process.exit(0); });
   openBrowser(eng.url);
 }

@@ -1,8 +1,8 @@
 {
-  "name": "gitamp",
-  "productName": "GitAmp",
+  "name": "vitrium",
+  "productName": "Vitrium",
   "version": "1.0.0",
-  "description": "GitAmp – gitarový multiefekt s nízkym oneskorením (ASIO / WASAPI)",
+  "description": "Vitrium – guitar amp & effects with low latency (ASIO / WASAPI)",
   "private": true,
   "type": "module",
   "main": "main.mjs",
@@ -19,8 +19,8 @@
     "electron-builder": "26.18.1"
   },
   "build": {
-    "appId": "sk.mopouss.gitamp",
-    "productName": "GitAmp",
+    "appId": "io.github.mopouss.vitrium",
+    "productName": "Vitrium",
     "directories": {
       "output": "dist"
     },
@@ -35,19 +35,37 @@
       "!node_modules/audify/binding.gyp"
     ],
     "extraResources": [
-      { "from": "../live", "to": "live", "filter": ["engine.mjs", "dsp_host.mjs"] },
-      { "from": "../GitAmp.html", "to": "GitAmp.html" }
+      {
+        "from": "../live",
+        "to": "live",
+        "filter": [
+          "engine.mjs",
+          "dsp_host.mjs"
+        ]
+      },
+      {
+        "from": "../Vitrium.html",
+        "to": "Vitrium.html"
+      }
     ],
     "asarUnpack": [
       "node_modules/audify/**"
     ],
     "npmRebuild": false,
     "win": {
-      "target": [{ "target": "portable", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "icon.png"
     },
     "portable": {
-      "artifactName": "GitAmp.exe"
+      "artifactName": "Vitrium.exe"
     }
-  }
+  },
+  "license": "MIT"
 }

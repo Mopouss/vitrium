@@ -1,7 +1,8 @@
-// ===================== GitAmp application (UI, audio graph, presets) =====================
+// ===================== Vitrium application (UI, audio graph, presets) =====================
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
+const tr = I18N.tr; // texts are written in Slovak, tr() gives the current language (see i18n.js)
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const db2lin = (db) => Math.pow(10, db / 20);
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -21,7 +22,10 @@ function mergeDeep(base, over) {
   }
   return base;
 }
-function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function textOpt(text, value) { const o = document.createElement('option'); o.textContent = text; o.value = value; return o; }
+// text given here is translated (tr returns it unchanged when there is no translation); for text that comes
+// from outside (device names, preset names) use textContent / textOpt instead – it must never become HTML
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = typeof html === 'string' ? tr(html) : html; return e; }
 function sv(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
 
 // ---------------- amps ----------------
@@ -34,6 +38,11 @@ const AMP_LIST = [
   ['modern', 'MODERN', 'Veľmi vysoký zisk a tesné basy (v štýle moderných high-gain hláv), 6L6.'],
 ];
 const MODEL_MIGRATE = { clean: 'usclean', crunch: 'britcrunch', lead: 'calimark' };
+// background glow colours per amp (liquid glass look)
+const AMP_TINT = {
+  usclean: ['#1f7fd1', '#0fa3a0'], britcrunch: ['#d2802a', '#7a3412'], brit800: ['#c9302a', '#5b2378'],
+  calimark: ['#7c46ea', '#c92e5d'], calirecto: ['#a3163c', '#3e2290'], modern: ['#0f9486', '#2448b8'],
+};
 
 // ---------------- default settings ----------------
 const MIC_DEF = { on: true, type: 'd57', x: 0.25, y: 0.08, dist: 0.01, tilt: 0, back: false, spk: 0, level: 0, invert: false };
@@ -159,10 +168,11 @@ let dirty = false, muted = false, tunerOn = false;
 let ctx = null, nodes = null, inStream = null, running = false;
 let irRaw = null, irName = '', irBuf = null;
 let activeMic = 'micA';
-// GitAmp Live: the page was opened by the low-latency engine on this PC (live/engine.mjs). The sound
+// Live mode: the page was opened by the low-latency engine on this PC (live/engine.mjs). The sound
 // then runs in that program (ASIO / WASAPI) and this page is only its control panel.
 const LIVE = /^https?:$/.test(location.protocol) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).has('live');
-const LIVE_APP = LIVE && new URLSearchParams(location.search).has('app'); // inside the GitAmp.exe window
+const LIVE_APP = LIVE && new URLSearchParams(location.search).has('app'); // inside the Vitrium.exe window
+const LIVE_NAME = LIVE_APP ? 'Vitrium' : 'Vitrium Live';
 const Live = { es: null, apis: [], info: null, rate: 48000, connected: false, stats: null, tunerBusy: false };
 
 // ---------------- knobs & controls ----------------
@@ -176,11 +186,11 @@ function arcPath(a0, a1, r = 25) {
 }
 function makeKnob(d, get, set, size) {
   const w = el('div', 'knob ' + (size || ''));
-  w.tabIndex = 0; w.setAttribute('role', 'slider'); w.setAttribute('aria-label', d.label);
-  if (d.title) w.title = d.title;
+  w.tabIndex = 0; w.setAttribute('role', 'slider'); w.setAttribute('aria-label', tr(d.label));
+  if (d.title) w.title = tr(d.title);
   w.innerHTML = `<svg viewBox="0 0 64 64"><path class="k-trk" d="${arcPath(-135, 135)}"/><path class="k-val"/>` +
     `<circle class="k-cap" cx="32" cy="32" r="18"/><line class="k-ptr" x1="32" y1="32" x2="32" y2="18"/></svg>` +
-    `<div class="k-lbl">${d.label}</div><div class="k-v"></div>`;
+    `<div class="k-lbl">${tr(d.label)}</div><div class="k-v"></div>`;
   const valP = w.querySelector('.k-val'), ptr = w.querySelector('.k-ptr'), vt = w.querySelector('.k-v');
   const toN = (v) => d.log ? Math.log(v / d.min) / Math.log(d.max / d.min) : (v - d.min) / (d.max - d.min);
   const fromN = (t) => {
@@ -278,7 +288,7 @@ function buildPedal(d) {
   d.knobs.forEach((k) => kb.append(makeKnob(k, () => state[d.id][k.k], (v) => setParam(d.id, k.k, v), 's')));
   p.append(kb);
   if (d.tap) {
-    const t = el('button', 'tap', 'TAP'); t.title = 'Ťukni do rytmu – nastaví čas delayu';
+    const t = el('button', 'tap', 'TAP'); t.title = tr('Ťukni do rytmu – nastaví čas delayu');
     let taps = [];
     t.addEventListener('click', () => {
       const now = performance.now();
@@ -289,7 +299,7 @@ function buildPedal(d) {
     p.append(t);
   }
   const info = el('div', 'pinfo'); p.append(info); pedalInfo[d.id] = info;
-  const fsw = el('button', 'fs'); fsw.title = 'Zapnúť / vypnúť';
+  const fsw = el('button', 'fs'); fsw.title = tr('Zapnúť / vypnúť'); fsw.setAttribute('aria-label', tr(d.title) + ': ' + tr('Zapnúť / vypnúť'));
   fsw.addEventListener('click', () => { state[d.id].on = !state[d.id].on; changed(true); refreshAll(); });
   p.append(fsw);
   refreshers.push(() => { const on = !!state[d.id].on; led.classList.toggle('on', on); p.classList.toggle('off', !on); });
@@ -299,17 +309,22 @@ function buildPedal(d) {
 // ---------------- amp head ----------------
 function buildAmp() {
   const a = el('div', 'amp'), f = el('div', 'face'), head = el('div', 'head');
-  head.append(el('div', 'logo', 'GitAmp'));
+  head.append(el('div', 'logo', 'Vitrium'));
   const models = el('div', 'models');
   AMP_LIST.forEach(([v, t, desc]) => {
-    const b = el('button', null, t); b.title = desc;
+    const b = el('button', null, t); b.title = tr(desc);
     b.addEventListener('click', () => { state.amp.model = v; changed(true); refreshAll(); });
     refreshers.push(() => b.classList.toggle('sel', state.amp.model === v));
     models.append(b);
   });
   head.append(models); f.append(head);
   const desc = el('div', 'ampdesc');
-  refreshers.push(() => { const m = AMP_LIST.find(([id]) => id === state.amp.model); desc.textContent = m ? m[2] : ''; });
+  refreshers.push(() => {
+    const m = AMP_LIST.find(([id]) => id === state.amp.model); desc.textContent = m ? tr(m[2]) : '';
+    // the background glow takes the colours of the selected amp
+    const c = AMP_TINT[state.amp.model] || AMP_TINT.brit800, rs = document.documentElement.style;
+    rs.setProperty('--tintA', c[0]); rs.setProperty('--tintB', c[1]);
+  });
   f.append(desc);
   const kb = el('div', 'knobs');
   kb.append(makeKnob({ k: 'gain', label: 'Vstup', min: -12, max: 24, def: 0, unit: ' dB', title: 'Citlivosť vstupu – silnejší vstup = viac skreslenia' }, () => state.input.gain, (v) => setParam('input', 'gain', v), 's'));
@@ -377,13 +392,13 @@ function buildCab() {
   [['micA', 'Mikrofón A', 'a'], ['micB', 'Mikrofón B', 'b'], ['room', 'Room', 'r']].forEach(([id, t, cls]) => {
     const b = el('button', cls);
     b.addEventListener('click', () => { activeMic = id; refreshAll(); drawCab(); });
-    refreshers.push(() => { b.classList.toggle('sel', activeMic === id); b.innerHTML = `${t} <span class="st">${state.cab[id].on ? 'zap.' : 'vyp.'}</span>`; });
+    refreshers.push(() => { b.classList.toggle('sel', activeMic === id); b.innerHTML = `${tr(t)} <span class="st">${tr(state.cab[id].on ? 'zap.' : 'vyp.')}</span>`; });
     tabs.append(b);
   });
   c3.append(tabs);
   const micBox = el('div', 'cabcol'), roomBox = el('div', 'cabcol');
   // mic controls
-  const onL = el('label', 'chk'); const onC = el('input'); onC.type = 'checkbox'; onL.append(onC, document.createTextNode('zapnutý'));
+  const onL = el('label', 'chk'); const onC = el('input'); onC.type = 'checkbox'; onL.append(onC, document.createTextNode(tr('zapnutý')));
   onC.addEventListener('change', () => { curMic().on = onC.checked; cabChanged(); refreshAll(); });
   refreshers.push(() => { if (activeMic !== 'room') onC.checked = !!curMic().on; });
   const typeL = el('label', null, 'Typ mikrofónu');
@@ -403,12 +418,12 @@ function buildCab() {
     () => (activeMic === 'room' ? 0 : curMic().tilt), (v) => { curMic().tilt = v; cabChanged(); }, 's'));
   mk.append(makeKnob({ label: 'Úroveň', min: -24, max: 6, def: 0, unit: ' dB' },
     () => (activeMic === 'room' ? 0 : curMic().level), (v) => { curMic().level = v; cabChanged(); }, 's'));
-  const invL = el('label', 'chk'); const invC = el('input'); invC.type = 'checkbox'; invL.append(invC, document.createTextNode('otočiť fázu'));
+  const invL = el('label', 'chk'); const invC = el('input'); invC.type = 'checkbox'; invL.append(invC, document.createTextNode(tr('otočiť fázu')));
   invC.addEventListener('change', () => { curMic().invert = invC.checked; cabChanged(); });
   refreshers.push(() => { if (activeMic !== 'room') invC.checked = !!curMic().invert; });
   micBox.append(onL, typeL, side, mk, invL);
   // room controls
-  const rOnL = el('label', 'chk'); const rOn = el('input'); rOn.type = 'checkbox'; rOnL.append(rOn, document.createTextNode('zapnutý'));
+  const rOnL = el('label', 'chk'); const rOn = el('input'); rOn.type = 'checkbox'; rOnL.append(rOn, document.createTextNode(tr('zapnutý')));
   rOn.addEventListener('change', () => { state.cab.room.on = rOn.checked; cabChanged(); refreshAll(); });
   refreshers.push(() => { rOn.checked = !!state.cab.room.on; });
   const rSize = el('div', 'seg');
@@ -423,7 +438,7 @@ function buildCab() {
   rk.append(makeKnob({ label: 'Odstup', min: 0.5, max: 4, def: 2, dec: 1, unit: ' m' }, () => state.cab.room.dist, (v) => { state.cab.room.dist = v; cabChanged(); }, 's'));
   roomBox.append(rOnL, el('div', 'muted', 'Veľkosť miestnosti'), rSize, rk, el('div', 'muted', 'Mikrofón v miestnosti pridá priestor a „vzduch“.'));
   refreshers.push(() => { micBox.hidden = activeMic === 'room'; roomBox.hidden = activeMic !== 'room'; });
-  const alL = el('label', 'chk'); const alC = el('input'); alC.type = 'checkbox'; alL.append(alC, document.createTextNode('zarovnať fázu mikrofónov A a B'));
+  const alL = el('label', 'chk'); const alC = el('input'); alC.type = 'checkbox'; alL.append(alC, document.createTextNode(tr('zarovnať fázu mikrofónov A a B')));
   alC.addEventListener('change', () => { state.cab.align = alC.checked; cabChanged(); });
   refreshers.push(() => { alC.checked = !!state.cab.align; });
   c3.append(micBox, roomBox, alL);
@@ -449,8 +464,8 @@ function buildCab() {
       irRaw = ab; irName = file.name; storeIR(ab, file.name);
       if (ctx || (LIVE && running)) await decodeIR();
       state.cab.mode = 'ir'; changed(true); refreshAll(); applyCabRouting();
-      status(`IR „${file.name}“ načítaný.`);
-    } catch (e) { status('IR sa nepodarilo načítať: ' + e.message, true); }
+      status(tr('IR „{name}“ načítaný.', { name: file.name }));
+    } catch (e) { status(tr('IR sa nepodarilo načítať: {err}', { err: e.message }), true); }
   });
   irLabel = el('div', 'irname');
   c4.append(irBtn, fi, irLabel);
@@ -474,7 +489,7 @@ function drawCab() {
   cab.spk.forEach((s, i) => {
     const c = sv('circle', { class: 'spk' + (i === micSpk ? ' sel' : ''), cx: cx + s[0] * 1000, cy: cy - s[1] * 1000, r: 150 }, cabView);
     c.addEventListener('click', () => { if (activeMic === 'room') return; curMic().spk = i; cabChanged(); refreshAll(); });
-    sv('title', {}, c).textContent = cab.labels[i];
+    sv('title', {}, c).textContent = tr(cab.labels[i]);
   });
   ['micA', 'micB'].forEach((m) => {
     const mc = state.cab[m];
@@ -494,8 +509,8 @@ function drawSpk() {
   for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; sv('line', { x1: 38 * Math.cos(a), y1: 38 * Math.sin(a), x2: 118 * Math.cos(a), y2: 118 * Math.sin(a), stroke: '#202020', 'stroke-width': 1 }, spkView); }
   sv('circle', { class: 'cap', cx: 0, cy: 0, r: 33 }, spkView);
   if (activeMic === 'room') {
-    const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = `Room mikrofón: ${state.cab.room.dist.toFixed(1)} m od boxu`;
-    micPosTxt.textContent = 'Room mikrofón stojí v miestnosti pred boxom.';
+    const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = tr('Room mikrofón: {d} m od boxu', { d: state.cab.room.dist.toFixed(1) });
+    micPosTxt.textContent = tr('Room mikrofón stojí v miestnosti pred boxom.');
     return;
   }
   const spk = curMic().spk;
@@ -507,19 +522,22 @@ function drawSpk() {
     sv('text', { x: 0, y: 1 }, g).textContent = m === 'micA' ? 'A' : 'B';
   });
   const mc = curMic();
-  if (mc.back) { const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = 'Mikrofón je ZA boxom (zozadu)'; }
-  else if (!mc.on) { const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = 'Mikrofón je vypnutý'; }
+  if (mc.back) { const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = tr('Mikrofón je ZA boxom (zozadu)'); }
+  else if (!mc.on) { const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = tr('Mikrofón je vypnutý'); }
   micPosTxt.textContent = describePos(mc);
 }
 
 function describePos(m) {
   const r = Math.hypot(m.x, m.y);
-  let where = r < 0.18 ? 'stred (dust cap) – najjasnejší' : r < 0.36 ? 'okraj dust capu – vyvážený' : r < 0.75 ? 'kužeľ – tmavší, plnší' : r <= 1.02 ? 'okraj kužeľa – tmavý' : 'mimo reproduktora – veľmi tmavý';
+  const where = tr(r < 0.18 ? 'stred (dust cap) – najjasnejší' : r < 0.36 ? 'okraj dust capu – vyvážený' : r < 0.75 ? 'kužeľ – tmavší, plnší' : r <= 1.02 ? 'okraj kužeľa – tmavý' : 'mimo reproduktora – veľmi tmavý');
   const dir = [];
-  if (m.y > 0.12) dir.push('hore'); else if (m.y < -0.12) dir.push('dole');
-  if (m.x > 0.12) dir.push('vpravo'); else if (m.x < -0.12) dir.push('vľavo');
+  if (m.y > 0.12) dir.push(tr('hore')); else if (m.y < -0.12) dir.push(tr('dole'));
+  if (m.x > 0.12) dir.push(tr('vpravo')); else if (m.x < -0.12) dir.push(tr('vľavo'));
   const cab = CabSim.CABINETS[state.cab.cab];
-  return `${cab.labels[Math.min(m.spk, cab.labels.length - 1)]} reproduktor • ${where}${dir.length ? ' • ' + dir.join(' ') : ''} • ${(m.x * 12).toFixed(1)} / ${(m.y * 12).toFixed(1)} cm od stredu • ${m.back ? 'zozadu' : 'spredu'} ${(m.dist * 100).toFixed(1)} cm`;
+  return tr('{spk} reproduktor • {where}{dir} • {x} / {y} cm od stredu • {side} {dist} cm', {
+    spk: tr(cab.labels[Math.min(m.spk, cab.labels.length - 1)]), where, dir: dir.length ? ' • ' + dir.join(' ') : '',
+    x: (m.x * 12).toFixed(1), y: (m.y * 12).toFixed(1), side: tr(m.back ? 'zozadu' : 'spredu'), dist: (m.dist * 100).toFixed(1),
+  });
 }
 
 function setupSpkDrag() {
@@ -575,7 +593,7 @@ function buildMaster() {
   const m = el('div', 'master');
   m.append(el('div', 'ptitle', 'HLASITOSŤ'));
   m.append(makeKnob({ k: 'volume', label: 'Master', min: -40, max: 6, def: -8, unit: ' dB' }, () => state.master.volume, (v) => setParam('master', 'volume', v), 'l'));
-  const lim = el('div', 'limit', 'LIMIT'); lim.id = 'limLed'; lim.title = 'Svieti, keď ochranný limiter stláča príliš hlasný zvuk';
+  const lim = el('div', 'limit', 'LIMIT'); lim.id = 'limLed'; lim.title = tr('Svieti, keď ochranný limiter stláča príliš hlasný zvuk');
   m.append(lim);
   return m;
 }
@@ -615,7 +633,7 @@ function sendParams() {
 }
 function changed(isTone) {
   sendParams();
-  if (isTone && !dirty) { dirty = true; $('#pDirty').textContent = '● zmenené'; }
+  if (isTone && !dirty) { dirty = true; $('#pDirty').textContent = tr('● zmenené'); }
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => LS.set(K_STATE, JSON.stringify(state)), 400);
 }
@@ -632,7 +650,7 @@ function runIR() {
   if (state.cab.mode !== 'sim') { applyCabRouting(); return; }
   const fs = LIVE ? Live.rate : ctx ? ctx.sampleRate : 48000;
   let res;
-  try { res = CabSim.build(state.cab, fs); } catch (e) { console.error(e); status('Chyba simulácie reproboxu: ' + e.message, true); return; }
+  try { res = CabSim.build(state.cab, fs); } catch (e) { console.error(e); status(tr('Chyba simulácie reproboxu: {err}', { err: e.message }), true); return; }
   drawResp(res.curve);
   if (LIVE) { if (running) { liveSendIR('sim', res.ir); irLoads++; irBusyUntil = performance.now() + 60; } }
   else if (ctx && nodes) loadSimIR(res.ir);
@@ -675,11 +693,11 @@ function updateIrLabel() {
   if (!irLabel) return;
   const wantIR = state.cab.mode === 'ir';
   irLabel.classList.toggle('warn', wantIR && !irRaw);
-  irLabel.textContent = irRaw ? 'IR súbor: ' + irName : (wantIR ? 'Najprv načítaj IR súbor (.wav)' : 'Vlastný IR súbor nie je načítaný');
+  irLabel.textContent = irRaw ? tr('IR súbor: {name}', { name: irName }) : tr(wantIR ? 'Najprv načítaj IR súbor (.wav)' : 'Vlastný IR súbor nie je načítaný');
 }
 
 // ---------------- audio engine ----------------
-function status(msg, err) { const s = $('#status'); s.textContent = msg; s.classList.toggle('err', !!err); }
+function status(msg, err) { const s = $('#status'); s.textContent = tr(msg); s.classList.toggle('err', !!err); }
 
 async function loadWorklet(context) {
   const src = $('#worklet-src').textContent;
@@ -748,7 +766,7 @@ async function refreshDevices() {
     sel.innerHTML = '';
     const d0 = el('option', null, '(predvolený)'); d0.value = ''; sel.append(d0);
     list.filter((d) => d.kind === kind && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications')
-      .forEach((d, i) => { const o = el('option', null, d.label || `${kind === 'audioinput' ? 'Vstup' : 'Výstup'} ${i + 1}`); o.value = d.deviceId; sel.append(o); });
+      .forEach((d, i) => sel.append(textOpt(d.label || `${tr(kind === 'audioinput' ? 'Vstup' : 'Výstup')} ${i + 1}`, d.deviceId)));
     sel.value = cur || ''; if (sel.value !== (cur || '')) sel.value = '';
   };
   fill($('#inSel'), 'audioinput', state.io.inputId);
@@ -758,8 +776,8 @@ async function powerOn() {
   if (LIVE) return livePowerOn();
   status('Spúšťam…');
   try {
-    if (!window.AudioContext || !window.AudioWorkletNode) throw new Error('Tento prehliadač nepodporuje AudioWorklet. Použi aktuálny Chrome alebo Edge.');
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Prehliadač nedovolil prístup k vstupu zvuku. Otvor súbor v Chrome alebo Edge.');
+    if (!window.AudioContext || !window.AudioWorkletNode) throw new Error(tr('Tento prehliadač nepodporuje AudioWorklet. Použi aktuálny Chrome alebo Edge.'));
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error(tr('Prehliadač nedovolil prístup k vstupu zvuku. Otvor súbor v Chrome alebo Edge.'));
     ctx = new AudioContext({ latencyHint: 'interactive' });
     await loadWorklet(ctx);
     buildGraph();
@@ -768,29 +786,30 @@ async function powerOn() {
     if (canSink() && state.io.outputId) { try { await ctx.setSinkId(state.io.outputId); } catch (e) { state.io.outputId = ''; } }
     await ctx.resume();
     running = true;
-    $('#powerBtn').textContent = 'VYPNÚŤ'; $('#powerBtn').classList.add('on');
+    setPowerBtn(true);
     applyCabRouting(); requestIR(true); sendParams();
     await refreshDevices();
-    const tr = inStream.getAudioTracks()[0];
-    status(`Beží • ${tr ? tr.label || 'vstup' : 'vstup'} • ${ctx.sampleRate} Hz. Brnkni a sleduj pruh VSTUP.`);
+    const trk = inStream.getAudioTracks()[0];
+    status(tr('Beží • {input} • {rate} Hz. Brnkni a sleduj pruh VSTUP.', { input: trk && trk.label ? trk.label : tr('vstup'), rate: ctx.sampleRate }));
     updateLatency();
     if (tunerOn) startTuner();
   } catch (e) {
     console.error(e);
     let msg = e && e.message ? e.message : String(e);
-    if (e && e.name === 'NotAllowedError') msg = 'Prístup k vstupu bol zamietnutý. Klikni na ikonu zámku/kamery vedľa adresy a povoľ mikrofón, potom skús znova.';
-    if (e && e.name === 'NotFoundError') msg = 'Nenašiel som žiadny vstup zvuku. Pripoj zvukovku (alebo mikrofón) a skús znova.';
-    status('Chyba: ' + msg, true);
+    if (e && e.name === 'NotAllowedError') msg = tr('Prístup k vstupu bol zamietnutý. Klikni na ikonu zámku/kamery vedľa adresy a povoľ mikrofón, potom skús znova.');
+    if (e && e.name === 'NotFoundError') msg = tr('Nenašiel som žiadny vstup zvuku. Pripoj zvukovku (alebo mikrofón) a skús znova.');
+    status(tr('Chyba: {msg}', { msg }), true);
     await powerOff(true);
   }
 }
+function setPowerBtn(on) { const b = $('#powerBtn'); b.textContent = tr(on ? 'VYPNÚŤ' : 'ZAPNÚŤ'); b.classList.toggle('on', on); }
 async function powerOff(keepStatus) {
   if (LIVE) return livePowerOff(keepStatus);
   running = false; stopTuner();
   if (inStream) { inStream.getTracks().forEach((t) => t.stop()); inStream = null; }
   if (ctx) { try { await ctx.close(); } catch (e) { /* ignore */ } }
   ctx = null; nodes = null; irBuf = null;
-  $('#powerBtn').textContent = 'ZAPNÚŤ'; $('#powerBtn').classList.remove('on');
+  setPowerBtn(false);
   $('#latency').textContent = '';
   if (!keepStatus) status('Vypnuté.');
 }
@@ -799,8 +818,8 @@ function updateLatency() {
     const lat = $('#latency'), i = Live.info, s = Live.stats;
     if (!running || !i) { lat.textContent = ''; return; }
     lat.textContent = `~${Math.round(i.latencyMs)} ms`;
-    lat.title = `GitAmp Live • ${i.apiName} • buffer ${i.frames} • ${i.latencyExact ? 'oneskorenie podľa ovládača' : 'odhad'} vrátane 1 buffra na výpočet` +
-      (s ? ` • procesor ${s.cpu.toFixed(0)} % • výpadky ${s.xruns + s.drops}` : '');
+    lat.title = tr('{name} • {api} • buffer {frames} • {how} vrátane 1 buffra na výpočet', { name: LIVE_NAME, api: i.apiName, frames: i.frames, how: tr(i.latencyExact ? 'oneskorenie podľa ovládača' : 'odhad') }) +
+      (s ? tr(' • procesor {cpu} % • výpadky {x}', { cpu: s.cpu.toFixed(0), x: s.xruns + s.drops }) : '');
     return;
   }
   if (!ctx) return;
@@ -809,10 +828,10 @@ function updateLatency() {
   $('#latency').textContent = s > 0 ? `~${Math.round(s * 1000)} ms` : '';
 }
 
-// ---------------- GitAmp Live client (the engine runs live/engine.mjs on this PC) ----------------
+// ---------------- sound engine client (Vitrium app / Vitrium Live: live/engine.mjs on this PC) ----------------
 async function livePost(path, body, binary) {
-  const r = await fetch(path, { method: 'POST', headers: { 'X-GitAmp': '1', 'Content-Type': binary ? 'application/octet-stream' : 'application/json' }, body: binary ? body : JSON.stringify(body || {}) });
-  if (!r.ok) throw new Error('GitAmp Live odpovedal chybou ' + r.status);
+  const r = await fetch(path, { method: 'POST', headers: { 'X-Vitrium': '1', 'Content-Type': binary ? 'application/octet-stream' : 'application/json' }, body: binary ? body : JSON.stringify(body || {}) });
+  if (!r.ok) throw new Error(`${LIVE_NAME}: HTTP ${r.status}`);
   return r.json();
 }
 // one request at a time per kind and the newest data wins, so knob changes never arrive out of order
@@ -839,28 +858,29 @@ function liveConnect() {
   es.addEventListener('hello', (e) => {
     const d = JSON.parse(e.data);
     Live.connected = true; Live.apis = d.apis || [];
+    livePost('/api/lang', { lang: I18N.lang }).catch(() => { /* older engine */ }); // engine messages in our language
     fillLiveDevices();
     if (d.running && d.info) { liveAttach(d.info); return; }
     if (running) liveDetach();
     const any = Live.apis.some((a) => a.devices && a.devices.length);
-    status(any ? 'GitAmp Live je pripravený: vyber ovládač a zvukovku, potom klikni na ZAPNÚŤ.' +
-      (liveHasAsio() ? '' : ' Tip: s ovládačom ASIO4ALL (zadarmo) bude oneskorenie ešte menšie – pozri Návod.') : 'GitAmp Live nenašiel žiadnu zvukovku.', !any);
+    status(any ? tr('{name} je pripravený: vyber ovládač a zvukovku, potom klikni na ZAPNÚŤ.', { name: LIVE_NAME }) +
+      (liveHasAsio() ? '' : tr(' Tip: s ovládačom ASIO4ALL (zadarmo) bude oneskorenie ešte menšie – pozri Návod.')) : tr('{name} nenašiel žiadnu zvukovku.', { name: LIVE_NAME }), !any);
   });
   es.addEventListener('meter', (e) => { const d = JSON.parse(e.data); if (d.amp) onMeter('amp', { type: 'meter', ...d.amp }); if (d.fx) onMeter('fx', { type: 'meter', ...d.fx }); });
   es.addEventListener('stats', (e) => { Live.stats = JSON.parse(e.data); });
   es.addEventListener('status', (e) => {
     const d = JSON.parse(e.data);
     if (d.running && d.info) liveAttach(d.info);
-    else if (!d.running && running) { liveDetach(); status(d.reason ? 'Zvuk sa zastavil: ' + d.reason : 'Vypnuté.', !!d.reason); }
+    else if (!d.running && running) { liveDetach(); status(d.reason ? tr('Zvuk sa zastavil: {reason}', { reason: d.reason }) : 'Vypnuté.', !!d.reason); }
   });
   es.onerror = () => {
     if (!Live.connected) {
-      status(LIVE_APP ? 'Zvukový engine GitAmp neodpovedá – zatvor GitAmp a otvor ho znova.' : 'Nedá sa spojiť s programom GitAmp Live. Beží jeho okno? (spusti „GitAmp Live.cmd“)', true);
+      status(LIVE_APP ? 'Zvukový engine Vitrium neodpovedá – zatvor Vitrium a otvor ho znova.' : 'Nedá sa spojiť s programom Vitrium Live. Beží jeho okno? (spusti „Vitrium Live.cmd“)', true);
       return;
     }
     Live.connected = false;
     if (running) liveDetach();
-    status(LIVE_APP ? 'Spojenie so zvukovým enginom sa prerušilo – skúšam sa znova pripojiť…' : 'Spojenie s GitAmp Live sa prerušilo – beží ešte jeho okno? Skúšam sa znova pripojiť…', true);
+    status(LIVE_APP ? 'Spojenie so zvukovým enginom sa prerušilo – skúšam sa znova pripojiť…' : 'Spojenie s Vitrium Live sa prerušilo – beží ešte jeho okno? Skúšam sa znova pripojiť…', true);
   };
 }
 function liveAttach(info) {
@@ -868,31 +888,34 @@ function liveAttach(info) {
   const same = running && i0 && ['api', 'inId', 'outId', 'rate', 'frames'].every((k) => i0[k] === info[k]);
   Live.info = info; Live.rate = info.rate;
   running = true;
-  $('#powerBtn').textContent = 'VYPNÚŤ'; $('#powerBtn').classList.add('on');
+  setPowerBtn(true);
   if (!same) { // a new stream (or this page was reloaded): send everything
     liveSendParams();
     requestIR(true);
-    if (irRaw) decodeIR().catch((e) => status('IR súbor sa nepodarilo načítať: ' + e.message, true));
+    if (irRaw) decodeIR().catch((e) => status(tr('IR súbor sa nepodarilo načítať: {err}', { err: e.message }), true));
   }
-  status(`GitAmp Live • ${info.apiName} • ${info.inName}${info.outName !== info.inName ? ' → ' + info.outName : ''} • ${info.rate} Hz • buffer ${info.frames} (${(1000 * info.frames / info.rate).toFixed(1)} ms). Brnkni a sleduj pruh VSTUP.`);
+  status(tr('{name} • {api} • {dev} • {rate} Hz • buffer {frames} ({ms} ms). Brnkni a sleduj pruh VSTUP.', {
+    name: LIVE_NAME, api: tr(info.apiName), dev: tr(info.inName) + (info.outName !== info.inName ? ' → ' + tr(info.outName) : ''),
+    rate: info.rate, frames: info.frames, ms: (1000 * info.frames / info.rate).toFixed(1),
+  }));
   updateLatency();
   if (tunerOn) startTuner();
 }
 function liveDetach() {
   running = false; Live.info = null; stopTuner();
-  $('#powerBtn').textContent = 'ZAPNÚŤ'; $('#powerBtn').classList.remove('on');
+  setPowerBtn(false);
   $('#latency').textContent = '';
 }
 async function livePowerOn() {
-  if (!Live.connected) { status(LIVE_APP ? 'Zvukový engine ešte nie je pripravený – skús to o chvíľu znova.' : 'GitAmp Live nebeží – spusti „GitAmp Live.cmd“ a otvor stránku, ktorú otvorí.', true); return; }
-  status('Spúšťam zvuk v GitAmp Live…');
+  if (!Live.connected) { status(LIVE_APP ? 'Zvukový engine ešte nie je pripravený – skús to o chvíľu znova.' : 'Vitrium Live nebeží – spusti „Vitrium Live.cmd“ a otvor stránku, ktorú otvorí.', true); return; }
+  status('Spúšťam zvuk…');
   try {
     const r = await livePost('/api/start', { api: $('#apiSel').value, inId: $('#inSel').value, outId: $('#outSel').value, frames: +$('#bufSel').value || 0 });
-    if (!r.ok) throw new Error(r.error || 'neznáma chyba');
+    if (!r.ok) throw new Error(r.error || tr('neznáma chyba'));
     state.io.liveApi = r.api; state.io.liveIn = String(r.inId); state.io.liveOut = String(r.outId); state.io.liveFrames = r.frames; changed(false);
     liveAttach(r);
     fillLiveDevSel();
-  } catch (e) { status('Chyba: ' + e.message, true); }
+  } catch (e) { status(tr('Chyba: {msg}', { msg: e.message }), true); }
 }
 async function livePowerOff(keepStatus) {
   try { await livePost('/api/stop'); } catch (e) { /* engine gone */ }
@@ -903,7 +926,7 @@ function fillLiveDevices() {
   const apiSel = $('#apiSel');
   const apis = Live.apis.filter((a) => a.devices && a.devices.length);
   apiSel.innerHTML = '';
-  apis.forEach((a) => { const o = el('option', null, a.name); o.value = a.id; apiSel.append(o); });
+  apis.forEach((a) => apiSel.append(textOpt(tr(a.name), a.id)));
   const want = apis.find((a) => a.id === state.io.liveApi) || apis.find((a) => a.id === 'asio') || apis[0];
   if (want) apiSel.value = want.id;
   fillLiveDevSel();
@@ -915,7 +938,7 @@ function fillLiveDevSel() {
   if (!api) return;
   const asio = api.id === 'asio';
   const fill = (sel, ok, cur, def) => {
-    api.devices.filter(ok).forEach((d) => { const o = el('option', null, d.name); o.value = String(d.id); sel.append(o); });
+    api.devices.filter(ok).forEach((d) => sel.append(textOpt(tr(d.name), String(d.id))));
     sel.value = String(cur);
     if (sel.selectedIndex < 0) sel.value = String(def);
     if (sel.selectedIndex < 0 && sel.options.length) sel.selectedIndex = 0;
@@ -923,7 +946,7 @@ function fillLiveDevSel() {
   fill(inSel, (d) => asio || d.inputChannels > 0, state.io.liveIn, api.defIn);
   fill(outSel, (d) => d.outputChannels > 0, state.io.liveOut, api.defOut);
   $('#outWrap').style.display = asio ? 'none' : ''; // ASIO: one driver does input and output
-  $('#inLbl').textContent = asio ? 'Zariadenie' : 'Vstup';
+  $('#inLbl').textContent = tr(asio ? 'Zariadenie' : 'Vstup');
   // WASAPI (shared mode) works in 10 ms periods, smaller buffers would not lower the delay there
   const sizes = asio ? [32, 64, 128, 256, 512] : [480, 960], def = asio ? 128 : 480, rate = Live.rate || 48000;
   sizes.forEach((n) => { const o = el('option', null, `${n} (${(1000 * n / rate).toFixed(1)} ms)`); o.value = String(n); bufSel.append(o); });
@@ -998,8 +1021,8 @@ function meterLoop() {
   $('#clipIn').classList.toggle('on', now - mtr.clipT < 1200);
   const lim = $('#limLed'); if (lim) lim.classList.toggle('on', now - mtr.lim < 300);
   mtr.inPk *= 0.88; mtr.out *= 0.88;
-  if (pedalInfo.comp) pedalInfo.comp.textContent = running && state.comp.on ? `stláča −${mtr.gr.toFixed(1)} dB` : '';
-  if (pedalInfo.gate) pedalInfo.gate.textContent = running && state.gate.on ? (mtr.gate > 0.5 ? 'otvorený' : 'zavretý') : '';
+  if (pedalInfo.comp) pedalInfo.comp.textContent = running && state.comp.on ? tr('stláča −{x} dB', { x: mtr.gr.toFixed(1) }) : '';
+  if (pedalInfo.gate) pedalInfo.gate.textContent = running && state.gate.on ? tr(mtr.gate > 0.5 ? 'otvorený' : 'zavretý') : '';
   requestAnimationFrame(meterLoop);
 }
 
@@ -1048,7 +1071,7 @@ function tunerShow(buf, sr) {
   const midi = 69 + 12 * Math.log2(fm / 440), nn = Math.round(midi), cents = (midi - nn) * 100;
   $('#tNote').innerHTML = `${NOTES[((nn % 12) + 12) % 12]}<sub>${Math.floor(nn / 12) - 1}</sub>`;
   $('#tHz').textContent = fm.toFixed(1) + ' Hz';
-  $('#tCents').textContent = (cents > 0 ? '+' : '') + cents.toFixed(0) + ' centov';
+  $('#tCents').textContent = tr('{c} centov', { c: (cents > 0 ? '+' : '') + cents.toFixed(0) });
   const nd = $('#tNeedle'); nd.style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%'; nd.classList.toggle('ok', Math.abs(cents) < 4);
 }
 function startTuner() { stopTuner(); if (nodes || (LIVE && running)) tunerTimer = setInterval(tunerTick, 60); }
@@ -1061,18 +1084,19 @@ function renderPresets() {
   const s = $('#presetSel'); s.innerHTML = '';
   const groups = [['metal', 'Metal – štýly kapiel (priblíženia)'], ['other', 'Ostatné']];
   groups.forEach(([cat, label]) => {
-    const g = el('optgroup'); g.label = label;
-    FACTORY.forEach((p, i) => { if (p.cat === cat) { const o = el('option', null, p.name); o.value = 'f:' + i; g.append(o); } });
+    const g = el('optgroup'); g.label = tr(label);
+    FACTORY.forEach((p, i) => { if (p.cat === cat) g.append(textOpt(tr(p.name), 'f:' + i)); });
     s.append(g);
   });
   const up = userPresets();
-  if (up.length) { const g = el('optgroup'); g.label = 'Moje'; up.forEach((p, i) => { const o = el('option', null, p.name); o.value = 'u:' + i; g.append(o); }); s.append(g); }
+  // names of own/imported presets are plain text (never HTML)
+  if (up.length) { const g = el('optgroup'); g.label = tr('Moje'); up.forEach((p, i) => g.append(textOpt(String(p.name), 'u:' + i))); s.append(g); }
   s.value = presetSel;
   if (s.value !== presetSel) { s.value = DEFAULT_PRESET; presetSel = DEFAULT_PRESET; }
   $('#pSave').disabled = !presetSel.startsWith('u:');
   $('#pDel').disabled = !presetSel.startsWith('u:');
   const [t, i] = presetSel.split(':');
-  $('#pDesc').textContent = t === 'f' && FACTORY[+i] ? FACTORY[+i].desc : '';
+  $('#pDesc').textContent = t === 'f' && FACTORY[+i] ? tr(FACTORY[+i].desc) : '';
 }
 function applyPresetParams(params) {
   PRESET_KEYS.forEach((k) => { state[k] = clone(DEFAULT[k]); });
@@ -1091,7 +1115,7 @@ function setupPresets() {
   renderPresets();
   $('#presetSel').addEventListener('change', (e) => selectPreset(e.target.value));
   $('#pSaveAs').addEventListener('click', () => {
-    const name = (prompt('Názov predvoľby:', 'Môj zvuk') || '').trim();
+    const name = (prompt(tr('Názov predvoľby:'), tr('Môj zvuk')) || '').trim();
     if (!name) return;
     const up = userPresets(); up.push({ name: name.slice(0, 50), params: presetParams(state) }); saveUserPresets(up);
     presetSel = 'u:' + (up.length - 1); LS.set('gitamp.presetSel', presetSel);
@@ -1102,19 +1126,19 @@ function setupPresets() {
     const up = userPresets(), i = +presetSel.slice(2);
     if (!up[i]) return;
     up[i].params = presetParams(state); saveUserPresets(up);
-    dirty = false; $('#pDirty').textContent = ''; status(`Uložené do „${up[i].name}“.`);
+    dirty = false; $('#pDirty').textContent = ''; status(tr('Uložené do „{name}“.', { name: up[i].name }));
   });
   $('#pDel').addEventListener('click', () => {
     if (!presetSel.startsWith('u:')) return;
     const up = userPresets(), i = +presetSel.slice(2);
-    if (!up[i] || !confirm(`Zmazať predvoľbu „${up[i].name}“?`)) return;
+    if (!up[i] || !confirm(tr('Zmazať predvoľbu „{name}“?', { name: up[i].name }))) return;
     up.splice(i, 1); saveUserPresets(up); presetSel = DEFAULT_PRESET; LS.set('gitamp.presetSel', presetSel); renderPresets();
   });
   $('#pExport').addEventListener('click', () => {
     const opt = $('#presetSel').selectedOptions[0];
-    const data = { app: 'GitAmp', version: 2, presets: [{ name: opt ? opt.textContent : 'Preset', params: presetParams(state) }, ...userPresets()] };
+    const data = { app: 'Vitrium', version: 2, presets: [{ name: opt ? opt.textContent : 'Preset', params: presetParams(state) }, ...userPresets()] };
     const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-    a.download = 'gitamp-predvolby.json'; document.body.append(a); a.click(); a.remove();
+    a.download = I18N.lang === 'sk' ? 'vitrium-predvolby.json' : 'vitrium-presets.json'; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
   $('#pImport').addEventListener('click', () => $('#pImportFile').click());
@@ -1125,16 +1149,24 @@ function setupPresets() {
       const o = JSON.parse(await f.text());
       const list = Array.isArray(o.presets) ? o.presets : (o.params ? [o] : []);
       const ok = list.filter((p) => p && typeof p.name === 'string' && p.params && typeof p.params === 'object');
-      if (!ok.length) throw new Error('v súbore nie sú žiadne predvoľby');
+      if (!ok.length) throw new Error(tr('v súbore nie sú žiadne predvoľby'));
       const up = userPresets();
       ok.forEach((p) => up.push({ name: p.name.slice(0, 50), params: presetParams(migrate(mergeDeep(clone(DEFAULT), p.params))) }));
-      saveUserPresets(up); renderPresets(); status(`Importované predvoľby: ${ok.length}.`);
-    } catch (err) { status('Import zlyhal: ' + err.message, true); }
+      saveUserPresets(up); renderPresets(); status(tr('Importované predvoľby: {n}.', { n: ok.length }));
+    } catch (err) { status(tr('Import zlyhal: {err}', { err: err.message }), true); }
   });
 }
 
 // ---------------- wire up ----------------
 function init() {
+  I18N.translateDom(document); // static texts of the page
+  document.title = tr('Vitrium – gitarový zosilňovač a efekty');
+  document.querySelectorAll('#langSw button').forEach((b) => {
+    b.classList.toggle('sel', b.dataset.l === I18N.lang);
+    b.setAttribute('aria-pressed', String(b.dataset.l === I18N.lang));
+    b.addEventListener('click', () => { if (b.dataset.l !== I18N.lang) I18N.setLang(b.dataset.l); });
+  });
+  if (LIVE_APP) document.body.classList.add('app'); // own window: custom title bar
   restoreIR();
   buildUI();
   setupPresets();
@@ -1143,26 +1175,26 @@ function init() {
   if (LIVE) {
     document.body.classList.add('live');
     $('#apiWrap').style.display = ''; $('#bufWrap').style.display = '';
-    $('.brand small').innerHTML = 'gitarový multiefekt • verzia 2 • <b class="livetag">LIVE</b>';
+    $('.brand small').innerHTML = tr('gitarový zosilňovač a efekty') + ' • <b class="livetag">LIVE</b>';
     const restart = () => { if (running) livePowerOn(); };
     $('#apiSel').addEventListener('change', (e) => { state.io.liveApi = e.target.value; changed(false); fillLiveDevSel(); restart(); });
     $('#inSel').addEventListener('change', (e) => { state.io.liveIn = e.target.value; changed(false); restart(); });
     $('#outSel').addEventListener('change', (e) => { state.io.liveOut = e.target.value; changed(false); restart(); });
     $('#bufSel').addEventListener('change', (e) => { state.io.liveFrames = +e.target.value; changed(false); restart(); });
-    status('Pripájam sa ku GitAmp Live…');
+    status('Pripájam sa k zvukovému enginu…');
     liveConnect();
   } else {
     if (!canSink()) $('#outWrap').style.display = 'none';
     $('#inSel').addEventListener('change', async (e) => {
       state.io.inputId = e.target.value; changed(false);
-      if (running) { try { await openInput(state.io.inputId); status('Vstup zmenený.'); } catch (err) { status('Vstup sa nepodarilo otvoriť: ' + err.message, true); } }
+      if (running) { try { await openInput(state.io.inputId); status('Vstup zmenený.'); } catch (err) { status(tr('Vstup sa nepodarilo otvoriť: {err}', { err: err.message }), true); } }
     });
     $('#outSel').addEventListener('change', async (e) => {
       state.io.outputId = e.target.value; changed(false);
-      if (ctx && canSink()) { try { await ctx.setSinkId(state.io.outputId); updateLatency(); } catch (err) { status('Výstup sa nepodarilo zmeniť: ' + err.message, true); } }
+      if (ctx && canSink()) { try { await ctx.setSinkId(state.io.outputId); updateLatency(); } catch (err) { status(tr('Výstup sa nepodarilo zmeniť: {err}', { err: err.message }), true); } }
     });
   }
-  $('#muteBtn').addEventListener('click', () => { muted = !muted; $('#muteBtn').classList.toggle('on', muted); $('#muteBtn').textContent = muted ? 'Stlmené' : 'Stlmiť'; sendParams(); });
+  $('#muteBtn').addEventListener('click', () => { muted = !muted; $('#muteBtn').classList.toggle('on', muted); $('#muteBtn').textContent = tr(muted ? 'Stlmené' : 'Stlmiť'); sendParams(); });
   $('#tunerBtn').addEventListener('click', () => {
     tunerOn = !tunerOn; $('#tuner').hidden = !tunerOn; $('#tunerBtn').classList.toggle('on', tunerOn);
     if (tunerOn) startTuner(); else stopTuner();
@@ -1176,7 +1208,8 @@ function init() {
 init();
 
 // hooks for automated tests (harmless in normal use)
-window.GitAmp = {
+window.Vitrium = {
+  lang: () => I18N.lang, liveConnected: () => Live.connected,
   DEFAULT, FACTORY, PRESET_KEYS, AMP_LIST, factoryState, workletParams, mergeDeep, clone, yin, loadWorklet,
   workletSource: () => $('#worklet-src').textContent,
   getState: () => state, isRunning: () => running, meters: () => ({ ...mtr }),

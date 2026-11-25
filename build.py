@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Assembles src/* into the single self-contained file GitAmp.html (open it in Chrome or Edge)."""
+"""Assembles src/* into the single self-contained file Vitrium.html (open it in Chrome or Edge)."""
 import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / "src"
 WORKLET = ["dsp_common.js", "dsp_tube.js", "dsp_tonestack.js", "dsp_amp.js", "worklet.js"]
-APP = ["cabsim.js", "app.js"]
+APP = ["i18n.js", "cabsim.js", "app.js"]
 
 
 def read(name):
@@ -25,7 +25,7 @@ def main():
         if html.count(marker) != 1:
             sys.exit(f"build error: marker {marker} not found exactly once")
         html = html.replace(marker, code)
-    out = ROOT / "GitAmp.html"
+    out = ROOT / "Vitrium.html"
     out.write_text(html, encoding="utf-8")
     print(f"wrote {out} ({len(html.encode('utf-8')) / 1024:.0f} KB)")
 

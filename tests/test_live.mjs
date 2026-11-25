@@ -1,4 +1,4 @@
-// Checks of the GitAmp Live DSP host (run: node tests/test_live.mjs) – no sound card needed.
+// Checks of the Vitrium sound engine DSP host (run: node tests/test_live.mjs) – no sound card needed.
 // 1) the zero-latency convolver equals direct convolution for any IR length / host block size
 // 2) cross-fading to a new IR keeps the input history (no dropout)
 // 3) the whole chain gives identical output for different buffer sizes and never produces NaN
@@ -95,7 +95,7 @@ function fftConv(x, h) { // reference for long IRs: one big FFT (different code 
 }
 
 // shared setup: worklet code from the built page + a realistic cabinet IR from CabSim
-const html = fs.readFileSync(path.join(here, '..', 'GitAmp.html'), 'utf8');
+const html = fs.readFileSync(path.join(here, '..', 'Vitrium.html'), 'utf8');
 const src = extractWorkletSource(html);
 const cabCode = fs.readFileSync(path.join(here, '..', 'src', 'cabsim.js'), 'utf8') + ';globalThis.CabSim=CabSim;';
 const vctx = { console, Math, Float64Array, Float32Array, Uint32Array, Array, Object, performance };

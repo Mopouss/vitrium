@@ -1,11 +1,11 @@
-// ===================== GitAmp Live – DSP host =====================
-// Runs exactly the same DSP code as the browser version (it is read out of GitAmp.html), so the
+// ===================== Vitrium – DSP host for the sound engine =====================
+// Runs exactly the same DSP code as the browser version (it is read out of Vitrium.html), so the
 // sound is identical. The browser uses ConvolverNode for the cabinet IR; Node has none, so this file
 // adds a zero-latency partitioned convolver (direct FIR head + two FFT stages, Gardner-style).
 
 export function extractWorkletSource(html) {
   const m = /<script type="text\/plain" id="worklet-src">([\s\S]*?)<\/script>/.exec(html);
-  if (!m) throw new Error('V GitAmp.html som nenašiel kód zvuku (worklet-src).');
+  if (!m) throw new Error('Vitrium.html: the sound code (worklet-src) was not found.');
   return m[1];
 }
 
@@ -16,7 +16,7 @@ export function loadProcessors(src, fs) {
   class AudioWorkletProcessorShim { constructor() { this.port = { postMessage() {}, onmessage: null }; } }
   const factory = new Function('sampleRate', 'AudioWorkletProcessor', 'registerProcessor', '"use strict";\n' + src);
   factory(fs, AudioWorkletProcessorShim, (name, cls) => { registry[name] = cls; });
-  if (!registry['gitamp-amp'] || !registry['gitamp-fx']) throw new Error('V kóde zvuku chýbajú procesory gitamp-amp / gitamp-fx.');
+  if (!registry['gitamp-amp'] || !registry['gitamp-fx']) throw new Error('The sound code lacks the gitamp-amp / gitamp-fx processors.');
   return registry;
 }
 

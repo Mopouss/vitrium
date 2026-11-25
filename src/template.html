@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GitAmp – gitarový multiefekt</title>
+<meta name="color-scheme" content="dark">
+<title>Vitrium – gitarový zosilňovač a efekty</title>
 <style>
 /*@CSS@*/
 </style>
@@ -11,61 +12,66 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <radialGradient id="capGrad" cx="38%" cy="32%" r="75%">
-      <stop offset="0" stop-color="#5a5a5a"/><stop offset=".55" stop-color="#262626"/><stop offset="1" stop-color="#0d0d0d"/>
+    <radialGradient id="capGrad" cx="38%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#8b8d96"/><stop offset=".45" stop-color="#3a3c44"/><stop offset="1" stop-color="#15161b"/>
     </radialGradient>
     <radialGradient id="coneFill" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#2a2a2a"/><stop offset=".25" stop-color="#1b1b1b"/><stop offset=".85" stop-color="#242424"/><stop offset="1" stop-color="#171717"/>
+      <stop offset="0" stop-color="#2c2d33"/><stop offset=".25" stop-color="#1c1d22"/><stop offset=".85" stop-color="#26272d"/><stop offset="1" stop-color="#18191d"/>
     </radialGradient>
     <radialGradient id="capFill" cx="40%" cy="35%" r="70%">
-      <stop offset="0" stop-color="#4a4a4a"/><stop offset="1" stop-color="#151515"/>
+      <stop offset="0" stop-color="#5a5c66"/><stop offset="1" stop-color="#16171b"/>
     </radialGradient>
   </defs>
 </svg>
 
+<div class="titlebar" aria-hidden="true"><span class="mark"></span>Vitrium</div>
+
 <div class="wrap">
-  <div class="top">
-    <div class="brand">GIT<span>AMP</span><small>gitarový multiefekt • verzia 2</small></div>
-    <button id="powerBtn" class="power" title="Zapnúť/vypnúť zvuk">ZAPNÚŤ</button>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><div><div class="name">Vitrium</div><small data-t>gitarový zosilňovač a efekty</small></div></div>
+    <button id="powerBtn" class="power" title="Zapnúť/vypnúť zvuk" data-t>ZAPNÚŤ</button>
     <div class="io">
-      <label id="apiWrap" style="display:none" title="ASIO má najmenšie oneskorenie (napr. ovládač ASIO4ALL)">Ovládač <select id="apiSel"></select></label>
-      <label><span id="inLbl">Vstup</span> <select id="inSel"><option value="">(predvolený)</option></select></label>
-      <label>Kanál
+      <label id="apiWrap" style="display:none" title="ASIO má najmenšie oneskorenie (napr. ovládač ASIO4ALL)"><span data-t>Ovládač</span> <select id="apiSel"></select></label>
+      <label><span id="inLbl" data-t>Vstup</span> <select id="inSel"><option value="" data-t>(predvolený)</option></select></label>
+      <label><span data-t>Kanál</span>
         <select id="chSel">
-          <option value="L">1 (ľavý)</option>
-          <option value="R">2 (pravý)</option>
+          <option value="L" data-t>1 (ľavý)</option>
+          <option value="R" data-t>2 (pravý)</option>
           <option value="LR">1 + 2</option>
         </select>
       </label>
-      <label id="outWrap">Výstup <select id="outSel"><option value="">(predvolený)</option></select></label>
+      <label id="outWrap"><span data-t>Výstup</span> <select id="outSel"><option value="" data-t>(predvolený)</option></select></label>
       <label id="bufWrap" style="display:none" title="Menší buffer = menšie oneskorenie. Ak zvuk praská, zvoľ väčší.">Buffer <select id="bufSel"></select></label>
     </div>
     <div class="meters">
-      <span>VSTUP</span><div class="meter"><i id="mIn"></i></div><div class="clip" id="clipIn" title="Vstup je príliš silný (skreslenie na zvukovke)"></div>
-      <span>VÝSTUP</span><div class="meter"><i id="mOut"></i></div><span id="latency" title="Odhad z prehliadača – skutočná latencia môže byť vyššia"></span>
+      <span data-t>VSTUP</span><div class="meter"><i id="mIn"></i></div><div class="clip" id="clipIn" title="Vstup je príliš silný (skreslenie na zvukovke)"></div>
+      <span data-t>VÝSTUP</span><div class="meter"><i id="mOut"></i></div><span id="latency" title="Odhad z prehliadača – skutočná latencia môže byť vyššia"></span>
     </div>
-    <button id="tunerBtn" class="small-btn">Ladička</button>
-    <button id="muteBtn" class="small-btn">Stlmiť</button>
-    <div class="status" id="status">Nasaď si slúchadlá, potom klikni na ZAPNÚŤ a povoľ prístup k vstupu (mikrofónu).</div>
-  </div>
+    <div class="actions">
+      <button id="tunerBtn" class="small-btn" data-t>Ladička</button>
+      <button id="muteBtn" class="small-btn" data-t>Stlmiť</button>
+      <div class="seg lang" id="langSw" role="group" title="Jazyk"><button data-l="sk">SK</button><button data-l="en">EN</button></div>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite" data-t>Nasaď si slúchadlá, potom klikni na ZAPNÚŤ a povoľ prístup k vstupu (mikrofónu).</div>
+  </header>
 
   <div class="tuner" id="tuner" hidden>
     <div class="tnote" id="tNote">–</div>
     <div>
       <div class="tbar"><div class="mid"></div><div class="needle" id="tNeedle"></div></div>
       <div class="tinfo">
-        <span id="tHz">— Hz</span><span id="tCents">— centov</span>
-        <span>Štandardné ladenie: E2 A2 D3 G3 B3 E4</span>
-        <label><input type="checkbox" id="tMute" checked> stlmiť zvuk počas ladenia</label>
+        <span id="tHz">— Hz</span><span id="tCents" data-t>— centov</span>
+        <span data-t>Štandardné ladenie: E2 A2 D3 G3 B3 E4</span>
+        <label><input type="checkbox" id="tMute" checked> <span data-t>stlmiť zvuk počas ladenia</span></label>
       </div>
     </div>
   </div>
 
   <div class="presets">
     <select id="presetSel" title="Predvoľby"></select>
-    <button class="small-btn" id="pSave" title="Prepísať vybranú vlastnú predvoľbu">Uložiť</button>
-    <button class="small-btn" id="pSaveAs">Uložiť ako…</button>
-    <button class="small-btn" id="pDel">Zmazať</button>
+    <button class="small-btn" id="pSave" title="Prepísať vybranú vlastnú predvoľbu" data-t>Uložiť</button>
+    <button class="small-btn" id="pSaveAs" data-t>Uložiť ako…</button>
+    <button class="small-btn" id="pDel" data-t>Zmazať</button>
     <button class="small-btn" id="pExport">Export</button>
     <button class="small-btn" id="pImport">Import</button>
     <input type="file" id="pImportFile" accept=".json,application/json" hidden>
@@ -73,29 +79,29 @@
   </div>
   <div class="pdesc" id="pDesc"></div>
 
-  <div class="chain">
+  <main class="chain">
     <div class="row" id="rowPre"></div>
     <div class="row" id="rowAmp"></div>
     <div class="row" id="rowCab"></div>
     <div class="row" id="rowPost"></div>
-  </div>
+  </main>
 
   <details class="help">
-    <summary>Návod a tipy</summary>
+    <summary data-t>Návod a tipy</summary>
     <ul>
-      <li><b>Zapojenie:</b> gitara → zvuková karta (USB interface so vstupom „Hi-Z“/„Instrument“) → PC. Ide to aj cez mikrofónny vstup v PC, ale bude viac šumu.</li>
-      <li><b>Slúchadlá!</b> Ak máš ako vstup mikrofón v notebooku a hráš do reproduktorov, začne to pískať (spätná väzba).</li>
-      <li><b>Hlasitosť vstupu:</b> brnkni naplno – pruh VSTUP má ísť do žltej, červená bodka sa nemá rozsvietiť. Zosilňovače sú počítané ako skutočné obvody, takže na sile vstupu záleží: slabý vstup = menej skreslenia. Dolaď gombíkom <i>Vstup</i>.</li>
-      <li><b>Mikrofón na reprobox:</b> v časti REPROBOX ťahaj písmeno <b>A</b> (alebo <b>B</b>) po reproduktore. Stred = najjasnejší a najostrejší zvuk, smerom k okraju je tmavší a mäkší. Vzdialenosť ubúda basy, náklon ubúda výšky, „zozadu“ (pri otvorenom boxe) je tmavý a basový zvuk s otočenou fázou. Pri 4x12 klikni na iný reproduktor v náhľade boxu.</li>
-      <li><b>Dva mikrofóny:</b> zapni mikrofón B a namiešaj ho k A (napr. dynamický + páskový). „Zarovnať fázu“ ich časovo zarovná; vypni ho, ak chceš počuť skutočný fázový rozdiel. Mikrofón „Room“ pridá miestnosť.</li>
-      <li><b>Predvoľby kapiel</b> sú priblíženia podľa verejne dostupných informácií o ich aparatúre – nie presné kópie. Veľa robí aj gitara, snímače, ladenie a hlavne tvoja ruka.</li>
-      <li><b>Oneskorenie (latencia):</b> prehliadač má na Windows oneskorenie 60 ms a viac – to sa kódom zmenšiť nedá. Na PC preto spusti <b>GitAmp Live</b> (súbor „GitAmp Live.cmd“): zvuk potom ide priamo cez ovládač zvukovky a táto stránka je len ovládací panel.</li>
-      <li><b>GitAmp Live – najmenšie oneskorenie:</b> nainštaluj si bezplatný ovládač <b>ASIO4ALL</b> (asio4all.org), spusti GitAmp Live znova a hore zvoľ Ovládač <i>ASIO</i>, buffer 128 (ak praská, 256). V paneli ASIO4ALL (ikona pri hodinách) nechaj zapnutú len svoju zvukovku. Bez ASIO beží cez WASAPI (asi 30 ms).</li>
-      <li><b>Gombíky:</b> ťahaj myšou hore/dole (so Shiftom jemnejšie), koliesko myši, dvojklik = pôvodná hodnota.</li>
-      <li><b>Vlastný IR:</b> v REPROBOXE zvoľ „Vlastný IR súbor“ a načítaj .wav (napr. stiahnutý balík IR zadarmo).</li>
+      <li data-th="help1"><b>Zapojenie:</b> gitara → zvuková karta (USB interface so vstupom „Hi-Z“/„Instrument“) → PC. Ide to aj cez mikrofónny vstup v PC, ale bude viac šumu.</li>
+      <li data-th="help2"><b>Slúchadlá!</b> Ak máš ako vstup mikrofón v notebooku a hráš do reproduktorov, začne to pískať (spätná väzba).</li>
+      <li data-th="help3"><b>Hlasitosť vstupu:</b> brnkni naplno – pruh VSTUP má ísť do žltej, červená bodka sa nemá rozsvietiť. Zosilňovače sú počítané ako skutočné obvody, takže na sile vstupu záleží: slabý vstup = menej skreslenia. Dolaď gombíkom <i>Vstup</i>.</li>
+      <li data-th="help4"><b>Mikrofón na reprobox:</b> v časti REPROBOX ťahaj písmeno <b>A</b> (alebo <b>B</b>) po reproduktore. Stred = najjasnejší a najostrejší zvuk, smerom k okraju je tmavší a mäkší. Vzdialenosť ubúda basy, náklon ubúda výšky, „zozadu“ (pri otvorenom boxe) je tmavý a basový zvuk s otočenou fázou. Pri 4x12 klikni na iný reproduktor v náhľade boxu.</li>
+      <li data-th="help5"><b>Dva mikrofóny:</b> zapni mikrofón B a namiešaj ho k A (napr. dynamický + páskový). „Zarovnať fázu“ ich časovo zarovná; vypni ho, ak chceš počuť skutočný fázový rozdiel. Mikrofón „Room“ pridá miestnosť.</li>
+      <li data-th="help6"><b>Predvoľby kapiel</b> sú priblíženia podľa verejne dostupných informácií o ich aparatúre – nie presné kópie. Veľa robí aj gitara, snímače, ladenie a hlavne tvoja ruka.</li>
+      <li data-th="help7"><b>Oneskorenie (latencia):</b> prehliadač má na Windows oneskorenie 60 ms a viac – to sa kódom stránky zmenšiť nedá. Na PC preto používaj aplikáciu <b>Vitrium</b> (Vitrium.exe): zvuk ide priamo cez ovládač zvukovky.</li>
+      <li data-th="help8"><b>Najmenšie oneskorenie:</b> nainštaluj si bezplatný ovládač <b>ASIO4ALL</b> (asio4all.org), spusti Vitrium znova a hore zvoľ Ovládač <i>ASIO</i>, buffer 128 (ak praská, 256). V paneli ASIO4ALL (ikona pri hodinách) zapni len vstupy a výstupy, ktoré používaš. Bez ASIO beží cez WASAPI (asi 40 ms).</li>
+      <li data-th="help9"><b>Gombíky:</b> ťahaj myšou hore/dole (so Shiftom jemnejšie), koliesko myši, dvojklik = pôvodná hodnota.</li>
+      <li data-th="help10"><b>Vlastný IR:</b> v REPROBOXE zvoľ „Vlastný IR súbor“ a načítaj .wav (napr. stiahnutý balík IR zadarmo).</li>
     </ul>
   </details>
-  <div class="foot">GitAmp beží celý v tvojom počítači – nič sa neposiela na internet. Názvy značiek slúžia len na popis štýlu; nejde o kópie ich produktov.</div>
+  <footer class="foot" data-th="foot">Vitrium beží celý v tvojom počítači – nič sa neposiela na internet. Názvy značiek slúžia len na popis štýlu; Vitrium s nimi nemá nič spoločné a nekopíruje ich produkty. Open source (licencia MIT).</footer>
 </div>
 
 <!-- ==================== AUDIO WORKLET (DSP) ==================== -->

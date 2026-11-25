@@ -1,5 +1,5 @@
 @echo off
-rem GitAmp Live: GitAmp with low latency (ASIO / WASAPI). Keep this window open while you play.
+rem Vitrium Live: the Vitrium sound engine (ASIO / WASAPI) with the control page in your browser.
 chcp 65001 >nul
 cd /d "%~dp0live"
 where node >nul 2>nul
