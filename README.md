@@ -39,7 +39,7 @@ more of latency – use the app there.
   rotary speaker, auto-pan, ring mod, killswitch stutter), delay with 5 types (digital, ping-pong, analog, tape, reverse) and tap tempo,
   reverb with 5 types (room, hall, plate, spring, shimmer).
 - **Looper:** up to 60 s in stereo – record, play, overdub more layers, stop, clear.
-- **132 presets** in groups – thrash, heavy and power metal, black/death/doom, modern and nu metal, rock and blues,
+- **138 presets** in groups – thrash, heavy and power metal, black/death/doom, DSBM, modern and nu metal, rock and blues,
   grunge and indie, clean and ambient, leads – plus an *Empty* preset with everything off. Band styles are
   approximations checked against interviews and rig rundowns; each says what is documented and what is estimated.
   The sources for every band preset are listed in [docs/preset-sources.md](docs/preset-sources.md).

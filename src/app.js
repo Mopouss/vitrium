@@ -538,6 +538,25 @@ const FACTORY = [
   { cat: 'alt', name: "Modern Baseball – emo (štýl)",
     desc: "Jake Ewald hrá na Telecasteroch a jeho stránka uvádza Fender Bandmaster Reverb z roku 1968, Brendan Lukens hral na Fender Twin Reverb (zdroje sú komunitné). Tu Fender na hranici zlomu – chrumkavý, priezračný emo a indie crunch.",
     p: { gate: { on: true, thresh: -64, release: 100 }, amp: A('usclean', 6.5, 4.5, 6, 6.5, 6, 3, 6, 3.7), cab: CAB('2x12o', 'jensen', { lowCut: 80, highCut: 10500, micA: M({ x: 0.3, dist: 0.02 }) }), doubler: { on: true, width: 80, time: 18 }, reverb: { on: true, mode: 'room', decay: 1, mix: 10 } } },
+  // ---- DSBM: Blade and Bath and Decalius (their gear is unpublished; built from reviews, tabs and descriptions) ----
+  { cat: 'dsbm', name: "Blade and Bath – Rotten in Loneliness (štýl)",
+    desc: "Výbavu Denis Nidzelskiy nikde nezverejnil, preto je to zostavené podľa recenzií: od Rotten in Loneliness je tón namiesto „štrkového“ skreslenia hladší, čistejšie nahratý a menej skomprimovaný, piesne stoja na pomalých až stredných tremolo riffoch a gitary sú vrstvené. Ladenie E štandard (podľa tabulatúr). Tu hladký high-gain bez ostrých výšok, široko zdvojený, so sálou.",
+    p: { gate: { on: true, thresh: -58, release: 55 }, amp: A('slo', 7, 5.5, 6, 5.5, 5, 5, 5, 5.3), cab: METAL_CAB({ lowCut: 85, highCut: 7800, micA: M({ x: 0.3, y: 0.05 }) }), doubler: { on: true, width: 100, time: 21 }, reverb: { on: true, mode: 'hall', decay: 2.6, predelay: 20, tone: 4.5, mix: 15 } } },
+  { cat: 'dsbm', name: "Blade and Bath – čisté intro (štýl)",
+    desc: "Takmer každá skladba na Chains of Depression začína dlhým čistým alebo akustickým introm a Shot otvára „bezútešné“ brnkanie na čistú gitaru; na Brutal Fantasies sú čisté gitary primiešané aj pod skreslené. Efekty nie sú zdokumentované – tu čistý zosilňovač s mäkkými výškami, jemným delayom a veľkou sálou.",
+    p: { gate: { on: true, thresh: -68, release: 140 }, comp: { on: true, sustain: 3, attack: 12, level: 0 }, amp: A('usclean', 3, 5, 5, 5, 4.5, 3, 5, 6.8), cab: CAB('2x12o', 'jensen', { lowCut: 70, highCut: 8500, micA: M({ x: 0.32, dist: 0.02 }) }), delay: { on: true, mode: 'stereo', time: 420, feedback: 25, mix: 12, tone: 4 }, reverb: { on: true, mode: 'hall', decay: 3.8, predelay: 25, tone: 4.5, mix: 30 } } },
+  { cat: 'dsbm', name: "Blade and Bath – sólo (štýl)",
+    desc: "Recenzie Brutal Fantasies chvália „snové“ vedúce melódie a emotívne sóla, fanúšikovia ich prirovnávajú ku Gilmourovi. Tu spevavé, hladké sólo s dlhým sustainom, delayom okolo 480 ms a sálou – zostavené podľa opisov, nie podľa známej výbavy.",
+    p: { gate: { on: true, thresh: -64, release: 100 }, comp: { on: true, sustain: 4, attack: 8, level: 0 }, amp: A('slo', 7.5, 5, 6.5, 5.5, 5, 4.5, 5, 5), cab: METAL_CAB({ lowCut: 90, highCut: 8000, micA: M({ x: 0.3 }) }), delay: { on: true, mode: 'analog', time: 480, feedback: 32, mix: 20, tone: 4 }, reverb: { on: true, mode: 'hall', decay: 3, predelay: 25, tone: 4.5, mix: 20 } } },
+  { cat: 'dsbm', name: "Blade and Bath – Chains of Depression (štýl)",
+    desc: "Staršie albumy podľa recenzií: lo-fi produkcia, „takmer štrkové“ skreslenie, gitary nahlas a s obaľujúcim, až dusivým tónom, ktorý zakrýva detaily, a blackgaze atmosféra. Tu hrubšie skreslenie z pedála, zúžený lo-fi zvuk a hustá sála.",
+    p: { gate: { on: true, thresh: -58, release: 55 }, drive: { on: true, mode: 'dist', drive: 6, tone: 5, level: 6 }, amp: A('brit800', 5.5, 5.5, 6.5, 5, 4.5, 4.5, 5, 4.4), cab: METAL_CAB({ lowCut: 110, highCut: 6500, micA: M({ x: 0.35, y: 0.06 }) }), doubler: { on: true, width: 95, time: 20 }, reverb: { on: true, mode: 'hall', decay: 3, predelay: 15, tone: 4, mix: 22 } } },
+  { cat: 'dsbm', name: "Decalius – Dehumanizing Loneliness (štýl)",
+    desc: "Braulio Avelar Rodriguez nahráva všetko sám a výbavu nezverejnil. Recenzie: pomalé až stredné tempo s jednou opakovanou melódiou, „takmer heavy metalový“ gitarový tón v „zaprášenom“ lo-fi mixe, ktorý znie čisto nahratý a potom silno skomprimovaný. Ladenie E štandard (oficiálna tabulatúra Loneliness). Tu stredový Marshall, silný kompresor a zúžený zvuk so sálou.",
+    p: { gate: { on: true, thresh: -58, release: 55 }, comp: { on: true, sustain: 7, attack: 5, level: 0 }, amp: A('brit800', 6.5, 5, 6.5, 6, 5.5, 4.5, 5, 4.7), cab: METAL_CAB({ lowCut: 95, highCut: 7000, micA: M({ x: 0.3, y: 0.05 }) }), doubler: { on: true, width: 95, time: 19 }, reverb: { on: true, mode: 'hall', decay: 2.4, predelay: 15, tone: 4.5, mix: 16 } } },
+  { cat: 'dsbm', name: "Decalius – sólo (štýl)",
+    desc: "Sólo v štýle Decalius: spevavý, saturovaný tón s dlhým sustainom, delayom a sálou. Hodnoty zosilňovača vychádzajú z odhadu ToneAdapt pre sólo Hated by Life Itself (gain 8, výšky 7, mierne vyhĺbené stredy), ktorý sám uvádza, že presná výbava nie je známa.",
+    p: { gate: { on: true, thresh: -62, release: 90 }, amp: A('brit800', 8, 5.5, 5, 7, 6, 4.5, 5, 5), cab: METAL_CAB({ lowCut: 90, highCut: 8000, micA: M({ x: 0.3 }) }), delay: { on: true, mode: 'stereo', time: 450, feedback: 30, mix: 18, tone: 4.5 }, reverb: { on: true, mode: 'hall', decay: 2.8, predelay: 20, tone: 4.5, mix: 18 } } },
 ];
 
 function migrate(obj) {
@@ -1792,7 +1811,7 @@ function userPresets() { try { const a = JSON.parse(LS.get(K_PRESETS) || '[]'); 
 function saveUserPresets(a) { if (!LS.set(K_PRESETS, JSON.stringify(a))) status('Predvoľby sa nepodarilo uložiť (prehliadač nepovolil úložisko).', true); }
 function renderPresets() {
   const s = $('#presetSel'); s.innerHTML = '';
-  const groups = [['basic', 'Základ'], ['thrash', 'Thrash metal'], ['heavy', 'Heavy a power metal'], ['extreme', 'Black, death a doom metal'],
+  const groups = [['basic', 'Základ'], ['thrash', 'Thrash metal'], ['heavy', 'Heavy a power metal'], ['extreme', 'Black, death a doom metal'], ['dsbm', 'DSBM (depresívny black metal)'],
     ['modern', 'Moderný a nu metal'], ['rock', 'Rock a blues'], ['alt', 'Grunge, alternatíva a indie'], ['clean', 'Čisté a ambient'], ['other', 'Sóla a špeciálne']];
   groups.forEach(([cat, label]) => {
     const g = el('optgroup'); g.label = tr(label);

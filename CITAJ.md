@@ -76,7 +76,7 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
   vibe, rotačný reproduktor, auto-pan, ring mod, killswitch – rytmické sekanie), Delay s 5 typmi (digitálny, ping-pong, analógový, páskový,
   reverzný) a TAP, Reverb s 5 typmi (izba, sála, plate, pružinový, shimmer)
 - **Looper** do 60 s: nahrávanie, prehrávanie, dohrávanie ďalších vrstiev, stop, vymazanie.
-- **132 predvolieb** v skupinách: thrash, heavy a power metal, black/death/doom, moderný a nu metal, rock a blues,
+- **138 predvolieb** v skupinách: thrash, heavy a power metal, black/death/doom, DSBM, moderný a nu metal, rock a blues,
   grunge a indie, čisté a ambient, sóla – plus *Prázdny* (všetko vypnuté). Štýly kapiel sú priblíženia podľa verejne
   dostupných informácií (rozhovory, rozbory aparatúr), popis pri každej hovorí, čo je overené a čo odhad. Zdroje
   ku každej predvoľbe s kapelou sú v [docs/preset-sources.md](docs/preset-sources.md).

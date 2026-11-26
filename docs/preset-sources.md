@@ -423,3 +423,41 @@ into a Twin); all agree on a clean tone with lots of reverb and delay.
 
 The existing presets for System of a Down, Gojira, Tool, Rammstein, Slipknot, Exodus, Linkin Park, Radiohead and Muse
 are described in the sections above.
+
+## DSBM: Blade and Bath and Decalius
+
+Both are one-man projects (Blade and Bath: Denis Nidzelskiy, Ukraine, later Canada; Decalius: Braulio Avelar
+Rodriguez, Mexico). Neither has published its gear: no interview, rig rundown or Bandcamp credit names a guitar, amp,
+plugin or pedal, and Decalius' Bandcamp is empty. So these six presets are built from what reviewers describe and
+from the tunings in tabs, and each description says so. They released a split (Veil of Shattered Dreams, 2024) and
+work together on several songs.
+
+**Blade and Bath – Rotten in Loneliness.** From this album the tone changed from an "almost gravelly" distortion to
+a smoother, clearer one with higher production quality and a less compressed mix; mid-tempo droning tremolo riffs,
+layered guitars; E standard in tabs.
+[Metal Archives review](https://www.metal-archives.com/reviews/Blade_and_Bath/Rotten_in_Loneliness/1232882/) ·
+[Rate Your Music](https://rateyourmusic.com/release/album/blade-and-bath/rotten-in-loneliness/) ·
+[tab video](https://www.youtube.com/watch?v=3fpt7ChtdBo)
+
+**Blade and Bath – clean intro.** Almost every song on Chains of Depression opens with a long clean or acoustic
+intro, Shot opens with clean strumming, and Brutal Fantasies mixes clean guitars under the distorted ones.
+[Chains of Depression review](https://www.metal-archives.com/reviews/Blade_and_Bath/Chains_of_Depression/1171019/) ·
+[Brutal Fantasies reviews](https://www.metal-archives.com/reviews/Blade_and_Bath/Brutal_Fantasies/1398147/)
+
+**Blade and Bath – solo.** Reviews and fans describe dreamlike lead melodies and emotive, "Gilmourish" solos.
+[Brutal Fantasies reviews](https://www.metal-archives.com/reviews/Blade_and_Bath/Brutal_Fantasies/1398147/) ·
+[Bandcamp](https://lifesicklullaby.bandcamp.com/album/brutal-fantasies)
+
+**Blade and Bath – Chains of Depression.** The earlier releases: lo-fi production, loud guitars with an enveloping,
+almost smothering tone, blackgaze atmosphere, tremolo-picked riffs.
+[Unsuccessful Attempts to Die review](https://www.metal-archives.com/reviews/Blade_and_Bath/Unsuccessful_Attempts_to_Die/1026439/) ·
+[Euphoria of Self-Destruction review](https://www.metal-archives.com/reviews/Blade_and_Bath/Euphoria_of_Self%E2%80%8B-%E2%80%8BDestruction/1031838/)
+
+**Decalius – Dehumanizing Loneliness.** Slow to mid tempo around one repeated melody, an almost heavy-metal guitar
+tone in a dusty lo-fi mix that sounds cleanly recorded and then heavily compressed; E standard (official tab).
+[Metal Archives review](https://www.metal-archives.com/reviews/Decalius/Dehumanizing_Loneliness/1179482/) ·
+[Rate Your Music](https://rateyourmusic.com/release/album/decalius/dehumanizing-loneliness/) ·
+[Ultimate Guitar tab](https://tabs.ultimate-guitar.com/tab/decalius/loneliness-tabs-5206749)
+
+**Decalius – solo.** Amp values follow ToneAdapt's estimate for the Hated by Life Itself solo, which itself says
+the gear is unknown. [ToneAdapt](https://www.toneadapt.com/community/hated-by-life-itself--decalius--solo--distorted--guitar)
