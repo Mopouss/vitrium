@@ -30,7 +30,10 @@
       "package.json",
       "icon.png",
       "splash.html",
-      "logo.png",
+      "icon.ico",
+      "v-body.png",
+      "v-drop.png",
+      "v-word.png",
       "fonts/*.woff2",
       "node_modules/**/*",
       "!node_modules/audify/vendor/**",
@@ -76,7 +79,7 @@
           ]
         }
       ],
-      "icon": "icon.png"
+      "icon": "icon.ico"
     },
     "nsis": {
       "artifactName": "Vitrium-Setup.exe",

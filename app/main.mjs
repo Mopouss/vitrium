@@ -15,6 +15,7 @@ const FAKE = process.argv.includes('--fake-audio');
 const root = app.isPackaged ? process.resourcesPath : path.resolve(here, '..');
 
 let win = null, engine = null, awakeId = -1;
+const ICON = path.join(here, process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 // while you play, Windows must not go to sleep or turn the screen off (sleep stops the sound card)
 function keepAwake(on) {
   if (on && awakeId < 0) awakeId = powerSaveBlocker.start('prevent-display-sleep');
@@ -22,17 +23,21 @@ function keepAwake(on) {
 }
 
 // a small window right away, so starting is visible (the engine and the page need a moment)
-let splash = null;
+let splash = null, splashT = 0;
+const SPLASH_MIN_MS = 1900; // long enough to see the V pour in and the drop land
 function showSplash() {
-  splash = new BrowserWindow({ width: 420, height: 380, frame: false, resizable: false, movable: true, show: false, center: true,
-    backgroundColor: '#010002', icon: path.join(here, 'icon.png'), skipTaskbar: false, title: 'Vitrium',
+  splashT = Date.now();
+  splash = new BrowserWindow({ width: 420, height: 420, frame: false, resizable: false, movable: true, show: false, center: true,
+    transparent: true, backgroundColor: '#00000000', hasShadow: false, icon: ICON, skipTaskbar: false, title: 'Vitrium',
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false } });
   splash.once('ready-to-show', () => splash && splash.show());
   splash.on('closed', () => { splash = null; });
   splash.loadFile(path.join(here, 'splash.html'), { query: { lang: /^(sk|cs)/i.test(app.getLocale()) ? 'sk' : 'en' } }).catch(() => {});
 }
-// the main window fades in over the splash, then the splash goes away
+// the main window fades in over the splash (after the intro has played), then the splash goes away
 function revealMain() {
+  const wait = splash && !splash.isDestroyed() ? Math.max(0, splashT + SPLASH_MIN_MS - Date.now()) : 0;
+  if (wait > 0) { setTimeout(revealMain, wait); return; }
   if (!win) return;
   win.setOpacity(0); win.show(); win.focus();
   let o = 0;
@@ -58,7 +63,7 @@ async function start() {
   const wa = screen.getPrimaryDisplay().workAreaSize;
   win = new BrowserWindow({
     width: Math.min(1500, Math.round(wa.width * 0.94)), height: Math.min(1000, Math.round(wa.height * 0.94)), minWidth: 900, minHeight: 600,
-    title: 'Vitrium', backgroundColor: '#07080b', show: false, icon: path.join(here, 'icon.png'),
+    title: 'Vitrium', backgroundColor: '#07080b', show: false, icon: ICON,
     // no system title bar: the page draws a glass one, Windows draws only its min/max/close buttons over it
     titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#e9e9ef', height: 38 },
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
