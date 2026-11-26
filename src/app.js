@@ -647,7 +647,7 @@ function makeKnob(d, get, set, size) {
   refreshers.push(render); render();
   return w;
 }
-function setParam(sec, key, v) { state[sec][key] = v; changed(PRESET_KEYS.includes(sec)); }
+function setParam(sec, key, v) { if (sec === 'gate' && key === 'thresh') gateUser = true; state[sec][key] = v; changed(PRESET_KEYS.includes(sec)); }
 function bindSelect(sel, get, set) { sel.addEventListener('change', () => set(sel.value)); refreshers.push(() => { sel.value = get(); }); }
 function options(sel, list) { list.forEach(([v, t]) => { const o = el('option', null, t); o.value = v; sel.append(o); }); return sel; }
 const K10 = (k, label, def) => ({ k, label, min: 0, max: 10, def: def !== undefined ? def : 5 });
@@ -1463,6 +1463,96 @@ function finishBrowserRec() {
   recDone({ name, seconds: n / rate });
 }
 
+// ---------------- automatic input ----------------
+// The calibration (or, without one, the player's own playing) is remembered per input device. Every preset's noise
+// gate is lifted above that noise, a follower notices when the noise changes, sound card clipping turns Windows'
+// level down, and the Windows level of the input is held where it was set (other programs like to change it).
+const inDevKey = () => (LIVE ? 'live:' + (liveInName() || '') : 'web:' + (state.io.inputId || 'default'));
+function inCal() { const c = state.io.inCal; return c && c.dev === inDevKey() ? c : null; }
+function saveInCal(o) { state.io.inCal = { ...(inCal() || {}), ...o, dev: inDevKey(), t: Date.now() }; changed(false); }
+const hasNoise = (c) => c && Number.isFinite(c.noiseDb);
+let gateBase = null, gateUser = false; // the preset's own gate threshold; the player turned that knob by hand
+function adaptGate() {
+  if (gateBase === null) gateBase = state.gate.thresh;
+  const c = inCal();
+  if (!hasNoise(c) || state.io.autoInput === false || !state.gate.on || gateUser) return false;
+  const g = state.input.gain || 0, floor = c.noiseDb + g + 8, cap = Number.isFinite(c.peakDb) ? c.peakDb + g - 30 : -30;
+  const thr = Math.round(Math.max(-90, Math.min(-30, Math.max(gateBase, Math.min(floor, cap)))));
+  if (thr === state.gate.thresh) return false;
+  state.gate.thresh = thr; refreshAll(); changed(false);
+  return true;
+}
+const inHist = []; // [time, raw input peak] of the last 30 s
+let inAutoT = 0, clipHits = [];
+function trackInput(pk) {
+  const t = performance.now();
+  inHist.push([t, pk]);
+  while (inHist.length && t - inHist[0][0] > 30000) inHist.shift();
+  if (pk >= 0.98) clipHits.push(t);
+  if (t - inAutoT > 2000) { inAutoT = t; inputAutoTick().catch(() => {}); }
+}
+function inputStats() { // the loudest moment of every quarter second: the quiet ones are the noise, the loud ones the playing
+  if (inHist.length < 2) return null;
+  const t0 = inHist[0][0], secs = (inHist[inHist.length - 1][0] - t0) / 1000, ch = [];
+  let cur = -1, mx = 0;
+  for (const [t, p] of inHist) { const k = Math.floor((t - t0) / 250); if (k !== cur) { if (cur >= 0) ch.push(mx); cur = k; mx = 0; } if (p > mx) mx = p; }
+  ch.push(mx);
+  const db = ch.map(dbOf).sort((a, b) => a - b), q = (p) => db[Math.min(db.length - 1, Math.floor(p * db.length))];
+  return { secs, noise: q(0.15), play: q(0.85), peak: db[db.length - 1] };
+}
+async function inputAutoTick() {
+  if (!running || calRun || state.io.autoInput === false) return;
+  const now = performance.now();
+  clipHits = clipHits.filter((x) => now - x < 10000);
+  if (clipHits.length >= 3 && LIVE) { // the sound card clips again and again: turn Windows' level down by 3 dB
+    clipHits = [];
+    const m = await liveMic(), c = inCal();
+    if (m && m.db - 3 >= m.min) {
+      const r = await liveMic(m.db - 3);
+      if (r) {
+        const d = r.db - m.db; micTarget = r.db;
+        state.input.gain = Math.max(-12, Math.min(24, (state.input.gain || 0) - d));
+        saveInCal({ micDb: r.db, ...(hasNoise(c) ? { noiseDb: c.noiseDb + d, peakDb: c.peakDb + d } : {}) });
+        inHist.length = 0; refreshAll(); adaptGate();
+        status(tr('Zvukovka orezávala – stíšil som mikrofón vo Windows na {db} dB a Vstup zosilnil, zvuk ostáva rovnaký.', { db: r.db.toFixed(1) }));
+      }
+    }
+    return;
+  }
+  const s = inputStats();
+  if (!s || s.secs < 12 || s.play - s.noise < 20 || s.play < -50) return; // no clear pauses between playing yet
+  const c = inCal();
+  if (!hasNoise(c)) { // never set up on this input: do it from the playing
+    const gain = Math.max(-12, Math.min(24, Math.round(2 * (-12 - s.peak)) / 2));
+    state.input.gain = gain; gateUser = false;
+    saveInCal({ noiseDb: s.noise, peakDb: s.peak, auto: true });
+    adaptGate(); changed(false);
+    refreshAll();
+    status(tr('Vstup som nastavil sám podľa tvojho hrania: Vstup {g} dB, noise gate {t} dB. Presnejšie to urobí Nastavenia → Nastaviť vstup.', { g: (gain > 0 ? '+' : '') + gain, t: state.gate.thresh }));
+    return;
+  }
+  const upd = {};
+  if (Math.abs(s.noise - c.noiseDb) > 4) upd.noiseDb = s.noise;
+  if (s.peak > c.peakDb + 3) upd.peakDb = s.peak;
+  if (!Object.keys(upd).length) return;
+  saveInCal(upd);
+  if (adaptGate() && upd.noiseDb !== undefined) status(tr('Šum na vstupe sa zmenil (teraz {n} dB) – noise gate som posunul na {t} dB.', { n: upd.noiseDb.toFixed(0), t: state.gate.thresh }));
+}
+let micTarget = null, micTargetDev = '';
+async function micGuard() {
+  if (!LIVE || !running || calRun || state.io.lockMic === false) return;
+  const m = await liveMic(); if (!m) return;
+  const dev = inDevKey(), c = inCal();
+  if (micTarget === null || micTargetDev !== dev) {
+    micTargetDev = dev; micTarget = c && Number.isFinite(c.micDb) ? c.micDb : m.db;
+    if (!c || !Number.isFinite(c.micDb)) saveInCal({ micDb: micTarget });
+  }
+  if (Math.abs(m.db - micTarget) <= 0.75) return;
+  const r = await liveMic(micTarget);
+  if (r) status(tr('Úroveň mikrofónu vo Windows zmenil iný program ({b} dB) – vrátil som ju na {a} dB. Ak sa to opakuje, vypni automatické nastavovanie mikrofónu v Discorde, Teams alebo Zoome.', { a: micTarget.toFixed(1), b: m.db.toFixed(1) }));
+}
+setInterval(() => { micGuard().catch(() => {}); }, 2500);
+
 // ---------------- tone match: EQ settings from a reference recording ----------------
 // 1) a reference file (decoded in the page, never uploaded), 2) a few seconds of the player's own sound,
 // 3) ToneMatch (tonematch.js) compares the two average spectra and proposes the 7 EQ bands.
@@ -1622,6 +1712,7 @@ async function refreshSettings() {
   $('#recDirNote').textContent = LIVE ? tr('Nahrávky (WAV, 24 bit) sa ukladajú do: {dir}', { dir: Rec.dir || '…' }) : tr('V prehliadači sa nahrávka po zastavení stiahne ako súbor WAV.');
   $('#awakeWrap').hidden = !LIVE;
   $('#awakeChk').checked = state.io.keepAwake !== false;
+  $('#autoInChk').checked = state.io.autoInput !== false; $('#lockMicChk').checked = state.io.lockMic !== false;
   $('#glowChk').checked = state.ui.glow !== false;
   $('#scaleSel').value = String(state.ui.scale || 100);
   const s = Live.stats, i = Live.info;
@@ -1647,11 +1738,18 @@ function setupSettings() {
   $('#scrim').addEventListener('click', () => openSettings(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && setOpen) openSettings(false); });
   $('#awakeChk').addEventListener('change', (e) => { state.io.keepAwake = e.target.checked; changed(false); sendPrefs(); });
+  $('#autoInChk').addEventListener('change', (e) => { state.io.autoInput = e.target.checked; if (e.target.checked) { gateUser = false; adaptGate(); } changed(false); });
+  $('#lockMicChk').addEventListener('change', (e) => { state.io.lockMic = e.target.checked; micTarget = null; changed(false); });
   $('#glowChk').addEventListener('change', (e) => { state.ui.glow = e.target.checked; changed(false); applyUi(); });
   $('#scaleSel').addEventListener('change', (e) => { state.ui.scale = +e.target.value; changed(false); applyUi(); });
   $('#micLvl').addEventListener('input', (e) => {
     const db = +e.target.value; $('#micVal').textContent = db.toFixed(1) + ' dB';
-    clearTimeout(micTimer); micTimer = setTimeout(() => liveMic(db), 120);
+    clearTimeout(micTimer); micTimer = setTimeout(async () => {
+      const c = inCal(), old = c && Number.isFinite(c.micDb) ? c.micDb : null, r = await liveMic(db); if (!r) return;
+      micTarget = r.db; micTargetDev = inDevKey();
+      const d = old === null ? 0 : r.db - old;
+      saveInCal({ micDb: r.db, ...(hasNoise(c) && d ? { noiseDb: c.noiseDb + d, peakDb: c.peakDb + d } : {}) }); adaptGate();
+    }, 120);
   });
   applyUi();
 }
@@ -1682,10 +1780,16 @@ async function calibrateInput() {
     const pkDb = dbOf(peak), nDb = dbOf(noise);
     const gain = Math.max(-12, Math.min(24, Math.round(2 * (-10 - pkDb)) / 2));
     const thr = Math.max(-90, Math.min(-30, Math.round(Math.min(nDb + gain + 8, pkDb + gain - 30))));
-    state.input.gain = gain; state.gate.on = true; state.gate.thresh = thr;
+    const micNow = await liveMic();
+    state.input.gain = gain; state.gate.on = true; gateUser = false;
+    if (gateBase === null) gateBase = thr;
+    saveInCal({ noiseDb: nDb, peakDb: pkDb, auto: false, ...(micNow ? { micDb: micNow.db } : {}) });
+    if (micNow) { micTarget = micNow.db; micTargetDev = inDevKey(); }
+    inHist.length = 0;
+    if (state.io.autoInput === false || !adaptGate()) state.gate.thresh = state.io.autoInput === false ? thr : state.gate.thresh;
     changed(true); refreshAll();
     const clip = peak >= 0.97;
-    status(tr('Hotovo: šum {n} dB, najsilnejší úder {p} dB → Vstup {g} dB, noise gate {t} dB.', { n: nDb.toFixed(0), p: pkDb.toFixed(0), g: (gain > 0 ? '+' : '') + gain, t: thr }) +
+    status(tr('Hotovo: šum {n} dB, najsilnejší úder {p} dB → Vstup {g} dB, noise gate {t} dB.', { n: nDb.toFixed(0), p: pkDb.toFixed(0), g: (gain > 0 ? '+' : '') + gain, t: state.gate.thresh }) +
       (lowered ? tr(' Mikrofón vo Windows som stíšil o {d} dB (platí aj pre iné programy).', { d: lowered.toFixed(0) }) : '') +
       (clip ? tr(' Zvukovka stále orezáva: vo Windows stíš mikrofón a vypni „zosilnenie mikrofónu“ (Nastavenia → Zvuk → vstup).') : ''), clip);
   } finally { calRun = null; btn.disabled = false; }
@@ -1846,7 +1950,7 @@ async function decodeIR() {
 const mtr = { inPk: 0, out: 0, clipT: 0, lim: 0, gr: 0, gate: 1 };
 function onMeter(src, d) {
   if (!d || d.type !== 'meter') return;
-  if (src === 'amp') { if (calRun) calRun.pk = Math.max(calRun.pk, d.inPk); mtr.inPk = Math.max(mtr.inPk, d.inPk); if (d.inPk >= 0.98) mtr.clipT = performance.now(); mtr.gr = Math.max(mtr.gr * 0.85, d.gr); mtr.gate = d.gate; }
+  if (src === 'amp') { if (running) trackInput(d.inPk); if (calRun) calRun.pk = Math.max(calRun.pk, d.inPk); mtr.inPk = Math.max(mtr.inPk, d.inPk); if (d.inPk >= 0.98) mtr.clipT = performance.now(); mtr.gr = Math.max(mtr.gr * 0.85, d.gr); mtr.gate = d.gate; }
   else { mtr.out = Math.max(mtr.out, d.pkL, d.pkR); if (d.lim) mtr.lim = performance.now(); if (d.loop) loopInfo = d.loop; }
 }
 const toW = (pk) => Math.max(0, Math.min(100, (20 * Math.log10(pk + 1e-9) + 60) / 60 * 100));
@@ -1958,6 +2062,7 @@ function renderPresets() {
 function applyPresetParams(params) {
   PRESET_KEYS.forEach((k) => { state[k] = clone(DEFAULT[k]); });
   mergeDeep(state, migrate(clone(params)));
+  gateBase = state.gate.thresh; gateUser = false; adaptGate();
   dirty = false; $('#pDirty').textContent = '';
   refreshAll(); drawCab(); applyCabRouting(); requestIR(true); changed(false);
 }
@@ -2089,6 +2194,7 @@ window.Vitrium = {
   buildIR: (cab, fs) => CabSim.build(cab, fs), cabActive: () => (nodes ? nodes.cabActive : null), irLoads: () => irLoads,
   selectPreset, setActiveMic: (m) => { activeMic = m; refreshAll(); drawCab(); },
   looper: (act) => loopSend(act), looperInfo: () => ({ ...loopInfo }), recInfo: () => ({ on: Rec.on, seconds: Rec.seconds, last: Rec.last, dir: Rec.dir }), tr: (s, v) => tr(s, v),
+  inputAuto: () => ({ cal: inCal(), stats: inputStats(), gateBase, gateUser, micTarget }), inputAutoTick: () => { inAutoT = 0; return inputAutoTick(); },
   captureOutput, toneMatch: () => ({ ref: !!TMS.ref, mine: !!TMS.mine, result: TMS.result }),
   toneMatchMine: (x, fs) => { TMS.mine = ToneMatch.averageSpectrum(Float32Array.from(x), fs); TMS.mineEq = state.eq.on ? state.eq.bands.slice() : [0, 0, 0, 0, 0, 0, 0]; tmUpdate(); },
   isLive: () => LIVE, isApp: () => LIVE_APP, liveInfo: () => Live.info, liveStats: () => Live.stats,

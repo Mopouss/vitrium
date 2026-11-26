@@ -225,6 +225,36 @@ try {
   const cal = await page.evaluate(() => ({ st: document.querySelector('#status').textContent, g: window.Vitrium.getState().input.gain, gate: window.Vitrium.getState().gate }));
   check('input calibration sets the input level and the noise gate', /^Done:/.test(cal.st) && cal.g > 0 && cal.g < 6 && cal.gate.on && cal.gate.thresh <= -60, `${cal.st} • input ${cal.g} dB, gate ${cal.gate.thresh} dB`);
 
+  // ---- automatic input: remembered per device, every preset's gate above the noise, a noise follower, Windows level guard
+  {
+    const ia = await page.evaluate(() => window.Vitrium.inputAuto());
+    check('auto input: the calibration is remembered for this input', ia.cal && Number.isFinite(ia.cal.noiseDb) && Number.isFinite(ia.cal.peakDb) && ia.cal.micDb === 0, JSON.stringify(ia.cal));
+    // noise appears on the input (-50 dB rms); playing with pauses lets the follower hear it
+    await fakeCtl({ noiseDb: -50 });
+    for (let i = 0; i < 7; i++) { await fakeCtl({ silent: true }); await sleep(1000); await fakeCtl({ silent: false }); await sleep(1000); }
+    await page.evaluate(() => window.Vitrium.inputAutoTick());
+    const fol = await page.evaluate(() => ({ a: window.Vitrium.inputAuto(), gate: window.Vitrium.getState().gate, g: window.Vitrium.getState().input.gain, st: document.querySelector('#status').textContent }));
+    const nz = fol.a.cal && fol.a.cal.noiseDb;
+    check('auto input: the follower hears the new noise and lifts the gate above it', nz > -50 && nz < -40 && fol.gate.thresh > nz + fol.g && /noise changed/.test(fol.st),
+      `noise ${nz && nz.toFixed(1)} dB, input ${fol.g} dB, gate ${fol.gate.thresh} dB • ${fol.st}`);
+    // another preset: its own (lower) gate is lifted above the noise too
+    const pre = await page.evaluate(() => { const V = window.Vitrium, i = V.FACTORY.findIndex((p) => (p.p.gate || {}).on && p.p.gate.thresh <= -64); V.selectPreset('f:' + i); return { name: V.FACTORY[i].name, own: V.FACTORY[i].p.gate.thresh, now: V.getState().gate.thresh }; });
+    check('auto input: a preset with a lower gate gets it lifted above the noise', pre.now > pre.own && pre.now === fol.gate.thresh, `${pre.name}: ${pre.own} → ${pre.now} dB`);
+    // another program raises the Windows level: Vitrium sets it back
+    await fakeCtl({ micDb: 10 });
+    await page.waitForFunction(() => /Another program changed/.test(document.querySelector('#status').textContent), null, { timeout: 8000 }).catch(() => {});
+    const name = await page.evaluate(() => document.querySelector('#inSel').selectedOptions[0].textContent);
+    const lvl = await page.evaluate((n) => fetch('/api/miclevel?name=' + encodeURIComponent(n)).then((r) => r.json()), name);
+    const gst = await page.evaluate(() => document.querySelector('#status').textContent);
+    check('auto input: a Windows level changed by another program is set back', lvl.ok && Math.abs(lvl.db) < 0.6 && /Another program changed/.test(gst), `level ${lvl.db} dB • ${gst}`);
+    // never set up on this input: the playing itself sets the input and the gate
+    await page.evaluate(() => { window.Vitrium.getState().io.inCal = null; });
+    await page.evaluate(() => window.Vitrium.inputAutoTick());
+    const first = await page.evaluate(() => ({ a: window.Vitrium.inputAuto(), g: window.Vitrium.getState().input.gain, st: document.querySelector('#status').textContent }));
+    check('auto input: without a calibration the playing sets the input by itself', first.a.cal && first.a.cal.auto === true && /set the input from your playing/.test(first.st), `input ${first.g} dB • ${first.st}`);
+    await fakeCtl({ noiseDb: null, micDb: 0 });
+  }
+
   // ---- the sound card disappears (sleep / unplugged) and comes back: the sound resumes by itself
   await fakeCtl({ down: 4000 });
   await page.waitForFunction(() => !window.Vitrium.isRunning() && document.querySelector('#status').classList.contains('err'), null, { timeout: 8000 }).catch(() => {});

@@ -45,6 +45,9 @@ more of latency – use the app there.
   The sources for every band preset are listed in [docs/preset-sources.md](docs/preset-sources.md).
 - **Your own presets:** save as many as you like under your own names, rename, delete, export and import.
 - **Record** what you play to WAV (Music\Vitrium), tuner, safety limiter.
+- **Automatic input:** the calibration is remembered per sound card, every preset's noise gate is lifted above your
+  noise, Vitrium follows noise changes and clipping by itself and sets the Windows microphone level back when another
+  program (Discord, Teams…) changes it. Without a calibration it sets the input from your playing.
 - **Tone match:** load a song you own, play the same part for 10 seconds, and Vitrium sets the 7-band EQ so your
   sound matches the recording (EQ panel or Settings → Guitar). The file never leaves your computer.
 - **Low latency on Windows without extra drivers:** *Vitrium Direct* talks to Windows' sound system in exclusive mode

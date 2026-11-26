@@ -544,6 +544,15 @@ const I18N = (() => {
     "Decalius – sólo (štýl)": "Decalius – solo (style)",
     "Sólo v štýle Decalius: spevavý, saturovaný tón s dlhým sustainom, delayom a sálou. Hodnoty zosilňovača vychádzajú z odhadu ToneAdapt pre sólo Hated by Life Itself (gain 8, výšky 7, mierne vyhĺbené stredy), ktorý sám uvádza, že presná výbava nie je známa.":
       "A Decalius-style solo: a singing, saturated tone with long sustain, delay and a hall. The amp values follow ToneAdapt's estimate for the Hated by Life Itself solo (gain 8, treble 7, slightly scooped mids), which itself says the exact gear is unknown.",
+    // ---- automatic input
+    'Automaticky prispôsobiť vstup a noise gate': 'Adjust input and noise gate automatically',
+    'Vitrium si pre každú zvukovku zapamätá šum a silu tvojho hrania a podľa toho nastaví noise gate v každej predvoľbe. Keď sa šum zmení alebo zvukovka orezáva, upraví to sám.': 'For each sound card Vitrium remembers the noise and how hard you play, and sets the noise gate of every preset from that. When the noise changes or the sound card clips, it adjusts by itself.',
+    'Strážiť úroveň mikrofónu vo Windows': 'Guard the Windows microphone level',
+    'Keď ju zmení iný program (napríklad Discord), Vitrium ju vráti späť.': 'When another program (Discord, for example) changes it, Vitrium sets it back.',
+    'Zvukovka orezávala – stíšil som mikrofón vo Windows na {db} dB a Vstup zosilnil, zvuk ostáva rovnaký.': 'The sound card was clipping – I turned the Windows microphone down to {db} dB and raised Input, so the sound stays the same.',
+    'Vstup som nastavil sám podľa tvojho hrania: Vstup {g} dB, noise gate {t} dB. Presnejšie to urobí Nastavenia → Nastaviť vstup.': 'I set the input from your playing: Input {g} dB, noise gate {t} dB. Settings → Set up input does it more precisely.',
+    'Šum na vstupe sa zmenil (teraz {n} dB) – noise gate som posunul na {t} dB.': 'The input noise changed (now {n} dB) – I moved the noise gate to {t} dB.',
+    'Úroveň mikrofónu vo Windows zmenil iný program ({b} dB) – vrátil som ju na {a} dB. Ak sa to opakuje, vypni automatické nastavovanie mikrofónu v Discorde, Teams alebo Zoome.': 'Another program changed the Windows microphone level ({b} dB) – I set it back to {a} dB. If it keeps happening, turn off automatic microphone adjustment in Discord, Teams or Zoom.',
     // ---- tone match
     'Zladiť tón podľa nahrávky': 'Match tone to a recording',
     'Zladiť podľa nahrávky': 'Match to a recording',

@@ -76,13 +76,15 @@ class FakeRt {
       this.n++;
     }
   }
-  makeInput() { // Karplus-Strong A2 pluck every 1.5 s
+  makeInput() { // Karplus-Strong A2 pluck every 1.5 s (tests can add noise and change the "Windows level")
+    const c = this.ctl || {}, lv = Math.pow(10, (c.micDb || 0) / 20), nz = Number.isFinite(c.noiseDb) ? Math.pow(10, c.noiseDb / 20) * 1.732 : 0;
     const b = Buffer.alloc(this.frames * this.inCh * 4), f = new Float32Array(b.buffer, b.byteOffset, this.frames * this.inCh), ks = this.ks;
     for (let i = 0; i < this.frames; i++) {
       if (this.sinceHit++ > this.rate * 1.5) { this.sinceHit = 0; for (let k = 0; k < ks.length; k++) ks[k] = Math.random() * 2 - 1; }
       const j = this.ki, j2 = (j + 1) % ks.length;
       const v = ks[j]; ks[j] = 0.4985 * (ks[j] + ks[j2]); this.ki = j2;
-      for (let c = 0; c < this.inCh; c++) f[i * this.inCh + c] = this.silent ? 0 : 0.25 * v;
+      const s = ((this.silent ? 0 : 0.25 * v) + (nz ? nz * (Math.random() * 2 - 1) : 0)) * lv;
+      for (let k = 0; k < this.inCh; k++) f[i * this.inCh + k] = s;
     }
     return b;
   }
@@ -275,7 +277,7 @@ export function startEngine(opts = {}) {
     let rt;
     if (FAKE) {
       if (performance.now() < fakeCtl.downUntil) throw new Error(M('openFail', { api: api.name, err: 'test: device unavailable' }));
-      rt = new FakeRt(rate, frames || 128, inCh, outCh, onInput, onPlayed);
+      rt = new FakeRt(rate, frames || 128, inCh, outCh, onInput, onPlayed); rt.ctl = fakeCtl;
       rt.silent = fakeCtl.silent;
       frames = frames || 128;
     } else {
@@ -352,6 +354,10 @@ export function startEngine(opts = {}) {
 
   function micVolume(name) {
     if (!name) return null;
+    if (FAKE) { // tests: a pretend Windows level for the test sound card (it scales the test input)
+      const cl = (v) => Math.max(-20, Math.min(30, v));
+      return { range: () => ({ min: -20, max: 30 }), getDb: () => fakeCtl.micDb || 0, setDb: (db) => (fakeCtl.micDb = cl(db)), getMute: () => false, close() {} };
+    }
     try { const d = W.listDevices(false).find((x) => x.flow === 'in' && x.name === name); return d ? W.endpointVolume(d.id) : null; } catch (e) { return null; }
   }
 
@@ -544,7 +550,7 @@ export function startEngine(opts = {}) {
       if (u.pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
       if (u.pathname === '/api/ping') { json(res, { app: 'Vitrium Live', version: VERSION }); return; }
       if (u.pathname === '/api/miclevel') { // Windows' level of an input device (by its name)
-        const v = W && micVolume(u.searchParams.get('name'));
+        const v = (W || FAKE) && micVolume(u.searchParams.get('name'));
         if (!v) { json(res, { ok: false }); return; }
         try { const r = v.range(); json(res, { ok: true, db: v.getDb(), min: r.min, max: r.max, muted: v.getMute() }); } finally { v.close(); }
         return;
@@ -583,12 +589,14 @@ export function startEngine(opts = {}) {
           if (c.down) { fakeCtl.downUntil = performance.now() + c.down; if (S) S.rt.dead = true; }
           if ('extra' in c) fakeCtl.extra = !!c.extra;
           if ('silent' in c) { fakeCtl.silent = !!c.silent; if (S && S.rt) S.rt.silent = fakeCtl.silent; }
+          if ('noiseDb' in c) fakeCtl.noiseDb = c.noiseDb === null ? undefined : Number(c.noiseDb);
+          if ('micDb' in c) fakeCtl.micDb = Number(c.micDb) || 0; // another program changes the "Windows level"
           json(res, { ok: true }); return;
         }
         if (u.pathname === '/api/stop') { setWant(null); clearTimeout(retryT); stopStream(); json(res, { ok: true }); return; }
         if (u.pathname === '/api/miclevel') {
           const c = JSON.parse(body.toString('utf8') || '{}');
-          const v = W && Number.isFinite(c.db) && micVolume(c.name);
+          const v = (W || FAKE) && Number.isFinite(c.db) && micVolume(c.name);
           if (!v) { json(res, { ok: false }); return; }
           try { const r = v.range(); const db = v.setDb(c.db); log(`Windows level of "${c.name}" set to ${db.toFixed(1)} dB`); json(res, { ok: true, db, min: r.min, max: r.max }); } finally { v.close(); }
           return;

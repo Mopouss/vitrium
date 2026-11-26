@@ -82,6 +82,9 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
   ku každej predvoľbe s kapelou sú v [docs/preset-sources.md](docs/preset-sources.md).
 - **Vlastné predvoľby:** ukladaj koľko chceš s vlastným názvom, premenuj, zmaž, exportuj a importuj.
 - **Nahrávanie** toho, čo hráš, do WAV (Hudba\Vitrium).
+- **Automatický vstup:** nastavenie vstupu si Vitrium pamätá pre každú zvukovku, noise gate v každej predvoľbe zdvihne
+  nad tvoj šum, samo sleduje zmeny šumu aj orezávanie a úroveň mikrofónu vo Windows vráti späť, keď ju zmení iný
+  program (Discord, Teams…). Bez nastavenia vstupu ho nastaví podľa tvojho hrania.
 - **Zladenie tónu podľa nahrávky:** načítaj skladbu, zahraj ten istý úsek 10 sekúnd a Vitrium nastaví 7-pásmový EQ
   tak, aby tvoj zvuk sedel na nahrávku (tlačidlo v paneli EQ alebo Nastavenia → Gitara). Súbor sa nikam neposiela.
 - Ladička, vlastné predvoľby (export/import), ochranný limiter.

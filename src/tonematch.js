@@ -69,9 +69,23 @@ const ToneMatch = (() => {
   }
   // how much each point matters: a full mix also has bass guitar, kick and cymbals, so the far ends count less
   const WEIGHT = POINTS.map((f) => (f < 140 ? 0.25 + 0.75 * Math.max(0, (f - 70) / 70) : f > 5500 ? Math.max(0.2, 1 - (f - 5500) / 4500) : 1));
-  // each band's effect at each point, measured through the same smoothing window as the spectra (dB per dB of gain)
+  // fallback for empty windows: the EQ's response averaged evenly over the window (dB)
   const smoothDb = (f, fn) => { const h = HALF(f); let s = 0; for (let i = 0; i < 24; i++) s += Math.pow(10, fn(Math.max(5, f - h + 2 * h * (i + 0.5) / 24)) / 10); return 10 * Math.log10(s / 24); };
-  const BASIS = POINTS.map((f) => EQ_F.map((f0) => smoothDb(f, (x) => peakDb(f0, 6, x)) / 6));
+  const WIN = (fs) => POINTS.map((f) => { const binHz = fs / N, half = HALF(f), lo = Math.max(1, Math.floor((f - half) / binHz)); return [lo, Math.min(N / 2, Math.max(lo, Math.ceil((f + half) / binHz)))]; });
+  // how EQ gains change the player's own sound at each point: the EQ's response weighted by what is really in each
+  // window (a single held note has a few harmonics there, not a flat spectrum)
+  function eqEffect(mine, gains) {
+    const binHz = mine.fs / N;
+    return WIN(mine.fs).map(([lo, hi], i) => {
+      let s = 0, w = 0;
+      for (let k = lo; k <= hi; k++) {
+        const p = mine.pow[k]; if (!(p > 0)) continue;
+        let db = 0; for (let b = 0; b < EQ_F.length; b++) if (gains[b]) db += peakDb(EQ_F[b], gains[b], k * binHz, mine.fs);
+        s += p * Math.pow(10, db / 10); w += p;
+      }
+      return w > 0 ? 10 * Math.log10(s / w) : smoothDb(POINTS[i], (x) => EQ_F.reduce((a, f0, b) => a + (gains[b] ? peakDb(f0, gains[b], x, mine.fs) : 0), 0));
+    });
+  }
 
   function solve(M, v) { // Gaussian elimination with partial pivoting, M is n x n
     const n = v.length, a = M.map((r, i) => [...r, v[i]]);
@@ -87,19 +101,26 @@ const ToneMatch = (() => {
   // ref, mine: results of averageSpectrum. current: the EQ bands the player's sound was captured with.
   // strength 0…1 scales the correction. Returns the new EQ bands, the change and curves for drawing.
   function match(ref, mine, { current = [0, 0, 0, 0, 0, 0, 0], strength = 1 } = {}) {
-    const r = pointsDb(ref), m = pointsDb(mine);
-    let diff = r.map((v, i) => v - m[i]);
-    const wsum = WEIGHT.reduce((a, b) => a + b, 0);
-    const mean = diff.reduce((a, d, i) => a + d * WEIGHT[i], 0) / wsum; // overall loudness is not the EQ's job
-    diff = diff.map((d) => Math.max(-24, Math.min(24, d - mean)));
-    const n = EQ_F.length, AtA = [...Array(n)].map(() => new Array(n).fill(0)), Atd = new Array(n).fill(0);
-    POINTS.forEach((f, i) => { for (let a = 0; a < n; a++) { Atd[a] += WEIGHT[i] * BASIS[i][a] * diff[i]; for (let b = 0; b < n; b++) AtA[a][b] += WEIGHT[i] * BASIS[i][a] * BASIS[i][b]; } });
-    const lam = 0.03 * AtA.reduce((s, row, i) => s + row[i], 0) / n; // keeps neighbouring bands from fighting each other
-    for (let a = 0; a < n; a++) AtA[a][a] += lam;
-    const g = solve(AtA, Atd).map((x) => x * strength);
+    const r = pointsDb(ref), m = pointsDb(mine), n = EQ_F.length;
+    const diff = r.map((v, i) => Math.max(-30, Math.min(30, v - m[i])));
+    // least squares for the 7 gains plus a free level (loudness is not the EQ's job), then one refinement step
+    // because a peaking filter's dB response is only nearly linear in its gain
+    const basis = EQ_F.map((f0, b) => eqEffect(mine, EQ_F.map((x, j) => (j === b ? 6 : 0))).map((v) => v / 6));
+    const fit = (target) => {
+      const cols = [...basis, POINTS.map(() => 1)], k = cols.length, M = [...Array(k)].map(() => new Array(k).fill(0)), v = new Array(k).fill(0);
+      POINTS.forEach((f, i) => { for (let a = 0; a < k; a++) { v[a] += WEIGHT[i] * cols[a][i] * target[i]; for (let b = 0; b < k; b++) M[a][b] += WEIGHT[i] * cols[a][i] * cols[b][i]; } });
+      const lam = 0.03 * M.slice(0, n).reduce((s, row, i) => s + row[i], 0) / n; // keeps neighbouring bands from fighting each other
+      for (let a = 0; a < n; a++) M[a][a] += lam;
+      return solve(M, v);
+    };
+    let x = fit(diff);
+    const g1 = x.slice(0, n), eff = eqEffect(mine, g1);
+    const dx = fit(diff.map((d, i) => d - eff[i] - x[n]));
+    const g = g1.map((v, i) => (v + dx[i]) * strength);
     const bands = current.map((c, i) => Math.round(2 * Math.max(-EQ_MAX, Math.min(EQ_MAX, (Number(c) || 0) + g[i]))) / 2);
     const change = bands.map((b, i) => b - (Number(current[i]) || 0));
-    const eqCurve = POINTS.map((f) => smoothDb(f, (x) => EQ_F.reduce((s, f0, i) => s + peakDb(f0, change[i], x), 0)));
+    const eqCurve = eqEffect(mine, change);
+    const wsum = WEIGHT.reduce((a, b) => a + b, 0);
     const centre = (arr) => { const k = arr.reduce((a, v, i) => a + v * WEIGHT[i], 0) / wsum; return arr.map((v) => v - k); };
     return { bands, change, freqs: POINTS.slice(), refDb: centre(r), mineDb: centre(m), afterDb: centre(m.map((v, i) => v + eqCurve[i])), eqCurve, frames: [ref.frames, mine.frames] };
   }

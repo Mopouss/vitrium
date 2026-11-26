@@ -100,6 +100,10 @@
     <div class="set-row"><button id="tmOpen" class="small-btn" data-t>Zladiť tón podľa nahrávky</button></div>
     <p class="set-note" data-t>Načítaj skladbu, zahraj to isté a Vitrium nastaví EQ tak, aby tvoj zvuk sedel na nahrávku.</p>
     <label class="set-range" id="micWrap" hidden><span data-t>Úroveň mikrofónu vo Windows</span><input type="range" id="micLvl" min="-20" max="30" step="0.5"><output id="micVal"></output></label>
+    <label class="set-row chk"><span data-t>Automaticky prispôsobiť vstup a noise gate</span><input type="checkbox" id="autoInChk"></label>
+    <p class="set-note" data-t>Vitrium si pre každú zvukovku zapamätá šum a silu tvojho hrania a podľa toho nastaví noise gate v každej predvoľbe. Keď sa šum zmení alebo zvukovka orezáva, upraví to sám.</p>
+    <label class="set-row chk"><span data-t>Strážiť úroveň mikrofónu vo Windows</span><input type="checkbox" id="lockMicChk"></label>
+    <p class="set-note" data-t>Keď ju zmení iný program (napríklad Discord), Vitrium ju vráti späť.</p>
   </section>
   <section>
     <h3 data-t>Nahrávanie</h3>
