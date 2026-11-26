@@ -36,7 +36,7 @@ const I18N = (() => {
     'Wah (pedál)': 'Wah (pedal)', 'Pedál': 'Pedal', 'Citliv.': 'Sens', 'Rezon.': 'Reso',
     'Pitch / oktáva': 'Pitch / octave', 'Oktáva dole': 'Octave down', 'Oktáva hore': 'Octave up', 'Obe oktávy': 'Both octaves',
     'Kvinta +7': 'Fifth +7', 'Vlastný posun': 'Custom shift', 'Detune (zdvojenie)': 'Detune (doubling)', ' pt': ' st',
-    'Rotačný reproduktor': 'Rotary speaker', 'Nosná': 'Carrier', 'Rýchlosť': 'Speed',
+    'Rotačný reproduktor': 'Rotary speaker', 'Nosná': 'Carrier', 'Rýchlosť': 'Speed', 'Killswitch (sekanie)': 'Killswitch (stutter)', 'Otvorené': 'Open',
     'Digitálny': 'Digital', 'Analógový': 'Analog', 'Páskový': 'Tape', 'Reverzný': 'Reverse',
     'Izba': 'Room', 'Sála': 'Hall', 'Pružinový': 'Spring',
     'EL84 (malé britské kombá)': 'EL84 (small British combos)', '6V6 (malé americké kombá)': '6V6 (small American combos)', '6550 (veľká rezerva)': '6550 (big headroom)',
@@ -372,9 +372,9 @@ const I18N = (() => {
     "Nirvana – čistý s chorusom (štýl)": "Nirvana – clean with chorus (style)",
     "Čistá, „vodnatá“ gitara s chorusom do sloky – v štýle Come as You Are (Cobain používal pedál Electro-Harmonix Small Clone; skladba je v D štandard, celý tón nižšie).":
       "A clean, 'watery' guitar with chorus for verses – in the style of Come as You Are (Cobain used an Electro-Harmonix Small Clone; the song is in D standard, a whole step down).",
-    "Soundgarden / Alice in Chains (štýl)": "Soundgarden / Alice in Chains (style)",
-    "Jerry Cantrell (Alice in Chains) hral na Facelift a Dirt cez Marshall JCM800 upravený Bognerom (na Dirt údajne zmes Bogner Fish, Ecstasy a Rockman); Kim Thayil (Soundgarden) na Guild S-100 cez Mesa/Boogie Dual Rectifier, Peavey VTM-120 a Music Man. Obe kapely často ladili nižšie. Tu hutný, tmavý a stredový grunge.":
-      "Jerry Cantrell (Alice in Chains) played a Bogner-modified Marshall JCM800 on Facelift and Dirt (on Dirt reportedly a blend of a Bogner Fish, Ecstasy and a Rockman); Kim Thayil (Soundgarden) a Guild S-100 through a Mesa/Boogie Dual Rectifier, Peavey VTM-120 and Music Man. Both bands often tuned down. Here a heavy, dark, mid-heavy grunge sound.",
+    "Soundgarden – Badmotorfinger (štýl)": "Soundgarden – Badmotorfinger (style)",
+    "Kim Thayil hral na gitare Guild S-100 a na Badmotorfinger podľa zdrojov cez Mesa/Boogie Dual Rectifier, Peavey VTM-120 a Music Man (Dual Rectifier aj na Superunknown); často ladil nižšie a skúšal netradičné ladenia. Tu hutný, tmavý a stredový grunge.":
+      "Kim Thayil played a Guild S-100 and, according to sources, a Mesa/Boogie Dual Rectifier, Peavey VTM-120 and Music Man on Badmotorfinger (the Dual Rectifier also on Superunknown); he often tuned down and tried unusual tunings. Here a heavy, dark, mid-heavy grunge sound.",
     "Foo Fighters (štýl)": "Foo Fighters (style)",
     "Na The Colour and the Shape hral Dave Grohl na Mesa/Boogie Dual Rectifier (skreslené gitary) a Vox AC30 (čisté). Hlasný, plný rockový refrén s veľa stredmi a širokými dvojitými gitarami.":
       "On The Colour and the Shape Dave Grohl played a Mesa/Boogie Dual Rectifier (distorted guitars) and a Vox AC30 (cleans). A loud, full rock chorus with plenty of mids and wide doubled guitars.",
@@ -419,6 +419,112 @@ const I18N = (() => {
       "A warm, slightly dark clean sound with tremolo and a tape delay – lo-fi and dream pop.",
     'Podporiť Vitrium': 'Support Vitrium',
     'Vitrium je celé zadarmo. Ak ti pomáha a chceš, môžeš dobrovoľne podporiť jeho vývoj.': 'Vitrium is completely free. If it helps you and you want to, you can support its development – entirely optional.',
+    // ---- band presets, round 2
+    "Machine Head – Burn My Eyes (štýl)": "Machine Head – Burn My Eyes (style)",
+    "Robb Flynn o svojom zvuku: neupravený Peavey 5150 (prezývka „Bubba“), ktorý používa odjakživa, spolu s Marshallom; podľa Peavey ho mal už pri nahrávaní Burn My Eyes. Gitara Gibson Explorer s EMG, Davidian je v drop B. Tu 5150 s ostrými výškami a tesnými basmi – dobre na flažolety.":
+      "Robb Flynn on his sound: an unmodified Peavey 5150 (nicknamed 'Bubba') that he has used forever, together with a Marshall; Peavey says he had it for the Burn My Eyes sessions. A Gibson Explorer with EMGs, and Davidian is in drop B. Here a 5150 with sharp highs and tight lows – good for pinch harmonics.",
+    "Annihilator – Alice in Hell (štýl)": "Annihilator – Alice in Hell (style)",
+    "Jeff Waters nahral, zahral a zmixoval Alice in Hell sám; zdroje uvádzajú Marshall JCM800 s reproboxmi Marshall 1960 (Greenback), mikrofón SM57 a takmer žiadne efekty, na „zrno“ pedál Boss OD-1. Tu JCM800 s jemným overdrivom – rýchle, presné a ostré riffy.":
+      "Jeff Waters recorded, played and mixed Alice in Hell himself; sources list a Marshall JCM800 with Marshall 1960 (Greenback) cabinets, an SM57 and almost no effects, with a Boss OD-1 for grit. Here a JCM800 with a light overdrive – fast, precise, sharp riffs.",
+    "Crowbar – sludge (štýl)": "Crowbar – sludge (style)",
+    "Kirk Windstein hral desaťročia na tranzistorových zosilňovačoch Randall s reproboxmi Marshall 1960B a je dlhoročný fanúšik pedála Boss Metal Zone (dnes Quad Cortex a koncový Fryette). Tu Metal Zone do tranzistorového high-gainu: pomalé, hutné a ťažké riffy.":
+      "Kirk Windstein played Randall solid-state amps with Marshall 1960B cabinets for decades and is a long-time fan of the Boss Metal Zone (today a Quad Cortex and a Fryette power amp). Here a Metal Zone into a solid-state high-gain amp: slow, thick and heavy riffs.",
+    "Acid Bath – When the Kite String Pops (štýl)": "Acid Bath – When the Kite String Pops (style)",
+    "Obaja gitaristi hrali s veľkým ziskom v ladení C štandard alebo nižšie (MusicRadar). Sammy Duet na Ibanez s EMG 81 a Marshall JCM900, Mike Sanchez na Randall RG100ES; obaja podľa Equipboard s pedálom Boss Metal Zone. Tu Metal Zone do britského high-gainu – špinavý sludge.":
+      "Both guitarists used lots of gain in C standard or lower (MusicRadar). Sammy Duet played an Ibanez with an EMG 81 and a Marshall JCM900, Mike Sanchez a Randall RG100ES; according to Equipboard both used a Boss Metal Zone. Here a Metal Zone into a British high-gain amp – dirty sludge.",
+    "Nailbomb – Point Blank (štýl)": "Nailbomb – Point Blank (style)",
+    "Max Cavalera chcel „ultra ťažké“ gitary ako na albume Fudge Tunnel a Alex Newport mu ukázal, ako ich hrá; podľa Equipboard hral Max na Gibson SG cez lampový Peavey. Presná zostava nie je zdokumentovaná – priblíženie: surový, tvrdý industriálny groove s tvrdou bránou.":
+      "Max Cavalera wanted 'ultra-heavy' guitars like on Fudge Tunnel's album and Alex Newport showed him how he plays them; according to Equipboard Max played a Gibson SG through a Peavey tube head. The exact rig is not documented – an approximation: raw, hard industrial groove with a hard gate.",
+    "Type O Negative – gothic doom (štýl)": "Type O Negative – gothic doom (style)",
+    "Kenny Hickey mal chorus stále zapnutý (skôr Boss CE-2, neskôr podpisový Jessup) a efekty v racku (TC G-Force, Alesis Quadraverb); hrával na Gibson SG. O zosilňovačoch sa zdroje rozchádzajú (Mesa/Boogie Triaxis s 2:90, Bogner Ecstasy). Tu hutný, pomalý zvuk s chorusom a veľkou sálou.":
+      "Kenny Hickey kept a chorus on all the time (a Boss CE-2 earlier, a Jessup signature later) and used rack effects (TC G-Force, Alesis Quadraverb); he played Gibson SGs. Sources disagree on the amps (Mesa/Boogie Triaxis with a 2:90, Bogner Ecstasy). Here a thick, slow sound with chorus and a big hall.",
+    "Iron Maiden – Dave Murray sólo (štýl)": "Iron Maiden – Dave Murray solo (style)",
+    "Zostava Davea Murraya z turné Piece of Mind (šablóna Line 6): Cry Baby wah, MXR Distortion+, ekvalizér MXR, Phase 90 a analógový delay Yamaha do Marshallu 2204. Tu distortion pedál do Marshallu s jemným phaserom a analógovým delayom na legato sóla.":
+      "Dave Murray's rig from the Piece of Mind tour (Line 6 template): Cry Baby wah, MXR Distortion+, an MXR EQ, Phase 90 and a Yamaha analog delay into a Marshall 2204. Here a distortion pedal into a Marshall with a subtle phaser and an analog delay for legato solos.",
+    "HIM – love metal (štýl)": "HIM – love metal (style)",
+    "Linde Lindström hrá väčšinu kariéry na gitarách Gibson SG; neskôr na dvoch hlavách Laney a na sólo Peavey 5150, s fuzz pedálmi. Zostava z obdobia Razorblade Romance nie je zdokumentovaná – priblíženie: hutný, melodický gothic rock so sálou.":
+      "Linde Lindström has played Gibson SGs for most of his career; later two Laney heads plus a Peavey 5150 for leads, with fuzz pedals. The rig from the Razorblade Romance era is not documented – an approximation: thick, melodic gothic rock with a hall.",
+    "Limp Bizkit – Wes Borland (štýl)": "Limp Bizkit – Wes Borland (style)",
+    "Zostava Wesa Borlanda z turné Significant Other (šablóna Line 6): 7-strunový Ibanez vo vlastnom ladení C#-F#-B-E-G#-C#-C#, Mesa/Boogie Dual Rectifier, MXR Phase 90, Boss CE-300 chorus a Boss RV-5. Tu Rectifier na tvrdé, poskakujúce riffy (chorus a phaser zapni na čisté party).":
+      "Wes Borland's Significant Other tour rig (Line 6 template): a 7-string Ibanez in his own C#-F#-B-E-G#-C#-C# tuning, a Mesa/Boogie Dual Rectifier, MXR Phase 90, Boss CE-300 chorus and a Boss RV-5. Here the Rectifier for hard, bouncing riffs (switch on chorus or phaser for clean parts).",
+    "Avenged Sevenfold – rytmus (štýl)": "Avenged Sevenfold – rhythm (style)",
+    "Rytmus z obdobia City of Evil: šablóna Line 6 pre Beast and the Harlot uvádza oboch gitaristov v drop D s pedálom Boss SD-1 do Bogner Uberschall a reproboxu 4x12 s V30. Tu overdrive ako boost do nemeckého high-gainu.":
+      "Rhythm from the City of Evil era: the Line 6 template for Beast and the Harlot lists both guitarists in drop D with a Boss SD-1 into a Bogner Uberschall and a 4x12 with V30s. Here an overdrive as a boost into a German high-gain amp.",
+    "Alice in Chains – Dirt (štýl)": "Alice in Chains – Dirt (style)",
+    "Jerry Cantrell hral na Facelift a Dirt cez Marshall JCM800 upravený Reinholdom Bognerom; na Dirt podľa zdrojov miešali Bogner Fish (basy), Bogner Ecstasy (stredy) a Rockman (výšky) cez koncový VHT do reproboxu Marshall. Tu upravený Marshall: hutný, tmavý a spevavý grunge.":
+      "Jerry Cantrell played a Marshall JCM800 modified by Reinhold Bogner on Facelift and Dirt; on Dirt, sources say a Bogner Fish (lows), Bogner Ecstasy (mids) and a Rockman (highs) were blended through a VHT power amp into a Marshall cabinet. Here a modified Marshall: heavy, dark and singing grunge.",
+    "Creed – Mark Tremonti (štýl)": "Creed – Mark Tremonti (style)",
+    "V ére Creed hral Mark Tremonti na Mesa/Boogie Dual Rectifier (pridával aj basový reprobox pre viac spodku) a na podpisovej gitare PRS; presná zostava z Human Clay nie je zdokumentovaná. Tu Rectifier s plnými basmi a širokými gitarami.":
+      "In the Creed era Mark Tremonti played a Mesa/Boogie Dual Rectifier (adding a bass cabinet for extra low end) and his signature PRS; the exact Human Clay rig is not documented. Here a Rectifier with full lows and wide guitars.",
+    "Seether (štýl)": "Seether (style)",
+    "Shaun Morgan hral skreslené party na Mesa/Boogie Triple Rectifier a čisté na rackovej verzii Mesa/Boogie Lone Star (rozbor Premier Guitar); hlavná gitara Schecter v drop C, Tonight v drop B. Tu Triple Rectifier na hutný post-grunge.":
+      "Shaun Morgan played the distorted parts on a Mesa/Boogie Triple Rectifier and the cleans on a rack Mesa/Boogie Lone Star (Premier Guitar rig rundown); his main Schecter is in drop C, Tonight in drop B. Here a Triple Rectifier for thick post-grunge.",
+    "Staind – Break the Cycle (štýl)": "Staind – Break the Cycle (style)",
+    "Mike Mushok používa veľa znížených ladení – napríklad drop G# s dvoma najvyššími strunami o poltón vyššie (Ultimate Guitar), od roku 2008 barytónové PRS. Zosilňovače z Break the Cycle nie sú zdokumentované – priblíženie: tmavý, hutný a pomalší zvuk s basmi.":
+      "Mike Mushok uses many low tunings – for example drop G# with the top two strings a semitone higher (Ultimate Guitar), and baritone PRS guitars since 2008. The amps on Break the Cycle are not documented – an approximation: a dark, thick, slower sound with lows.",
+    "Thirty Seconds to Mars (štýl)": "Thirty Seconds to Mars (style)",
+    "Zostava z A Beautiful Lie nie je zdokumentovaná; Tomo Miličević podľa Equipboard hrá na Les Paul Custom a v jednom videu je vidieť Mesa/Boogie Dual Rectifier. Priblíženie: hutné, „arénové“ gitary s delayom a veľkou sálou.":
+      "The A Beautiful Lie rig is not documented; according to Equipboard Tomo Milicevic plays a Les Paul Custom, and a Mesa/Boogie Dual Rectifier is visible in one video. An approximation: thick, arena-sized guitars with delay and a big hall.",
+    "The Offspring – Smash (štýl)": "The Offspring – Smash (style)",
+    "Dexter Holland: kapela si zložila na jeden zosilňovač a jeden reprobox, ktoré zdieľali, a Smash nahrali na Mesa/Boogie Mark IV; Noodles označuje Mark IV za „poznávací znak“ ich zvuku. Gitary Ibanez. Tu Mark IV na rýchly, jasný punk rock.":
+      "Dexter Holland: the band pooled their money for one amp and one cabinet to share, and Smash was recorded on a Mesa/Boogie Mark IV; Noodles calls the Mark IV a trademark of their sound. Ibanez guitars. Here a Mark IV for fast, bright punk rock.",
+    "Audioslave – Cochise (štýl)": "Audioslave – Cochise (style)",
+    "Tom Morello hrá roky na 50-wattovom Marshall JCM800 2205 (len skreslený kanál) do reproboxu Peavey 4x12, s pedálmi Boss DD-3, DigiTech Whammy, Cry Baby, MXR Phase 90 a Boss TR-2. Na Cochise nastavuje delay na rýchly slapback s vysokou spätnou väzbou – zvuk „helikoptéry“. Tu presne to.":
+      "Tom Morello has played a 50-watt Marshall JCM800 2205 (overdrive channel only) into a Peavey 4x12 for years, with a Boss DD-3, DigiTech Whammy, Cry Baby, MXR Phase 90 and Boss TR-2. On Cochise he sets the delay to a fast slapback with high feedback – the 'helicopter' sound. That is what this does.",
+    "Tom Morello – Whammy sólo (štýl)": "Tom Morello – Whammy solo (style)",
+    "Morello používa DigiTech Whammy naplno (napríklad sólo v Like a Stone) do Marshallu JCM800 2205. Tu Pitch o oktávu vyššie bez pôvodného signálu, krátky delay a JCM800. Na sekanie zvuku ako killswitch zapni Moduláciu v režime Killswitch.":
+      "Morello uses the DigiTech Whammy all the way (for example the Like a Stone solo) into a Marshall JCM800 2205. Here Pitch an octave up with no dry signal, a short delay and a JCM800. For killswitch-style chopping, switch on Modulation in Killswitch mode.",
+    "Scorpions – Rudolf Schenker (štýl)": "Scorpions – Rudolf Schenker (style)",
+    "Rudolf Schenker o zvuku skladieb ako Rock You Like a Hurricane: „tón je Flying V a zosilňovač Marshall“ (od 70. rokov 50-wattový Marshall); Matthias Jabs hral na Explorer. Tu Marshall so stredmi, dve gitary a plate reverb.":
+      "Rudolf Schenker on the sound of songs like Rock You Like a Hurricane: 'the tone is the Flying V and a Marshall amplifier' (a 50-watt Marshall since the 70s); Matthias Jabs played an Explorer. Here a Marshall with mids, two guitars and a plate reverb.",
+    "Skid Row – 80s hard rock (štýl)": "Skid Row – 80s hard rock (style)",
+    "Zdroje sa rozchádzajú: na debute podľa fór Marshall JCM800 (prípadne predzosilňovač ADA MP-1) a gitary s EMG či JB, na Slave to the Grind hlavy Rivera alebo podľa iného zdroja JCM800 a Mesa/Boogie Dual Rectifier. Tu hutný hard rock 80. rokov na Marshalli s dvoma gitarami.":
+      "Sources disagree: on the debut, according to forums, a Marshall JCM800 (or an ADA MP-1 preamp) and guitars with EMGs or JBs; on Slave to the Grind Rivera heads or, per another source, a JCM800 and a Mesa/Boogie Dual Rectifier. Here thick 80s hard rock on a Marshall with two guitars.",
+    "Guns N' Roses – Sweet Child O' Mine (štýl)": "Guns N' Roses – Sweet Child O' Mine (style)",
+    "Rovnaký prenajatý Marshall Super Lead ako na celom Appetite, hraný na krkovom snímači Les Paulu s mierne ubraným tónom; zisk je stredný. Na sólo zapni wah (Slash hrá na Cry Baby) a nechaj ho stáť zhruba v polovici.":
+      "The same rented Marshall Super Lead as on all of Appetite, played on the Les Paul's neck pickup with the tone rolled back a little; the gain is moderate. For the solo switch on the wah (Slash uses a Cry Baby) and leave it parked around halfway.",
+    "Gary Moore – Still Got the Blues (štýl)": "Gary Moore – Still Got the Blues (style)",
+    "Podľa jeho dlhoročného technika Grahama Lilleyho: Les Paul z roku 1959, reedícia Marshall JTM45 (1989) a pedál Marshall Guv'nor; sólo je prvý záber. Tu Guv'nor do Marshallu JTM, jemný delay a sála na spevavé, dlhé tóny.":
+      "According to his long-time tech Graham Lilley: a 1959 Les Paul, a reissue Marshall JTM45 (1989) and a Marshall Guv'nor pedal; the solo is a first take. Here a Guv'nor into a Marshall JTM, a light delay and a hall for singing, long notes.",
+    "Buckethead – killswitch (štýl)": "Buckethead – killswitch (style)",
+    "Buckethead hrá na podpisovom Gibson Les Paul s killswitchmi (okrúhle tlačidlá z hracích automatov) cez hlavy Mesa/Boogie Triple Rectifier a používa DigiTech Whammy. Tu Rectifier a Modulácia v režime Killswitch, ktorá zvuk rytmicky seká – Tempo nastav podľa skladby, na bežné sólo Moduláciu vypni.":
+      "Buckethead plays his signature Gibson Les Paul with killswitches (round arcade buttons) through Mesa/Boogie Triple Rectifier heads and uses a DigiTech Whammy. Here a Rectifier and Modulation in Killswitch mode, which chops the sound in rhythm – set the Rate to the song, and switch Modulation off for normal soloing.",
+    "Jeff Buckley – Hallelujah (štýl)": "Jeff Buckley – Hallelujah (style)",
+    "Jeff Buckley hral na Telecasteri cez čistý Fender a reverb do Hallelujah je z racku Alesis Quadraverb – upravená predvoľba „Taj Mahal“; na skreslenie mal Mesa/Boogie Dual Rectifier Trem-O-Verb a na sóla Big Muff. Tu čistý Fender a dlhá, priestorná sála.":
+      "Jeff Buckley played a Telecaster through a clean Fender, and the Hallelujah reverb comes from an Alesis Quadraverb rack – a modified 'Taj Mahal' preset; for drive he had a Mesa/Boogie Dual Rectifier Trem-O-Verb and a Big Muff for solos. Here a clean Fender and a long, spacious hall.",
+    "Chris Isaak – Wicked Game (štýl)": "Chris Isaak – Wicked Game (style)",
+    "James Calvin Wilsey nahral Wicked Game na bielom Stratocasteri (reedícia z roku 1962) cez Fender Deluxe z roku 1964; podľa neho hral pomerne „nasucho“ a delay s reverbom pridali až v mixe. Vlnenie tónov robí páka tremola na gitare. Tu čistý Fender, delay a reverb.":
+      "James Calvin Wilsey recorded Wicked Game on a white Stratocaster (1962 reissue) through a 1964 Fender Deluxe; he says he played it fairly dry and the delay and reverb were added in the mix. The wobble in the notes comes from the guitar's vibrato arm. Here a clean Fender, delay and reverb.",
+    "Cigarettes After Sex (štýl)": "Cigarettes After Sex (style)",
+    "Zdroje sa rozchádzajú: podľa jedného rozboru Greg Gonzalez hrá na gitarách Parker Fly do zosilňovačov Ampeg SVT s reverbom Neunaber Wet a delayom Boss DD-3, podľa iných na Stratocasteri do Fender Twin. Zhodujú sa na čistom zvuku s veľkým reverbom a delayom – tu presne to, tmavšie a mäkko.":
+      "Sources disagree: one rundown says Greg Gonzalez plays Parker Fly guitars into Ampeg SVT amps with a Neunaber Wet reverb and a Boss DD-3 delay, others say a Stratocaster into a Fender Twin. They agree on a clean sound with lots of reverb and delay – that is what this is, darker and soft.",
+    "The Neighbourhood (štýl)": "The Neighbourhood (style)",
+    "Zach Abels hrá na Fender Jazzmaster z roku 1978 (MusicRadar) cez Fender Hot Rod DeVille; kapela na stránke Boss hovorí, že „kompresor a reverb sú v podstate jadro zvuku“ (Boss CS-3, RV-5, DD-7). Tu kompresor, čistý Fender a veľký reverb.":
+      "Zach Abels plays a 1978 Fender Jazzmaster (MusicRadar) through a Fender Hot Rod DeVille; on Boss's artist page the band says 'the compressor and reverb are pretty much the core' of the sound (Boss CS-3, RV-5, DD-7). Here a compressor, a clean Fender and a big reverb.",
+    "Chase Atlantic (štýl)": "Chase Atlantic (style)",
+    "Gitarová zostava Chase Atlantic takmer nie je zdokumentovaná (podľa Equipboard biela gitara Supro a možno kombo Vox AC15) a v ich hudbe prevládajú produkcia a elektronika. Priblíženie: čistý, temný alt-R&B zvuk s chorusom, ping-pong delayom a sálou.":
+      "Chase Atlantic's guitar rig is barely documented (according to Equipboard a white Supro guitar and maybe a Vox AC15 combo), and production and electronics dominate their music. An approximation: a clean, dark alt-R&B sound with chorus, ping-pong delay and a hall.",
+    "Coldplay – Jonny Buckland (štýl)": "Coldplay – Jonny Buckland (style)",
+    "Jonny Buckland hrá hlavne na Telecaster Thinline z roku 1972 cez Vox AC30; ich gitarový technik o jednom zvuku: „vintage RAT, potom trochu delayu do refrénov“ (na doske mal aj Line 6 DL4). Tu jemný RAT do AC30 s delayom a sálou.":
+      "Jonny Buckland mainly plays a 1972 Telecaster Thinline through a Vox AC30; their guitar tech on one of the sounds: 'a vintage Rat pedal, then some delay on the choruses' (his board also had a Line 6 DL4). Here a light RAT into an AC30 with delay and a hall.",
+    "The Smiths – Johnny Marr (štýl)": "The Smiths – Johnny Marr (style)",
+    "Zvonivý zvuk Johnnyho Marra: Rickenbacker 330 z roku 1983 a Fender Twin Reverb; na This Charming Man podľa neho kompresovaný Telecaster cez veľmi hlasný Twin, zdvojený s Rickenbackerom. Tu kompresor, čistý Twin a pružinový reverb.":
+      "Johnny Marr's jangle: a 1983 Rickenbacker 330 and a Fender Twin Reverb; on This Charming Man, in his words, a compressed Telecaster through a very loud Twin, doubled with the Rickenbacker. Here a compressor, a clean Twin and a spring reverb.",
+    "The Smiths – How Soon Is Now (tremolo)": "The Smiths – How Soon Is Now (tremolo)",
+    "Rytmickú gitaru pustili cez štyri Fender Twin so zapnutým tremolom nastaveným na tempo (125 a 375 úderov za minútu) a reverb zosilňovačov pridal pulzu dĺžku. Tu Twin s tremolom 6,25 Hz (375 za minútu) a pružinovým reverbom – na skladbu nastav Tempo podľa hrania.":
+      "The rhythm guitar was sent through four Fender Twins with their tremolo set to the tempo (125 and 375 beats per minute), and the amps' reverb gave the pulse sustain. Here a Twin with a 6.25 Hz tremolo (375 per minute) and a spring reverb – set the Rate to the song as you play.",
+    "Fontaines D.C. – post-punk (štýl)": "Fontaines D.C. – post-punk (style)",
+    "Conor Curley a Carlos O'Connell hrajú na Fender Twin Reverb s rovným EQ ako čistom základe pre pedále; O'Connell má na skreslenie predzosilňovač Soundgas 636p (zlom ako mikrofónny predzosilňovač Grampian) a pružinový reverb, Curley na hlučné party Echo Degrader. Tu surový zlom do čistého Twinu, pružina a špinavý delay.":
+      "Conor Curley and Carlos O'Connell play Fender Twin Reverbs with a flat EQ as a clean base for pedals; O'Connell gets his drive from a Soundgas 636p preamp (breakup like a Grampian mic preamp) and a spring reverb, Curley uses an Echo Degrader for the noisy parts. Here a raw breakup into a clean Twin, a spring and a dirty delay.",
+    "Superheaven – Jar (štýl)": "Superheaven – Jar (style)",
+    "Taylor Madison vo videu Run For Cover: Jar nahrali cez hlavu Hiwatt Custom 100, obaja gitaristi s fuzzom Way Huge Swollen Pickle a Big Muff (na Jar „Op-Amp“ Big Muff), na rytmy Keeley RAT; gitary Jazzmaster. Tu Big Muff do britského zosilňovača s rezervou – hutný fuzz grunge.":
+      "Taylor Madison in a Run For Cover video: Jar was recorded through a Hiwatt Custom 100 head, both guitarists used a Way Huge Swollen Pickle fuzz and a Big Muff (an 'Op-Amp' Big Muff on Jar), with a Keeley RAT for rhythm; Jazzmaster guitars. Here a Big Muff into a British amp with headroom – thick fuzz grunge.",
+    "Have a Nice Life – Deathconsciousness (štýl)": "Have a Nice Life – Deathconsciousness (style)",
+    "Album stál menej ako 1000 dolárov a veľa z neho Dan Barrett nahral cez malý vstavaný mikrofón notebooku – odtiaľ jeho povestný lo-fi zvuk (gitary podľa Tima Macugu vo vani). Tu fuzz, chorus, „notebookový“ zúžený zvuk a veľká, tmavá sála.":
+      "The album cost under $1,000 and Dan Barrett recorded much of it through his laptop's small built-in mic – hence its notorious lo-fi sound (the guitars, per Tim Macuga, in a bathtub). Here fuzz, chorus, a narrow 'laptop' sound and a big, dark hall.",
+    "Modern Baseball – emo (štýl)": "Modern Baseball – emo (style)",
+    "Jake Ewald hrá na Telecasteroch a jeho stránka uvádza Fender Bandmaster Reverb z roku 1968, Brendan Lukens hral na Fender Twin Reverb (zdroje sú komunitné). Tu Fender na hranici zlomu – chrumkavý, priezračný emo a indie crunch.":
+      "Jake Ewald plays Telecasters and his website lists a 1968 Fender Bandmaster Reverb; Brendan Lukens played a Fender Twin Reverb (community sources). Here a Fender on the edge of breakup – a crisp, transparent emo and indie crunch.",
     'Test (bez zvukovky)': 'Test (no sound card)', 'Testovací vstup – umelá gitara': 'Test input – synthetic guitar',
     // ---- help (HTML)
     help1: '<b>Wiring:</b> guitar → sound card (USB interface with a “Hi-Z”/“Instrument” input) → PC. The microphone input of the PC works too, but with more noise.',

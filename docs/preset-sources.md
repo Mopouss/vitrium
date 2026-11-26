@@ -246,10 +246,15 @@ Come as You Are: Small Clone, D standard.
 [Guitar.com](https://www.guitar.com/features/opinion-analysis/kurt-cobain-nirvana-guitar-gear-myths/) ·
 [Guitar World lesson](https://guitarworld.com/lessons/how-to-play-come-as-you-are-on-guitar)
 
-**Soundgarden / Alice in Chains.** Jerry Cantrell: a Bogner-modified JCM800; Kim Thayil: Mesa/Boogie Dual Rectifier,
-Peavey VTM-120, Music Man.
+**Soundgarden – Badmotorfinger** (was shared with Alice in Chains). Kim Thayil: Guild S-100, Mesa/Boogie Dual
+Rectifier, Peavey VTM-120, Music Man; many lowered and unusual tunings.
+[Premier Guitar](https://www.premierguitar.com/artists/interview-soundgardens-kim-thayil) ·
+[Guitar World](https://guitarworld.com/features/soundgarden-kim-thayil-90s-guitar-approach)
+
+**Alice in Chains – Dirt** (own preset now). Jerry Cantrell: a Bogner-modified JCM800 on Facelift and Dirt; on Dirt
+reportedly a Bogner Fish, Bogner Ecstasy and a Rockman blended through a VHT power amp.
 [Guitar World](https://www.guitarworld.com/features/jerry-cantrell-facelift) ·
-[Premier Guitar](https://www.premierguitar.com/artists/interview-soundgardens-kim-thayil)
+[Killer Guitar Rigs](https://killerguitarrigs.com/jerry-cantrell-guitar-tone-dirt/)
 
 **Foo Fighters.** The Colour and the Shape: Mesa/Boogie Dual Rectifier and Vox AC30.
 [Guitar.com](https://guitar.com/features/artist-rigs/the-guitar-gear-used-on-the-foo-fighters-the-colour-and-the-shape)
@@ -286,3 +291,135 @@ Peavey VTM-120, Music Man.
 
 The other clean, basic and genre presets (Country, Neo-soul, Indie clean, clean metal arpeggios, Lo-fi, Shoegaze,
 Ambient and so on) make no gear claims; band names in them are only examples of the style.
+
+## Added later (second band list)
+
+**Machine Head – Burn My Eyes.** Robb Flynn: an unmodified Peavey 5150 ("Bubba") used forever, plus a Marshall;
+Peavey says he used it on the Burn My Eyes sessions. Gibson Explorer with EMGs.
+[Guitar World](https://www.guitarworld.com/gw-archive/dear-guitar-hero-robb-flynn-and-phil-demmel-machine-head) ·
+[Peavey](https://peavey.com/blogs/peavey-monitor-blog/peavey-celebrates-20-years-of-the-6505-guitar-amplifier)
+
+**Annihilator – Alice in Hell.** Jeff Waters played and produced everything; Marshall JCM800 with Greenback 1960
+cabinets and an SM57 (secondary source), a Boss OD-1 for grit.
+[Riffology](https://riffology.co/posts/the-making-of-alice-in-hell-by-annihilator/) ·
+[Wikipedia](https://en.wikipedia.org/wiki/Alice_in_Hell) · [Equipboard](https://equipboard.com/pros/jeff-waters)
+
+**Crowbar.** Kirk Windstein: Randall solid-state amps for decades, Marshall 1960B cabinets, Boss Metal Zone.
+[Mixdown](https://mixdownmag.com.au/features/gear-rundown-kirk-windstein-of-crowbar/) ·
+[Premier Guitar](https://www.premierguitar.com/videos/rig-rundown/crowbar)
+
+**Acid Bath – When the Kite String Pops.** Both guitarists high gain in C standard or lower; Sammy Duet Ibanez with
+EMG 81 and a JCM900, Mike Sanchez a Randall RG100ES, both a Boss Metal Zone (community source).
+[MusicRadar](https://www.musicradar.com/artists/sammy-duet-on-the-unlikely-return-of-sludge-metal-pioneers-acid-bath) ·
+[Equipboard](https://equipboard.com/albums/acid-bath-when-the-kite-string-pops)
+
+**Nailbomb – Point Blank.** Max Cavalera wanted Fudge Tunnel's ultra-heavy tones and Alex Newport showed him how;
+Gibson SG and a Peavey tube head (community source). Rig otherwise undocumented.
+[Louder](https://www.loudersound.com/features/nailbombs-point-blank-the-explosive-legacy-of-90s-metals-greatest-supergroup) ·
+[Wikipedia](https://en.wikipedia.org/wiki/Point_Blank_(Nailbomb_album))
+
+**Type O Negative.** Kenny Hickey: chorus always on (Boss CE-2, later a Jessup signature), TC G-Force and Alesis
+Quadraverb, Gibson SG; amps conflict (Mesa/Boogie Triaxis + 2:90, Bogner Ecstasy).
+[Guitar World](https://www.guitarworld.com/features/type-o-negative-eye-am-kenny-hickey) ·
+[Equipboard](https://equipboard.com/kenny-hickey)
+
+**Iron Maiden – Dave Murray solo.** Piece of Mind tour: Cry Baby, MXR Distortion+, MXR EQ, Phase 90, Yamaha analog
+delay, Marshall 2204. [Line 6](https://line6.com/tone-templates-diagrams/dave-murray--piece-of-mind-tour.html)
+
+**HIM.** Linde Lindström: Gibson SGs, later Laney heads and a Peavey 5150 for leads, fuzz pedals; Razorblade Romance
+rig undocumented.
+[Guitar World](https://guitarworld.com/news/dirty-work-him-guitarist-mikko-lindstrom-talks-gear-influences-and-more)
+
+**Limp Bizkit – Wes Borland.** Significant Other tour: Ibanez 7-string in C#-F#-B-E-G#-C#-C#, Mesa/Boogie Dual
+Rectifier, MXR Phase 90, Boss CE-300, Boss RV-5.
+[Line 6](https://line6.com/tone-templates-diagrams/wes-borland--significant-other-tour-rig.html)
+
+**Avenged Sevenfold – rhythm.** Drop D, Boss SD-1 into a Bogner Uberschall, 4x12 with V30s.
+[Line 6](https://line6.com/tone-templates-diagrams/synyster-gates--zacky-vengence--beast-and-the-harlot.html)
+
+**Creed – Mark Tremonti.** Mesa/Boogie Dual Rectifier with an added bass cabinet, signature PRS.
+[Premier Guitar](https://www.premierguitar.com/articles/Rig_Rundown_Creeds_Mark_Tremonti) ·
+[Guitar Player](https://www.guitarplayer.com/news./mark-tremonti-creed-live-rig-2024-and-dumbles)
+
+**Seether.** Shaun Morgan: Mesa/Boogie Triple Rectifier for dirt, a rack Mesa Lone Star for cleans; drop C, Tonight in
+drop B. [Premier Guitar](https://www.premierguitar.com/gear/rig-rundown-seether) ·
+[Equipboard](https://equipboard.com/shaun-morgan)
+
+**Staind – Break the Cycle.** Mike Mushok's low tunings (drop G# with the top two strings raised); amps undocumented.
+[Wikipedia](https://en.wikipedia.org/wiki/Mike_Mushok)
+
+**Thirty Seconds to Mars.** A Beautiful Lie rig undocumented; Les Paul Custom and a Dual Rectifier seen in a video.
+[Equipboard](https://equipboard.com/albums/thirty-seconds-to-mars-a-beautiful-lie)
+
+**The Offspring – Smash.** Dexter Holland: one shared amp, a Mesa/Boogie Mark IV.
+[MusicRadar](https://musicradar.com/news/dexter-holland-on-recording-smash-and-more) ·
+[Guitar World](https://www.guitarworld.com/features/the-offsprings-dexter-holland-and-noodles-everything-from-smash-til-now-seems-like-its-all-part-of-the-same-era)
+
+**Audioslave – Tom Morello.** Marshall JCM800 2205 (overdrive channel), Peavey 4x12, Boss DD-3 (Cochise: fast
+slapback with high feedback), DigiTech Whammy, Cry Baby, Phase 90, Boss TR-2.
+[Premier Guitar](https://www.premierguitar.com/gear/rig-rundown-tom-morello) ·
+[Neural DSP](https://neuraldsp.com/articles/tom-morello-pedalboard-and-amp-settings) ·
+[Mixdown](https://mixdownmag.com.au/features/rig-rundown-tom-morello/)
+
+**Scorpions.** Rudolf Schenker: "the tone is the Flying V and a Marshall amplifier".
+[Guitar World](https://www.guitarworld.com/artists/guitarists/rudolf-schenker-scorpions-60-years)
+
+**Skid Row.** Sources disagree (JCM800 or ADA MP-1 on the debut; Rivera, or JCM800 + Dual Rectifier, on Slave).
+[Riffology](https://riffology.co/posts/the-making-of-slave-to-the-grind-by-skid-row/) ·
+[Seymour Duncan forum](https://forum.seymourduncan.com/threads/skid-row-experts.77254)
+
+**Guns N' Roses – Sweet Child O' Mine.** The Appetite Super Lead, neck pickup, Cry Baby on the solo.
+[MusicRadar](https://www.musicradar.com/news/guns-n-roses-sweet-child-o-mine-song-story-slash-interview)
+
+**Gary Moore – Still Got the Blues.** 1959 Les Paul, reissue JTM45, Marshall Guv'nor (his tech Graham Lilley).
+[MusicRadar](https://www.musicradar.com/news/guitars/14-of-gary-moores-finest-guitars-amps-and-effects-in-pictures-637463) ·
+[Guitar World](https://guitarworld.com/artists/the-secrets-behind-gary-moores-tone-on-still-got-the-blues)
+
+**Buckethead.** Signature Les Paul with arcade-button killswitches, Mesa/Boogie Triple Rectifiers, DigiTech Whammy.
+Vitrium got a Killswitch modulation mode for this.
+[Wikipedia task force](https://www.wikipedia.org/wiki/Wikipedia:WikiProject_Guitarists/Buckethead_task_force/Equipment)
+
+**Jeff Buckley – Hallelujah.** Telecaster, clean Fender, Alesis Quadraverb (modified "Taj Mahal" preset).
+[Reverb](https://reverb.com/news/video-how-jeff-buckley-built-his-ethereal-grace-guitar-sound-potent-pairings) ·
+[Heartwood](https://www.heartwoodguitar.com/gear-of-the-gods-jeff-buckleys-hallelujah-rig/)
+
+**Chris Isaak – Wicked Game.** James Calvin Wilsey: 1962-reissue Strat, 1964 Fender Deluxe, recorded fairly dry with
+delay and reverb added in the mix.
+[Rolling Stone](https://www.rollingstone.com/music/music-features/james-calvin-wilsey-wicked-game-chris-isaak-avengers-1352184/) ·
+[Mix](https://www.mixonline.com/recording/classic-tracks-chris-isaaks-wicked-game-365028)
+
+**Cigarettes After Sex.** Sources conflict (Parker Fly into Ampeg SVT with Neunaber reverb and Boss DD-3, or a Strat
+into a Twin); all agree on a clean tone with lots of reverb and delay.
+[NYC Guitar School](https://nycguitarschool.com/how-do-i-get-that-tone-2-a-gear-rundown-of-several-legends/)
+
+**The Neighbourhood.** Zach Abels' 1978 Jazzmaster; the band: compressor and reverb are the core of the sound.
+[MusicRadar](https://www.musicradar.com/news/guitars/the-neighbourhoods-zach-abels-talks-fender-jazzmasters-tones-and-writing-hits-595736) ·
+[Boss](https://www.boss.info/us/artists/1826)
+
+**Chase Atlantic.** Barely documented (white Supro, maybe a Vox AC15); general approximation.
+[Equipboard](https://equipboard.com/pros/christian-anthony)
+
+**Coldplay – Jonny Buckland.** '72 Telecaster Thinline, Vox AC30, a vintage RAT and delay on choruses (their tech).
+[PMT](https://www.pmtonline.co.uk/blog/the-sound-of-coldplay/) ·
+[Wikipedia](https://en.wikipedia.org/wiki/Jonny_Buckland)
+
+**The Smiths – Johnny Marr.** Rickenbacker 330, Fender Twin; How Soon Is Now: four Twins with tremolo at 125 and
+375 per minute.
+[Guitar World](https://www.guitarworld.com/features/the-secrets-behind-johnny-marrs-tone-on-the-smiths-how-soon-is-now) ·
+[Mixdown](https://mixdownmag.com.au/features/rig-rundown-the-smiths-morrisey-johnny-marr/)
+
+**Fontaines D.C.** Fender Twins as a flat pedal platform, Soundgas 636p preamp breakup, spring reverb, Echo Degrader.
+[Premier Guitar](https://www.premierguitar.com/videos/rig-rundown/fontaines-dc-2025) ·
+[Reverb](https://reverb.com/news/interview-fontaines-dc)
+
+**Superheaven – Jar.** Hiwatt Custom 100, Way Huge Swollen Pickle, Big Muff, Keeley RAT, Jazzmasters.
+[Equipboard](https://equipboard.com/albums/superheaven-jar)
+
+**Have a Nice Life – Deathconsciousness.** Under $1,000, much of it recorded through a laptop's built-in mic.
+[Wikipedia](https://en.wikipedia.org/wiki/Deathconsciousness)
+
+**Modern Baseball.** Telecasters, a 1968 Fender Bandmaster Reverb, a Fender Twin Reverb (community sources).
+[Equipboard](https://equipboard.com/jake-ewald)
+
+The existing presets for System of a Down, Gojira, Tool, Rammstein, Slipknot, Exodus, Linkin Park, Radiohead and Muse
+are described in the sections above.

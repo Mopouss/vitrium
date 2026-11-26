@@ -35,11 +35,11 @@ more of latency – use the app there.
 - **Before the amp:** noise gate, compressor, wah (pedal / auto-wah / auto filter), pitch (octave down, octave up,
   both octaves, fifth, custom shift, detune), drive with 8 types (boost, overdrive, transparent OD, distortion, metal,
   fuzz, sustain fuzz, octave fuzz).
-- **After the amp:** 7-band EQ, doubler, modulation with 9 types (chorus, flanger, phaser, tremolo, vibrato, vibe,
-  rotary speaker, auto-pan, ring mod), delay with 5 types (digital, ping-pong, analog, tape, reverse) and tap tempo,
+- **After the amp:** 7-band EQ, doubler, modulation with 10 types (chorus, flanger, phaser, tremolo, vibrato, vibe,
+  rotary speaker, auto-pan, ring mod, killswitch stutter), delay with 5 types (digital, ping-pong, analog, tape, reverse) and tap tempo,
   reverb with 5 types (room, hall, plate, spring, shimmer).
 - **Looper:** up to 60 s in stereo – record, play, overdub more layers, stop, clear.
-- **97 presets** in groups – thrash, heavy and power metal, black/death/doom, modern and nu metal, rock and blues,
+- **132 presets** in groups – thrash, heavy and power metal, black/death/doom, modern and nu metal, rock and blues,
   grunge and indie, clean and ambient, leads – plus an *Empty* preset with everything off. Band styles are
   approximations checked against interviews and rig rundowns; each says what is documented and what is estimated.
   The sources for every band preset are listed in [docs/preset-sources.md](docs/preset-sources.md).

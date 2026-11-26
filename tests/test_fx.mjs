@@ -89,6 +89,11 @@ const db = (v) => (20 * Math.log10(v + 1e-12)).toFixed(1);
   check('rotary: the two mics differ (stereo movement)', Math.sqrt(diff / FS) > 0.01);
   const ri = runFx(fxParams({ mod: { on: true, mode: 'ring', rate: 0.05 * Math.pow(160, 0.5), depth: 5, mix: 10 } }), s);
   const fc = 30 * Math.pow(2000 / 30, 0.5);
+  // killswitch: 4 Hz, full depth, open half the time -> gaps of near silence between bursts of full level
+  const st = runFx(fxParams({ mod: { on: true, mode: 'stutter', rate: 4, depth: 10, mix: 5 } }), s);
+  const win = 480, lv = []; for (let i = FS; i + win <= 2 * FS; i += win) lv.push(rms(st.L, i, i + win));
+  const hi = Math.max(...lv), lo = Math.min(...lv);
+  check('killswitch: cuts the sound in rhythm', hi > 0.05 && lo < hi * 0.01, `open ${db(hi)} dB, cut ${db(lo)} dB`);
   check('ring mod: sum and difference tones appear', energyAt(ri.L, 440 + fc, FS) > 20 * energyAt(ri.L, 440, FS), `carrier ${fc.toFixed(0)} Hz`);
 }
 // ---- delay ----

@@ -316,7 +316,7 @@ class AmpProcessor extends AudioWorkletProcessor {
 const EQ_F = [100, 200, 400, 800, 1600, 3200, 6400];
 const FDN_MS = [31.7, 37.1, 40.3, 44.1, 50.2, 56.9, 61.0, 68.9];
 const AP_MS = [4.77, 3.59, 12.73, 9.30];
-const MOD_MODES = { chorus: 0, flanger: 1, phaser: 2, tremolo: 3, vibrato: 4, univibe: 5, rotary: 6, autopan: 7, ring: 8 };
+const MOD_MODES = { chorus: 0, flanger: 1, phaser: 2, tremolo: 3, vibrato: 4, univibe: 5, rotary: 6, autopan: 7, ring: 8, stutter: 9 };
 const DELAY_MODES = { stereo: 0, pingpong: 1, analog: 2, tape: 3, reverse: 4 };
 const REVERB_MODES = { room: 0, hall: 1, plate: 2, spring: 3, shimmer: 4 };
 const REVERB_SCALE = [0.45, 1.0, 0.72, 0.55, 1.2], REVERB_AP = [0.55, 0.6, 0.72, 0.65, 0.62];
@@ -337,6 +337,7 @@ class FxProcessor extends AudioWorkletProcessor {
 
     this.mBuf = new Delay(Math.ceil(0.05 * fs));
     this.ph = 0; this.phInc = 0; this.modRate = 1; this.modMode = 0; this.modOn = 0; this.modOnT = 0; this.modDepth = 0.5; this.modMix = 0.5;
+    this.stG = 1; this.stA = 1 - Math.exp(-1 / (0.0012 * fs)); // killswitch: gain and its ~1 ms edge (no clicks)
     this.apL = new Float64Array(4); this.apR = new Float64Array(4); this.phFbL = 0; this.phFbR = 0;
     this.vibeL = VIBE_F.map(() => new Allpass1()); this.vibeR = VIBE_F.map(() => new Allpass1()); this.vibeCnt = 0;
     this.rot = { h: new Delay(Math.ceil(0.006 * fs)), d: new Delay(Math.ceil(0.006 * fs)), xo: new OnePole(), hPh: 0, dPh: 0.25, hSpd: 0.8, dSpd: 0.7,
@@ -578,6 +579,11 @@ class FxProcessor extends AudioWorkletProcessor {
           const a = 0.5 + 0.5 * this.modDepth * s1;
           L = m + k * (m * Math.cos(a * 1.5707963) * 1.4142136 - m);
           R = m + k * (m * Math.sin(a * 1.5707963) * 1.4142136 - m);
+          this.mBuf.write(m);
+        } else if (mode === 9) { // killswitch / stutter: the sound is cut in rhythm (Depth = how much, Mix = how long it stays open)
+          const open = this.ph < 0.15 + 0.7 * this.modMix;
+          this.stG += this.stA * ((open ? 1 : 1 - this.modDepth * this.modOn) - this.stG);
+          L = R = m * this.stG;
           this.mBuf.write(m);
         } else { // ring modulator
           this.ringPh += this.ringInc; if (this.ringPh >= 1) this.ringPh -= 1;

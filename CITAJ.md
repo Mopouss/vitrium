@@ -72,11 +72,11 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
 - **Reprobox s mikrofónmi:** 4 boxy, 6 typov reproduktorov, 4 typy mikrofónov, **mikrofón ťaháš myšou po
   reproduktore**, vzdialenosť, náklon, spredu/zozadu, druhý mikrofón B, „Room“ mikrofón, zarovnanie fázy,
   graf frekvenčnej odozvy, Low cut / High cut. Alebo vlastný IR súbor (.wav).
-- **Efekty za zosilňovačom:** 7-pásmový EQ, Doubler, Modulácia s 9 typmi (chorus, flanger, phaser, tremolo, vibrato,
-  vibe, rotačný reproduktor, auto-pan, ring mod), Delay s 5 typmi (digitálny, ping-pong, analógový, páskový,
+- **Efekty za zosilňovačom:** 7-pásmový EQ, Doubler, Modulácia s 10 typmi (chorus, flanger, phaser, tremolo, vibrato,
+  vibe, rotačný reproduktor, auto-pan, ring mod, killswitch – rytmické sekanie), Delay s 5 typmi (digitálny, ping-pong, analógový, páskový,
   reverzný) a TAP, Reverb s 5 typmi (izba, sála, plate, pružinový, shimmer)
 - **Looper** do 60 s: nahrávanie, prehrávanie, dohrávanie ďalších vrstiev, stop, vymazanie.
-- **97 predvolieb** v skupinách: thrash, heavy a power metal, black/death/doom, moderný a nu metal, rock a blues,
+- **132 predvolieb** v skupinách: thrash, heavy a power metal, black/death/doom, moderný a nu metal, rock a blues,
   grunge a indie, čisté a ambient, sóla – plus *Prázdny* (všetko vypnuté). Štýly kapiel sú priblíženia podľa verejne
   dostupných informácií (rozhovory, rozbory aparatúr), popis pri každej hovorí, čo je overené a čo odhad. Zdroje
   ku každej predvoľbe s kapelou sú v [docs/preset-sources.md](docs/preset-sources.md).
