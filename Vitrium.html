@@ -4419,7 +4419,7 @@ function finishBrowserRec() {
 }
 
 // ---------------- optional support (Vitrium is free; the button only opens the donation page) ----------------
-const SUPPORT_URL = ''; // e.g. a Ko-fi / Buy Me a Coffee / PayPal.me / GitHub Sponsors page – the buttons stay hidden while empty
+const SUPPORT_URL = 'https://revolut.me/mopoou'; // the author's Revolut page; the buttons stay hidden if this is empty
 function openSupport() {
   if (!SUPPORT_URL) return;
   if (LIVE) livePost('/api/open', { url: SUPPORT_URL }).catch(() => {});
