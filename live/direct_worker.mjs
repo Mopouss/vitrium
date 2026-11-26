@@ -15,8 +15,11 @@ globalThis.setImmediate = (fn, ...a) => { later.push(() => fn(...a)); return 0; 
 const post = (m) => parentPort.postMessage(m);
 const { makeWasapi, makeConverters } = await import('./wasapi.mjs');
 const { LiveChain } = await import('./dsp_host.mjs');
+const { REC_RING, writeRecRing } = await import('./recorder.mjs');
 
 const wd = workerData;
+// recording: the processed stereo goes into a ring the main thread drains (no disk access in this thread)
+const recCtl = wd.recSab ? new Int32Array(wd.recSab, 0, 4) : null, recData = wd.recSab ? new Float32Array(wd.recSab, 16, 2 * REC_RING) : null;
 let koffi, W, inS = null, outS = null, mm = null, which = '';
 function closeAll() { try { if (inS) inS.close(); } catch (e) { /* ignore */ } try { if (outS) outS.close(); } catch (e) { /* ignore */ } inS = outS = null; if (W && mm) W.unProAudio(mm); }
 
@@ -89,6 +92,7 @@ function onInput(ab, n, silent) {
   if (silent) inF.fill(0, 0, n * inCh); else convIn.toF(ab, n, inF);
   if (!st.heard) for (let i = 0; i < n * inCh; i++) if (inF[i] !== 0) { st.heard = true; break; }
   chain.process(inF, inCh, proc, 2, n);
+  if (recCtl) writeRecRing(recCtl, recData, proc, n);
   let pk = st.outPk;
   for (let i = 0; i < n; i++) {
     const l = proc[2 * i], r = proc[2 * i + 1];

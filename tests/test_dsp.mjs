@@ -199,6 +199,19 @@ const live2 = await page.evaluate(() => ({ running: window.Vitrium.isRunning(), 
 console.log('LIVE start', JSON.stringify(live1));
 console.log('LIVE mic drag: IR reloads before', before, 'after', after.cab, 'mic A now x/y', after.mic.x, after.mic.y);
 console.log('LIVE end', JSON.stringify(live2));
+// recording in the browser: the WAV is downloaded when the recording stops
+const dl = page.waitForEvent('download', { timeout: 10000 }).catch(() => null);
+await page.click('#recBtn'); await page.waitForTimeout(1600); await page.click('#recBtn');
+const download = await dl;
+let recWav = null;
+if (download) {
+  const f = path.join(outDir, 'browser_rec.wav'); await download.saveAs(f);
+  const b = fs.readFileSync(f);
+  recWav = { name: download.suggestedFilename(), ch: b.readUInt16LE(22), rate: b.readUInt32LE(24), bits: b.readUInt16LE(34), secs: b.readUInt32LE(40) / (b.readUInt32LE(24) * 6) };
+}
+const recOk = recWav && /^Vitrium .*\.wav$/.test(recWav.name) && recWav.ch === 2 && recWav.bits === 24 && recWav.secs > 1.2 && recWav.secs < 2.5;
+console.log('RECORD (browser)', recOk ? 'OK' : 'FAIL', JSON.stringify(recWav));
+if (!recOk) errors.push('browser recording failed');
 await page.screenshot({ path: path.join(outDir, 'gitamp_v2.png'), fullPage: true });
 console.log('ERRORS', JSON.stringify(errors));
 await browser.close();

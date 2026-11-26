@@ -202,6 +202,11 @@ const I18N = (() => {
     'Vyber, kam máš zapojenú gitaru (Vstup) a slúchadlá (Výstup).': 'Choose where your guitar (Input) and headphones (Output) are plugged in.',
     'V prehliadači sa zvukovka vyberá pri zapnutí zvuku; najmenšie oneskorenie má aplikácia Vitrium.': 'In the browser the sound card is chosen when you turn the sound on; the Vitrium app has the lowest latency.',
     about: 'Vitrium – guitar amp & effects. Runs entirely on your computer, nothing is sent to the internet. Open source (MIT license). Fonts Instrument Serif and Instrument Sans (SIL Open Font License).',
+    'Nahrávať': 'Record', 'Zastaviť nahrávanie': 'Stop recording', 'Nahrá to, čo počuješ, do súboru WAV': 'Records what you hear to a WAV file',
+    'Nahrávka uložená: {name} ({t})': 'Recording saved: {name} ({t})', 'Ukázať v priečinku': 'Show in folder', 'Nahrávanie': 'Recording',
+    'Otvoriť priečinok s nahrávkami': 'Open the recordings folder', 'Nahrávky (WAV, 24 bit) sa ukladajú do: {dir}': 'Recordings (WAV, 24-bit) are saved to: {dir}',
+    'V prehliadači sa nahrávka po zastavení stiahne ako súbor WAV.': 'In the browser the recording downloads as a WAV file when you stop it.',
+    'Najprv zapni zvuk – nahráva sa to, čo počuješ.': 'Turn the sound on first – it records what you hear.',
     'Test (bez zvukovky)': 'Test (no sound card)', 'Testovací vstup – umelá gitara': 'Test input – synthetic guitar',
     // ---- help (HTML)
     help1: '<b>Wiring:</b> guitar → sound card (USB interface with a “Hi-Z”/“Instrument” input) → PC. The microphone input of the PC works too, but with more noise.',

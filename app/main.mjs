@@ -2,7 +2,7 @@
 // Vitrium.exe: starts the low-latency sound engine (live/engine.mjs: ASIO / WASAPI) inside this program
 // and shows the Vitrium control panel in its own window – no browser needed.
 //   Vitrium.exe [--fake-audio]   (--fake-audio: no sound card, a synthetic guitar – for tests)
-import { app, BrowserWindow, Menu, dialog, screen, powerSaveBlocker, powerMonitor } from 'electron';
+import { app, BrowserWindow, Menu, dialog, screen, powerSaveBlocker, powerMonitor, shell } from 'electron';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { createRequire } from 'module';
@@ -24,8 +24,8 @@ function keepAwake(on) {
 // a small window right away, so starting is visible (the engine and the page need a moment)
 let splash = null;
 function showSplash() {
-  splash = new BrowserWindow({ width: 460, height: 280, frame: false, resizable: false, movable: true, show: false, center: true,
-    backgroundColor: '#0a0b0f', icon: path.join(here, 'icon.png'), skipTaskbar: false, title: 'Vitrium',
+  splash = new BrowserWindow({ width: 420, height: 380, frame: false, resizable: false, movable: true, show: false, center: true,
+    backgroundColor: '#010002', icon: path.join(here, 'icon.png'), skipTaskbar: false, title: 'Vitrium',
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false } });
   splash.once('ready-to-show', () => splash && splash.show());
   splash.on('closed', () => { splash = null; });
@@ -51,7 +51,8 @@ async function start() {
   // Vitrium Direct (own WASAPI exclusive backend): koffi's native part lives outside the asar archive
   let koffi = null, koffiPath = null;
   if (!FAKE) { try { koffiPath = require.resolve('koffi').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1'); koffi = require(koffiPath); } catch (e) { koffi = null; } }
-  engine = await startEngine({ port: 8737, fake: FAKE, audify, htmlPath: path.join(root, 'Vitrium.html'), onActive: keepAwake, koffi, koffiPath });
+  engine = await startEngine({ port: 8737, fake: FAKE, audify, htmlPath: path.join(root, 'Vitrium.html'), onActive: keepAwake, koffi, koffiPath,
+    recordDir: path.join(app.getPath('music'), 'Vitrium'), reveal: (p) => (p.endsWith('.wav') ? shell.showItemInFolder(p) : shell.openPath(p)) });
   // if the PC slept anyway (lid closed, power button): open the sound card again right away
   powerMonitor.on('resume', () => setTimeout(() => engine && engine.recover && engine.recover(), 1500));
   const wa = screen.getPrimaryDisplay().workAreaSize;

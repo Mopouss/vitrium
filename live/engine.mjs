@@ -5,7 +5,7 @@
 // control panel, served at http://127.0.0.1:8737/?live (only this computer can connect).
 //
 // Used two ways:
-//   - as a program:  node engine.mjs [--port 8737] [--no-open] [--fake-audio]   (Vitrium Live.cmd)
+//   - as a program:  node engine.mjs [--port 8737] [--no-open] [--fake-audio] [--record-dir DIR]   (Vitrium Live.cmd)
 //   - as a module:   startEngine({...}) from the Vitrium.exe desktop app (app/main.mjs)
 //   --fake-audio  no sound card: a synthetic guitar is played into the chain (for tests)
 import http from 'http';
@@ -18,6 +18,7 @@ import { exec, spawn } from 'child_process';
 import { Worker } from 'worker_threads';
 import { extractWorkletSource, LiveChain } from './dsp_host.mjs';
 import { makeWasapi } from './wasapi.mjs';
+import { WavRecorder, makeRecRing, drainRecRing } from './recorder.mjs';
 
 export const VERSION = '1.2';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -41,6 +42,8 @@ const MSG = {
   exclFormat: ['„{dev}“ nepodporuje exkluzívny režim – zvoľ pre neho ovládač WASAPI.', '“{dev}” does not support exclusive mode – use the WASAPI driver for it.'],
   unplugged: ['Zariadenie „{dev}“ bolo odpojené.', 'The device “{dev}” was unplugged.'],
   directName: ['Vitrium Direct (bez ASIO)', 'Vitrium Direct (no ASIO)'],
+  recNoSound: ['Najprv zapni zvuk – nahráva sa to, čo počuješ.', 'Turn the sound on first – it records what you hear.'],
+  recFail: ['Nahrávku sa nepodarilo uložiť: {err}', 'Could not save the recording: {err}'],
   badParams: ['zlé parametre', 'bad parameters'],
   tooBig: ['príliš veľké dáta', 'data too large'],
   noHtml: ['Chýba Vitrium.html.', 'Vitrium.html is missing.'],
@@ -93,7 +96,8 @@ function pickRate(inDev, outDev) {
 
 // opts: { port = 8737, fake, audify (module, required unless fake), htmlPath, log, reuseExisting, lang,
 //         onActive(bool): called when playing starts/ends (the desktop app keeps the PC awake meanwhile),
-//         koffi, koffiPath: the FFI library for Vitrium Direct (WASAPI exclusive) – optional }
+//         koffi, koffiPath: the FFI library for Vitrium Direct (WASAPI exclusive) – optional,
+//         recordDir: where recordings go (default: Music\Vitrium), reveal(path): show a file/folder (desktop app) }
 // resolves to { port, url, origin, close(), existing, recover() }
 export function startEngine(opts = {}) {
   const FAKE = !!opts.fake;
@@ -160,6 +164,9 @@ export function startEngine(opts = {}) {
 
   // ---------------- audio stream ----------------
   let S = null;               // running stream
+  let rec = null;             // recording in progress (WavRecorder)
+  const ring = makeRecRing(); // Vitrium Direct's audio thread hands the recorded audio over through this
+  const recDir = opts.recordDir || path.join(os.homedir(), 'Music', 'Vitrium');
   let want = null;            // the setup the user started (kept while the sound card is lost, cleared by Power off)
   let retryT = 0, retryN = 0;
   const prefs = { keepAwake: true };
@@ -172,6 +179,7 @@ export function startEngine(opts = {}) {
 
   function stopStream(reason, silent) {
     if (!S) return;
+    if (rec) stopRecording();
     const s = S; S = null;
     try { s.rt.stop(); } catch (e) { /* ignore */ }
     try { s.rt.closeStream(); } catch (e) { /* ignore */ }
@@ -224,6 +232,7 @@ export function startEngine(opts = {}) {
       buf.copy(st.inB);
       if (!st.heard) { const f = st.inF; for (let i = 0; i < f.length; i++) if (f[i] !== 0) { st.heard = true; break; } }
       st.chain.process(st.inF, inCh, st.outF, outCh, st.frames);
+      if (rec) rec.push(st.outF, st.frames, outCh);
       st.rt.write(st.outB);
       st.written++;
       // queue depth right after our write: normally 1 block (played in the next callback). Every
@@ -360,7 +369,7 @@ export function startEngine(opts = {}) {
     await directExit;
     const src = extractWorkletSource(fs.readFileSync(HTML_PATH, 'utf8'));
     return new Promise((resolve, reject) => {
-      const w = new Worker(new URL('./direct_worker.mjs', import.meta.url), { workerData: { koffiPath, inId: inDev.id, outId: outDev.id, frames: Number(cfg.frames) || 0, src, params: lastParams } });
+      const w = new Worker(new URL('./direct_worker.mjs', import.meta.url), { workerData: { koffiPath, inId: inDev.id, outId: outDev.id, frames: Number(cfg.frames) || 0, src, params: lastParams, recSab: ring.sab } });
       directPending = w;
       let done; directExit = new Promise((r) => { done = r; });
       const st = { cfg, attempt, api: 'direct', apiName: api.name, inDev, outDev, inCh: 2, outCh: 2, direct: w, inputs: 0, heard: false, warned: false,
@@ -395,6 +404,55 @@ export function startEngine(opts = {}) {
       w.on('error', (e) => { log('Vitrium Direct thread error:', e.message); if (!st.ready) { if (directPending === w) directPending = null; reject(e); } else if (S === st) lost(M('driverStop', { err: e.message })); });
       w.on('exit', () => { done(); if (!st.ready && directPending === w) { directPending = null; reject(new Error(M('openFail', { api: 'Vitrium Direct', err: 'thread ended' }))); } });
     });
+  }
+
+  // ---------------- recording (WAV in Music\Vitrium) ----------------
+  const recInfo = () => (rec ? { on: true, file: rec.file, name: path.basename(rec.file), seconds: rec.seconds, dir: recDir } : { on: false, dir: recDir });
+  function drainRing() { drainRecRing(ring, rec ? (buf, n) => rec.push(buf, n, 2) : null); } // Vitrium Direct: take what the audio thread wrote
+  function startRecording() {
+    if (!S) throw new Error(M('recNoSound'));
+    if (rec) return recInfo();
+    fs.mkdirSync(recDir, { recursive: true });
+    const d = new Date(), z = (x) => String(x).padStart(2, '0');
+    let file = path.join(recDir, `Vitrium ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}-${z(d.getMinutes())}-${z(d.getSeconds())}.wav`);
+    for (let i = 2; fs.existsSync(file); i++) file = file.replace(/( \(\d+\))?\.wav$/, ` (${i}).wav`);
+    rec = new WavRecorder(file, S.rate);
+    Atomics.store(ring.ctl, 0, 0); Atomics.store(ring.ctl, 1, 0); Atomics.store(ring.ctl, 3, 0);
+    Atomics.store(ring.ctl, 2, S.direct ? 1 : 0);
+    log('Recording to', file);
+    emit('rec', recInfo());
+    return recInfo();
+  }
+  async function stopRecording(errMsg) {
+    if (!rec) return recInfo();
+    const r = rec;
+    Atomics.store(ring.ctl, 2, 0);
+    drainRing();
+    rec = null;
+    const done = { on: false, file: r.file, name: path.basename(r.file), seconds: r.seconds, dir: recDir, peak: r.peak };
+    try { await r.close(); } catch (e) { errMsg = errMsg || M('recFail', { err: e.message }); }
+    if (r.frames === 0) done.file = null;
+    if (errMsg) done.error = errMsg;
+    log(`Recording saved: ${r.file} (${r.seconds.toFixed(1)} s)`);
+    emit('rec', done);
+    return done;
+  }
+  every(50, () => { if (rec && S && S.direct) drainRing(); });
+  let recEmitT = 0;
+  every(250, () => {
+    if (!rec) return;
+    rec.flush();
+    if (rec.error) { stopRecording(M('recFail', { err: rec.error.message })); return; }
+    if (rec.seconds > 3 * 3600) { stopRecording(); return; } // 3 hours = about 3 GB
+    if (performance.now() - recEmitT > 450) { recEmitT = performance.now(); emit('rec', recInfo()); }
+  });
+  function reveal(p) {
+    const full = path.resolve(p || recDir);
+    if (!full.startsWith(path.resolve(recDir))) return false; // only our recordings folder
+    if (!fs.existsSync(full)) fs.mkdirSync(recDir, { recursive: true });
+    if (opts.reveal) { opts.reveal(full); return true; }
+    if (process.platform === 'win32') { exec(full.endsWith('.wav') ? `explorer /select,"${full}"` : `explorer "${full}"`); return true; }
+    return false;
   }
 
   // ---------------- lost sound card: try again until it works (sleep, unplugged USB, driver reset) ----------------
@@ -480,7 +538,7 @@ export function startEngine(opts = {}) {
         res.write('retry: 1000\n\n');
         clients.add(res);
         req.on('close', () => { clients.delete(res); if (!clients.size) noClientSince = performance.now(); });
-        res.write(`event: hello\ndata: ${JSON.stringify({ app: 'Vitrium Live', version: VERSION, fake: FAKE, running: !!S, retrying: !!want && !S, info: streamInfo(), apis: listApis(false) })}\n\n`);
+        res.write(`event: hello\ndata: ${JSON.stringify({ app: 'Vitrium Live', version: VERSION, fake: FAKE, running: !!S, retrying: !!want && !S, info: streamInfo(), apis: listApis(false), rec: recInfo() })}\n\n`);
         return;
       }
       if (u.pathname === '/api/tuner') {
@@ -518,6 +576,8 @@ export function startEngine(opts = {}) {
           try { const r = v.range(); const db = v.setDb(c.db); log(`Windows level of "${c.name}" set to ${db.toFixed(1)} dB`); json(res, { ok: true, db, min: r.min, max: r.max }); } finally { v.close(); }
           return;
         }
+        if (u.pathname === '/api/record') { const c = JSON.parse(body.toString('utf8') || '{}'); json(res, { ok: true, ...(c.on ? startRecording() : await stopRecording()) }); return; }
+        if (u.pathname === '/api/reveal') { const c = JSON.parse(body.toString('utf8') || '{}'); json(res, { ok: reveal(c.file) }); return; }
         if (u.pathname === '/api/prefs') { const c = JSON.parse(body.toString('utf8') || '{}'); if ('keepAwake' in c) prefs.keepAwake = !!c.keepAwake; syncAwake(); json(res, { ok: true, prefs }); return; }
         if (u.pathname === '/api/lang') { const l = JSON.parse(body.toString('utf8') || '{}').lang; uiLang = l === 'sk' ? 'sk' : 'en'; json(res, { ok: true, lang: uiLang }); return; }
         if (u.pathname === '/api/params') {
@@ -554,7 +614,7 @@ export function startEngine(opts = {}) {
 
   const port0 = opts.port === undefined ? 8737 : Number(opts.port);
   return new Promise((resolve, reject) => {
-    const close = () => { setWant(null); clearTimeout(retryT); stopStream(); timers.forEach(clearInterval); for (const c of clients) { try { c.end(); } catch (e) { /* ignore */ } } server.close(); };
+    const close = () => { setWant(null); clearTimeout(retryT); if (rec) { const r = rec; rec = null; try { r.flush(); } catch (e) { /* ignore */ } r.close().catch(() => {}); } stopStream(); timers.forEach(clearInterval); for (const c of clients) { try { c.end(); } catch (e) { /* ignore */ } } server.close(); };
     const server = http.createServer((req, res) => { handle(req, res).catch((e) => { try { json(res, { ok: false, error: e.message }, 500); } catch (e2) { /* ignore */ } }); });
     let tries = port0 ? 10 : 0;
     server.on('error', async (e) => {
@@ -619,7 +679,7 @@ async function runCli() {
     exec(cmd, (e) => { if (e) console.log('[Vitrium] Open in your browser:', url); });
   };
   let eng;
-  try { eng = await startEngine({ port: Number(optVal('port', 8737)), fake, audify, reuseExisting: true, onActive: keepAwakeCli }); } catch (e) {
+  try { eng = await startEngine({ port: Number(optVal('port', 8737)), fake, audify, reuseExisting: true, onActive: keepAwakeCli, recordDir: optVal('record-dir', undefined) }); } catch (e) {
     console.error('Could not start the server:', e.message);
     process.exit(1);
   }

@@ -882,6 +882,10 @@ function buildGraph() {
   n.amp.connect(n.gD); n.gD.connect(n.fx);
   n.cabActive = 'B';
   n.fx.connect(ctx.destination);
+  n.rec = new AudioWorkletNode(ctx, 'gitamp-rec', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 2, channelCountMode: 'explicit' });
+  n.recSink = ctx.createGain(); n.recSink.gain.value = 0; // keeps the recorder running, adds nothing to the sound
+  n.fx.connect(n.rec); n.rec.connect(n.recSink); n.recSink.connect(ctx.destination);
+  n.rec.port.onmessage = onRecPort;
   n.amp.port.onmessage = (e) => onMeter('amp', e.data);
   n.fx.port.onmessage = (e) => onMeter('fx', e.data);
   nodes = n;
@@ -952,9 +956,10 @@ async function powerOn() {
     await powerOff(true);
   }
 }
-function setPowerBtn(on) { const b = $('#powerBtn'); b.textContent = tr(on ? 'Vypnúť' : 'Zapnúť'); b.classList.toggle('on', on); }
+function setPowerBtn(on) { const b = $('#powerBtn'); b.textContent = tr(on ? 'Vypnúť' : 'Zapnúť'); b.classList.toggle('on', on); setTimeout(recView, 0); }
 async function powerOff(keepStatus) {
   if (LIVE) return livePowerOff(keepStatus);
+  if (Rec.on) browserRec(false);
   running = false; loopReset(); stopTuner();
   if (inStream) { inStream.getTracks().forEach((t) => t.stop()); inStream = null; }
   if (ctx) { try { await ctx.close(); } catch (e) { /* ignore */ } }
@@ -1012,6 +1017,7 @@ function liveConnect() {
     sendPrefs();
     fillLiveDevices();
     if (!state.io.setupShown && !d.running) { state.io.setupShown = true; changed(false); setTimeout(() => openSettings(true), 400); }
+    if (d.rec) onRec(d.rec);
     if (d.running && d.info) { liveAttach(d.info); return; }
     if (running) liveDetach();
     if (d.retrying) { liveWaiting(''); return; }
@@ -1024,6 +1030,7 @@ function liveConnect() {
     if (!running && !Live.retrying && !Live.missing.length) liveReadyStatus();
   });
   es.addEventListener('warn', (e) => { status(JSON.parse(e.data).msg, true); });
+  es.addEventListener('rec', (e) => onRec(JSON.parse(e.data)));
   es.addEventListener('meter', (e) => { const d = JSON.parse(e.data); if (d.amp) onMeter('amp', { type: 'meter', ...d.amp }); if (d.fx) onMeter('fx', { type: 'meter', ...d.fx }); });
   es.addEventListener('stats', (e) => { Live.stats = JSON.parse(e.data); });
   es.addEventListener('status', (e) => {
@@ -1062,6 +1069,66 @@ async function liveMic(db) { // Windows' level of the input device (Vitrium Dire
   } catch (e) { return null; }
 }
 
+// ---------------- recording what you play ----------------
+const Rec = { on: false, seconds: 0, dir: '', t0: 0, chunks: null, rate: 48000, last: null };
+const fmtTime = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function recView() {
+  const b = $('#recBtn'), t = Rec.on ? fmtTime(Rec.seconds) : tr('Nahrávať');
+  b.classList.toggle('on', Rec.on); b.disabled = !running && !Rec.on;
+  if ($('#recTxt').textContent !== t) $('#recTxt').textContent = t;
+  b.setAttribute('aria-pressed', String(Rec.on));
+  b.title = tr(Rec.on ? 'Zastaviť nahrávanie' : 'Nahrá to, čo počuješ, do súboru WAV');
+}
+function recDone(d) {
+  if (d.error) status(d.error, true);
+  if (!d.name) return;
+  Rec.last = d.file || null;
+  $('#recMsg').textContent = tr('Nahrávka uložená: {name} ({t})', { name: d.name, t: fmtTime(d.seconds) });
+  $('#recOpen').hidden = !LIVE || !d.file;
+  $('#recInfo').hidden = false;
+}
+function onRec(d) { // from the engine (event or reply)
+  const was = Rec.on;
+  Rec.on = !!d.on; Rec.seconds = d.seconds || 0; if (d.dir) Rec.dir = d.dir;
+  if (was && !d.on) recDone(d);
+  recView();
+}
+async function toggleRec() {
+  if (!LIVE) { browserRec(!Rec.on); return; }
+  try { const r = await livePost('/api/record', { on: !Rec.on }); if (r.ok) onRec(r); else status(r.error || tr('neznáma chyba'), true); }
+  catch (e) { status(e.message, true); }
+}
+// browser: a small worklet collects the output, the page writes the WAV and downloads it
+function browserRec(on) {
+  if (on) {
+    if (!nodes || !nodes.rec || !running) { status('Najprv zapni zvuk – nahráva sa to, čo počuješ.', true); return; }
+    Rec.chunks = []; Rec.rate = ctx.sampleRate; Rec.t0 = performance.now(); Rec.on = true; Rec.seconds = 0;
+    nodes.rec.port.postMessage({ type: 'rec', on: true });
+  } else if (Rec.on) { Rec.on = false; if (nodes && nodes.rec) nodes.rec.port.postMessage({ type: 'rec', on: false }); else finishBrowserRec(); }
+  recView();
+}
+function onRecPort(e) {
+  const d = e.data;
+  if (d.type === 'chunk' && Rec.chunks) { Rec.chunks.push([d.L, d.R]); if (Rec.chunks.length * 16384 > Rec.rate * 1800) browserRec(false); } // 30 min at most
+  else if (d.type === 'end') finishBrowserRec();
+}
+function finishBrowserRec() {
+  const ch = Rec.chunks || []; Rec.chunks = null;
+  const n = ch.reduce((a, c) => a + c[0].length, 0);
+  if (!n) return;
+  const buf = new ArrayBuffer(44 + n * 6), v = new DataView(buf), u = new Uint8Array(buf), rate = Rec.rate;
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) u[o + i] = s.charCodeAt(i); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + n * 6, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 6, true); v.setUint16(32, 6, true); v.setUint16(34, 24, true); str(36, 'data'); v.setUint32(40, n * 6, true);
+  let o = 44;
+  for (const [L, R] of ch) for (let i = 0; i < L.length; i++) for (const x of [L[i], R[i]]) { const s = x >= 1 ? 8388607 : x <= -1 ? -8388608 : Math.round(x * 8388607); u[o++] = s & 255; u[o++] = (s >> 8) & 255; u[o++] = (s >> 16) & 255; }
+  const d = new Date(), z = (x) => String(x).padStart(2, '0');
+  const name = `Vitrium ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}-${z(d.getMinutes())}-${z(d.getSeconds())}.wav`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  recDone({ name, seconds: n / rate });
+}
+
 // ---------------- settings panel ----------------
 let setOpen = false, micTimer = 0;
 function openSettings(open) {
@@ -1080,6 +1147,8 @@ function openSettings(open) {
   }
 }
 async function refreshSettings() {
+  $('#recDirRow').hidden = !LIVE;
+  $('#recDirNote').textContent = LIVE ? tr('Nahrávky (WAV, 24 bit) sa ukladajú do: {dir}', { dir: Rec.dir || '…' }) : tr('V prehliadači sa nahrávka po zastavení stiahne ako súbor WAV.');
   $('#awakeWrap').hidden = !LIVE;
   $('#awakeChk').checked = state.io.keepAwake !== false;
   $('#glowChk').checked = state.ui.glow !== false;
@@ -1098,6 +1167,11 @@ function applyUi() {
 function sendPrefs() { if (LIVE && Live.connected) livePost('/api/prefs', { keepAwake: state.io.keepAwake !== false }).catch(() => { /* older engine */ }); }
 function setupSettings() {
   $('#setBtn').addEventListener('click', () => openSettings());
+  $('#recBtn').addEventListener('click', toggleRec);
+  $('#recOpen').addEventListener('click', () => livePost('/api/reveal', { file: Rec.last }).catch(() => {}));
+  $('#recHide').addEventListener('click', () => { $('#recInfo').hidden = true; });
+  $('#recDirBtn').addEventListener('click', () => livePost('/api/reveal', {}).catch(() => {}));
+  document.addEventListener('keydown', (e) => { if (e.key === 'r' && e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); if (running || Rec.on) toggleRec(); } });
   $('#setClose').addEventListener('click', () => openSettings(false));
   $('#scrim').addEventListener('click', () => openSettings(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && setOpen) openSettings(false); });
@@ -1315,6 +1389,7 @@ function meterLoop() {
   if (pedalInfo.comp) pedalInfo.comp.textContent = running && state.comp.on ? tr('stláča −{x} dB', { x: mtr.gr.toFixed(1) }) : '';
   if (pedalInfo.gate) pedalInfo.gate.textContent = running && state.gate.on ? tr(mtr.gate > 0.5 ? 'otvorený' : 'zavretý') : '';
   if (loopView) loopView();
+  if (Rec.on && !LIVE) { Rec.seconds = (performance.now() - Rec.t0) / 1000; recView(); }
   requestAnimationFrame(meterLoop);
 }
 
@@ -1509,7 +1584,7 @@ window.Vitrium = {
   getState: () => state, isRunning: () => running, meters: () => ({ ...mtr }),
   buildIR: (cab, fs) => CabSim.build(cab, fs), cabActive: () => (nodes ? nodes.cabActive : null), irLoads: () => irLoads,
   selectPreset, setActiveMic: (m) => { activeMic = m; refreshAll(); drawCab(); },
-  looper: (act) => loopSend(act), looperInfo: () => ({ ...loopInfo }), tr: (s, v) => tr(s, v),
+  looper: (act) => loopSend(act), looperInfo: () => ({ ...loopInfo }), recInfo: () => ({ on: Rec.on, seconds: Rec.seconds, last: Rec.last, dir: Rec.dir }), tr: (s, v) => tr(s, v),
   isLive: () => LIVE, isApp: () => LIVE_APP, liveInfo: () => Live.info, liveStats: () => Live.stats,
 };
 })();

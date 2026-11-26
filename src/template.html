@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
+<link rel="icon" href="@LOGO_URL@">
 <title>Vitrium – gitarový zosilňovač a efekty</title>
 <style>
 /*@CSS@*/
@@ -30,6 +31,7 @@
   <header class="top">
     <div class="brand"><span class="mark" aria-hidden="true"></span><div><div class="name">Vitrium</div><small data-t>gitarový zosilňovač a efekty</small></div></div>
     <button id="powerBtn" class="power" title="Zapnúť/vypnúť zvuk" data-t>Zapnúť</button>
+    <button id="recBtn" class="recbtn" disabled aria-pressed="false" title="Nahrá to, čo počuješ, do súboru WAV"><i class="dot" aria-hidden="true"></i><span id="recTxt" data-t>Nahrávať</span></button>
     <div class="meters">
       <span data-t>Vstup</span><div class="meter"><i id="mIn"></i></div><div class="clip" id="clipIn" title="Vstup je príliš silný (skreslenie na zvukovke)"></div>
       <span data-t>Výstup</span><div class="meter"><i id="mOut"></i></div><span id="latency" title="Odhad z prehliadača – skutočná latencia môže byť vyššia"></span>
@@ -39,6 +41,7 @@
       <button id="muteBtn" class="small-btn" data-t>Stlmiť</button>
       <button id="setBtn" class="small-btn icon-btn" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h4l.4-2.6c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg><span data-t>Nastavenia</span></button>
     </div>
+    <div class="recinfo" id="recInfo" hidden><span id="recMsg"></span><button id="recOpen" class="small-btn" data-t>Ukázať v priečinku</button><button id="recHide" class="small-btn">OK</button></div>
     <div class="status" id="status" role="status" aria-live="polite" data-t>Nasaď si slúchadlá, potom klikni na Zapnúť a povoľ prístup k vstupu (mikrofónu).</div>
   </header>
 
@@ -67,6 +70,11 @@
     <div class="set-row"><button id="calBtn" class="small-btn" data-t>Nastaviť vstup</button></div>
     <p class="set-note" data-t>Zmeria šum a tvoj najsilnejší úder, potom nastaví vstup a noise gate (a ak zvukovka orezáva, stíši mikrofón vo Windows).</p>
     <label class="set-range" id="micWrap" hidden><span data-t>Úroveň mikrofónu vo Windows</span><input type="range" id="micLvl" min="-20" max="30" step="0.5"><output id="micVal"></output></label>
+  </section>
+  <section>
+    <h3 data-t>Nahrávanie</h3>
+    <p class="set-note" id="recDirNote"></p>
+    <div class="set-row" id="recDirRow" hidden><button id="recDirBtn" class="small-btn" data-t>Otvoriť priečinok s nahrávkami</button></div>
   </section>
   <section>
     <h3 data-t>Aplikácia</h3>

@@ -19,8 +19,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const appDir = path.resolve(here, '..', 'app');
 // the first window is the splash screen; the control panel is the one showing ?live
 const mainWindow = async (app) => { for (let i = 0; i < 200; i++) { const w = app.windows().find((x) => /\?live/.test(x.url())); if (w) return w; await new Promise((r) => setTimeout(r, 100)); } throw new Error('main window did not open'); };
-const app = await _electron.launch(exe ? { executablePath: exe, args: ['--fake-audio'] }
-  : { executablePath: require(path.join(appDir, 'node_modules', 'electron')), args: [appDir, '--fake-audio'] });
+// a packaged build must contain every engine file the engine imports (or it fails to start)
+if (exe) {
+  const live = path.join(path.dirname(exe), 'resources', 'live'), packed = fs.existsSync(live) ? fs.readdirSync(live) : [];
+  const missing = [];
+  for (const f of packed.filter((x) => x.endsWith('.mjs'))) for (const m of fs.readFileSync(path.join(live, f), 'utf8').matchAll(/(?:import\s*\(|from\s*|new URL\()\s*'\.\/([^']+)'/g)) if (!packed.includes(m[1])) missing.push(`${f} -> ${m[1]}`);
+  check('packaged engine has all its files', packed.length > 0 && missing.length === 0, missing.join(', ') || packed.join(', '));
+}
+// its own temporary profile: never touches your settings and works while your Vitrium is open
+const ud = fs.mkdtempSync(path.join((await import('os')).tmpdir(), 'vitrium-test-ud-'));
+const app = await _electron.launch(exe ? { executablePath: exe, args: ['--fake-audio', '--user-data-dir=' + ud] }
+  : { executablePath: require(path.join(appDir, 'node_modules', 'electron')), args: [appDir, '--fake-audio', '--user-data-dir=' + ud] });
 try {
   const win = await mainWindow(app);
   await win.waitForFunction(() => window.Vitrium && window.Vitrium.liveConnected(), null, { timeout: 20000 });

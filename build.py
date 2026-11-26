@@ -42,7 +42,11 @@ def main():
         if "</script" in low or "<!--" in code:
             sys.exit(f"build error: {name} code contains a sequence that would break the inline <script>")
     html = read("template.html")
-    for marker, code in (("/*@CSS@*/", font_css() + read("style.css")), ("//@WORKLET@", worklet), ("//@APP@", app)):
+    import base64
+    logo = "data:image/png;base64," + base64.b64encode((SRC / "img" / "mark.png").read_bytes()).decode("ascii")
+    html = html.replace("@LOGO_URL@", logo)
+    css = font_css() + f":root {{ --logo: url({logo}); }}\n" + read("style.css")
+    for marker, code in (("/*@CSS@*/", css), ("//@WORKLET@", worklet), ("//@APP@", app)):
         if html.count(marker) != 1:
             sys.exit(f"build error: marker {marker} not found exactly once")
         html = html.replace(marker, code)

@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" width="180" alt="Vitrium"></p>
+
 # Vitrium – gitarový zosilňovač a efekty (po slovensky)
 
 *English: see [README.md](README.md).*

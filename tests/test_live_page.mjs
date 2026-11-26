@@ -14,7 +14,8 @@ let fails = 0;
 const check = (name, ok, info) => { console.log((ok ? 'OK  ' : 'FAIL') + ' ' + name + (info ? '  (' + info + ')' : '')); if (!ok) fails++; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const eng = spawn(process.execPath, [path.resolve(here, '..', 'live', 'engine.mjs'), '--fake-audio', '--no-open', '--port', '0'], { stdio: ['ignore', 'pipe', 'pipe'] });
+const recDir = (await import('fs')).mkdtempSync(path.join((await import('os')).tmpdir(), 'vitrium-rec-'));
+const eng = spawn(process.execPath, [path.resolve(here, '..', 'live', 'engine.mjs'), '--fake-audio', '--no-open', '--port', '0', '--record-dir', recDir], { stdio: ['ignore', 'pipe', 'pipe'] });
 let log = '';
 eng.stdout.on('data', (d) => { log += d; }); eng.stderr.on('data', (d) => { log += d; });
 let url = null;
@@ -139,6 +140,24 @@ try {
   check('POST without the Vitrium header is refused', (await rawReq({ method: 'POST', path: '/api/stop', headers: { Origin: `http://127.0.0.1:${port}` } })) === 403);
   check('request with a foreign Host header is refused (DNS rebinding)', (await rawReq({ path: '/api/devices', headers: { Host: 'evil.example:80' } })) === 403);
   check('POST from a foreign Origin is refused', (await rawReq({ method: 'POST', path: '/api/stop', headers: { Origin: 'http://evil.example', 'X-Vitrium': '1' } })) === 403);
+
+  // ---- recording what you hear: button, timer, saved WAV (24-bit stereo, the right length, not silent)
+  await page.click('#recBtn');
+  await sleep(2300);
+  const recRun = await page.evaluate(() => ({ cls: document.querySelector('#recBtn').className, txt: document.querySelector('#recTxt').textContent }));
+  await page.click('#recBtn');
+  await page.waitForFunction(() => !document.querySelector('#recInfo').hidden, null, { timeout: 5000 }).catch(() => {});
+  const recDone = await page.evaluate(() => ({ msg: document.querySelector('#recMsg').textContent, info: window.Vitrium.recInfo() }));
+  let wav = null;
+  try {
+    const fsm = await import('fs'); const b = fsm.readFileSync(recDone.info.last);
+    wav = { riff: b.toString('ascii', 0, 4), ch: b.readUInt16LE(22), rate: b.readUInt32LE(24), bits: b.readUInt16LE(34), secs: b.readUInt32LE(40) / (b.readUInt32LE(24) * 6), size: b.length };
+    let pk = 0; for (let o = 44; o + 2 < b.length; o += 3) { let v = b[o] | (b[o + 1] << 8) | (b[o + 2] << 16); if (v & 0x800000) v -= 0x1000000; pk = Math.max(pk, Math.abs(v)); }
+    wav.peakDb = 20 * Math.log10(pk / 8388608 + 1e-12);
+  } catch (e) { wav = { error: e.message }; }
+  check('record button shows the running time', recRun.cls.split(' ').includes('on') && /^0:0[12]$/.test(recRun.txt), `${recRun.cls} • ${recRun.txt}`);
+  check('the recording is saved as a 24-bit stereo WAV of the right length with sound in it', wav && wav.riff === 'RIFF' && wav.ch === 2 && wav.bits === 24 && wav.rate === 48000 && wav.secs > 1.8 && wav.secs < 3.5 && wav.peakDb > -40 && wav.size === 44 + Math.round(wav.secs * 48000) * 6,
+    `${recDone.msg} • ${JSON.stringify(wav)}`);
 
   // ---- input calibration: silence -> gate threshold, strumming -> input level
   await fakeCtl({ silent: true });

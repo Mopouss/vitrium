@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" width="180" alt="Vitrium"></p>
+
 # Vitrium
 
 **Free, open-source guitar amp & effects with a liquid glass look – a Windows app and a single HTML page.**

@@ -700,5 +700,33 @@ class FxProcessor extends AudioWorkletProcessor {
   }
 }
 
+// browser recording: passes the finished stereo to the page in chunks (the page writes the WAV file)
+class RecProcessor extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.on = false; this.n = 0; this.L = null; this.R = null;
+    this.port.onmessage = (e) => {
+      if (!e.data || e.data.type !== 'rec') return;
+      if (e.data.on) { this.on = true; this.n = 0; this.L = new Float32Array(16384); this.R = new Float32Array(16384); }
+      else { this.on = false; this.send(); this.port.postMessage({ type: 'end' }); }
+    };
+  }
+  send() {
+    if (!this.n) return;
+    const L = this.L.slice(0, this.n), R = this.R.slice(0, this.n);
+    this.port.postMessage({ type: 'chunk', L, R }, [L.buffer, R.buffer]);
+    this.n = 0;
+  }
+  process(inputs) {
+    const inp = inputs[0];
+    if (this.on && inp && inp.length) {
+      const l = inp[0], r = inp[1] || inp[0];
+      for (let i = 0; i < l.length; i++) { this.L[this.n] = l[i]; this.R[this.n] = r[i]; if (++this.n === this.L.length) this.send(); }
+    }
+    return true;
+  }
+}
+
 registerProcessor('gitamp-amp', AmpProcessor);
+registerProcessor('gitamp-rec', RecProcessor);
 registerProcessor('gitamp-fx', FxProcessor);

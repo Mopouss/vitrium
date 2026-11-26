@@ -30,6 +30,7 @@
       "package.json",
       "icon.png",
       "splash.html",
+      "logo.png",
       "fonts/*.woff2",
       "node_modules/**/*",
       "!node_modules/audify/vendor/**",
@@ -45,7 +46,8 @@
           "engine.mjs",
           "dsp_host.mjs",
           "wasapi.mjs",
-          "direct_worker.mjs"
+          "direct_worker.mjs",
+          "recorder.mjs"
         ]
       },
       {
