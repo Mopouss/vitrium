@@ -78,7 +78,8 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
 - **Looper** do 60 s: nahrávanie, prehrávanie, dohrávanie ďalších vrstiev, stop, vymazanie.
 - **97 predvolieb** v skupinách: thrash, heavy a power metal, black/death/doom, moderný a nu metal, rock a blues,
   grunge a indie, čisté a ambient, sóla – plus *Prázdny* (všetko vypnuté). Štýly kapiel sú priblíženia podľa verejne
-  dostupných informácií, popis pri každej hovorí, čo je overené a čo odhad.
+  dostupných informácií (rozhovory, rozbory aparatúr), popis pri každej hovorí, čo je overené a čo odhad. Zdroje
+  ku každej predvoľbe s kapelou sú v [docs/preset-sources.md](docs/preset-sources.md).
 - **Vlastné predvoľby:** ukladaj koľko chceš s vlastným názvom, premenuj, zmaž, exportuj a importuj.
 - **Nahrávanie** toho, čo hráš, do WAV (Hudba\Vitrium).
 - Ladička, vlastné predvoľby (export/import), ochranný limiter.

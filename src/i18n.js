@@ -64,8 +64,8 @@ const I18N = (() => {
     'Predzosilňovač v štýle Mesa/Boogie Mark IIC+ do koncového stupňa s EL34 – viaceré zdroje uvádzajú Mark IIC+ ako predzosilňovač do koncového stupňa Marshall JCM800. V-tvar EQ (hore 80 Hz, dole 750 Hz) je odhad z návodov fanúšikov. Ladenie: E štandard.':
       'A Mesa/Boogie Mark IIC+ style preamp into an EL34 power stage – several sources name the Mark IIC+ as the preamp into a Marshall JCM800 power amp. The V-shaped EQ (80 Hz up, 750 Hz down) is an estimate from fan guides. Tuning: E standard.',
     'Megadeth – 80s thrash (štýl)': 'Megadeth – 80s thrash (style)',
-    'Zosilňovač v štýle Marshall JCM800 s overdrive pedálom ako „boostom“ – JCM800 sa spája s prvými albumami. Pri Rust in Peace zdroje uvádzajú inú zostavu (predzosilňovač od Bognera/Haflera + koncový VHT), takže to je len priblíženie.':
-      'An amp in the style of a Marshall JCM800 with an overdrive pedal as a “boost” – the JCM800 is linked with the early albums. For Rust in Peace sources name a different rig (Bogner/Hafler preamp + VHT power amp), so this is only an approximation.',
+    "Zosilňovač v štýle Marshall JCM800 – JCM800 2203 sa podľa sekundárnych zdrojov spája s prvými albumami, okolo roku 1990 aj koncový zosilňovač VHT. Overdrive pred zosilňovačom tu len sťahuje basy; zdroje ho neuvádzajú.":
+      "A Marshall JCM800-style amp – secondary sources link a JCM800 2203 to the first albums, and a VHT power amp around 1990. The overdrive in front of the amp only tightens the lows here; sources don't mention one.",
     'Death – Chuck Schuldiner (štýl)': 'Death – Chuck Schuldiner (style)',
     'Zosilňovač v štýle Marshall JCM800 (na turné v roku 1990 je vidieť JCM800 2210) s overdrive pedálom pred zosilňovačom (pedál je údaj z fanúšikovského zdroja). Ladenie podľa zdrojov E štandard alebo D štandard.':
       'An amp in the style of a Marshall JCM800 (a JCM800 2210 is visible on the 1990 tour) with an overdrive pedal in front of it (the pedal comes from a fan source). Tuning per sources: E standard or D standard.',
@@ -220,62 +220,62 @@ const I18N = (() => {
     "Čistý štart: všetky pedále a efekty vypnuté, neutrálny čistý zosilňovač a reprobox. Odtiaľto si poskladaj vlastný zvuk a ulož ho cez „Uložiť ako…“.":
       "A clean start: every pedal and effect off, a neutral clean amp and cabinet. Build your own sound from here and keep it with “Save as…”.",
     "Slayer – Reign in Blood (štýl)": "Slayer – Reign in Blood (style)",
-    "Zosilňovač v štýle Marshall JCM800 vytočený naplno s overdrive pedálom ako „boostom“ – Slayer v 80. rokoch hrali na JCM800. Rýchle, ostré a suché. Ladenie: E♭ štandard.":
-      "A Marshall JCM800 style amp cranked, with an overdrive pedal as a “boost” – Slayer played JCM800s in the 80s. Fast, sharp and dry. Tuning: E♭ standard.",
+    "Slayer nahrali Reign in Blood na zosilňovačoch Marshall JCM800 2203 s reproboxmi Marshall 4x12, bez veľa ďalšej aparatúry (jeden zdroj spomína ekvalizér Boss na stredy). Tu JCM800 vytočený naplno so stredmi posunutými ekvalizérom – rýchle, ostré a suché. Overdrive pedál zdroje nepotvrdzujú, preto tu nie je.":
+      "Slayer recorded Reign in Blood on Marshall JCM800 2203 heads into Marshall 4x12 cabinets with little other gear (one source mentions a Boss EQ for the mids). Here a JCM800 turned up full with the mids pushed by an EQ – fast, sharp and dry. Sources don't confirm an overdrive pedal, so there is none.",
     "Metallica – …And Justice for All (štýl)": "Metallica – …And Justice for All (style)",
-    "Extrémne vyhĺbené stredy a suchý, tesný zvuk v štýle Mesa/Boogie Mark IIC+ – album je známy takmer chýbajúcimi stredmi. Priblíženie.":
-      "Extremely scooped mids and a dry, tight sound in the style of a Mesa/Boogie Mark IIC+ – the album is known for its almost missing mids. An approximation.",
+    "James Hetfield hral na Mesa/Boogie Mark IIC+; zdroje opisujú grafický ekvalizér so stredmi (okolo 750 Hz) stiahnutými takmer na minimum. Suchý, tesný zvuk s vyhĺbenými stredmi.":
+      "James Hetfield played a Mesa/Boogie Mark IIC+; sources describe the graphic EQ with the mids (around 750 Hz) pulled almost all the way down. A dry, tight sound with scooped mids.",
     "Metallica – Black Album (štýl)": "Metallica – Black Album (style)",
-    "Hutnejší a plnší zvuk s viac stredmi – pri Black Albume zdroje uvádzajú kombináciu Mesa/Boogie Mark IIC+ a Rectifier. Ladenie: E♭ štandard.":
-      "A thicker, fuller sound with more mids – for the Black Album sources name a blend of Mesa/Boogie Mark IIC+ and Rectifier. Tuning: E♭ standard.",
+    "Hetfield v rozhovore z roku 1991 hovorí o tom istom Mesa/Boogie Mark II ako na predošlých albumoch, zmiešanom s upraveným Marshallom; producent Bob Rock pridal stredy a nahral tri gitarové stopy (vľavo, vpravo, v strede). Väčšina skladieb je v E štandard (Sad But True v D).":
+      "In a 1991 interview Hetfield talks about the same Mesa/Boogie Mark II as on the previous albums, blended with a modified Marshall; producer Bob Rock added mids and recorded three guitar tracks (left, right, centre). Most songs are in E standard (Sad But True in D).",
     "Megadeth – Rust in Peace (štýl)": "Megadeth – Rust in Peace (style)",
-    "Spevavý, stredový thrash s veľkou presnosťou. Pri tomto albume zdroje uvádzajú predzosilňovač Bogner/Hafler s koncovým VHT – tu je to priblíženie upraveným britským zosilňovačom.":
-      "Singing, mid-heavy thrash with great precision. For this album sources name a Bogner/Hafler preamp with a VHT power amp – this is an approximation with a modded British amp.",
-    "Anthrax / Testament – thrash rytmus (štýl)": "Anthrax / Testament – thrash rhythm (style)",
-    "Klasický východo- a západopobrežný thrash rytmus: britský high-gain s boostom, tesné basy a výrazné stredy. Všeobecné priblíženie.":
-      "Classic East and West Coast thrash rhythm: British high gain with a boost, tight bass and strong mids. A general approximation.",
-    "Bay Area thrash – Exodus (štýl)": "Bay Area thrash – Exodus (style)",
-    "Ostrý, agresívny thrash zo San Francisca 80. rokov v štýle Mesa/Boogie Mark s menej vyhĺbenými stredmi. Priblíženie.":
-      "Sharp, aggressive 80s San Francisco thrash in the style of a Mesa/Boogie Mark with less scooped mids. An approximation.",
+    "Pri Rust in Peace zdroje uvádzajú predzosilňovač Hafler Triple Giant (návrh Reinholda Bognera) s koncovými zosilňovačmi VHT a v štúdiu aj Soldano SLO-100. Tu priblíženie upraveným britským zosilňovačom: spevavý, stredový a presný thrash.":
+      "For Rust in Peace sources list a Hafler Triple Giant preamp (designed by Reinhold Bogner) with VHT power amps, plus a Soldano SLO-100 in the studio. Here an approximation with a hot-rodded British amp: singing, mid-heavy and precise thrash.",
+    "Anthrax – Among the Living (štýl)": "Anthrax – Among the Living (style)",
+    "Scott Ian nahral Among the Living na Marshalli JCM800 z roku 1982 s pedálom TC Electronic Booster ako boostom (gitary so snímačom Seymour Duncan JB). Tu JCM800 s boostom, tesné basy a výrazné stredy.":
+      "Scott Ian recorded Among the Living on a 1982 Marshall JCM800 with a TC Electronic Booster pedal as a boost (guitars with a Seymour Duncan JB pickup). Here a JCM800 with a boost, tight lows and strong mids.",
+    "Exodus – Bonded by Blood (štýl)": "Exodus – Bonded by Blood (style)",
+    "Gary Holt: pred nahrávaním Bonded by Blood sa mu pokazil Marshall, tak hral na hlave Hiwatt s dvoma pedálmi Boss Super Overdrive (level naplno, drive na nule); neskôr v 80. rokoch JCM800 so Super Overdrive. Tu zosilňovač s veľkou rezervou, ktorý tlačí silný overdrive.":
+      "Gary Holt: his Marshall broke before the Bonded by Blood sessions, so he used a Hiwatt head with two Boss Super Overdrive pedals (level full, drive at zero); later in the 80s a JCM800 with a Super Overdrive. Here an amp with lots of headroom pushed by a strong overdrive.",
     "Kreator / Sodom – nemecký thrash (štýl)": "Kreator / Sodom – German thrash (style)",
-    "Surový, ostrý a rýchly teutónsky thrash: nemecký high-gain s ostrými výškami a malým priestorom. Všeobecné priblíženie.":
-      "Raw, sharp and fast Teutonic thrash: German high gain with sharp highs and a small room. A general approximation.",
+    "Surový, ostrý a rýchly teutónsky thrash. Aparatúra Kreatoru z 80. rokov nie je zdokumentovaná; Mille Petrozza dnes hrá na vlastnom podpisovom zosilňovači ENGL (Extreme Aggression). Tu nemecký high-gain s ostrými výškami – priblíženie.":
+      "Raw, sharp and fast Teutonic thrash. Kreator's 80s gear is not documented; today Mille Petrozza plays his own ENGL signature amp (Extreme Aggression). Here a German high-gain amp with sharp highs – an approximation.",
     "Sepultura – Arise (štýl)": "Sepultura – Arise (style)",
-    "Hutný, tmavší brazílsky thrash s nádychom death metalu zo začiatku 90. rokov. Priblíženie bez známej presnej aparatúry.":
-      "Thick, darker Brazilian thrash with a death metal edge from the early 90s. An approximation without a known exact rig.",
+    "Hutný, tmavší brazílsky thrash s nádychom death metalu. Arise nahrali v štúdiu Morrisound (Tampa) s producentom Scottom Burnsom; presná aparatúra nie je zdokumentovaná, takže je to priblíženie.":
+      "Heavy, darker Brazilian thrash with a touch of death metal. Arise was recorded at Morrisound (Tampa) with producer Scott Burns; the exact gear is not documented, so this is an approximation.",
     "Pantera – Cowboys from Hell (štýl)": "Pantera – Cowboys from Hell (style)",
-    "Dimebag Darrell podľa známych zdrojov hral na tranzistorových zosilňovačoch Randall s ekvalizérom MXR nastaveným do „V“ – tu priblíženie s vyhĺbenými stredmi a tvrdou bránou. Ladenie: E♭ až D.":
-      "According to well-known sources Dimebag Darrell played Randall solid-state amps with an MXR equalizer set in a “V” – an approximation with scooped mids and a hard gate. Tuning: E♭ down to D.",
+    "Dimebag Darrell hral na tranzistorových zosilňovačoch Randall. Pred zosilňovač dával ekvalizér MXR nastavený do „oblúka“ so stredmi vyzdvihnutými okolo 800 Hz (nie do „V“) a ekvalizér Furman stredy zas širšie sťahoval. Tu overdrive bez skreslenia ako stredový „oblúk“ pred zosilňovačom so stiahnutými stredmi a tvrdou bránou.":
+      "Dimebag Darrell played Randall solid-state amps. In front of the amp he ran an MXR EQ set to a 'hump' with the mids raised around 800 Hz (not a V), while a Furman EQ cut a wider mid band. Here an overdrive with no gain as the mid hump in front of an amp with lowered mids, and a hard gate.",
     "Black Sabbath – Iommi (štýl)": "Black Sabbath – Iommi (style)",
-    "Tony Iommi je známy zosilňovačmi Laney Supergroup s treble boosterom Dallas Rangemaster – tu britský crunch s boosterom: tmavý, hrubý zvuk zrodu heavy a doom metalu. Ladenie podľa albumu až C#.":
-      "Tony Iommi is known for Laney Supergroup amps with a Dallas Rangemaster treble booster – here a British crunch with a booster: the dark, thick sound heavy and doom metal came from. Tuning down to C# depending on the album.",
+    "Tony Iommi hral na zosilňovačoch Laney Supergroup vytočených naplno s upraveným treble boosterom Dallas Rangemaster, ktorý bol stále zapnutý. Tu britský crunch s boosterom: tmavý, hrubý zvuk zrodu heavy a doom metalu.":
+      "Tony Iommi played Laney Supergroup amps turned up full with a modified Dallas Rangemaster treble booster that was always on. Here a British crunch with a booster: the dark, thick sound heavy and doom metal were born from.",
     "Judas Priest – British Steel (štýl)": "Judas Priest – British Steel (style)",
-    "Britský heavy metal na Marshalloch: stredy vpredu, ostrý attack, dvojité gitary. Priblíženie.":
-      "British heavy metal on Marshalls: mids up front, a sharp attack, twin guitars. An approximation.",
+    "Glenn Tipton o British Steel: hral na Gibson SG cez Marshallové stacky postavené v obývačke sídla Tittenhurst Park, kde sa nahrávalo. Stredy vpredu, ostrý attack, dvojité gitary.":
+      "Glenn Tipton on British Steel: he played a Gibson SG through Marshall stacks set up in the living room of Tittenhurst Park, where it was recorded. Mids up front, a sharp attack, doubled guitars.",
     "Iron Maiden – NWOBHM (štýl)": "Iron Maiden – NWOBHM (style)",
-    "Iron Maiden sú známi Marshallmi a dvojitými gitarovými melódiami. Stredný zisk, veľa stredov, jemný delay na melódie.":
-      "Iron Maiden are known for Marshalls and twin guitar harmonies. Medium gain, lots of mids, a subtle delay for the melodies.",
+    "Iron Maiden hrali v 80. rokoch podľa fanúšikovského prieskumu poznámok k albumom na 50-wattových Marshalloch; pedále nie sú isté. Stredný zisk, veľa stredov, dvojité melódie a jemný delay.":
+      "According to fan research of the album notes, Iron Maiden played 50-watt Marshalls in the 80s; the pedals are uncertain. Medium gain, plenty of mids, twin melodies and a subtle delay.",
     "Ozzy – Randy Rhoads (štýl)": "Ozzy – Randy Rhoads (style)",
-    "Randy Rhoads hral na upravenom Marshalli s pedálom MXR Distortion+ – tu britský zosilňovač s distortion pedálom, výrazné stredy a jemný delay na sóla.":
-      "Randy Rhoads played a modded Marshall with an MXR Distortion+ pedal – here a British amp with a distortion pedal, strong mids and a light delay for solos.",
+    "Na Blizzard of Ozz hral Randy Rhoads na požičanom, neupravenom Marshalli 1959 Super Lead s miernym skreslením a rovným EQ; skreslenie dotváral takmer stále zapnutý MXR Distortion+ a 10-pásmový ekvalizér MXR so zdvihom okolo 500 Hz. Upravený biely Marshall prišiel až neskôr.":
+      "On Blizzard of Ozz Randy Rhoads played a rented, stock Marshall 1959 Super Lead with mild overdrive and a flat EQ; the distortion came from an MXR Distortion+ that was almost always on and an MXR 10-band EQ with a boost around 500 Hz. The modified white Marshall came later.",
     "Dio / Rainbow – klasický heavy (štýl)": "Dio / Rainbow – classic heavy (style)",
-    "Klasický heavy metal a hard rock 70. a 80. rokov: britský crunch vytočený naplno, plate reverb. Ritchie Blackmore je známy upravenými Marshallmi. Priblíženie.":
-      "Classic 70s and 80s heavy metal and hard rock: a cranked British crunch and a plate reverb. Ritchie Blackmore is known for modded Marshalls. An approximation.",
+    "Ritchie Blackmore hral v Rainbow cez silne upravený Marshall Major (200 W) a od roku 1974 cez magnetofón Aiwa ako predzosilňovač a echo (v Rainbow s ozvenou okolo 2/3 sekundy). Tu britský crunch s boostom, echo a plate reverb.":
+      "In Rainbow Ritchie Blackmore played through a heavily modified Marshall Major (200 W) and, from 1974, an Aiwa tape recorder as preamp and echo (in Rainbow with an echo of about 2/3 of a second). Here a British crunch with a boost, echo and a plate reverb.",
     "Motörhead – rock'n'roll (štýl)": "Motörhead – rock'n'roll (style)",
-    "Surový Marshall vytočený naplno, veľa stredov a žiadne efekty – špinavý, rýchly rock'n'roll. Priblíženie.":
-      "A raw Marshall cranked all the way, lots of mids and no effects – dirty, fast rock'n'roll. An approximation.",
+    "Fast Eddie Clarke hral na Stratocasteri cez Marshall (sám opisuje 100-wattový JCM800 s master volume). Surový Marshall vytočený naplno, veľa stredov a žiadne efekty – špinavý, rýchly rock'n'roll.":
+      "Fast Eddie Clarke played a Stratocaster through a Marshall (he describes a 100-watt master-volume JCM800). A raw Marshall turned up full, plenty of mids and no effects – dirty, fast rock'n'roll.",
     "Helloween / Blind Guardian – power metal (štýl)": "Helloween / Blind Guardian – power metal (style)",
-    "Klasický európsky power metal: plný, stredový high-gain na rýchle riffy aj melódie, dvojité gitary a delay. Všeobecné priblíženie.":
-      "Classic European power metal: a full, mid-rich high gain for fast riffs and melodies, twin guitars and delay. A general approximation.",
+    "Klasický európsky power metal: plný, stredový high-gain na rýchle riffy aj melódie, dvojité gitary a delay. Aparatúra Helloween na Keeper of the Seven Keys nie je zdokumentovaná; Marcus Siepen z Blind Guardian uvádza na svojej stránke Mesa/Boogie Triple Rectifier.":
+      "Classic European power metal: full, mid-heavy high gain for fast riffs and melodies, doubled guitars and delay. Helloween's gear on Keeper of the Seven Keys is not documented; Marcus Siepen of Blind Guardian lists a Mesa/Boogie Triple Rectifier on his website.",
     "Power metal – sólo (štýl)": "Power metal – lead (style)",
     "Spevavé, hladké sólo s dlhým sustainom, stereo delayom a sálou – na rýchle shred pasáže aj melódie.":
       "A singing, smooth lead with long sustain, a stereo delay and a hall – for fast shred passages and melodies.",
     "Sabaton – moderný power metal (štýl)": "Sabaton – modern power metal (style)",
-    "Tesný, mohutný moderný power metal s dvojitými gitarami a nemeckým high-gainom. Všeobecné priblíženie.":
-      "Tight, massive modern power metal with twin guitars and German high gain. A general approximation.",
+    "Sabaton hrajú na digitálnych modeloch (Kemper, Chris Rörland neskôr Quad Cortex) a 7-strunových gitarách Jackson, takže jeden konkrétny zosilňovač neexistuje. Tesný, mohutný moderný power metal s dvojitými gitarami – priblíženie nemeckým high-gainom.":
+      "Sabaton play digital modellers (Kemper, later a Quad Cortex for Chris Rörland) and 7-string Jacksons, so there is no single amp. Tight, massive modern power metal with doubled guitars – approximated with a German high-gain amp.",
     "DragonForce – shred (štýl)": "DragonForce – shred (style)",
-    "Rýchle shred sóla: veľa zisku a sustainu, ostrejšie výšky, stereo delay a veľká sála. Všeobecné priblíženie.":
-      "Fast shred leads: lots of gain and sustain, brighter highs, a stereo delay and a big hall. A general approximation.",
+    "Rýchle shred sóla: veľa zisku a sustainu, ostrejšie výšky, stereo delay a veľká sála. Aparatúra z obdobia Inhuman Rampage nie je zdokumentovaná – všeobecné priblíženie.":
+      "Fast shred solos: lots of gain and sustain, sharper highs, stereo delay and a big hall. The gear from the Inhuman Rampage era is not documented – a general approximation.",
     "Black metal – nórsky 90s (štýl)": "Black metal – 90s Norway (style)",
     "Tenký, bzučivý a ostrý zvuk raného nórskeho black metalu (Darkthrone, Mayhem, Immortal) s veľkou sálou na tremolo picking. Aparatúry kapiel sú málo zdokumentované – je to všeobecné priblíženie.":
       "The thin, buzzing and sharp sound of early Norwegian black metal (Darkthrone, Mayhem, Immortal) with a big hall for tremolo picking. The bands’ gear is poorly documented – a general approximation.",
@@ -283,122 +283,122 @@ const I18N = (() => {
     "Podľa často citovaných rozhovorov boli gitary nahraté cez fuzz pedál a zosilňovač z hi-fi zostavy – tu sustain fuzz do čistého tranzistorového zosilňovača: tmavý, bzučivý závoj.":
       "According to often-quoted interviews the guitars were recorded through a fuzz pedal and a hi-fi stereo amp – here a sustain fuzz into a clean solid-state amp: a dark, buzzing veil.",
     "Emperor – symfonický black (štýl)": "Emperor – symphonic black (style)",
-    "Hustá, hutnejšia stena high-gainu pre symfonický black metal s dlhou sálou. Všeobecné priblíženie.":
-      "A dense, thicker wall of high gain for symphonic black metal with a long hall. A general approximation.",
+    "Hustá, hutnejšia stena high-gainu pre symfonický black metal s dlhou sálou. In the Nightside Eclipse nahrali v roku 1993 v Grieghallen v Bergene s Pyttenom; aparatúra nie je zdokumentovaná – priblíženie.":
+      "A dense, heavier wall of high gain for symphonic black metal with a long hall. In the Nightside Eclipse was recorded in 1993 at Grieghallen in Bergen with Pytten; the gear is not documented – an approximation.",
     "Atmosférický black metal (štýl)": "Atmospheric black metal (style)",
     "Zvuk ako „stena hmly“ na dlhé tremolo pasáže: high-gain, delay a veľmi dlhá sála (Wolves in the Throne Room, Agalloch). Všeobecné priblíženie.":
       "A “wall of fog” for long tremolo passages: high gain, delay and a very long hall (Wolves in the Throne Room, Agalloch). A general approximation.",
     "Behemoth – blackened death (štýl)": "Behemoth – blackened death (style)",
-    "Masívny, tesný a temný zvuk na hranici black a death metalu: nemecký high-gain, vyhĺbené stredy, tvrdá brána. Všeobecné priblíženie.":
-      "A massive, tight and dark sound between black and death metal: German high gain, scooped mids, a hard gate. A general approximation.",
+    "Nergal hrá naživo na Peavey 6505+ (predtým Mesa/Boogie a Bogner Uberschall; Uberschall použil aj na albume z roku 2018). Tu high-gain v štýle 5150/6505 s boostom, vyhĺbené stredy a tvrdá brána.":
+      "Nergal plays a Peavey 6505+ live (before that Mesa/Boogie and a Bogner Uberschall, which he also used on the 2018 album). Here a 5150/6505-style high-gain amp with a boost, scooped mids and a hard gate.",
     "Švédsky death – HM-2 „motorová píla“ (štýl)": "Swedish death – HM-2 “chainsaw” (style)",
-    "Entombed, Dismember a ďalší švédski death metalisti sú známi pedálom Boss HM-2 so všetkými gombíkmi naplno – „motorová píla“. Tu distortion pedál a ekvalizér, ktorý napodobňuje jeho vyzdvihnuté basy a vysoké stredy.":
-      "Entombed, Dismember and other Swedish death metal bands are known for the Boss HM-2 pedal with every knob maxed – the “chainsaw”. Here a distortion pedal and an equalizer that imitates its boosted lows and upper mids.",
-    "Floridský death metal (štýl)": "Florida death metal (style)",
-    "Tesný, ťažký a stredový death metal z Floridy (Morbid Angel, Obituary, Deicide) v podladení. Všeobecné priblíženie.":
-      "Tight, heavy, mid-rich death metal from Florida (Morbid Angel, Obituary, Deicide) in a low tuning. A general approximation.",
+    "Entombed nahrali Left Hand Path v štúdiu Sunlight na malom tranzistorovom kombe Peavey Studio Pro 40 s pedálom Boss HM-2, ktorý mal všetky gombíky naplno; gitary ladili do B. Tu distortion pedál s ekvalizérom, ktorý napodobňuje HM-2 (vyzdvihnuté basy a vysoké stredy), do tranzistorového komba.":
+      "Entombed recorded Left Hand Path at Sunlight Studio on a small Peavey Studio Pro 40 solid-state combo with a Boss HM-2 with every knob on full; the guitars were tuned down to B. Here a distortion pedal with an EQ that imitates the HM-2 (raised lows and high mids) into a solid-state combo.",
+    "Obituary / floridský death metal (štýl)": "Obituary / Florida death metal (style)",
+    "Trevor Peres z Obituary hrá na Stratocasteri s humbuckerom cez Marshall JCM800 s pedálom ProCo RAT; Obituary aj Morbid Angel nahrávali v štúdiu Morrisound so Scottom Burnsom. Tu JCM800 s distortion pedálom v štýle RAT – tesný, ťažký a stredový death metal.":
+      "Trevor Peres of Obituary plays a humbucker Stratocaster through a Marshall JCM800 with a ProCo RAT; Obituary and Morbid Angel both recorded at Morrisound with Scott Burns. Here a JCM800 with a RAT-style distortion pedal – tight, heavy, mid-heavy death metal.",
     "Cannibal Corpse – brutálny death (štýl)": "Cannibal Corpse – brutal death (style)",
-    "Veľmi tesný, agresívny a hutný death metal s tvrdou bránou na rýchle palm-mute riffy. Všeobecné priblíženie.":
-      "Very tight, aggressive and thick death metal with a hard gate for fast palm-muted riffs. A general approximation.",
+    "Cannibal Corpse hrajú na zosilňovačoch Mesa/Boogie Rectifier (Pat O'Brien na Triple Rectifier s pedálom Boss Metal Zone a snímačmi EMG 81) a podľa gear stránok ladia do A# alebo G# štandard. Veľmi tesný, agresívny a hutný zvuk s tvrdou bránou.":
+      "Cannibal Corpse play Mesa/Boogie Rectifier amps (Pat O'Brien a Triple Rectifier with a Boss Metal Zone and EMG 81 pickups) and, according to gear sites, tune to A# or G# standard. A very tight, aggressive and heavy sound with a hard gate.",
     "Doom metal – fuzz (štýl)": "Doom metal – fuzz (style)",
-    "Pomalý, tmavý a obrovský doom a stoner zvuk (Electric Wizard, Sleep): sustain fuzz do „oranžového“ zosilňovača a priestor. Všeobecné priblíženie.":
-      "Slow, dark and huge doom and stoner sound (Electric Wizard, Sleep): a sustain fuzz into an “orange” amp and space. A general approximation.",
+    "Pomalý, tmavý a obrovský doom a stoner. Jus Oborn z Electric Wizard hrá od začiatkov s fuzzom Boss FZ-2 a gitarou Epiphone SG; Matt Pike zo Sleep hral na zelenom Matampe s distortion pedálom MXR, neskôr na Orange. Tu fuzz do „oranžového“ zosilňovača a veľký priestor.":
+      "Slow, dark and huge doom and stoner. Jus Oborn of Electric Wizard has used a Boss FZ-2 fuzz and an Epiphone SG since the early days; Matt Pike of Sleep played a green Matamp with an MXR distortion, later Orange. Here a fuzz into an 'orange' amp and a big room.",
     "Korn – nu metal (štýl)": "Korn – nu metal (style)",
-    "Pri prvých albumoch Korn zdroje uvádzajú Mesa/Boogie Triple Rectifier a 7-strunové gitary v ladení A. Vyhĺbené stredy, hutné basy.":
-      "For Korn’s first albums sources name a Mesa/Boogie Triple Rectifier and 7-string guitars tuned to A. Scooped mids, thick lows.",
+    "Munky a Head hrali naživo hlavne na Mesa/Boogie Triple Rectifieroch (v štúdiu aj Diezel, Bogner a Marshall) a na 7-strunových gitarách s najnižšou strunou v A. Vyhĺbené stredy, hutné basy.":
+      "Munky and Head mainly played Mesa/Boogie Triple Rectifiers live (Diezel, Bogner and Marshall in the studio too) and 7-string guitars with the lowest string in A. Scooped mids, heavy lows.",
     "System of a Down (štýl)": "System of a Down (style)",
-    "Hutný, stredovejší Rectifier zvuk na rýchle riffy v drop C. Daron Malakian je spájaný so zosilňovačmi Mesa/Boogie. Priblíženie.":
-      "A thick, more mid-heavy Rectifier sound for fast riffs in drop C. Daron Malakian is associated with Mesa/Boogie amps. An approximation.",
-    "Slipknot (štýl)": "Slipknot (style)",
-    "Agresívny, tesný a hutný moderný metal v drop B s overdrive boostom. Všeobecné priblíženie.":
-      "Aggressive, tight and thick modern metal in drop B with an overdrive boost. A general approximation.",
+    "Daron Malakian hrá na Gibson SG v drop C; zdroje o zosilňovačoch sa rozchádzajú (Marshall Super Lead a JCM800 podľa jedného, Mesa/Boogie Triple Rectifier podľa iného). Tu hutný, stredovejší Rectifier zvuk na rýchle riffy.":
+      "Daron Malakian plays a Gibson SG in drop C; sources disagree on the amps (Marshall Super Lead and JCM800 according to one, a Mesa/Boogie Triple Rectifier according to another). Here a heavy, more mid-forward Rectifier sound for fast riffs.",
+    "Slipknot – Iowa (štýl)": "Slipknot – Iowa (style)",
+    "Na Iowa hral Mick Thomson cez Rivera Knucklehead a Diezel Herbert, Jim Root cez Rivera Knucklehead Tre; ladenie drop B. Agresívny, tesný a hutný zvuk s boostom.":
+      "On Iowa Mick Thomson played through a Rivera Knucklehead and a Diezel Herbert, Jim Root through a Rivera Knucklehead Tre; tuning drop B. An aggressive, tight and heavy sound with a boost.",
     "Tool – Adam Jones (štýl)": "Tool – Adam Jones (style)",
-    "Adam Jones podľa známych zdrojov kombinuje Diezel VH4, Marshall Silver Jubilee a Mesa/Boogie – tu nemecký high-gain so stredmi a miestnosťou.":
-      "According to well-known sources Adam Jones combines a Diezel VH4, a Marshall Silver Jubilee and a Mesa/Boogie – here German high gain with mids and room.",
+    "Adam Jones hrá na dvoch zosilňovačoch Diezel VH4 a Marshall Super Bass z roku 1976 (zapojenom ako Super Lead) do reproboxov Mesa/Boogie; na Fear Inoculum aj Bogner Uberschall a Rivera. Tu nemecký high-gain so stredmi a miestnosťou.":
+      "Adam Jones plays two Diezel VH4 amps and a 1976 Marshall Super Bass (wired like a Super Lead) into Mesa/Boogie cabinets; on Fear Inoculum also a Bogner Uberschall and a Rivera. Here a German high-gain amp with mids and a room.",
     "Rammstein (štýl)": "Rammstein (style)",
-    "Tesné, mohutné riffy v drop C so širokými dvojitými gitarami; zdroje uvádzajú zosilňovače Mesa/Boogie a Engl. Priblíženie.":
-      "Tight, massive riffs in drop C with wide twin guitars; sources name Mesa/Boogie and Engl amps. An approximation.",
+    "Rammstein hrajú v drop C. Richard Kruspe hrá na Mesa/Boogie Rectifier (a hlavách Friedman), Paul Landers je podľa vlastných slov „bez zosilňovača“ a hrá priamo do mixu. Tesné, mohutné riffy so širokými dvojitými gitarami.":
+      "Rammstein play in drop C. Richard Kruspe uses a Mesa/Boogie Rectifier (and Friedman heads), while Paul Landers calls himself a 'no-amp guy' and plays straight into the mix. Tight, massive riffs with wide doubled guitars.",
     "Gojira (štýl)": "Gojira (style)",
-    "Tesný, perkusívny a stredový moderný metal; zdroje uvádzajú zosilňovače EVH 5150III a Mesa/Boogie Mark. Priblíženie.":
-      "Tight, percussive, mid-rich modern metal; sources name EVH 5150III and Mesa/Boogie Mark amps. An approximation.",
+    "Joe Duplantier hrá na hlavách EVH 5150III (verzie EL34 aj 6L6) a pred zosilňovačom nemá žiadny overdrive ani distortion – skreslenie je celé zo zosilňovača. Tesný, perkusívny a stredový moderný metal.":
+      "Joe Duplantier plays EVH 5150III heads (both EL34 and 6L6 versions) with no overdrive or distortion in front – all of the distortion comes from the amp. Tight, percussive, mid-heavy modern metal.",
     "Meshuggah / djent (štýl)": "Meshuggah / djent (style)",
-    "Extrémne tesný „djent“ s overdrive boostom, vyrezanými basami pod 100 Hz a tvrdou bránou. Meshuggah hrajú na 8-strunových gitarách. Priblíženie.":
-      "Extremely tight “djent” with an overdrive boost, lows below 100 Hz cut and a hard gate. Meshuggah play 8-string guitars. An approximation.",
+    "Meshuggah hrali na prvých albumoch na Mesa/Boogie Dual Rectifier, neskôr na hlavách Fortin a Fractal Axe-Fx; Fredrik Thordendal má podpisový boost Fortin 33. Hrajú na 8-strunových Ibanezoch (snímače Lundgren M8) s najnižšou strunou v F. Extrémne tesný zvuk s boostom, vyrezanými basami a tvrdou bránou.":
+      "Meshuggah used Mesa/Boogie Dual Rectifiers on the early albums, later Fortin heads and Fractal Axe-Fx units; Fredrik Thordendal has a Fortin 33 signature boost. They play 8-string Ibanez guitars (Lundgren M8 pickups) with the lowest string in F. An extremely tight sound with a boost, cut lows and a hard gate.",
     "Lamb of God – groove (štýl)": "Lamb of God – groove (style)",
-    "Tesný, „chrumkavý“ groove metal so stredmi na rýchle palm-mute riffy. Všeobecné priblíženie.":
-      "Tight, crunchy groove metal with mids for fast palm-muted riffs. A general approximation.",
+    "Základom zvuku Lamb of God sú podľa Mesa/Boogie zosilňovače Mark IV s reproboxmi 4x12 (pri Sacrament aj Triple Rectifier a Stiletto). Tesný, „chrumkavý“ groove metal so stredmi na rýchle palm-mute riffy.":
+      "According to Mesa/Boogie, the core of Lamb of God's sound is Mark IV amps with 4x12 cabinets (on Sacrament also a Triple Rectifier and a Stiletto). Tight, crunchy groove metal with mids for fast palm-muted riffs.",
     "Avenged Sevenfold – sólo (štýl)": "Avenged Sevenfold – lead (style)",
-    "Spevavé, hladké metalcore/heavy sólo s delayom a sálou. Všeobecné priblíženie.":
-      "A singing, smooth metalcore/heavy lead with delay and a hall. A general approximation.",
+    "V ére City of Evil hral Synyster Gates na Bogner Uberschall s kompresorom Boss CS-3, Zacky Vengeance na Bogner Uberschall a Mesa/Boogie Dual Rectifier. Spevavé, hladké sólo s kompresorom, delayom a sálou.":
+      "In the City of Evil era Synyster Gates played a Bogner Uberschall with a Boss CS-3 compressor, Zacky Vengeance a Bogner Uberschall and a Mesa/Boogie Dual Rectifier. A singing, smooth solo with compression, delay and a hall.",
     "Metalcore – rytmus (štýl)": "Metalcore – rhythm (style)",
-    "Moderný metalcore (Killswitch Engage, Architects, Bring Me the Horizon): tesné, jasné riffy s overdrive boostom a širokými gitarami. Všeobecné priblíženie.":
-      "Modern metalcore (Killswitch Engage, Architects, Bring Me the Horizon): tight, bright riffs with an overdrive boost and wide guitars. A general approximation.",
+    "Moderný metalcore, napríklad Killswitch Engage: obaja gitaristi hrali na turné End of Heartache v drop C s boostom Maxon OD808 do zosilňovačov Mesa/Boogie (Roadster, Triple Rectifier) a reproboxov 4x12 s V30. Tesné, jasné riffy s boostom a širokými gitarami.":
+      "Modern metalcore, for example Killswitch Engage: on the End of Heartache tour both guitarists played in drop C with a Maxon OD808 boost into Mesa/Boogie amps (Roadster, Triple Rectifier) and 4x12 cabinets with V30s. Tight, bright riffs with a boost and wide guitars.",
     "Linkin Park (štýl)": "Linkin Park (style)",
-    "Hutné nu metalové gitary v drop C# s Rectifier charakterom a širokým stereom. Všeobecné priblíženie.":
-      "Thick nu metal guitars in drop C# with a Rectifier character and wide stereo. A general approximation.",
+    "Brad Delson nahrával Hybrid Theory a Meteora na Mesa/Boogie Dual Rectifier s gitarou PRS v drop C# (proti šumu Boss NS-2). Hutné nu-metalové gitary a široké stereo.":
+      "Brad Delson recorded Hybrid Theory and Meteora on a Mesa/Boogie Dual Rectifier with a PRS guitar in drop C# (with a Boss NS-2 against noise). Heavy nu-metal guitars and a wide stereo image.",
     "AC/DC – Back in Black (štýl)": "AC/DC – Back in Black (style)",
-    "AC/DC sú známi Marshallmi Super Lead (Plexi) s nízkym ziskom vytočenými na hlasitosť a bez pedálov. Viac skreslenia dá silnejší úder.":
-      "AC/DC are known for Marshall Super Lead (Plexi) amps with low gain, turned up loud, and no pedals. Hit harder for more grit.",
+    "Angus Young hrá na Marshalloch Super Lead (Plexi) s nízkym ziskom vytočených na hlasitosť, takmer bez pedálov; farbu a kompresiu pridával bezdrôtový systém Schaffer-Vega s vlastným predzosilňovačom. Na Back in Black použili viac rôznych Marshallov. Viac skreslenia dá silnejší úder.":
+      "Angus Young plays Marshall Super Lead (Plexi) heads with low gain turned up loud, with almost no pedals; colour and compression came from his Schaffer-Vega wireless with its own preamp. Several different Marshalls were used on Back in Black. Pick harder for more distortion.",
     "Led Zeppelin – Page (štýl)": "Led Zeppelin – Page (style)",
-    "Jimmy Page je spájaný so zosilňovačmi Marshall Super Lead a v ranom období Supro – tu britský crunch s veľkou miestnosťou.":
-      "Jimmy Page is associated with Marshall Super Lead amps and, early on, Supro – here a British crunch with a big room.",
+    "Na prvom albume hral Jimmy Page na Telecasteri cez kombo Supro Coronado, od Led Zeppelin II na Les Paule cez Marshall (Super Bass); naživo neskôr aj Hiwatt. Tu britský crunch s veľkou miestnosťou.":
+      "On the first album Jimmy Page played a Telecaster through a Supro Coronado combo, from Led Zeppelin II a Les Paul through a Marshall (Super Bass); later also Hiwatts live. Here a British crunch with a big room.",
     "Guns N' Roses – Slash (štýl)": "Guns N' Roses – Slash (style)",
-    "Slash nahral Appetite for Destruction na upravenom Marshalli s Les Paulom – tu JCM800 s výraznými stredmi a plate reverbom na sóla.":
-      "Slash recorded Appetite for Destruction with a modded Marshall and a Les Paul – here a JCM800 with strong mids and a plate reverb for solos.",
+    "Slash nahral Appetite for Destruction na požičanom, upravenom Marshalli 1959 Super Lead (100 W, s pridaným ziskom) a kópii Les Paulu z roku 1959 od Krisa Derriga. Tu upravený Super Lead s výraznými stredmi a plate reverbom na sóla.":
+      "Slash recorded Appetite for Destruction on a rented, modified Marshall 1959 Super Lead (100 W, with extra gain) and a replica 1959 Les Paul built by Kris Derrig. Here a modified Super Lead with strong mids and a plate reverb for solos.",
     "Deep Purple – Blackmore (štýl)": "Deep Purple – Blackmore (style)",
-    "Ostrý, spevavý hard rock 70. rokov: britský crunch s treble boostom. Ritchie Blackmore je známy upravenými Marshallmi. Priblíženie.":
-      "Sharp, singing 70s hard rock: a British crunch with a treble boost. Ritchie Blackmore is known for modded Marshalls. An approximation.",
+    "Na Machine Head hral Ritchie Blackmore na Stratocasteri cez 200-wattový Marshall Major s treble boosterom Hornby Skewes pred ním (magnetofón Aiwa prišiel až v roku 1974). Ostrý, spevavý hard rock 70. rokov.":
+      "On Machine Head Ritchie Blackmore played a Stratocaster through a 200-watt Marshall Major with a Hornby Skewes treble booster in front (the Aiwa tape deck only came in 1974). Sharp, singing 70s hard rock.",
     "Cream – Clapton „woman tone“ (štýl)": "Cream – Clapton “woman tone” (style)",
-    "Eric Clapton v Cream: Marshall a Gibson s ubraným tónovým gombíkom na krku – tmavý, spevavý „woman tone“. Tu stiahnutými výškami.":
-      "Eric Clapton in Cream: a Marshall and a Gibson with the neck tone knob rolled off – the dark, singing “woman tone”. Here with the highs pulled down.",
+    "Eric Clapton hral v Cream na Gibson SG „The Fool“ cez Marshall JTM45/100 – hlasitosť gitary na 10, tónový gombík krku takmer na 0. Tu so stiahnutými výškami: tmavý, spevavý „woman tone“.":
+      "In Cream Eric Clapton played his Gibson SG 'The Fool' through a Marshall JTM45/100 – guitar volume on 10, the neck tone knob almost at 0. Here with the highs rolled off: the dark, singing 'woman tone'.",
     "Santana (štýl)": "Santana (style)",
-    "Carlos Santana je známy zosilňovačmi Mesa/Boogie Mark I a neskôr Dumble – hladké, spevavé sólo s veľkým sustainom.":
-      "Carlos Santana is known for Mesa/Boogie Mark I and later Dumble amps – a smooth, singing lead with lots of sustain.",
+    "Carlos Santana hral na Mesa/Boogie Mark I (Abraxas, Caravanserai), na začiatku aj na Fender Twin a neskôr na Dumble. Hladké, spevavé sólo s veľkým sustainom.":
+      "Carlos Santana played a Mesa/Boogie Mark I (Abraxas, Caravanserai), a Fender Twin early on and Dumble amps later. A smooth, singing solo with lots of sustain.",
     "Stevie Ray Vaughan – texaský blues (štýl)": "Stevie Ray Vaughan – Texas blues (style)",
-    "SRV je známy zosilňovačmi Fender a Ibanez Tube Screamerom – tu americký čistý zosilňovač na hranici crunchu s overdrivom a pružinovým reverbom.":
-      "SRV is known for Fender amps and an Ibanez Tube Screamer – here an American clean amp on the edge of breakup with an overdrive and a spring reverb.",
-    "ZZ Top / garážový blues rock (štýl)": "ZZ Top / garage blues rock (style)",
-    "Hutný, chlpatý blues rock: malé tweed kombo vytočené naplno s fuzzom. Všeobecné priblíženie (aj Black Keys, Jack White).":
-      "Fat, hairy blues rock: a small tweed combo cranked with a fuzz. A general approximation (also Black Keys, Jack White).",
+    "Základom živej zostavy SRV v 80. rokoch boli dva Fender Vibroverb z roku 1964 (a Super Reverb), od roku 1984 aj Dumble Steel String Singer; skreslenie pridával Ibanez Tube Screamer (TS808, TS9, TS10). Tu americký zosilňovač na hranici crunchu s overdrivom a pružinovým reverbom.":
+      "The core of SRV's live rig in the 80s was a pair of 1964 Fender Vibroverbs (plus Super Reverbs), and from 1984 a Dumble Steel String Singer; an Ibanez Tube Screamer (TS808, TS9, TS10) added the drive. Here an American amp on the edge of crunch with an overdrive and a spring reverb.",
+    "ZZ Top – La Grange (štýl)": "ZZ Top – La Grange (style)",
+    "Billy Gibbons nahral La Grange na Stratocasteri z roku 1955 cez Marshall Super Lead 100 z roku 1969 – skreslenie je celé zo zosilňovača, bez fuzzu; jeho hlavná gitara je Les Paul „Pearly Gates“ z roku 1959. Tu Marshall Plexi vytočený do hutného crunchu.":
+      "Billy Gibbons recorded La Grange with a 1955 Stratocaster through a 1969 Marshall Super Lead 100 – all of the distortion comes from the amp, no fuzz; his main guitar is the 1959 Les Paul 'Pearly Gates'. Here a Marshall Plexi turned up into a thick crunch.",
     "U2 – The Edge (štýl)": "U2 – The Edge (style)",
-    "Vox AC30 a delay na bodkovanú osminu – podstata zvuku The Edge. Čas delayu nastav TAP-om na tri štvrtiny doby (napr. 120 BPM = 375 ms).":
-      "A Vox AC30 and a dotted-eighth delay – the core of The Edge’s sound. Tap the delay time to three quarters of a beat (e.g. 120 BPM = 375 ms).",
+    "The Edge: Vox AC30 z roku 1964 a delay na bodkovanú osminu (Electro-Harmonix Memory Man, Korg SDD-3000). Čas delayu nastav TAP-om na tri štvrtiny doby (napr. 120 BPM = 375 ms; Where the Streets Have No Name okolo 360 ms).":
+      "The Edge: a 1964 Vox AC30 and a dotted-eighth delay (Electro-Harmonix Memory Man, Korg SDD-3000). Set the delay time with TAP to three quarters of a beat (e.g. 120 BPM = 375 ms; Where the Streets Have No Name is about 360 ms).",
     "Dire Straits – Knopfler (štýl)": "Dire Straits – Knopfler (style)",
-    "Čistý, kompresovaný a mierne „pískavý“ zvuk Stratocastera hraného prstami – v štýle Marka Knopflera.":
-      "A clean, compressed, slightly “quacky” Stratocaster sound played with the fingers – in the style of Mark Knopfler.",
+    "Mark Knopfler nahral Sultans of Swing na Stratocasteri z roku 1961 (poloha mostík + stred) cez Fender Vibrolux a hral prstami. Čistý, mierne „pískavý“ zvuk, ktorý sa pri silnejšom údere začne lámať.":
+      "Mark Knopfler recorded Sultans of Swing with a 1961 Stratocaster (bridge + middle position) through a Fender Vibrolux, playing with his fingers. A clean, slightly 'quacky' sound that starts to break up when you pick harder.",
     "Nirvana – Nevermind (štýl)": "Nirvana – Nevermind (style)",
-    "Kurt Cobain je spájaný s pedálmi Boss DS-1/DS-2 a pri Nevermind s predzosilňovačom Mesa/Boogie – tu distortion pedál do zosilňovača, surový a hlasný refrén.":
-      "Kurt Cobain is associated with Boss DS-1/DS-2 pedals and, on Nevermind, a Mesa/Boogie preamp – here a distortion pedal into an amp, a raw and loud chorus.",
+    "Na Nevermind hral Kurt Cobain cez predzosilňovač Mesa/Boogie Studio a koncový zosilňovač do reproboxov Marshall 4x12, na Smells Like Teen Spirit s pedálom Boss DS-1; producent Butch Vig pridal vrstvy aj cez Fender Bassman a Vox AC30. Tu distortion pedál do zosilňovača – surový, hlasný refrén.":
+      "On Nevermind Kurt Cobain played through a Mesa/Boogie Studio preamp and a power amp into Marshall 4x12 cabinets, with a Boss DS-1 on Smells Like Teen Spirit; producer Butch Vig also added layers through a Fender Bassman and a Vox AC30. Here a distortion pedal into the amp – a raw, loud chorus.",
     "Nirvana – čistý s chorusom (štýl)": "Nirvana – clean with chorus (style)",
-    "Čistá, „vodnatá“ gitara s chorusom do sloky – v štýle Come as You Are (Cobain je spájaný s pedálom Electro-Harmonix Small Clone).":
-      "A clean, “watery” guitar with chorus for the verse – in the style of Come as You Are (Cobain is associated with the Electro-Harmonix Small Clone).",
+    "Čistá, „vodnatá“ gitara s chorusom do sloky – v štýle Come as You Are (Cobain používal pedál Electro-Harmonix Small Clone; skladba je v D štandard, celý tón nižšie).":
+      "A clean, 'watery' guitar with chorus for verses – in the style of Come as You Are (Cobain used an Electro-Harmonix Small Clone; the song is in D standard, a whole step down).",
     "Soundgarden / Alice in Chains (štýl)": "Soundgarden / Alice in Chains (style)",
-    "Hutný, tmavý a stredový seattleský grunge v drop D. Všeobecné priblíženie.":
-      "Thick, dark, mid-rich Seattle grunge in drop D. A general approximation.",
+    "Jerry Cantrell (Alice in Chains) hral na Facelift a Dirt cez Marshall JCM800 upravený Bognerom (na Dirt údajne zmes Bogner Fish, Ecstasy a Rockman); Kim Thayil (Soundgarden) na Guild S-100 cez Mesa/Boogie Dual Rectifier, Peavey VTM-120 a Music Man. Obe kapely často ladili nižšie. Tu hutný, tmavý a stredový grunge.":
+      "Jerry Cantrell (Alice in Chains) played a Bogner-modified Marshall JCM800 on Facelift and Dirt (on Dirt reportedly a blend of a Bogner Fish, Ecstasy and a Rockman); Kim Thayil (Soundgarden) a Guild S-100 through a Mesa/Boogie Dual Rectifier, Peavey VTM-120 and Music Man. Both bands often tuned down. Here a heavy, dark, mid-heavy grunge sound.",
     "Foo Fighters (štýl)": "Foo Fighters (style)",
-    "Hlasný, plný rockový refrén s veľa stredmi a širokými dvojitými gitarami. Všeobecné priblíženie.":
-      "A loud, full rock chorus with lots of mids and wide twin guitars. A general approximation.",
+    "Na The Colour and the Shape hral Dave Grohl na Mesa/Boogie Dual Rectifier (skreslené gitary) a Vox AC30 (čisté). Hlasný, plný rockový refrén s veľa stredmi a širokými dvojitými gitarami.":
+      "On The Colour and the Shape Dave Grohl played a Mesa/Boogie Dual Rectifier (distorted guitars) and a Vox AC30 (cleans). A loud, full rock chorus with plenty of mids and wide doubled guitars.",
     "Green Day – punk rock (štýl)": "Green Day – punk rock (style)",
-    "Hutný, stredový punk rock na powerakordy – Billie Joe Armstrong je známy upraveným Marshallom. Priblíženie.":
-      "Thick, mid-rich punk rock for power chords – Billie Joe Armstrong is known for a modded Marshall. An approximation.",
+    "Billie Joe Armstrong nahral Dookie na Marshalli Plexi 1959SLP (100 W, prezývka „Pete“); upravili ho (Custom Audio Electronics, „Dookie mod“) až neskôr, aby zvuk albumu zopakoval naživo. Hutný, stredový punk rock na powerakordy.":
+      "Billie Joe Armstrong recorded Dookie on a Marshall Plexi 1959SLP (100 W, nicknamed 'Pete'); it was only modified later (Custom Audio Electronics, the 'Dookie mod') to recreate the album live. Thick, mid-heavy punk rock for power chords.",
     "Radiohead (štýl)": "Radiohead (style)",
-    "Zvonivý crunch britského komba s delayom a priestorom na indie a art rock. Všeobecné priblíženie.":
-      "A chiming British combo crunch with delay and space for indie and art rock. A general approximation.",
+    "Na OK Computer hrali Jonny Greenwood (Telecaster Plus) aj Ed O'Brien čisté party cez Vox AC30; Greenwood skreslenie z tranzistorového Fender Eighty-Five a páskové echo Roland Space Echo. Tu zvonivé britské kombo s jemným skreslením a páskovým delayom.":
+      "On OK Computer both Jonny Greenwood (Telecaster Plus) and Ed O'Brien played clean parts through a Vox AC30; Greenwood got distortion from a solid-state Fender Eighty-Five and echo from a Roland Space Echo. Here a chiming British combo with light drive and a tape delay.",
     "Muse – fuzz (štýl)": "Muse – fuzz (style)",
-    "Obrovský, syntetický oktávový fuzz na riffy – v štýle Muse. Všeobecné priblíženie.":
-      "A huge, synth-like octave fuzz for riffs – in the style of Muse. A general approximation.",
+    "Matt Bellamy má fuzz Z.Vex Fuzz Factory zabudovaný v gitarách Manson (intro Plug In Baby) a hrá cez Diezel VH4 zmiešaný s Vox AC30. Tu divoký fuzz do nemeckého high-gainu.":
+      "Matt Bellamy has a Z.Vex Fuzz Factory built into his Manson guitars (the Plug In Baby intro) and plays through a Diezel VH4 blended with a Vox AC30. Here a wild fuzz into a German high-gain amp.",
     "Red Hot Chili Peppers – Frusciante (štýl)": "Red Hot Chili Peppers – Frusciante (style)",
-    "Funky, priezračný crunch na akordy a melódie – John Frusciante je spájaný s Marshallmi a Fendermi. Priblíženie.":
-      "A funky, transparent crunch for chords and melodies – John Frusciante is associated with Marshall and Fender amps. An approximation.",
+    "John Frusciante hral na Stratocasteroch cez Marshall Major 200 W (čisté) a Marshall Silver Jubilee (skreslené), skreslenie pridával Boss DS-1 (Under the Bridge, Californication). Tu funky, priezračný crunch na akordy a melódie.":
+      "John Frusciante played Stratocasters through a Marshall Major 200 W (cleans) and a Marshall Silver Jubilee (dirt), with a Boss DS-1 for distortion (Under the Bridge, Californication). Here a funky, transparent crunch for chords and melodies.",
     "Arctic Monkeys / indie rock (štýl)": "Arctic Monkeys / indie rock (style)",
-    "Suchý, stredový indie rock crunch z „oranžového“ zosilňovača s jemným fuzzom. Všeobecné priblíženie.":
-      "A dry, mid-rich indie rock crunch from an “orange” amp with a touch of fuzz. A general approximation.",
+    "Alex Turner nahrával debut na bielom Stratocasteri cez Orange AD30 (iný zdroj uvádza Vox AC15), Jamie Cook na Telecasteri cez Hiwatt. Suchý, stredový indie rock crunch z „oranžového“ zosilňovača.":
+      "Alex Turner recorded the debut with a white Stratocaster through an Orange AD30 (another source says a Vox AC15), Jamie Cook a Telecaster through a Hiwatt. A dry, mid-heavy indie rock crunch from an 'orange' amp.",
     "Oasis – britpop stena (štýl)": "Oasis – Britpop wall (style)",
-    "Hustá stena britpopových gitár s veľa stredmi a širokými dvojitými stopami. Všeobecné priblíženie.":
-      "A dense wall of Britpop guitars with lots of mids and wide double-tracking. A general approximation.",
+    "Noel Gallagher nahral na Definitely Maybe množstvo vrstiev gitár (producent Owen Morris časť z nich odstránil); podľa MusicRadar hral na Les Paule cez kombináciu Marshallu a Vox AC30. Hustá stena gitár s veľa stredmi a širokými dvojitými stopami.":
+      "Noel Gallagher stacked many guitar layers on Definitely Maybe (producer Owen Morris removed some of them); according to MusicRadar he played a Les Paul through a combination of a Marshall and a Vox AC30. A dense wall of guitars with plenty of mids and wide doubled tracks.",
     "Post-rock – crescendo (štýl)": "Post-rock – crescendo (style)",
-    "Čisté, zvonivé tóny s dlhým delayom a obrovskou sálou na budovanie gradácií (Explosions in the Sky, Mogwai). Všeobecné priblíženie.":
-      "Clean, chiming notes with a long delay and a huge hall for building crescendos (Explosions in the Sky, Mogwai). A general approximation.",
+    "Explosions in the Sky hrajú na Fender Twin a Dual Showman s delaymi Line 6 DL4 a Ibanez DE7, Mogwai na Fenderoch a Orange – žáner stavia na čistom zosilňovači s veľkou rezervou. Zvonivé tóny s dlhým delayom a obrovskou sálou na gradácie.":
+      "Explosions in the Sky play Fender Twins and Dual Showmans with Line 6 DL4 and Ibanez DE7 delays, Mogwai Fenders and Orange – the genre builds on a clean amp with lots of headroom. Chiming notes with a long delay and a huge hall for crescendos.",
     "Country – chicken pickin' (štýl)": "Country – chicken pickin' (style)",
     "Jasný, kompresovaný Telecaster zvuk s krátkym „slapback“ delayom – klasický country.":
       "A bright, compressed Telecaster sound with a short “slapback” delay – classic country.",
@@ -406,8 +406,8 @@ const I18N = (() => {
     "Teplý, okrúhly čistý zvuk s pomalým chorusom a plate reverbom na akordy a „licky“.":
       "A warm, round clean sound with a slow chorus and a plate reverb for chords and licks.",
     "John Mayer – čistý (štýl)": "John Mayer – clean (style)",
-    "Plný, „sklenený“ čistý zvuk na hranici crunchu – John Mayer je spájaný so zosilňovačmi Dumble a Two-Rock. Priblíženie.":
-      "A full, “glassy” clean on the edge of breakup – John Mayer is associated with Dumble and Two-Rock amps. An approximation.",
+    "John Mayer hrá na zosilňovačoch Dumble (Steel String Singer, Small Special), podpisových Two-Rock a Fenderoch. Plný, „sklenený“ čistý zvuk na hranici crunchu – priblíženie.":
+      "John Mayer plays Dumble amps (Steel String Singer, Small Special), signature Two-Rocks and Fenders. A full, 'glassy' clean sound on the edge of crunch – an approximation.",
     "Indie čistý (Vox)": "Indie clean (Vox)",
     "Zvonivý čistý zvuk britského komba s pružinovým reverbom na indie a pop.":
       "A chiming clean British combo sound with a spring reverb for indie and pop.",
