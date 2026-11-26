@@ -2,14 +2,15 @@
   "name": "vitrium",
   "productName": "Vitrium",
   "version": "1.0.0",
-  "description": "Vitrium – guitar amp & effects with low latency (ASIO / WASAPI)",
+  "description": "Vitrium – free guitar amp & effects with low latency",
   "private": true,
   "type": "module",
   "main": "main.mjs",
   "author": "Mopouss",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win --x64"
+    "dist": "electron-builder --win nsis --x64",
+    "dist:portable": "electron-builder --win portable --x64"
   },
   "dependencies": {
     "audify": "1.10.1",
@@ -71,30 +72,34 @@
           "arch": [
             "x64"
           ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
         }
       ],
       "icon": "icon.ico"
     },
     "nsis": {
       "artifactName": "Vitrium-Setup.exe",
-      "oneClick": true,
+      "oneClick": false,
       "perMachine": false,
-      "createDesktopShortcut": true,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "license": "license.txt",
+      "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
       "shortcutName": "Vitrium",
+      "uninstallDisplayName": "Vitrium",
       "runAfterFinish": true,
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "installerHeaderIcon": "icon.ico",
+      "installerSidebar": "installer-sidebar.bmp",
+      "uninstallerSidebar": "installer-sidebar.bmp"
     },
     "portable": {
       "artifactName": "Vitrium.exe",
       "splashImage": "splash.bmp"
-    }
+    },
+    "copyright": "Copyright © 2026 Mopouss – MIT license"
   },
   "license": "MIT"
 }

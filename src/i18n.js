@@ -1,7 +1,7 @@
 // ===================== Vitrium – language (Slovak / English) =====================
 // The UI is written in Slovak; EN maps every Slovak text to English. tr(text, vars) returns the text
-// in the current language and fills {placeholders}. Language: saved choice, else the system language
-// (Slovak/Czech -> Slovak, everything else -> English).
+// in the current language and fills {placeholders}. Language: the saved choice, otherwise English (Slovak is one
+// click away in Settings).
 const I18N = (() => {
   const EN = {
     // ---- window, top bar, presets, tuner
@@ -207,6 +207,218 @@ const I18N = (() => {
     'Otvoriť priečinok s nahrávkami': 'Open the recordings folder', 'Nahrávky (WAV, 24 bit) sa ukladajú do: {dir}': 'Recordings (WAV, 24-bit) are saved to: {dir}',
     'V prehliadači sa nahrávka po zastavení stiahne ako súbor WAV.': 'In the browser the recording downloads as a WAV file when you stop it.',
     'Najprv zapni zvuk – nahráva sa to, čo počuješ.': 'Turn the sound on first – it records what you hear.',
+    'Premenovať': 'Rename', 'Zrušiť': 'Cancel', 'Uložiť ako novú predvoľbu': 'Save as a new preset',
+    'Daj jej vlastný názov – vlastných predvolieb môžeš mať koľko chceš.': 'Give it your own name – you can have as many of your own presets as you like.',
+    'Môj zvuk {n}': 'My sound {n}', 'Prepísať predvoľbu?': 'Overwrite the preset?', 'Prepísať': 'Overwrite',
+    'Predvoľba „{name}“ už existuje. Prepísať ju týmto zvukom?': 'The preset “{name}” already exists. Overwrite it with this sound?',
+    'Premenovať predvoľbu': 'Rename the preset', 'Zmazať predvoľbu?': 'Delete the preset?', '„{name}“ sa natrvalo zmaže.': '“{name}” will be deleted for good.',
+    'Základ': 'Basics', 'Heavy a power metal': 'Heavy & power metal', 'Black, death a doom metal': 'Black, death & doom metal',
+    'Moderný a nu metal': 'Modern & nu metal', 'Rock a blues': 'Rock & blues', 'Grunge, alternatíva a indie': 'Grunge, alternative & indie',
+    'Čisté a ambient': 'Clean & ambient', 'Sóla a špeciálne': 'Leads & special',
+    // ---- factory presets added for the public release
+    "Prázdny – všetko vypnuté": "Empty – everything off",
+    "Čistý štart: všetky pedále a efekty vypnuté, neutrálny čistý zosilňovač a reprobox. Odtiaľto si poskladaj vlastný zvuk a ulož ho cez „Uložiť ako…“.":
+      "A clean start: every pedal and effect off, a neutral clean amp and cabinet. Build your own sound from here and keep it with “Save as…”.",
+    "Slayer – Reign in Blood (štýl)": "Slayer – Reign in Blood (style)",
+    "Zosilňovač v štýle Marshall JCM800 vytočený naplno s overdrive pedálom ako „boostom“ – Slayer v 80. rokoch hrali na JCM800. Rýchle, ostré a suché. Ladenie: E♭ štandard.":
+      "A Marshall JCM800 style amp cranked, with an overdrive pedal as a “boost” – Slayer played JCM800s in the 80s. Fast, sharp and dry. Tuning: E♭ standard.",
+    "Metallica – …And Justice for All (štýl)": "Metallica – …And Justice for All (style)",
+    "Extrémne vyhĺbené stredy a suchý, tesný zvuk v štýle Mesa/Boogie Mark IIC+ – album je známy takmer chýbajúcimi stredmi. Priblíženie.":
+      "Extremely scooped mids and a dry, tight sound in the style of a Mesa/Boogie Mark IIC+ – the album is known for its almost missing mids. An approximation.",
+    "Metallica – Black Album (štýl)": "Metallica – Black Album (style)",
+    "Hutnejší a plnší zvuk s viac stredmi – pri Black Albume zdroje uvádzajú kombináciu Mesa/Boogie Mark IIC+ a Rectifier. Ladenie: E♭ štandard.":
+      "A thicker, fuller sound with more mids – for the Black Album sources name a blend of Mesa/Boogie Mark IIC+ and Rectifier. Tuning: E♭ standard.",
+    "Megadeth – Rust in Peace (štýl)": "Megadeth – Rust in Peace (style)",
+    "Spevavý, stredový thrash s veľkou presnosťou. Pri tomto albume zdroje uvádzajú predzosilňovač Bogner/Hafler s koncovým VHT – tu je to priblíženie upraveným britským zosilňovačom.":
+      "Singing, mid-heavy thrash with great precision. For this album sources name a Bogner/Hafler preamp with a VHT power amp – this is an approximation with a modded British amp.",
+    "Anthrax / Testament – thrash rytmus (štýl)": "Anthrax / Testament – thrash rhythm (style)",
+    "Klasický východo- a západopobrežný thrash rytmus: britský high-gain s boostom, tesné basy a výrazné stredy. Všeobecné priblíženie.":
+      "Classic East and West Coast thrash rhythm: British high gain with a boost, tight bass and strong mids. A general approximation.",
+    "Bay Area thrash – Exodus (štýl)": "Bay Area thrash – Exodus (style)",
+    "Ostrý, agresívny thrash zo San Francisca 80. rokov v štýle Mesa/Boogie Mark s menej vyhĺbenými stredmi. Priblíženie.":
+      "Sharp, aggressive 80s San Francisco thrash in the style of a Mesa/Boogie Mark with less scooped mids. An approximation.",
+    "Kreator / Sodom – nemecký thrash (štýl)": "Kreator / Sodom – German thrash (style)",
+    "Surový, ostrý a rýchly teutónsky thrash: nemecký high-gain s ostrými výškami a malým priestorom. Všeobecné priblíženie.":
+      "Raw, sharp and fast Teutonic thrash: German high gain with sharp highs and a small room. A general approximation.",
+    "Sepultura – Arise (štýl)": "Sepultura – Arise (style)",
+    "Hutný, tmavší brazílsky thrash s nádychom death metalu zo začiatku 90. rokov. Priblíženie bez známej presnej aparatúry.":
+      "Thick, darker Brazilian thrash with a death metal edge from the early 90s. An approximation without a known exact rig.",
+    "Pantera – Cowboys from Hell (štýl)": "Pantera – Cowboys from Hell (style)",
+    "Dimebag Darrell podľa známych zdrojov hral na tranzistorových zosilňovačoch Randall s ekvalizérom MXR nastaveným do „V“ – tu priblíženie s vyhĺbenými stredmi a tvrdou bránou. Ladenie: E♭ až D.":
+      "According to well-known sources Dimebag Darrell played Randall solid-state amps with an MXR equalizer set in a “V” – an approximation with scooped mids and a hard gate. Tuning: E♭ down to D.",
+    "Black Sabbath – Iommi (štýl)": "Black Sabbath – Iommi (style)",
+    "Tony Iommi je známy zosilňovačmi Laney Supergroup s treble boosterom Dallas Rangemaster – tu britský crunch s boosterom: tmavý, hrubý zvuk zrodu heavy a doom metalu. Ladenie podľa albumu až C#.":
+      "Tony Iommi is known for Laney Supergroup amps with a Dallas Rangemaster treble booster – here a British crunch with a booster: the dark, thick sound heavy and doom metal came from. Tuning down to C# depending on the album.",
+    "Judas Priest – British Steel (štýl)": "Judas Priest – British Steel (style)",
+    "Britský heavy metal na Marshalloch: stredy vpredu, ostrý attack, dvojité gitary. Priblíženie.":
+      "British heavy metal on Marshalls: mids up front, a sharp attack, twin guitars. An approximation.",
+    "Iron Maiden – NWOBHM (štýl)": "Iron Maiden – NWOBHM (style)",
+    "Iron Maiden sú známi Marshallmi a dvojitými gitarovými melódiami. Stredný zisk, veľa stredov, jemný delay na melódie.":
+      "Iron Maiden are known for Marshalls and twin guitar harmonies. Medium gain, lots of mids, a subtle delay for the melodies.",
+    "Ozzy – Randy Rhoads (štýl)": "Ozzy – Randy Rhoads (style)",
+    "Randy Rhoads hral na upravenom Marshalli s pedálom MXR Distortion+ – tu britský zosilňovač s distortion pedálom, výrazné stredy a jemný delay na sóla.":
+      "Randy Rhoads played a modded Marshall with an MXR Distortion+ pedal – here a British amp with a distortion pedal, strong mids and a light delay for solos.",
+    "Dio / Rainbow – klasický heavy (štýl)": "Dio / Rainbow – classic heavy (style)",
+    "Klasický heavy metal a hard rock 70. a 80. rokov: britský crunch vytočený naplno, plate reverb. Ritchie Blackmore je známy upravenými Marshallmi. Priblíženie.":
+      "Classic 70s and 80s heavy metal and hard rock: a cranked British crunch and a plate reverb. Ritchie Blackmore is known for modded Marshalls. An approximation.",
+    "Motörhead – rock'n'roll (štýl)": "Motörhead – rock'n'roll (style)",
+    "Surový Marshall vytočený naplno, veľa stredov a žiadne efekty – špinavý, rýchly rock'n'roll. Priblíženie.":
+      "A raw Marshall cranked all the way, lots of mids and no effects – dirty, fast rock'n'roll. An approximation.",
+    "Helloween / Blind Guardian – power metal (štýl)": "Helloween / Blind Guardian – power metal (style)",
+    "Klasický európsky power metal: plný, stredový high-gain na rýchle riffy aj melódie, dvojité gitary a delay. Všeobecné priblíženie.":
+      "Classic European power metal: a full, mid-rich high gain for fast riffs and melodies, twin guitars and delay. A general approximation.",
+    "Power metal – sólo (štýl)": "Power metal – lead (style)",
+    "Spevavé, hladké sólo s dlhým sustainom, stereo delayom a sálou – na rýchle shred pasáže aj melódie.":
+      "A singing, smooth lead with long sustain, a stereo delay and a hall – for fast shred passages and melodies.",
+    "Sabaton – moderný power metal (štýl)": "Sabaton – modern power metal (style)",
+    "Tesný, mohutný moderný power metal s dvojitými gitarami a nemeckým high-gainom. Všeobecné priblíženie.":
+      "Tight, massive modern power metal with twin guitars and German high gain. A general approximation.",
+    "DragonForce – shred (štýl)": "DragonForce – shred (style)",
+    "Rýchle shred sóla: veľa zisku a sustainu, ostrejšie výšky, stereo delay a veľká sála. Všeobecné priblíženie.":
+      "Fast shred leads: lots of gain and sustain, brighter highs, a stereo delay and a big hall. A general approximation.",
+    "Black metal – nórsky 90s (štýl)": "Black metal – 90s Norway (style)",
+    "Tenký, bzučivý a ostrý zvuk raného nórskeho black metalu (Darkthrone, Mayhem, Immortal) s veľkou sálou na tremolo picking. Aparatúry kapiel sú málo zdokumentované – je to všeobecné priblíženie.":
+      "The thin, buzzing and sharp sound of early Norwegian black metal (Darkthrone, Mayhem, Immortal) with a big hall for tremolo picking. The bands’ gear is poorly documented – a general approximation.",
+    "Burzum – Filosofem (štýl)": "Burzum – Filosofem (style)",
+    "Podľa často citovaných rozhovorov boli gitary nahraté cez fuzz pedál a zosilňovač z hi-fi zostavy – tu sustain fuzz do čistého tranzistorového zosilňovača: tmavý, bzučivý závoj.":
+      "According to often-quoted interviews the guitars were recorded through a fuzz pedal and a hi-fi stereo amp – here a sustain fuzz into a clean solid-state amp: a dark, buzzing veil.",
+    "Emperor – symfonický black (štýl)": "Emperor – symphonic black (style)",
+    "Hustá, hutnejšia stena high-gainu pre symfonický black metal s dlhou sálou. Všeobecné priblíženie.":
+      "A dense, thicker wall of high gain for symphonic black metal with a long hall. A general approximation.",
+    "Atmosférický black metal (štýl)": "Atmospheric black metal (style)",
+    "Zvuk ako „stena hmly“ na dlhé tremolo pasáže: high-gain, delay a veľmi dlhá sála (Wolves in the Throne Room, Agalloch). Všeobecné priblíženie.":
+      "A “wall of fog” for long tremolo passages: high gain, delay and a very long hall (Wolves in the Throne Room, Agalloch). A general approximation.",
+    "Behemoth – blackened death (štýl)": "Behemoth – blackened death (style)",
+    "Masívny, tesný a temný zvuk na hranici black a death metalu: nemecký high-gain, vyhĺbené stredy, tvrdá brána. Všeobecné priblíženie.":
+      "A massive, tight and dark sound between black and death metal: German high gain, scooped mids, a hard gate. A general approximation.",
+    "Švédsky death – HM-2 „motorová píla“ (štýl)": "Swedish death – HM-2 “chainsaw” (style)",
+    "Entombed, Dismember a ďalší švédski death metalisti sú známi pedálom Boss HM-2 so všetkými gombíkmi naplno – „motorová píla“. Tu distortion pedál a ekvalizér, ktorý napodobňuje jeho vyzdvihnuté basy a vysoké stredy.":
+      "Entombed, Dismember and other Swedish death metal bands are known for the Boss HM-2 pedal with every knob maxed – the “chainsaw”. Here a distortion pedal and an equalizer that imitates its boosted lows and upper mids.",
+    "Floridský death metal (štýl)": "Florida death metal (style)",
+    "Tesný, ťažký a stredový death metal z Floridy (Morbid Angel, Obituary, Deicide) v podladení. Všeobecné priblíženie.":
+      "Tight, heavy, mid-rich death metal from Florida (Morbid Angel, Obituary, Deicide) in a low tuning. A general approximation.",
+    "Cannibal Corpse – brutálny death (štýl)": "Cannibal Corpse – brutal death (style)",
+    "Veľmi tesný, agresívny a hutný death metal s tvrdou bránou na rýchle palm-mute riffy. Všeobecné priblíženie.":
+      "Very tight, aggressive and thick death metal with a hard gate for fast palm-muted riffs. A general approximation.",
+    "Doom metal – fuzz (štýl)": "Doom metal – fuzz (style)",
+    "Pomalý, tmavý a obrovský doom a stoner zvuk (Electric Wizard, Sleep): sustain fuzz do „oranžového“ zosilňovača a priestor. Všeobecné priblíženie.":
+      "Slow, dark and huge doom and stoner sound (Electric Wizard, Sleep): a sustain fuzz into an “orange” amp and space. A general approximation.",
+    "Korn – nu metal (štýl)": "Korn – nu metal (style)",
+    "Pri prvých albumoch Korn zdroje uvádzajú Mesa/Boogie Triple Rectifier a 7-strunové gitary v ladení A. Vyhĺbené stredy, hutné basy.":
+      "For Korn’s first albums sources name a Mesa/Boogie Triple Rectifier and 7-string guitars tuned to A. Scooped mids, thick lows.",
+    "System of a Down (štýl)": "System of a Down (style)",
+    "Hutný, stredovejší Rectifier zvuk na rýchle riffy v drop C. Daron Malakian je spájaný so zosilňovačmi Mesa/Boogie. Priblíženie.":
+      "A thick, more mid-heavy Rectifier sound for fast riffs in drop C. Daron Malakian is associated with Mesa/Boogie amps. An approximation.",
+    "Slipknot (štýl)": "Slipknot (style)",
+    "Agresívny, tesný a hutný moderný metal v drop B s overdrive boostom. Všeobecné priblíženie.":
+      "Aggressive, tight and thick modern metal in drop B with an overdrive boost. A general approximation.",
+    "Tool – Adam Jones (štýl)": "Tool – Adam Jones (style)",
+    "Adam Jones podľa známych zdrojov kombinuje Diezel VH4, Marshall Silver Jubilee a Mesa/Boogie – tu nemecký high-gain so stredmi a miestnosťou.":
+      "According to well-known sources Adam Jones combines a Diezel VH4, a Marshall Silver Jubilee and a Mesa/Boogie – here German high gain with mids and room.",
+    "Rammstein (štýl)": "Rammstein (style)",
+    "Tesné, mohutné riffy v drop C so širokými dvojitými gitarami; zdroje uvádzajú zosilňovače Mesa/Boogie a Engl. Priblíženie.":
+      "Tight, massive riffs in drop C with wide twin guitars; sources name Mesa/Boogie and Engl amps. An approximation.",
+    "Gojira (štýl)": "Gojira (style)",
+    "Tesný, perkusívny a stredový moderný metal; zdroje uvádzajú zosilňovače EVH 5150III a Mesa/Boogie Mark. Priblíženie.":
+      "Tight, percussive, mid-rich modern metal; sources name EVH 5150III and Mesa/Boogie Mark amps. An approximation.",
+    "Meshuggah / djent (štýl)": "Meshuggah / djent (style)",
+    "Extrémne tesný „djent“ s overdrive boostom, vyrezanými basami pod 100 Hz a tvrdou bránou. Meshuggah hrajú na 8-strunových gitarách. Priblíženie.":
+      "Extremely tight “djent” with an overdrive boost, lows below 100 Hz cut and a hard gate. Meshuggah play 8-string guitars. An approximation.",
+    "Lamb of God – groove (štýl)": "Lamb of God – groove (style)",
+    "Tesný, „chrumkavý“ groove metal so stredmi na rýchle palm-mute riffy. Všeobecné priblíženie.":
+      "Tight, crunchy groove metal with mids for fast palm-muted riffs. A general approximation.",
+    "Avenged Sevenfold – sólo (štýl)": "Avenged Sevenfold – lead (style)",
+    "Spevavé, hladké metalcore/heavy sólo s delayom a sálou. Všeobecné priblíženie.":
+      "A singing, smooth metalcore/heavy lead with delay and a hall. A general approximation.",
+    "Metalcore – rytmus (štýl)": "Metalcore – rhythm (style)",
+    "Moderný metalcore (Killswitch Engage, Architects, Bring Me the Horizon): tesné, jasné riffy s overdrive boostom a širokými gitarami. Všeobecné priblíženie.":
+      "Modern metalcore (Killswitch Engage, Architects, Bring Me the Horizon): tight, bright riffs with an overdrive boost and wide guitars. A general approximation.",
+    "Linkin Park (štýl)": "Linkin Park (style)",
+    "Hutné nu metalové gitary v drop C# s Rectifier charakterom a širokým stereom. Všeobecné priblíženie.":
+      "Thick nu metal guitars in drop C# with a Rectifier character and wide stereo. A general approximation.",
+    "AC/DC – Back in Black (štýl)": "AC/DC – Back in Black (style)",
+    "AC/DC sú známi Marshallmi Super Lead (Plexi) s nízkym ziskom vytočenými na hlasitosť a bez pedálov. Viac skreslenia dá silnejší úder.":
+      "AC/DC are known for Marshall Super Lead (Plexi) amps with low gain, turned up loud, and no pedals. Hit harder for more grit.",
+    "Led Zeppelin – Page (štýl)": "Led Zeppelin – Page (style)",
+    "Jimmy Page je spájaný so zosilňovačmi Marshall Super Lead a v ranom období Supro – tu britský crunch s veľkou miestnosťou.":
+      "Jimmy Page is associated with Marshall Super Lead amps and, early on, Supro – here a British crunch with a big room.",
+    "Guns N' Roses – Slash (štýl)": "Guns N' Roses – Slash (style)",
+    "Slash nahral Appetite for Destruction na upravenom Marshalli s Les Paulom – tu JCM800 s výraznými stredmi a plate reverbom na sóla.":
+      "Slash recorded Appetite for Destruction with a modded Marshall and a Les Paul – here a JCM800 with strong mids and a plate reverb for solos.",
+    "Deep Purple – Blackmore (štýl)": "Deep Purple – Blackmore (style)",
+    "Ostrý, spevavý hard rock 70. rokov: britský crunch s treble boostom. Ritchie Blackmore je známy upravenými Marshallmi. Priblíženie.":
+      "Sharp, singing 70s hard rock: a British crunch with a treble boost. Ritchie Blackmore is known for modded Marshalls. An approximation.",
+    "Cream – Clapton „woman tone“ (štýl)": "Cream – Clapton “woman tone” (style)",
+    "Eric Clapton v Cream: Marshall a Gibson s ubraným tónovým gombíkom na krku – tmavý, spevavý „woman tone“. Tu stiahnutými výškami.":
+      "Eric Clapton in Cream: a Marshall and a Gibson with the neck tone knob rolled off – the dark, singing “woman tone”. Here with the highs pulled down.",
+    "Santana (štýl)": "Santana (style)",
+    "Carlos Santana je známy zosilňovačmi Mesa/Boogie Mark I a neskôr Dumble – hladké, spevavé sólo s veľkým sustainom.":
+      "Carlos Santana is known for Mesa/Boogie Mark I and later Dumble amps – a smooth, singing lead with lots of sustain.",
+    "Stevie Ray Vaughan – texaský blues (štýl)": "Stevie Ray Vaughan – Texas blues (style)",
+    "SRV je známy zosilňovačmi Fender a Ibanez Tube Screamerom – tu americký čistý zosilňovač na hranici crunchu s overdrivom a pružinovým reverbom.":
+      "SRV is known for Fender amps and an Ibanez Tube Screamer – here an American clean amp on the edge of breakup with an overdrive and a spring reverb.",
+    "ZZ Top / garážový blues rock (štýl)": "ZZ Top / garage blues rock (style)",
+    "Hutný, chlpatý blues rock: malé tweed kombo vytočené naplno s fuzzom. Všeobecné priblíženie (aj Black Keys, Jack White).":
+      "Fat, hairy blues rock: a small tweed combo cranked with a fuzz. A general approximation (also Black Keys, Jack White).",
+    "U2 – The Edge (štýl)": "U2 – The Edge (style)",
+    "Vox AC30 a delay na bodkovanú osminu – podstata zvuku The Edge. Čas delayu nastav TAP-om na tri štvrtiny doby (napr. 120 BPM = 375 ms).":
+      "A Vox AC30 and a dotted-eighth delay – the core of The Edge’s sound. Tap the delay time to three quarters of a beat (e.g. 120 BPM = 375 ms).",
+    "Dire Straits – Knopfler (štýl)": "Dire Straits – Knopfler (style)",
+    "Čistý, kompresovaný a mierne „pískavý“ zvuk Stratocastera hraného prstami – v štýle Marka Knopflera.":
+      "A clean, compressed, slightly “quacky” Stratocaster sound played with the fingers – in the style of Mark Knopfler.",
+    "Nirvana – Nevermind (štýl)": "Nirvana – Nevermind (style)",
+    "Kurt Cobain je spájaný s pedálmi Boss DS-1/DS-2 a pri Nevermind s predzosilňovačom Mesa/Boogie – tu distortion pedál do zosilňovača, surový a hlasný refrén.":
+      "Kurt Cobain is associated with Boss DS-1/DS-2 pedals and, on Nevermind, a Mesa/Boogie preamp – here a distortion pedal into an amp, a raw and loud chorus.",
+    "Nirvana – čistý s chorusom (štýl)": "Nirvana – clean with chorus (style)",
+    "Čistá, „vodnatá“ gitara s chorusom do sloky – v štýle Come as You Are (Cobain je spájaný s pedálom Electro-Harmonix Small Clone).":
+      "A clean, “watery” guitar with chorus for the verse – in the style of Come as You Are (Cobain is associated with the Electro-Harmonix Small Clone).",
+    "Soundgarden / Alice in Chains (štýl)": "Soundgarden / Alice in Chains (style)",
+    "Hutný, tmavý a stredový seattleský grunge v drop D. Všeobecné priblíženie.":
+      "Thick, dark, mid-rich Seattle grunge in drop D. A general approximation.",
+    "Foo Fighters (štýl)": "Foo Fighters (style)",
+    "Hlasný, plný rockový refrén s veľa stredmi a širokými dvojitými gitarami. Všeobecné priblíženie.":
+      "A loud, full rock chorus with lots of mids and wide twin guitars. A general approximation.",
+    "Green Day – punk rock (štýl)": "Green Day – punk rock (style)",
+    "Hutný, stredový punk rock na powerakordy – Billie Joe Armstrong je známy upraveným Marshallom. Priblíženie.":
+      "Thick, mid-rich punk rock for power chords – Billie Joe Armstrong is known for a modded Marshall. An approximation.",
+    "Radiohead (štýl)": "Radiohead (style)",
+    "Zvonivý crunch britského komba s delayom a priestorom na indie a art rock. Všeobecné priblíženie.":
+      "A chiming British combo crunch with delay and space for indie and art rock. A general approximation.",
+    "Muse – fuzz (štýl)": "Muse – fuzz (style)",
+    "Obrovský, syntetický oktávový fuzz na riffy – v štýle Muse. Všeobecné priblíženie.":
+      "A huge, synth-like octave fuzz for riffs – in the style of Muse. A general approximation.",
+    "Red Hot Chili Peppers – Frusciante (štýl)": "Red Hot Chili Peppers – Frusciante (style)",
+    "Funky, priezračný crunch na akordy a melódie – John Frusciante je spájaný s Marshallmi a Fendermi. Priblíženie.":
+      "A funky, transparent crunch for chords and melodies – John Frusciante is associated with Marshall and Fender amps. An approximation.",
+    "Arctic Monkeys / indie rock (štýl)": "Arctic Monkeys / indie rock (style)",
+    "Suchý, stredový indie rock crunch z „oranžového“ zosilňovača s jemným fuzzom. Všeobecné priblíženie.":
+      "A dry, mid-rich indie rock crunch from an “orange” amp with a touch of fuzz. A general approximation.",
+    "Oasis – britpop stena (štýl)": "Oasis – Britpop wall (style)",
+    "Hustá stena britpopových gitár s veľa stredmi a širokými dvojitými stopami. Všeobecné priblíženie.":
+      "A dense wall of Britpop guitars with lots of mids and wide double-tracking. A general approximation.",
+    "Post-rock – crescendo (štýl)": "Post-rock – crescendo (style)",
+    "Čisté, zvonivé tóny s dlhým delayom a obrovskou sálou na budovanie gradácií (Explosions in the Sky, Mogwai). Všeobecné priblíženie.":
+      "Clean, chiming notes with a long delay and a huge hall for building crescendos (Explosions in the Sky, Mogwai). A general approximation.",
+    "Country – chicken pickin' (štýl)": "Country – chicken pickin' (style)",
+    "Jasný, kompresovaný Telecaster zvuk s krátkym „slapback“ delayom – klasický country.":
+      "A bright, compressed Telecaster sound with a short “slapback” delay – classic country.",
+    "Neo-soul / R&B čistý (štýl)": "Neo-soul / R&B clean (style)",
+    "Teplý, okrúhly čistý zvuk s pomalým chorusom a plate reverbom na akordy a „licky“.":
+      "A warm, round clean sound with a slow chorus and a plate reverb for chords and licks.",
+    "John Mayer – čistý (štýl)": "John Mayer – clean (style)",
+    "Plný, „sklenený“ čistý zvuk na hranici crunchu – John Mayer je spájaný so zosilňovačmi Dumble a Two-Rock. Priblíženie.":
+      "A full, “glassy” clean on the edge of breakup – John Mayer is associated with Dumble and Two-Rock amps. An approximation.",
+    "Indie čistý (Vox)": "Indie clean (Vox)",
+    "Zvonivý čistý zvuk britského komba s pružinovým reverbom na indie a pop.":
+      "A chiming clean British combo sound with a spring reverb for indie and pop.",
+    "Čisté metal arpeggiá (štýl)": "Clean metal arpeggios (style)",
+    "Čisté intro a balady v metale (napr. tiché pasáže Metallica, Iron Maiden, Opeth): chorus, delay a sála.":
+      "Clean intros and ballads in metal (e.g. the quiet parts of Metallica, Iron Maiden, Opeth): chorus, delay and a hall.",
+    "Lo-fi čistý (tremolo)": "Lo-fi clean (tremolo)",
+    "Teplý, mierne tmavý čistý zvuk s tremolom a páskovým delayom – lo-fi a dream pop.":
+      "A warm, slightly dark clean sound with tremolo and a tape delay – lo-fi and dream pop.",
+    'Podporiť Vitrium': 'Support Vitrium',
+    'Vitrium je celé zadarmo. Ak ti pomáha a chceš, môžeš dobrovoľne podporiť jeho vývoj.': 'Vitrium is completely free. If it helps you and you want to, you can support its development – entirely optional.',
     'Test (bez zvukovky)': 'Test (no sound card)', 'Testovací vstup – umelá gitara': 'Test input – synthetic guitar',
     // ---- help (HTML)
     help1: '<b>Wiring:</b> guitar → sound card (USB interface with a “Hi-Z”/“Instrument” input) → PC. The microphone input of the PC works too, but with more noise.',
@@ -224,9 +436,8 @@ const I18N = (() => {
     foot: 'Vitrium runs entirely on your computer – nothing is sent to the internet. Brand names only describe a style; Vitrium is not affiliated with them and does not copy their products. Open source (MIT license).',
   };
   const KEY = 'vitrium.lang';
-  const sys = () => (/^(sk|cs)\b/i.test((typeof navigator !== 'undefined' && navigator.language) || '') ? 'sk' : 'en');
   let lang = 'en';
-  try { const s = localStorage.getItem(KEY); lang = s === 'sk' || s === 'en' ? s : sys(); } catch (e) { lang = sys(); }
+  try { const s = localStorage.getItem(KEY); lang = s === 'sk' ? 'sk' : 'en'; } catch (e) { lang = 'en'; }
   function tr(s, vars) {
     let r = lang === 'en' && typeof s === 'string' && Object.prototype.hasOwnProperty.call(EN, s) ? EN[s] : s;
     if (vars && typeof r === 'string') r = r.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m));

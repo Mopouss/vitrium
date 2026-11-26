@@ -8,15 +8,15 @@ Vitrium je bezplatný open source gitarový zosilňovač s efektmi v „liquid g
 ako skutočné obvody, reprobox má posúvateľné mikrofóny. Rozhranie je po slovensky aj po anglicky (prepínač **SK | EN**
 hore; predvolene podľa jazyka systému). Nič sa neposiela na internet.
 
-## Ako spustiť
-- **Aplikácia pre Windows (odporúčané): `Vitrium-Setup.exe`** – nainštaluje Vitrium len pre teba (netreba práva
-  správcu), pridá skratku na plochu a potom sa Vitrium spustí asi za sekundu.
-- **Bez inštalácie: `Vitrium.exe`** – jeden súbor, dvojklik. Pri každom spustení sa rozbaľuje (asi 8–12 s, hneď sa
-  ukáže úvodný obrázok). Windows môže ukázať „Systém Windows ochránil váš počítač“ (aplikácia nie je digitálne
-  podpísaná): klikni na **Ďalšie informácie → Spustiť aj tak**.
-- Zvukovku, jazyk a ďalšie voľby nájdeš v **Nastaveniach** (ozubené koliesko vpravo hore).
-- **Stránka v prehliadači: `Vitrium.html`** – otvor v Chrome alebo Edge (funguje všade, ale na Windows má prehliadač
-  oneskorenie 60 ms a viac).
+## Ako stiahnuť a nainštalovať (Windows 10 / 11)
+1. Stiahni **`Vitrium-Setup.exe`** zo stránky [Releases](../../releases).
+2. Spusti ho. Windows môže ukázať „Systém Windows ochránil váš počítač“ (aplikácia zatiaľ nie je digitálne
+   podpísaná): klikni na **Ďalšie informácie → Spustiť aj tak**.
+3. Prejdi inštaláciou (licencia, priečinok, inštalácia). Inštaluje sa len pre teba, netreba práva správcu, a na
+   plochu aj do ponuky Štart pribudne skratka **Vitrium**. Na konci nechaj zaškrtnuté *Spustiť Vitrium*.
+4. Vitrium je predvolene po anglicky – slovenčinu zapneš v **Settings → Language → SK**.
+
+Vitrium je celé zadarmo. Kto chce, môže dobrovoľne podporiť jeho vývoj tlačidlom **Podporiť Vitrium**.
 
 1. Gitaru zapoj do zvukovky (USB interface, vstup „Instrument/Hi-Z“) alebo do mikrofónového vstupu v PC (viac šumu).
 2. **Nasaď si slúchadlá.** Ak hráš do reproduktorov a vstup je mikrofón, začne to pískať.
@@ -76,9 +76,11 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
   vibe, rotačný reproduktor, auto-pan, ring mod), Delay s 5 typmi (digitálny, ping-pong, analógový, páskový,
   reverzný) a TAP, Reverb s 5 typmi (izba, sála, plate, pružinový, shimmer)
 - **Looper** do 60 s: nahrávanie, prehrávanie, dohrávanie ďalších vrstiev, stop, vymazanie.
-- **30 predvolieb** vrátane štýlov kapiel (Metallica, Megadeth, Death, Deftones, Queen, Hendrix, Pink Floyd,
-  Van Halen + ďalšie) – priblíženia podľa verejne dostupných informácií, nie presné kópie. Popis pri každej hovorí,
-  čo je overené a čo odhad.
+- **97 predvolieb** v skupinách: thrash, heavy a power metal, black/death/doom, moderný a nu metal, rock a blues,
+  grunge a indie, čisté a ambient, sóla – plus *Prázdny* (všetko vypnuté). Štýly kapiel sú priblíženia podľa verejne
+  dostupných informácií, popis pri každej hovorí, čo je overené a čo odhad.
+- **Vlastné predvoľby:** ukladaj koľko chceš s vlastným názvom, premenuj, zmaž, exportuj a importuj.
+- **Nahrávanie** toho, čo hráš, do WAV (Hudba\Vitrium).
 - Ladička, vlastné predvoľby (export/import), ochranný limiter.
 
 ## Ovládanie gombíkov

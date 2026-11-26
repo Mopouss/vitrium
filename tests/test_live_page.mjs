@@ -141,6 +141,24 @@ try {
   check('request with a foreign Host header is refused (DNS rebinding)', (await rawReq({ path: '/api/devices', headers: { Host: 'evil.example:80' } })) === 403);
   check('POST from a foreign Origin is refused', (await rawReq({ method: 'POST', path: '/api/stop', headers: { Origin: 'http://evil.example', 'X-Vitrium': '1' } })) === 403);
 
+  // ---- own presets: save with a name (own dialog, prompt() does not work in the app), rename, delete
+  const userOpts = () => page.evaluate(() => [...document.querySelectorAll('#presetSel option')].filter((o) => o.value.startsWith('u:')).map((o) => o.textContent));
+  await page.click('#pSaveAs');
+  await page.waitForFunction(() => document.querySelector('#dlg').open);
+  await page.fill('#dlgInput', 'Test riff'); await page.click('#dlgOk');
+  await page.waitForFunction(() => !document.querySelector('#dlg').open);
+  const afterSave = await userOpts();
+  await page.click('#pRename'); await page.waitForFunction(() => document.querySelector('#dlg').open);
+  await page.fill('#dlgInput', 'Test riff 2'); await page.keyboard.press('Enter');
+  await page.waitForFunction(() => !document.querySelector('#dlg').open);
+  const afterRename = await userOpts();
+  await page.click('#pDel'); await page.waitForFunction(() => document.querySelector('#dlg').open); await page.click('#dlgOk');
+  await page.waitForFunction(() => !document.querySelector('#dlg').open);
+  const afterDel = await userOpts();
+  check('own presets: save with a name, rename, delete', afterSave.includes('Test riff') && afterRename.includes('Test riff 2') && !afterDel.includes('Test riff 2'), [afterSave, afterRename, afterDel].map((x) => x.join('/') || '–').join(' → '));
+  const nPresets = await page.evaluate(() => [...document.querySelectorAll('#presetSel option')].filter((o) => o.value.startsWith('f:')).length);
+  check('factory presets in groups', nPresets >= 90, nPresets + ' presets');
+
   // ---- recording what you hear: button, timer, saved WAV (24-bit stereo, the right length, not silent)
   await page.click('#recBtn');
   await sleep(2300);

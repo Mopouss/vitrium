@@ -4,6 +4,7 @@
 //   Vitrium.exe [--fake-audio]   (--fake-audio: no sound card, a synthetic guitar – for tests)
 import { app, BrowserWindow, Menu, dialog, screen, powerSaveBlocker, powerMonitor, shell } from 'electron';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { createRequire } from 'module';
 
@@ -16,6 +17,7 @@ const root = app.isPackaged ? process.resourcesPath : path.resolve(here, '..');
 
 let win = null, engine = null, awakeId = -1;
 const ICON = path.join(here, process.platform === 'win32' ? 'icon.ico' : 'icon.png');
+const LANG_FILE = () => path.join(app.getPath('userData'), 'language.txt');
 // while you play, Windows must not go to sleep or turn the screen off (sleep stops the sound card)
 function keepAwake(on) {
   if (on && awakeId < 0) awakeId = powerSaveBlocker.start('prevent-display-sleep');
@@ -32,7 +34,9 @@ function showSplash() {
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false } });
   splash.once('ready-to-show', () => splash && splash.show());
   splash.on('closed', () => { splash = null; });
-  splash.loadFile(path.join(here, 'splash.html'), { query: { lang: /^(sk|cs)/i.test(app.getLocale()) ? 'sk' : 'en' } }).catch(() => {});
+  // the language the user chose last time (English until they switch to Slovak)
+  let lang = 'en'; try { lang = fs.readFileSync(LANG_FILE(), 'utf8').trim() === 'sk' ? 'sk' : 'en'; } catch (e) { /* first start */ }
+  splash.loadFile(path.join(here, 'splash.html'), { query: { lang } }).catch(() => {});
 }
 // the main window fades in over the splash (after the intro has played), then the splash goes away
 function revealMain() {
@@ -57,7 +61,8 @@ async function start() {
   let koffi = null, koffiPath = null;
   if (!FAKE) { try { koffiPath = require.resolve('koffi').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1'); koffi = require(koffiPath); } catch (e) { koffi = null; } }
   engine = await startEngine({ port: 8737, fake: FAKE, audify, htmlPath: path.join(root, 'Vitrium.html'), onActive: keepAwake, koffi, koffiPath,
-    recordDir: path.join(app.getPath('music'), 'Vitrium'), reveal: (p) => (p.endsWith('.wav') ? shell.showItemInFolder(p) : shell.openPath(p)) });
+    recordDir: path.join(app.getPath('music'), 'Vitrium'), reveal: (p) => (p.endsWith('.wav') ? shell.showItemInFolder(p) : shell.openPath(p)),
+    openExternal: (u) => shell.openExternal(u), onLang: (l) => { try { fs.writeFileSync(LANG_FILE(), l); } catch (e) { /* ignore */ } } });
   // if the PC slept anyway (lid closed, power button): open the sound card again right away
   powerMonitor.on('resume', () => setTimeout(() => engine && engine.recover && engine.recover(), 1500));
   const wa = screen.getPrimaryDisplay().workAreaSize;

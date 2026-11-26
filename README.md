@@ -10,14 +10,20 @@ looper you need to play without any other tool. The interface is in English and 
 
 ![Vitrium](docs/screenshot.png)
 
-## Download
-- **Windows app (recommended): `Vitrium-Setup.exe`** from the [Releases](../../releases) page – installs Vitrium for your
-  user only (no admin rights), adds a desktop shortcut and then starts in about a second.
-- **Without installing: `Vitrium.exe`** – a single file you just run. It unpacks itself on every start (about 8–12 s,
-  a splash picture shows right away). Windows may say *“Windows protected your PC”* because the app is not
-  code-signed: click **More info → Run anyway**.
-- **Browser:** open `Vitrium.html` in Chrome or Edge. It works on any system, but on Windows browsers add
-  60 ms or more of latency – use the app there.
+## Download and install (Windows 10 / 11)
+1. Download **`Vitrium-Setup.exe`** from the [Releases](../../releases) page.
+2. Run it. Windows may say *“Windows protected your PC”* because the app is not code-signed yet:
+   click **More info → Run anyway**.
+3. Follow the installer (licence, folder, install). It installs for your user only – no admin rights – and puts a
+   **Vitrium** shortcut on the desktop and in the Start menu. Tick *Run Vitrium* at the end.
+4. In Vitrium, the **Settings** panel opens on the first start: pick your **Input** (where the guitar is plugged in)
+   and **Output** (your headphones), click **Power on**, then **Set input**.
+
+Uninstall it any time from *Settings → Apps* in Windows. Vitrium is free and stays free; there is an optional
+**Support Vitrium** button for anyone who wants to help.
+
+*Browser version:* `Vitrium.html` also runs in Chrome or Edge on any system, but on Windows browsers add 60 ms or
+more of latency – use the app there.
 
 ## Features
 - **15 amps computed from components**, from clean to high gain: Jazz Clean (solid-state), US Clean, Tweed,
@@ -33,9 +39,11 @@ looper you need to play without any other tool. The interface is in English and 
   rotary speaker, auto-pan, ring mod), delay with 5 types (digital, ping-pong, analog, tape, reverse) and tap tempo,
   reverb with 5 types (room, hall, plate, spring, shimmer).
 - **Looper:** up to 60 s in stereo – record, play, overdub more layers, stop, clear.
-- **30 presets**, including band styles (metal, rock and blues) – approximations based on public information, each
-  with a note on what is documented and what is estimated.
-- Tuner, your own presets with export/import, safety limiter.
+- **97 presets** in groups – thrash, heavy and power metal, black/death/doom, modern and nu metal, rock and blues,
+  grunge and indie, clean and ambient, leads – plus an *Empty* preset with everything off. Band styles are
+  approximations based on public information; each says what is documented and what is estimated.
+- **Your own presets:** save as many as you like under your own names, rename, delete, export and import.
+- **Record** what you play to WAV (Music\Vitrium), tuner, safety limiter.
 - **Low latency on Windows without extra drivers:** *Vitrium Direct* talks to Windows' sound system in exclusive mode
   with 3 ms blocks (about 10 ms in total, nothing to install or configure). ASIO (e.g. ASIO4ALL) and WASAPI are still there.
 - **Set input** measures the noise and your hardest strum, then sets the input level and the noise gate; if the sound card
@@ -43,7 +51,7 @@ looper you need to play without any other tool. The interface is in English and 
 - **No surprises:** while you play, the PC does not go to sleep;
   if the sound card disappears (sleep, unplugged USB) Vitrium opens it again by itself, and plugged-in devices show up
   in the lists without a restart.
-- **English / Slovak:** follows the system language, switch with **SK | EN** at the top.
+- **English / Slovak:** English by default, switch to Slovak in **Settings**.
 
 ## Latency (Windows, USB PCM2902 sound card)
 | How you play | Latency |
@@ -79,7 +87,7 @@ Guitar and headphones on the same sound card are the most stable; two different 
 Requirements: Python 3 and Node.js 18+ (Windows for the .exe).
 ```
 python build.py                          # -> Vitrium.html
-cd app && npm install && npm run dist    # -> app/dist/Vitrium-Setup.exe and app/dist/Vitrium.exe
+cd app && npm install && npm run dist    # -> app/dist/Vitrium-Setup.exe (npm run dist:portable: a single exe)
 ```
 Without Electron, `Vitrium Live.cmd` starts the engine with Node.js and opens the page in your browser.
 

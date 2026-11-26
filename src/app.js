@@ -87,71 +87,75 @@ const PRESET_KEYS = ['gate', 'comp', 'wah', 'pitch', 'drive', 'amp', 'cab', 'eq'
 // ---------------- factory presets ----------------
 const M = (o) => ({ ...MIC_DEF, ...o });
 const METAL_CAB = (o) => ({ mode: 'sim', cab: '4x12', speaker: 'v30', align: true, lowCut: 80, highCut: 9000, micB: { on: false }, room: { on: false }, ...o });
+// compact helpers for presets: a cabinet, an amp, and every pedal switched off
+const CAB = (cab, speaker, o) => ({ mode: 'sim', cab, speaker, align: true, lowCut: 60, highCut: 10000, micA: M({ x: 0.3 }), micB: { on: false }, room: { on: false }, ...o });
+const A = (model, gain, bass, mid, treble, presence, depth, master, level, extra) => ({ model, gain, bass, mid, treble, presence, depth, master, level, pa: 'auto', geq: [0, 0, 0, 0, 0], ...extra });
+const OFF = { gate: { on: false }, comp: { on: false }, wah: { on: false }, pitch: { on: false }, drive: { on: false }, eq: { on: false }, doubler: { on: false }, mod: { on: false }, delay: { on: false }, reverb: { on: false } };
 const FACTORY = [
-  { cat: 'metal', name: 'Metallica – Master of Puppets (štýl)',
+  { cat: 'thrash', name: 'Metallica – Master of Puppets (štýl)',
     desc: 'Predzosilňovač v štýle Mesa/Boogie Mark IIC+ do koncového stupňa s EL34 – viaceré zdroje uvádzajú Mark IIC+ ako predzosilňovač do koncového stupňa Marshall JCM800. V-tvar EQ (hore 80 Hz, dole 750 Hz) je odhad z návodov fanúšikov. Ladenie: E štandard.',
     p: { gate: { on: true, thresh: -58, release: 60 }, drive: { on: false },
       amp: { model: 'calimark', pa: 'EL34', gain: 7, bass: 4, mid: 3.5, treble: 6.5, presence: 6, depth: 5, master: 5, level: 5, geq: [6, 0, -6, 4, 5] },
       cab: METAL_CAB({ micA: M({ x: 0.22, y: 0.05 }) }), doubler: { on: true, width: 85, time: 17 }, reverb: { on: true, decay: 1.2, mix: 7 } } },
-  { cat: 'metal', name: 'Megadeth – 80s thrash (štýl)',
+  { cat: 'thrash', name: 'Megadeth – 80s thrash (štýl)',
     desc: 'Zosilňovač v štýle Marshall JCM800 s overdrive pedálom ako „boostom“ – JCM800 sa spája s prvými albumami. Pri Rust in Peace zdroje uvádzajú inú zostavu (predzosilňovač od Bognera/Haflera + koncový VHT), takže to je len priblíženie.',
     p: { gate: { on: true, thresh: -58, release: 60 }, drive: { on: true, mode: 'od', drive: 1, tone: 6, level: 8 },
       amp: { model: 'brit800', pa: 'auto', gain: 7.5, bass: 5, mid: 6.5, treble: 6.5, presence: 6.5, depth: 5, master: 5, level: 5 },
       cab: METAL_CAB({ speaker: 't75', micA: M({ x: 0.3, y: 0.1 }) }), doubler: { on: true, width: 80, time: 19 }, reverb: { on: true, decay: 1.3, mix: 8 } } },
-  { cat: 'metal', name: 'Death – Chuck Schuldiner (štýl)',
+  { cat: 'extreme', name: 'Death – Chuck Schuldiner (štýl)',
     desc: 'Zosilňovač v štýle Marshall JCM800 (na turné v roku 1990 je vidieť JCM800 2210) s overdrive pedálom pred zosilňovačom (pedál je údaj z fanúšikovského zdroja). Ladenie podľa zdrojov E štandard alebo D štandard.',
     p: { gate: { on: true, thresh: -56, release: 50 }, drive: { on: true, mode: 'od', drive: 2, tone: 5.5, level: 7 },
       amp: { model: 'brit800', pa: 'auto', gain: 8.5, bass: 5, mid: 6, treble: 6, presence: 6.5, depth: 4, master: 5, level: 5 },
       cab: METAL_CAB({ micA: M({ x: 0.3, y: -0.05 }) }), doubler: { on: true, width: 80, time: 18 }, reverb: { on: true, decay: 1.2, mix: 8 } } },
-  { cat: 'metal', name: 'Death – sólo s chorusom (štýl)',
+  { cat: 'extreme', name: 'Death – sólo s chorusom (štýl)',
     desc: 'Rovnaký základ ako Death + jemný chorus, delay a reverb na sóla (chorus na sólach uvádzajú fanúšikovské zdroje).',
     p: { gate: { on: true, thresh: -60, release: 80 }, drive: { on: true, mode: 'od', drive: 2.5, tone: 6, level: 7 },
       amp: { model: 'brit800', pa: 'auto', gain: 8.5, bass: 4.5, mid: 6.5, treble: 6, presence: 6, depth: 4, master: 5.5, level: 5.5 },
       cab: METAL_CAB({ micA: M({ x: 0.3, y: -0.05 }) }), mod: { on: true, mode: 'chorus', rate: 0.6, depth: 4, mix: 3 },
       delay: { on: true, mode: 'stereo', time: 380, feedback: 25, mix: 18, tone: 5 }, reverb: { on: true, decay: 2, mix: 15 } } },
-  { cat: 'metal', name: 'Deftones – Around the Fur (štýl)',
+  { cat: 'modern', name: 'Deftones – Around the Fur (štýl)',
     desc: 'Stephen Carpenter podľa rozhovoru používal predzosilňovač ADA MP-1 a koncový zosilňovač Marshall (EL34). ADA tu nie je presne namodelovaný – je to priblíženie hutného, tmavého zvuku. Neskôr hral na 7- a 8-strunových gitarách v nízkom ladení.',
     p: { gate: { on: true, thresh: -56, release: 70 }, drive: { on: false },
       amp: { model: 'modern', pa: 'EL34', gain: 6, bass: 6.5, mid: 4, treble: 5.5, presence: 5, depth: 6, master: 5.5, level: 5 },
       cab: METAL_CAB({ highCut: 8000, micA: M({ x: 0.35, y: 0.1 }), micB: M({ on: true, type: 'r121', x: 0.3, y: -0.15, dist: 0.03, level: -4 }) }),
       doubler: { on: true, width: 90, time: 20 }, reverb: { on: true, decay: 1.6, mix: 10 } } },
-  { cat: 'metal', name: 'Deftones – White Pony (štýl)',
+  { cat: 'modern', name: 'Deftones – White Pony (štýl)',
     desc: 'Zdroje uvádzajú Mesa/Boogie Dual Rectifier, ale priamo od kapely som to potvrdené nenašiel – ber to ako odhad. White Pony je nahratý na 7-strunovej gitare.',
     p: { gate: { on: true, thresh: -56, release: 70 }, drive: { on: false },
       amp: { model: 'calirecto', pa: 'auto', gain: 7, bass: 6, mid: 4.5, treble: 6, presence: 6, depth: 7, master: 5, level: 5 },
       cab: METAL_CAB({ micA: M({ x: 0.28, y: 0.12 }) }), doubler: { on: true, width: 90, time: 21 }, reverb: { on: true, decay: 1.8, mix: 12 } } },
-  { cat: 'metal', name: 'Deftones – čisté s chorusom (štýl)',
+  { cat: 'modern', name: 'Deftones – čisté s chorusom (štýl)',
     desc: 'Všeobecný štartovací bod pre atmosférické čisté pasáže: čistý zosilňovač, chorus, delay a priestor.',
     p: { gate: { on: true, thresh: -66, release: 120 }, comp: { on: true, sustain: 4 },
       amp: { model: 'usclean', pa: 'auto', gain: 4, bass: 5.5, mid: 5, treble: 6, presence: 5.5, depth: 3, master: 5, level: 5 },
       cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 60, highCut: 11000, micA: M({ x: 0.35, y: 0.05, dist: 0.03 }), micB: { on: false }, room: { on: true, level: -14, size: 'medium', dist: 2 } },
       mod: { on: true, mode: 'chorus', rate: 0.5, depth: 6, mix: 5 }, delay: { on: true, mode: 'pingpong', time: 450, feedback: 40, mix: 25, tone: 4 },
       reverb: { on: true, decay: 3.5, predelay: 25, tone: 5, mix: 30 } } },
-  { cat: 'metal', name: 'Moderný metal (tesný)',
+  { cat: 'modern', name: 'Moderný metal (tesný)',
     desc: 'Všeobecný moderný metal: overdrive ako „tightener“ (drive 0, level hore) pred zosilňovačom s vysokým ziskom.',
     p: { gate: { on: true, thresh: -55, release: 50 }, drive: { on: true, mode: 'od', drive: 0, tone: 6, level: 8 },
       amp: { model: 'modern', pa: 'auto', gain: 6.5, bass: 6, mid: 5, treble: 6, presence: 6, depth: 5, master: 5, level: 5 },
       cab: METAL_CAB({ micA: M({ x: 0.25, y: 0.05 }), micB: M({ on: true, type: 'd421', x: 0.5, y: 0.1, dist: 0.02, level: -6 }) }),
       doubler: { on: true, width: 90, time: 18 }, reverb: { on: true, decay: 1.2, mix: 6 } } },
-  { cat: 'other', name: 'Čistý (Clean)', desc: 'Čistý americký zvuk s jemným kompresorom, chorusom a priestorom.',
+  { cat: 'clean', name: 'Čistý (Clean)', desc: 'Čistý americký zvuk s jemným kompresorom, chorusom a priestorom.',
     p: { comp: { on: true, sustain: 3 }, amp: { model: 'usclean', gain: 4, bass: 5.5, mid: 4.5, treble: 6, presence: 5.5, depth: 3, master: 5, level: 5 },
       cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 40, highCut: 12000, micA: M({ x: 0.3, dist: 0.02 }), micB: { on: false }, room: { on: false } },
       mod: { on: true, mode: 'chorus', rate: 0.7, depth: 4, mix: 4 }, reverb: { on: true, decay: 2.2, mix: 22 } } },
-  { cat: 'other', name: 'Blues crunch', desc: 'Britský crunch, overdrive na jemné dotlačenie.',
+  { cat: 'rock', name: 'Blues crunch', desc: 'Britský crunch, overdrive na jemné dotlačenie.',
     p: { drive: { on: true, mode: 'od', drive: 2, tone: 5, level: 6 }, amp: { model: 'britcrunch', gain: 4, bass: 5, mid: 6, treble: 5.5, presence: 5, depth: 4, master: 6, level: 5 },
       cab: { mode: 'sim', cab: '2x12c', speaker: 'greenback', lowCut: 50, highCut: 11000, micA: M({ x: 0.35 }), micB: { on: false }, room: { on: false } }, reverb: { on: true, decay: 1.6, mix: 15 } } },
-  { cat: 'other', name: 'Classic rock', desc: 'Britský zosilňovač vytočený do klasického rockového skreslenia.',
+  { cat: 'rock', name: 'Classic rock', desc: 'Britský zosilňovač vytočený do klasického rockového skreslenia.',
     p: { amp: { model: 'britcrunch', gain: 8, bass: 5.5, mid: 6.5, treble: 6, presence: 6, depth: 4, master: 6.5, level: 5 },
       cab: { mode: 'sim', cab: '4x12', speaker: 'greenback', lowCut: 60, highCut: 10000, micA: M({ x: 0.3 }), micB: { on: false }, room: { on: true, level: -18, size: 'medium', dist: 2 } }, reverb: { on: true, decay: 1.4, mix: 12 } } },
   { cat: 'other', name: 'Lead sólo', desc: 'Spevavé sólo: Mark-štýl s mierne vyzdvihnutými stredmi, delay a reverb.',
     p: { drive: { on: true, mode: 'od', drive: 1.5, tone: 5.5, level: 7 }, amp: { model: 'calimark', gain: 7, bass: 4.5, mid: 6, treble: 5.5, presence: 5.5, depth: 4, master: 5, level: 5, geq: [2, 0, 2, 3, 1] },
       cab: METAL_CAB({ micA: M({ x: 0.3 }) }), delay: { on: true, mode: 'stereo', time: 420, feedback: 28, mix: 22, tone: 5 }, reverb: { on: true, decay: 2, mix: 18 } } },
-  { cat: 'other', name: 'Ambient', desc: 'Čistý zvuk do veľkého priestoru: ping-pong delay a dlhý reverb.',
+  { cat: 'clean', name: 'Ambient', desc: 'Čistý zvuk do veľkého priestoru: ping-pong delay a dlhý reverb.',
     p: { comp: { on: true, sustain: 5 }, amp: { model: 'usclean', gain: 3.5, bass: 5, mid: 5, treble: 6.5, presence: 5, depth: 3, master: 5, level: 5 },
       cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 50, highCut: 12000, micA: M({ x: 0.3, dist: 0.03 }), micB: { on: false }, room: { on: true, level: -12, size: 'large', dist: 3 } },
       mod: { on: true, mode: 'chorus', rate: 0.4, depth: 6, mix: 5 }, delay: { on: true, mode: 'pingpong', time: 520, feedback: 55, mix: 35, tone: 4 },
       reverb: { on: true, decay: 6, predelay: 40, tone: 5, mix: 40 } } },
-  { cat: 'other', name: 'Fuzz 70s', desc: 'Fuzz pedál do britského zosilňovača a phaser.',
+  { cat: 'rock', name: 'Fuzz 70s', desc: 'Fuzz pedál do britského zosilňovača a phaser.',
     p: { drive: { on: true, mode: 'fuzz', drive: 7, tone: 6, level: 5 }, amp: { model: 'britcrunch', gain: 3, bass: 5.5, mid: 5.5, treble: 5, presence: 5, depth: 4, master: 6, level: 5 },
       cab: { mode: 'sim', cab: '2x12c', speaker: 'greenback', lowCut: 50, highCut: 10000, micA: M({ x: 0.4 }), micB: { on: false }, room: { on: false } },
       mod: { on: true, mode: 'phaser', rate: 0.5, depth: 7, mix: 6 }, reverb: { on: true, decay: 1.5, mix: 15 } } },
@@ -182,12 +186,12 @@ const FACTORY = [
       cab: { mode: 'sim', cab: '1x12o', speaker: 'jensen', lowCut: 50, highCut: 11000, micA: M({ x: 0.35, dist: 0.03 }), micB: { on: false }, room: { on: true, level: -16, size: 'small', dist: 1.5 } },
       reverb: { on: true, mode: 'room', decay: 1, mix: 12 } } },
   // ---- more metal ----
-  { cat: 'metal', name: 'Modern 51 – riff',
+  { cat: 'modern', name: 'Modern 51 – riff',
     desc: 'Moderný high-gain v štýle Peavey 5150 s overdrive pedálom ako „tightenerom“ – bežná zostava v metale od 90. rokov.',
     p: { gate: { on: true, thresh: -54, release: 50 }, drive: { on: true, mode: 'od', drive: 0, tone: 6, level: 8 },
       amp: { model: 'm51', pa: 'auto', gain: 6, bass: 6, mid: 5, treble: 6.5, presence: 6, depth: 6, master: 5, level: 5 },
       cab: METAL_CAB({ micA: M({ x: 0.25, y: 0.05 }) }), doubler: { on: true, width: 90, time: 18 }, reverb: { on: true, mode: 'room', decay: 1, mix: 6 } } },
-  { cat: 'metal', name: 'German HG – rytmus',
+  { cat: 'modern', name: 'German HG – rytmus',
     desc: 'Tesný, stredový nemecký high-gain (v štýle Engl / Diezel) na rytmické riffy.',
     p: { gate: { on: true, thresh: -55, release: 50 }, amp: { model: 'german', pa: 'auto', gain: 6, bass: 5.5, mid: 6, treble: 6, presence: 6, depth: 5, master: 5, level: 5 },
       cab: METAL_CAB({ speaker: 'v30', micA: M({ x: 0.3, y: 0.05 }) }), doubler: { on: true, width: 85, time: 19 }, reverb: { on: true, mode: 'room', decay: 1, mix: 6 } } },
@@ -199,23 +203,23 @@ const FACTORY = [
     p: { amp: { model: 'ods', gain: 7, bass: 5, mid: 6, treble: 5.5, presence: 5, depth: 3, master: 6, level: 4.5 },
       cab: { mode: 'sim', cab: '2x12o', speaker: 'creamback', lowCut: 60, highCut: 10000, micA: M({ x: 0.3, dist: 0.02 }), micB: { on: false }, room: { on: true, level: -18, size: 'medium', dist: 2 } },
       delay: { on: true, mode: 'analog', time: 380, feedback: 25, mix: 18, tone: 5 }, reverb: { on: true, mode: 'plate', decay: 1.8, mix: 15 } } },
-  { cat: 'other', name: 'Jazz čistý (chorus)', desc: 'Tranzistorový čistý zvuk so stereo chorusom – klasická kombinácia na jazz, funk a čisté arpeggiá.',
+  { cat: 'clean', name: 'Jazz čistý (chorus)', desc: 'Tranzistorový čistý zvuk so stereo chorusom – klasická kombinácia na jazz, funk a čisté arpeggiá.',
     p: { amp: { model: 'jc', gain: 4, bass: 5, mid: 5, treble: 6, presence: 5, depth: 2, master: 5, level: 7.5 },
       cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 40, highCut: 12000, micA: M({ x: 0.3, dist: 0.03 }), micB: { on: false }, room: { on: false } },
       mod: { on: true, mode: 'chorus', rate: 0.6, depth: 6, mix: 5 }, reverb: { on: true, mode: 'hall', decay: 2, mix: 18 } } },
-  { cat: 'other', name: 'Funk auto-wah', desc: 'Auto-wah, ktorý reaguje na silu úderu, kompresor a čistý zosilňovač – na funkové „čikanie“.',
+  { cat: 'clean', name: 'Funk auto-wah', desc: 'Auto-wah, ktorý reaguje na silu úderu, kompresor a čistý zosilňovač – na funkové „čikanie“.',
     p: { comp: { on: true, sustain: 5, attack: 5 }, wah: { on: true, mode: 'autowah', pedal: 6, q: 7, mix: 100 },
       amp: { model: 'usclean', gain: 4, bass: 4.5, mid: 5, treble: 6.5, presence: 6, depth: 2, master: 5, level: 5.5 },
       cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 70, highCut: 11000, micA: M({ x: 0.3, dist: 0.02 }), micB: { on: false }, room: { on: false } }, reverb: { on: true, mode: 'room', decay: 0.8, mix: 8 } } },
-  { cat: 'other', name: 'Surf (pružinový reverb)', desc: 'Čistý americký zosilňovač s výrazným pružinovým reverbom a tremolom – surf rock používal Fender zosilňovače a samostatné pružinové reverb jednotky.',
+  { cat: 'clean', name: 'Surf (pružinový reverb)', desc: 'Čistý americký zosilňovač s výrazným pružinovým reverbom a tremolom – surf rock používal Fender zosilňovače a samostatné pružinové reverb jednotky.',
     p: { amp: { model: 'usclean', gain: 5, bass: 4.5, mid: 5, treble: 7, presence: 6, depth: 2, master: 5, level: 5.5 },
       cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 60, highCut: 12000, micA: M({ x: 0.3, dist: 0.02 }), micB: { on: false }, room: { on: false } },
       mod: { on: true, mode: 'tremolo', rate: 5, depth: 4, mix: 5 }, reverb: { on: true, mode: 'spring', decay: 2.5, predelay: 0, tone: 7, mix: 35 } } },
-  { cat: 'other', name: 'Rotačný reproduktor – blues', desc: 'Crunch cez rotačný reproduktor: tempo (Rate) okolo 0,8 Hz je pomalý chorál, okolo 6 Hz rýchle tremolo.',
+  { cat: 'rock', name: 'Rotačný reproduktor – blues', desc: 'Crunch cez rotačný reproduktor: tempo (Rate) okolo 0,8 Hz je pomalý chorál, okolo 6 Hz rýchle tremolo.',
     p: { amp: { model: 'citrus', gain: 3.5, bass: 5, mid: 6, treble: 5.5, presence: 5, depth: 3, master: 6, level: 5 },
       cab: { mode: 'sim', cab: '2x12c', speaker: 'greenback', lowCut: 60, highCut: 10000, micA: M({ x: 0.35 }), micB: { on: false }, room: { on: true, level: -16, size: 'medium', dist: 2 } },
       mod: { on: true, mode: 'rotary', rate: 0.8, depth: 7, mix: 8 }, reverb: { on: true, mode: 'room', decay: 1.2, mix: 10 } } },
-  { cat: 'other', name: 'Shoegaze stena (shimmer)', desc: 'Hustá stena zvuku: sustain fuzz, chorus a shimmer reverb, ktorý pridáva oktávu navrchu.',
+  { cat: 'alt', name: 'Shoegaze stena (shimmer)', desc: 'Hustá stena zvuku: sustain fuzz, chorus a shimmer reverb, ktorý pridáva oktávu navrchu.',
     p: { drive: { on: true, mode: 'muff', drive: 7, tone: 4, level: 6 }, amp: { model: 'chime', gain: 5, bass: 5, mid: 5, treble: 5, presence: 5, depth: 3, master: 6, level: 3 },
       cab: { mode: 'sim', cab: '2x12o', speaker: 'blue', lowCut: 60, highCut: 9000, micA: M({ x: 0.4, dist: 0.03 }), micB: { on: false }, room: { on: false } },
       mod: { on: true, mode: 'chorus', rate: 0.4, depth: 7, mix: 6 }, delay: { on: true, mode: 'reverse', time: 600, feedback: 30, mix: 20, tone: 5 },
@@ -226,6 +230,208 @@ const FACTORY = [
   { cat: 'other', name: 'Oktáva dole (basa)', desc: 'Oktáva dole primiešaná k gitare – hrubý zvuk ako gitara s basou naraz.',
     p: { pitch: { on: true, mode: 'octdown', mix: 50 }, amp: { model: 'brit800', gain: 5, bass: 5, mid: 6, treble: 6, presence: 5, depth: 5, master: 5, level: 6 },
       cab: METAL_CAB({ micA: M({ x: 0.3 }) }), reverb: { on: true, mode: 'room', decay: 1, mix: 8 } } },
+  // ---- band styles and sounds added for the public release ----
+  { cat: 'basic', name: "Prázdny – všetko vypnuté",
+    desc: "Čistý štart: všetky pedále a efekty vypnuté, neutrálny čistý zosilňovač a reprobox. Odtiaľto si poskladaj vlastný zvuk a ulož ho cez „Uložiť ako…“.",
+    p: { ...OFF, amp: A('usclean', 3, 5, 5, 5, 5, 3, 5, 8.5), cab: CAB('2x12o', 'jensen', { lowCut: 40, highCut: 12000 }) } },
+  { cat: 'thrash', name: "Slayer – Reign in Blood (štýl)",
+    desc: "Zosilňovač v štýle Marshall JCM800 vytočený naplno s overdrive pedálom ako „boostom“ – Slayer v 80. rokoch hrali na JCM800. Rýchle, ostré a suché. Ladenie: E♭ štandard.",
+    p: { gate: { on: true, thresh: -55, release: 45 }, drive: { on: true, mode: 'od', drive: 0.5, tone: 6.5, level: 8 }, amp: A('brit800', 8.5, 6, 5, 7, 7, 5, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.22, y: 0.05 }) }), doubler: { on: true, width: 85, time: 17 }, reverb: { on: true, mode: 'room', decay: 0.9, mix: 6 } } },
+  { cat: 'thrash', name: "Metallica – …And Justice for All (štýl)",
+    desc: "Extrémne vyhĺbené stredy a suchý, tesný zvuk v štýle Mesa/Boogie Mark IIC+ – album je známy takmer chýbajúcimi stredmi. Priblíženie.",
+    p: { gate: { on: true, thresh: -55, release: 50 }, amp: A('calimark', 7.5, 4, 2.5, 7, 6.5, 4, 5, 4, { pa: 'EL34', geq: [4, 1, -9, 5, 6] }), cab: METAL_CAB({ highCut: 9500, micA: M({ x: 0.2, y: 0.05 }) }), doubler: { on: true, width: 90, time: 16 }, reverb: { on: false } } },
+  { cat: 'thrash', name: "Metallica – Black Album (štýl)",
+    desc: "Hutnejší a plnší zvuk s viac stredmi – pri Black Albume zdroje uvádzajú kombináciu Mesa/Boogie Mark IIC+ a Rectifier. Ladenie: E♭ štandard.",
+    p: { gate: { on: true, thresh: -56, release: 60 }, amp: A('calirecto', 6.5, 6, 5.5, 6, 5.5, 6, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.28, y: 0.08 }), micB: M({ on: true, type: 'r121', x: 0.35, y: -0.1, dist: 0.03, level: -5 }), room: { on: true, level: -18, size: 'large', dist: 3 } }), doubler: { on: true, width: 90, time: 19 }, reverb: { on: true, mode: 'room', decay: 1.2, mix: 8 } } },
+  { cat: 'thrash', name: "Megadeth – Rust in Peace (štýl)",
+    desc: "Spevavý, stredový thrash s veľkou presnosťou. Pri tomto albume zdroje uvádzajú predzosilňovač Bogner/Hafler s koncovým VHT – tu je to priblíženie upraveným britským zosilňovačom.",
+    p: { gate: { on: true, thresh: -56, release: 50 }, drive: { on: true, mode: 'od', drive: 0.5, tone: 6, level: 7.5 }, amp: A('hotrod', 6.5, 5, 6.5, 6.5, 6, 4, 5, 4.5), cab: METAL_CAB({ speaker: 't75', micA: M({ x: 0.25 }) }), doubler: { on: true, width: 85, time: 18 }, reverb: { on: true, mode: 'plate', decay: 1.2, mix: 8 } } },
+  { cat: 'thrash', name: "Anthrax / Testament – thrash rytmus (štýl)",
+    desc: "Klasický východo- a západopobrežný thrash rytmus: britský high-gain s boostom, tesné basy a výrazné stredy. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -55, release: 45 }, drive: { on: true, mode: 'od', drive: 1, tone: 6, level: 8 }, amp: A('brit800', 8, 5.5, 6.5, 6.5, 6.5, 4.5, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.25, y: 0.05 }) }), doubler: { on: true, width: 90, time: 17 }, reverb: { on: true, mode: 'room', decay: 0.9, mix: 6 } } },
+  { cat: 'thrash', name: "Bay Area thrash – Exodus (štýl)",
+    desc: "Ostrý, agresívny thrash zo San Francisca 80. rokov v štýle Mesa/Boogie Mark s menej vyhĺbenými stredmi. Priblíženie.",
+    p: { gate: { on: true, thresh: -55, release: 45 }, amp: A('calimark', 7.5, 5, 4.5, 7, 6.5, 4, 5, 5, { geq: [3, 1, -4, 4, 5] }), cab: METAL_CAB({ micA: M({ x: 0.22, y: 0.04 }) }), doubler: { on: true, width: 85, time: 17 }, reverb: { on: true, mode: 'room', decay: 0.9, mix: 6 } } },
+  { cat: 'thrash', name: "Kreator / Sodom – nemecký thrash (štýl)",
+    desc: "Surový, ostrý a rýchly teutónsky thrash: nemecký high-gain s ostrými výškami a malým priestorom. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -54, release: 40 }, amp: A('german', 7, 5, 5.5, 7.5, 7, 4, 5, 5), cab: METAL_CAB({ highCut: 9500, micA: M({ x: 0.2 }) }), doubler: { on: true, width: 80, time: 16 }, reverb: { on: true, mode: 'room', decay: 0.8, mix: 7 } } },
+  { cat: 'thrash', name: "Sepultura – Arise (štýl)",
+    desc: "Hutný, tmavší brazílsky thrash s nádychom death metalu zo začiatku 90. rokov. Priblíženie bez známej presnej aparatúry.",
+    p: { gate: { on: true, thresh: -55, release: 50 }, amp: A('modern', 6.5, 6.5, 4.5, 6, 5.5, 6, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.3, y: 0.05 }) }), doubler: { on: true, width: 85, time: 18 }, reverb: { on: true, mode: 'room', decay: 1, mix: 7 } } },
+  { cat: 'thrash', name: "Pantera – Cowboys from Hell (štýl)",
+    desc: "Dimebag Darrell podľa známych zdrojov hral na tranzistorových zosilňovačoch Randall s ekvalizérom MXR nastaveným do „V“ – tu priblíženie s vyhĺbenými stredmi a tvrdou bránou. Ladenie: E♭ až D.",
+    p: { gate: { on: true, thresh: -50, release: 35 }, amp: A('modern', 7, 6, 4, 7, 7, 5, 5, 4), eq: { on: true, bands: [6, 2, -4, -6, 0, 5, 3], level: 0 }, cab: METAL_CAB({ micA: M({ x: 0.2, y: 0.05 }) }), doubler: { on: true, width: 85, time: 17 }, reverb: { on: true, mode: 'room', decay: 0.8, mix: 6 } } },
+  { cat: 'heavy', name: "Black Sabbath – Iommi (štýl)",
+    desc: "Tony Iommi je známy zosilňovačmi Laney Supergroup s treble boosterom Dallas Rangemaster – tu britský crunch s boosterom: tmavý, hrubý zvuk zrodu heavy a doom metalu. Ladenie podľa albumu až C#.",
+    p: { gate: { on: true, thresh: -62, release: 90 }, drive: { on: true, mode: 'boost', drive: 7, tone: 8, level: 7 }, amp: A('britcrunch', 7.5, 6, 6, 4.5, 5, 5, 7, 5), cab: CAB('4x12', 'greenback', { lowCut: 60, highCut: 8500, micA: M({ x: 0.35 }), room: { on: true, level: -16, size: 'large', dist: 3 } }), reverb: { on: true, mode: 'room', decay: 1.4, mix: 10 } } },
+  { cat: 'heavy', name: "Judas Priest – British Steel (štýl)",
+    desc: "Britský heavy metal na Marshalloch: stredy vpredu, ostrý attack, dvojité gitary. Priblíženie.",
+    p: { gate: { on: true, thresh: -58, release: 60 }, drive: { on: true, mode: 'od', drive: 1.5, tone: 6, level: 7 }, amp: A('brit800', 7, 5, 7, 6.5, 6, 4, 6, 5), cab: METAL_CAB({ speaker: 'greenback', micA: M({ x: 0.28 }) }), doubler: { on: true, width: 80, time: 19 }, reverb: { on: true, mode: 'plate', decay: 1.3, mix: 10 } } },
+  { cat: 'heavy', name: "Iron Maiden – NWOBHM (štýl)",
+    desc: "Iron Maiden sú známi Marshallmi a dvojitými gitarovými melódiami. Stredný zisk, veľa stredov, jemný delay na melódie.",
+    p: { gate: { on: true, thresh: -60, release: 70 }, amp: A('brit800', 6.5, 5, 7, 6.5, 6, 4, 6, 5), cab: METAL_CAB({ speaker: 'greenback', micA: M({ x: 0.3 }) }), doubler: { on: true, width: 75, time: 20 }, delay: { on: true, mode: 'stereo', time: 360, feedback: 18, mix: 12, tone: 5 }, reverb: { on: true, mode: 'hall', decay: 1.6, mix: 10 } } },
+  { cat: 'heavy', name: "Ozzy – Randy Rhoads (štýl)",
+    desc: "Randy Rhoads hral na upravenom Marshalli s pedálom MXR Distortion+ – tu britský zosilňovač s distortion pedálom, výrazné stredy a jemný delay na sóla.",
+    p: { gate: { on: true, thresh: -60, release: 70 }, drive: { on: true, mode: 'dist', drive: 4, tone: 6, level: 6.5 }, amp: A('britcrunch', 7, 5, 7, 6, 6, 4, 7, 5), cab: METAL_CAB({ speaker: 'greenback', micA: M({ x: 0.3 }) }), doubler: { on: true, width: 80, time: 18 }, delay: { on: true, mode: 'stereo', time: 420, feedback: 22, mix: 14, tone: 5 }, reverb: { on: true, mode: 'plate', decay: 1.5, mix: 10 } } },
+  { cat: 'heavy', name: "Dio / Rainbow – klasický heavy (štýl)",
+    desc: "Klasický heavy metal a hard rock 70. a 80. rokov: britský crunch vytočený naplno, plate reverb. Ritchie Blackmore je známy upravenými Marshallmi. Priblíženie.",
+    p: { gate: { on: true, thresh: -60, release: 70 }, drive: { on: true, mode: 'boost', drive: 4, tone: 6, level: 7 }, amp: A('britcrunch', 8, 5, 6.5, 6.5, 6, 4, 7, 5), cab: CAB('4x12', 'greenback', { lowCut: 60, highCut: 9500, micA: M({ x: 0.3 }) }), reverb: { on: true, mode: 'plate', decay: 1.8, mix: 12 } } },
+  { cat: 'heavy', name: "Motörhead – rock'n'roll (štýl)",
+    desc: "Surový Marshall vytočený naplno, veľa stredov a žiadne efekty – špinavý, rýchly rock'n'roll. Priblíženie.",
+    p: { gate: { on: true, thresh: -60, release: 60 }, amp: A('britcrunch', 9, 5, 8, 6.5, 6.5, 5, 8, 6.5), cab: CAB('4x12', 'greenback', { lowCut: 60, highCut: 9000, micA: M({ x: 0.3 }) }), reverb: { on: true, mode: 'room', decay: 0.8, mix: 6 } } },
+  { cat: 'heavy', name: "Helloween / Blind Guardian – power metal (štýl)",
+    desc: "Klasický európsky power metal: plný, stredový high-gain na rýchle riffy aj melódie, dvojité gitary a delay. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -57, release: 55 }, drive: { on: true, mode: 'od', drive: 1, tone: 6, level: 7.5 }, amp: A('hotrod', 7, 5, 6.5, 6.5, 6, 4.5, 5, 4.5), cab: METAL_CAB({ micA: M({ x: 0.27 }) }), doubler: { on: true, width: 85, time: 18 }, delay: { on: true, mode: 'stereo', time: 380, feedback: 20, mix: 10, tone: 5 }, reverb: { on: true, mode: 'hall', decay: 1.8, mix: 12 } } },
+  { cat: 'heavy', name: "Power metal – sólo (štýl)",
+    desc: "Spevavé, hladké sólo s dlhým sustainom, stereo delayom a sálou – na rýchle shred pasáže aj melódie.",
+    p: { gate: { on: true, thresh: -62, release: 90 }, drive: { on: true, mode: 'od', drive: 2, tone: 6, level: 7 }, amp: A('slo', 8, 5, 6.5, 6, 5.5, 4, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.3 }) }), delay: { on: true, mode: 'pingpong', time: 450, feedback: 32, mix: 22, tone: 5 }, reverb: { on: true, mode: 'hall', decay: 2.5, mix: 18 } } },
+  { cat: 'heavy', name: "Sabaton – moderný power metal (štýl)",
+    desc: "Tesný, mohutný moderný power metal s dvojitými gitarami a nemeckým high-gainom. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -55, release: 50 }, amp: A('german', 6.5, 6, 5.5, 6.5, 6, 5, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.27, y: 0.05 }) }), doubler: { on: true, width: 95, time: 18 }, reverb: { on: true, mode: 'hall', decay: 1.6, mix: 10 } } },
+  { cat: 'heavy', name: "DragonForce – shred (štýl)",
+    desc: "Rýchle shred sóla: veľa zisku a sustainu, ostrejšie výšky, stereo delay a veľká sála. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -60, release: 70 }, drive: { on: true, mode: 'od', drive: 1.5, tone: 7, level: 7.5 }, amp: A('hotrod', 8, 4.5, 6, 7, 7, 4, 5, 4.5), cab: METAL_CAB({ micA: M({ x: 0.25 }) }), delay: { on: true, mode: 'stereo', time: 330, feedback: 30, mix: 20, tone: 6 }, reverb: { on: true, mode: 'hall', decay: 2.6, mix: 18 } } },
+  { cat: 'extreme', name: "Black metal – nórsky 90s (štýl)",
+    desc: "Tenký, bzučivý a ostrý zvuk raného nórskeho black metalu (Darkthrone, Mayhem, Immortal) s veľkou sálou na tremolo picking. Aparatúry kapiel sú málo zdokumentované – je to všeobecné priblíženie.",
+    p: { gate: { on: false }, drive: { on: true, mode: 'dist', drive: 7, tone: 7.5, level: 6 }, amp: A('brit800', 7.5, 3, 6, 8, 8, 2, 5, 4), cab: CAB('4x12', 'v30', { lowCut: 140, highCut: 7500, micA: M({ x: 0.15 }) }), reverb: { on: true, mode: 'hall', decay: 3.5, predelay: 20, tone: 5, mix: 28 } } },
+  { cat: 'extreme', name: "Burzum – Filosofem (štýl)",
+    desc: "Podľa často citovaných rozhovorov boli gitary nahraté cez fuzz pedál a zosilňovač z hi-fi zostavy – tu sustain fuzz do čistého tranzistorového zosilňovača: tmavý, bzučivý závoj.",
+    p: { gate: { on: false }, drive: { on: true, mode: 'muff', drive: 8, tone: 4, level: 6 }, amp: A('jc', 6, 5, 5, 4, 4, 3, 5, 1), cab: CAB('1x12o', 'jensen', { lowCut: 90, highCut: 5000, micA: M({ x: 0.4, dist: 0.05 }) }), reverb: { on: true, mode: 'hall', decay: 4, predelay: 10, tone: 3.5, mix: 30 } } },
+  { cat: 'extreme', name: "Emperor – symfonický black (štýl)",
+    desc: "Hustá, hutnejšia stena high-gainu pre symfonický black metal s dlhou sálou. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -58, release: 60 }, amp: A('modern', 7.5, 5, 5, 7, 7, 4, 5, 5), cab: METAL_CAB({ lowCut: 100, highCut: 8500, micA: M({ x: 0.22 }) }), doubler: { on: true, width: 95, time: 20 }, reverb: { on: true, mode: 'hall', decay: 3, predelay: 25, mix: 22 } } },
+  { cat: 'extreme', name: "Atmosférický black metal (štýl)",
+    desc: "Zvuk ako „stena hmly“ na dlhé tremolo pasáže: high-gain, delay a veľmi dlhá sála (Wolves in the Throne Room, Agalloch). Všeobecné priblíženie.",
+    p: { gate: { on: false }, amp: A('calirecto', 7, 5, 5, 6.5, 6, 5, 5, 5), cab: METAL_CAB({ lowCut: 90, highCut: 8000, micA: M({ x: 0.3 }) }), doubler: { on: true, width: 100, time: 21 }, delay: { on: true, mode: 'analog', time: 480, feedback: 35, mix: 18, tone: 4 }, reverb: { on: true, mode: 'hall', decay: 6, predelay: 30, tone: 4.5, mix: 35 } } },
+  { cat: 'extreme', name: "Behemoth – blackened death (štýl)",
+    desc: "Masívny, tesný a temný zvuk na hranici black a death metalu: nemecký high-gain, vyhĺbené stredy, tvrdá brána. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -52, release: 40 }, drive: { on: true, mode: 'od', drive: 0, tone: 6, level: 8 }, amp: A('german', 7.5, 6, 4, 6.5, 6.5, 6, 5, 5.5), cab: METAL_CAB({ micA: M({ x: 0.25, y: 0.05 }) }), doubler: { on: true, width: 95, time: 18 }, reverb: { on: true, mode: 'hall', decay: 1.8, mix: 9 } } },
+  { cat: 'extreme', name: "Švédsky death – HM-2 „motorová píla“ (štýl)",
+    desc: "Entombed, Dismember a ďalší švédski death metalisti sú známi pedálom Boss HM-2 so všetkými gombíkmi naplno – „motorová píla“. Tu distortion pedál a ekvalizér, ktorý napodobňuje jeho vyzdvihnuté basy a vysoké stredy.",
+    p: { gate: { on: true, thresh: -55, release: 50 }, drive: { on: true, mode: 'dist', drive: 9, tone: 8, level: 6 }, eq: { on: true, bands: [9, 3, -5, 2, 10, 4, -2], level: -6 }, amp: A('brit800', 5, 5, 5, 6, 6, 4, 6, 3.5), cab: METAL_CAB({ micA: M({ x: 0.25 }) }), doubler: { on: true, width: 85, time: 18 }, reverb: { on: true, mode: 'room', decay: 1, mix: 7 } } },
+  { cat: 'extreme', name: "Floridský death metal (štýl)",
+    desc: "Tesný, ťažký a stredový death metal z Floridy (Morbid Angel, Obituary, Deicide) v podladení. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -53, release: 45 }, drive: { on: true, mode: 'od', drive: 0.5, tone: 5.5, level: 8 }, amp: A('calirecto', 7, 6, 5.5, 6, 6, 5.5, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.28, y: 0.05 }) }), doubler: { on: true, width: 90, time: 18 }, reverb: { on: true, mode: 'room', decay: 1, mix: 6 } } },
+  { cat: 'extreme', name: "Cannibal Corpse – brutálny death (štýl)",
+    desc: "Veľmi tesný, agresívny a hutný death metal s tvrdou bránou na rýchle palm-mute riffy. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -50, release: 35 }, drive: { on: true, mode: 'od', drive: 0, tone: 6, level: 8.5 }, amp: A('m51', 7, 6.5, 5, 6.5, 6.5, 6, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.25, y: 0.05 }) }), doubler: { on: true, width: 90, time: 17 }, reverb: { on: true, mode: 'room', decay: 0.8, mix: 5 } } },
+  { cat: 'extreme', name: "Doom metal – fuzz (štýl)",
+    desc: "Pomalý, tmavý a obrovský doom a stoner zvuk (Electric Wizard, Sleep): sustain fuzz do „oranžového“ zosilňovača a priestor. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -64, release: 120 }, drive: { on: true, mode: 'muff', drive: 7.5, tone: 3.5, level: 6.5 }, amp: A('citrus', 6, 7, 6, 4, 4.5, 7, 6, 4), cab: CAB('4x12', 'greenback', { lowCut: 45, highCut: 7000, micA: M({ x: 0.4 }), room: { on: true, level: -14, size: 'large', dist: 3 } }), reverb: { on: true, mode: 'hall', decay: 2.4, mix: 14 } } },
+  { cat: 'modern', name: "Korn – nu metal (štýl)",
+    desc: "Pri prvých albumoch Korn zdroje uvádzajú Mesa/Boogie Triple Rectifier a 7-strunové gitary v ladení A. Vyhĺbené stredy, hutné basy.",
+    p: { gate: { on: true, thresh: -54, release: 50 }, amp: A('calirecto', 6.5, 7, 3.5, 6, 5.5, 7, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.3, y: 0.08 }) }), doubler: { on: true, width: 95, time: 19 }, reverb: { on: true, mode: 'room', decay: 1, mix: 7 } } },
+  { cat: 'modern', name: "System of a Down (štýl)",
+    desc: "Hutný, stredovejší Rectifier zvuk na rýchle riffy v drop C. Daron Malakian je spájaný so zosilňovačmi Mesa/Boogie. Priblíženie.",
+    p: { gate: { on: true, thresh: -55, release: 45 }, amp: A('calirecto', 6.5, 6, 6, 6, 6, 5.5, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.27, y: 0.05 }) }), doubler: { on: true, width: 90, time: 18 }, reverb: { on: true, mode: 'room', decay: 0.9, mix: 6 } } },
+  { cat: 'modern', name: "Slipknot (štýl)",
+    desc: "Agresívny, tesný a hutný moderný metal v drop B s overdrive boostom. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -52, release: 40 }, drive: { on: true, mode: 'od', drive: 0, tone: 6, level: 8 }, amp: A('calirecto', 7, 6.5, 4.5, 6.5, 6.5, 6.5, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.25, y: 0.05 }) }), doubler: { on: true, width: 95, time: 18 }, reverb: { on: true, mode: 'room', decay: 0.9, mix: 6 } } },
+  { cat: 'modern', name: "Tool – Adam Jones (štýl)",
+    desc: "Adam Jones podľa známych zdrojov kombinuje Diezel VH4, Marshall Silver Jubilee a Mesa/Boogie – tu nemecký high-gain so stredmi a miestnosťou.",
+    p: { gate: { on: true, thresh: -57, release: 60 }, amp: A('german', 6, 6, 6.5, 5.5, 5.5, 5, 5, 5.5), cab: METAL_CAB({ micA: M({ x: 0.3, y: 0.05 }), micB: M({ on: true, type: 'r121', x: 0.4, y: -0.1, dist: 0.04, level: -4 }), room: { on: true, level: -16, size: 'large', dist: 3 } }), doubler: { on: true, width: 80, time: 19 }, reverb: { on: true, mode: 'room', decay: 1.2, mix: 8 } } },
+  { cat: 'modern', name: "Rammstein (štýl)",
+    desc: "Tesné, mohutné riffy v drop C so širokými dvojitými gitarami; zdroje uvádzajú zosilňovače Mesa/Boogie a Engl. Priblíženie.",
+    p: { gate: { on: true, thresh: -52, release: 40 }, amp: A('german', 6.5, 6.5, 5, 6, 6, 6, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.27, y: 0.05 }) }), doubler: { on: true, width: 100, time: 19 }, reverb: { on: true, mode: 'room', decay: 1, mix: 6 } } },
+  { cat: 'modern', name: "Gojira (štýl)",
+    desc: "Tesný, perkusívny a stredový moderný metal; zdroje uvádzajú zosilňovače EVH 5150III a Mesa/Boogie Mark. Priblíženie.",
+    p: { gate: { on: true, thresh: -52, release: 40 }, drive: { on: true, mode: 'od', drive: 0, tone: 6, level: 8 }, amp: A('m51', 6.5, 5.5, 6, 6.5, 6, 5, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.25, y: 0.05 }) }), doubler: { on: true, width: 90, time: 18 }, reverb: { on: true, mode: 'room', decay: 1, mix: 7 } } },
+  { cat: 'modern', name: "Meshuggah / djent (štýl)",
+    desc: "Extrémne tesný „djent“ s overdrive boostom, vyrezanými basami pod 100 Hz a tvrdou bránou. Meshuggah hrajú na 8-strunových gitarách. Priblíženie.",
+    p: { gate: { on: true, thresh: -48, release: 30 }, comp: { on: true, sustain: 3, attack: 3, level: 0 }, drive: { on: true, mode: 'od', drive: 0, tone: 7, level: 8.5 }, amp: A('modern', 6, 5, 5.5, 6.5, 7, 4, 5, 5), cab: METAL_CAB({ lowCut: 100, highCut: 9500, micA: M({ x: 0.2, y: 0.05 }) }), doubler: { on: true, width: 90, time: 16 }, reverb: { on: true, mode: 'room', decay: 0.8, mix: 5 } } },
+  { cat: 'modern', name: "Lamb of God – groove (štýl)",
+    desc: "Tesný, „chrumkavý“ groove metal so stredmi na rýchle palm-mute riffy. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -52, release: 40 }, drive: { on: true, mode: 'od', drive: 0, tone: 6.5, level: 8 }, amp: A('calimark', 6.5, 5, 5.5, 6.5, 6, 4, 5, 4.5, { geq: [2, 0, -2, 3, 3] }), cab: METAL_CAB({ micA: M({ x: 0.24, y: 0.05 }) }), doubler: { on: true, width: 90, time: 17 }, reverb: { on: true, mode: 'room', decay: 0.8, mix: 5 } } },
+  { cat: 'modern', name: "Avenged Sevenfold – sólo (štýl)",
+    desc: "Spevavé, hladké metalcore/heavy sólo s delayom a sálou. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -60, release: 80 }, drive: { on: true, mode: 'od', drive: 1.5, tone: 6, level: 7.5 }, amp: A('slo', 7.5, 5, 6.5, 6, 6, 4.5, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.3 }) }), delay: { on: true, mode: 'stereo', time: 420, feedback: 30, mix: 18, tone: 5 }, reverb: { on: true, mode: 'hall', decay: 2.2, mix: 15 } } },
+  { cat: 'modern', name: "Metalcore – rytmus (štýl)",
+    desc: "Moderný metalcore (Killswitch Engage, Architects, Bring Me the Horizon): tesné, jasné riffy s overdrive boostom a širokými gitarami. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -52, release: 40 }, drive: { on: true, mode: 'od', drive: 0, tone: 6.5, level: 8 }, amp: A('m51', 6.5, 6, 5, 6.5, 6.5, 5.5, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.24, y: 0.05 }) }), doubler: { on: true, width: 100, time: 17 }, reverb: { on: true, mode: 'room', decay: 1, mix: 7 } } },
+  { cat: 'modern', name: "Linkin Park (štýl)",
+    desc: "Hutné nu metalové gitary v drop C# s Rectifier charakterom a širokým stereom. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -54, release: 50 }, amp: A('calirecto', 6, 6.5, 4.5, 6, 6, 6, 5, 5), cab: METAL_CAB({ micA: M({ x: 0.28, y: 0.06 }) }), doubler: { on: true, width: 100, time: 19 }, reverb: { on: true, mode: 'room', decay: 1, mix: 8 } } },
+  { cat: 'rock', name: "AC/DC – Back in Black (štýl)",
+    desc: "AC/DC sú známi Marshallmi Super Lead (Plexi) s nízkym ziskom vytočenými na hlasitosť a bez pedálov. Viac skreslenia dá silnejší úder.",
+    p: { gate: { on: false }, amp: A('britcrunch', 5.5, 5, 7, 6.5, 6, 4, 7, 5), cab: CAB('4x12', 'greenback', { lowCut: 70, highCut: 10000, micA: M({ x: 0.3 }), room: { on: true, level: -15, size: 'large', dist: 3 } }), reverb: { on: true, mode: 'room', decay: 1.1, mix: 8 } } },
+  { cat: 'rock', name: "Led Zeppelin – Page (štýl)",
+    desc: "Jimmy Page je spájaný so zosilňovačmi Marshall Super Lead a v ranom období Supro – tu britský crunch s veľkou miestnosťou.",
+    p: { gate: { on: false }, amp: A('britcrunch', 6.5, 5, 6.5, 6, 5.5, 4, 7, 5), cab: CAB('4x12', 'greenback', { lowCut: 60, highCut: 9500, micA: M({ x: 0.35, dist: 0.03 }), room: { on: true, level: -12, size: 'large', dist: 4 } }), reverb: { on: true, mode: 'plate', decay: 1.8, mix: 12 } } },
+  { cat: 'rock', name: "Guns N' Roses – Slash (štýl)",
+    desc: "Slash nahral Appetite for Destruction na upravenom Marshalli s Les Paulom – tu JCM800 s výraznými stredmi a plate reverbom na sóla.",
+    p: { gate: { on: true, thresh: -62, release: 80 }, amp: A('brit800', 6.5, 5, 7.5, 6, 6, 4, 6, 5), cab: CAB('4x12', 'greenback', { lowCut: 60, highCut: 9500, micA: M({ x: 0.3 }) }), delay: { on: true, mode: 'analog', time: 380, feedback: 20, mix: 12, tone: 4 }, reverb: { on: true, mode: 'plate', decay: 1.6, mix: 12 } } },
+  { cat: 'rock', name: "Deep Purple – Blackmore (štýl)",
+    desc: "Ostrý, spevavý hard rock 70. rokov: britský crunch s treble boostom. Ritchie Blackmore je známy upravenými Marshallmi. Priblíženie.",
+    p: { gate: { on: false }, drive: { on: true, mode: 'boost', drive: 5, tone: 8, level: 6.5 }, amp: A('britcrunch', 6.5, 4.5, 6.5, 7, 6.5, 3.5, 7, 5), cab: CAB('4x12', 'greenback', { lowCut: 70, highCut: 10000, micA: M({ x: 0.3 }) }), reverb: { on: true, mode: 'plate', decay: 1.5, mix: 10 } } },
+  { cat: 'rock', name: "Cream – Clapton „woman tone“ (štýl)",
+    desc: "Eric Clapton v Cream: Marshall a Gibson s ubraným tónovým gombíkom na krku – tmavý, spevavý „woman tone“. Tu stiahnutými výškami.",
+    p: { gate: { on: false }, drive: { on: true, mode: 'od', drive: 3, tone: 2.5, level: 6 }, amp: A('britcrunch', 7.5, 6, 7, 2, 3, 4, 7, 6), cab: CAB('4x12', 'greenback', { lowCut: 60, highCut: 7000, micA: M({ x: 0.4 }) }), reverb: { on: true, mode: 'room', decay: 1.3, mix: 10 } } },
+  { cat: 'rock', name: "Santana (štýl)",
+    desc: "Carlos Santana je známy zosilňovačmi Mesa/Boogie Mark I a neskôr Dumble – hladké, spevavé sólo s veľkým sustainom.",
+    p: { gate: { on: true, thresh: -64, release: 120 }, amp: A('calimark', 6, 5, 7, 5, 5, 3, 5, 5, { geq: [0, 1, 2, 1, -1] }), cab: CAB('1x12o', 'creamback', { lowCut: 60, highCut: 9000, micA: M({ x: 0.3, dist: 0.02 }) }), delay: { on: true, mode: 'analog', time: 360, feedback: 18, mix: 10, tone: 4 }, reverb: { on: true, mode: 'hall', decay: 2, mix: 14 } } },
+  { cat: 'rock', name: "Stevie Ray Vaughan – texaský blues (štýl)",
+    desc: "SRV je známy zosilňovačmi Fender a Ibanez Tube Screamerom – tu americký čistý zosilňovač na hranici crunchu s overdrivom a pružinovým reverbom.",
+    p: { gate: { on: false }, drive: { on: true, mode: 'od', drive: 3, tone: 6, level: 7.5 }, amp: A('usclean', 7, 6, 5.5, 6.5, 6, 3, 6, 2), cab: CAB('2x12o', 'jensen', { lowCut: 50, highCut: 11000, micA: M({ x: 0.3, dist: 0.02 }) }), reverb: { on: true, mode: 'spring', decay: 1.8, mix: 16 } } },
+  { cat: 'rock', name: "ZZ Top / garážový blues rock (štýl)",
+    desc: "Hutný, chlpatý blues rock: malé tweed kombo vytočené naplno s fuzzom. Všeobecné priblíženie (aj Black Keys, Jack White).",
+    p: { gate: { on: false }, drive: { on: true, mode: 'fuzz', drive: 5, tone: 5, level: 5.5 }, amp: A('tweed', 7, 5.5, 6.5, 5.5, 5, 4, 6, 5), cab: CAB('1x12o', 'jensen', { lowCut: 60, highCut: 9000, micA: M({ x: 0.35, dist: 0.03 }), room: { on: true, level: -15, size: 'small', dist: 1.5 } }), reverb: { on: true, mode: 'room', decay: 1, mix: 10 } } },
+  { cat: 'rock', name: "U2 – The Edge (štýl)",
+    desc: "Vox AC30 a delay na bodkovanú osminu – podstata zvuku The Edge. Čas delayu nastav TAP-om na tri štvrtiny doby (napr. 120 BPM = 375 ms).",
+    p: { gate: { on: true, thresh: -66, release: 120 }, comp: { on: true, sustain: 4, attack: 10, level: 0 }, amp: A('chime', 4.5, 4, 6, 7, 6.5, 2, 6, 3), cab: CAB('2x12o', 'blue', { lowCut: 80, highCut: 11000, micA: M({ x: 0.3, dist: 0.02 }) }), delay: { on: true, mode: 'stereo', time: 375, feedback: 40, mix: 38, tone: 6 }, reverb: { on: true, mode: 'hall', decay: 2.2, mix: 16 } } },
+  { cat: 'rock', name: "Dire Straits – Knopfler (štýl)",
+    desc: "Čistý, kompresovaný a mierne „pískavý“ zvuk Stratocastera hraného prstami – v štýle Marka Knopflera.",
+    p: { gate: { on: true, thresh: -68, release: 120 }, comp: { on: true, sustain: 5, attack: 8, level: 0 }, amp: A('usclean', 4, 4.5, 6.5, 6, 6, 2, 5, 4.5), cab: CAB('2x12o', 'jensen', { lowCut: 70, highCut: 11000, micA: M({ x: 0.28, dist: 0.02 }) }), mod: { on: true, mode: 'chorus', rate: 0.5, depth: 3, mix: 3 }, reverb: { on: true, mode: 'plate', decay: 1.8, mix: 16 } } },
+  { cat: 'alt', name: "Nirvana – Nevermind (štýl)",
+    desc: "Kurt Cobain je spájaný s pedálmi Boss DS-1/DS-2 a pri Nevermind s predzosilňovačom Mesa/Boogie – tu distortion pedál do zosilňovača, surový a hlasný refrén.",
+    p: { gate: { on: true, thresh: -60, release: 70 }, drive: { on: true, mode: 'dist', drive: 6, tone: 5.5, level: 6 }, amp: A('calirecto', 4, 6, 5.5, 6, 5.5, 5, 6, 4.5), cab: METAL_CAB({ highCut: 9000, micA: M({ x: 0.3 }) }), reverb: { on: true, mode: 'room', decay: 1, mix: 8 } } },
+  { cat: 'alt', name: "Nirvana – čistý s chorusom (štýl)",
+    desc: "Čistá, „vodnatá“ gitara s chorusom do sloky – v štýle Come as You Are (Cobain je spájaný s pedálom Electro-Harmonix Small Clone).",
+    p: { gate: { on: true, thresh: -66, release: 120 }, amp: A('usclean', 4, 5.5, 5, 6, 5.5, 3, 5, 7), cab: CAB('2x12o', 'jensen', { lowCut: 60, highCut: 11000, micA: M({ x: 0.3, dist: 0.02 }) }), mod: { on: true, mode: 'chorus', rate: 0.9, depth: 8, mix: 6 }, reverb: { on: true, mode: 'room', decay: 1.2, mix: 10 } } },
+  { cat: 'alt', name: "Soundgarden / Alice in Chains (štýl)",
+    desc: "Hutný, tmavý a stredový seattleský grunge v drop D. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -60, release: 70 }, amp: A('calirecto', 5.5, 6.5, 6, 5, 5, 6, 6, 5), cab: METAL_CAB({ highCut: 8500, micA: M({ x: 0.33, y: 0.06 }), room: { on: true, level: -16, size: 'medium', dist: 2 } }), doubler: { on: true, width: 80, time: 20 }, reverb: { on: true, mode: 'room', decay: 1.2, mix: 9 } } },
+  { cat: 'alt', name: "Foo Fighters (štýl)",
+    desc: "Hlasný, plný rockový refrén s veľa stredmi a širokými dvojitými gitarami. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -60, release: 70 }, drive: { on: true, mode: 'od', drive: 2, tone: 6, level: 7 }, amp: A('calirecto', 5, 6, 6.5, 6, 6, 5, 6, 4.5), cab: METAL_CAB({ highCut: 9500, micA: M({ x: 0.3 }) }), doubler: { on: true, width: 95, time: 19 }, reverb: { on: true, mode: 'room', decay: 1.1, mix: 8 } } },
+  { cat: 'alt', name: "Green Day – punk rock (štýl)",
+    desc: "Hutný, stredový punk rock na powerakordy – Billie Joe Armstrong je známy upraveným Marshallom. Priblíženie.",
+    p: { gate: { on: true, thresh: -58, release: 60 }, amp: A('hotrod', 6, 6, 6.5, 6, 6, 5, 6, 4.5), cab: METAL_CAB({ micA: M({ x: 0.3 }) }), doubler: { on: true, width: 95, time: 18 }, reverb: { on: true, mode: 'room', decay: 0.9, mix: 6 } } },
+  { cat: 'alt', name: "Radiohead (štýl)",
+    desc: "Zvonivý crunch britského komba s delayom a priestorom na indie a art rock. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -64, release: 100 }, drive: { on: true, mode: 'klon', drive: 4, tone: 5.5, level: 6 }, amp: A('chime', 5.5, 5, 6, 6, 6, 3, 6, 3), cab: CAB('2x12o', 'blue', { lowCut: 70, highCut: 10500, micA: M({ x: 0.3, dist: 0.02 }) }), delay: { on: true, mode: 'tape', time: 420, feedback: 30, mix: 18, tone: 4 }, reverb: { on: true, mode: 'plate', decay: 2, mix: 14 } } },
+  { cat: 'alt', name: "Muse – fuzz (štýl)",
+    desc: "Obrovský, syntetický oktávový fuzz na riffy – v štýle Muse. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -58, release: 60 }, drive: { on: true, mode: 'octfuzz', drive: 7, tone: 6, level: 6 }, amp: A('calirecto', 4.5, 6, 5, 6.5, 6, 5, 6, 4.5), cab: METAL_CAB({ micA: M({ x: 0.28 }) }), doubler: { on: true, width: 90, time: 18 }, reverb: { on: true, mode: 'room', decay: 1.1, mix: 8 } } },
+  { cat: 'alt', name: "Red Hot Chili Peppers – Frusciante (štýl)",
+    desc: "Funky, priezračný crunch na akordy a melódie – John Frusciante je spájaný s Marshallmi a Fendermi. Priblíženie.",
+    p: { gate: { on: true, thresh: -64, release: 100 }, comp: { on: true, sustain: 3, attack: 10, level: 0 }, amp: A('britcrunch', 4.5, 5, 6, 6.5, 6, 3, 6, 4), cab: CAB('4x12', 'greenback', { lowCut: 70, highCut: 10500, micA: M({ x: 0.3 }) }), reverb: { on: true, mode: 'room', decay: 1.2, mix: 10 } } },
+  { cat: 'alt', name: "Arctic Monkeys / indie rock (štýl)",
+    desc: "Suchý, stredový indie rock crunch z „oranžového“ zosilňovača s jemným fuzzom. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -62, release: 80 }, drive: { on: true, mode: 'fuzz', drive: 3.5, tone: 6, level: 5.5 }, amp: A('citrus', 4.5, 5, 6.5, 6, 5.5, 4, 6, 4), cab: CAB('2x12c', 'v30', { lowCut: 70, highCut: 10000, micA: M({ x: 0.3 }) }), reverb: { on: true, mode: 'room', decay: 1, mix: 9 } } },
+  { cat: 'alt', name: "Oasis – britpop stena (štýl)",
+    desc: "Hustá stena britpopových gitár s veľa stredmi a širokými dvojitými stopami. Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -62, release: 80 }, drive: { on: true, mode: 'od', drive: 3, tone: 6, level: 6.5 }, amp: A('britcrunch', 6.5, 5, 7, 6, 6, 4, 6, 5), cab: CAB('4x12', 'greenback', { lowCut: 70, highCut: 10000, micA: M({ x: 0.3 }) }), doubler: { on: true, width: 100, time: 20 }, reverb: { on: true, mode: 'plate', decay: 1.6, mix: 12 } } },
+  { cat: 'alt', name: "Post-rock – crescendo (štýl)",
+    desc: "Čisté, zvonivé tóny s dlhým delayom a obrovskou sálou na budovanie gradácií (Explosions in the Sky, Mogwai). Všeobecné priblíženie.",
+    p: { gate: { on: true, thresh: -66, release: 140 }, comp: { on: true, sustain: 5, attack: 12, level: 0 }, amp: A('chime', 4, 4.5, 5.5, 6.5, 6, 2, 6, 3.5), cab: CAB('2x12o', 'blue', { lowCut: 80, highCut: 11000, micA: M({ x: 0.3, dist: 0.02 }) }), delay: { on: true, mode: 'pingpong', time: 520, feedback: 45, mix: 30, tone: 4 }, reverb: { on: true, mode: 'hall', decay: 6, predelay: 40, tone: 5, mix: 35 } } },
+  { cat: 'clean', name: "Country – chicken pickin' (štýl)",
+    desc: "Jasný, kompresovaný Telecaster zvuk s krátkym „slapback“ delayom – klasický country.",
+    p: { gate: { on: true, thresh: -68, release: 100 }, comp: { on: true, sustain: 6, attack: 3, level: 0 }, amp: A('usclean', 4.5, 4, 5.5, 7.5, 7, 2, 5, 3), cab: CAB('2x12o', 'jensen', { lowCut: 80, highCut: 12000, micA: M({ x: 0.25, dist: 0.02 }) }), delay: { on: true, mode: 'analog', time: 110, feedback: 5, mix: 22, tone: 6 }, reverb: { on: true, mode: 'spring', decay: 1.4, mix: 12 } } },
+  { cat: 'clean', name: "Neo-soul / R&B čistý (štýl)",
+    desc: "Teplý, okrúhly čistý zvuk s pomalým chorusom a plate reverbom na akordy a „licky“.",
+    p: { gate: { on: true, thresh: -68, release: 120 }, comp: { on: true, sustain: 3, attack: 15, level: 0 }, amp: A('usclean', 3.5, 6, 5, 4.5, 4.5, 3, 5, 7), cab: CAB('1x12o', 'creamback', { lowCut: 50, highCut: 9000, micA: M({ x: 0.35, dist: 0.03 }) }), mod: { on: true, mode: 'chorus', rate: 0.4, depth: 5, mix: 4 }, reverb: { on: true, mode: 'plate', decay: 2, mix: 18 } } },
+  { cat: 'clean', name: "John Mayer – čistý (štýl)",
+    desc: "Plný, „sklenený“ čistý zvuk na hranici crunchu – John Mayer je spájaný so zosilňovačmi Dumble a Two-Rock. Priblíženie.",
+    p: { gate: { on: true, thresh: -66, release: 120 }, amp: A('ods', 3.5, 5, 6, 6, 5.5, 3, 6, 6), cab: CAB('1x12o', 'creamback', { lowCut: 50, highCut: 10000, micA: M({ x: 0.3, dist: 0.02 }) }), reverb: { on: true, mode: 'spring', decay: 1.8, mix: 16 } } },
+  { cat: 'clean', name: "Indie čistý (Vox)",
+    desc: "Zvonivý čistý zvuk britského komba s pružinovým reverbom na indie a pop.",
+    p: { gate: { on: true, thresh: -66, release: 120 }, amp: A('chime', 3, 4.5, 5.5, 6.5, 6, 2, 6, 7.5), cab: CAB('2x12o', 'blue', { lowCut: 70, highCut: 11000, micA: M({ x: 0.3, dist: 0.02 }) }), reverb: { on: true, mode: 'spring', decay: 2, mix: 18 } } },
+  { cat: 'clean', name: "Čisté metal arpeggiá (štýl)",
+    desc: "Čisté intro a balady v metale (napr. tiché pasáže Metallica, Iron Maiden, Opeth): chorus, delay a sála.",
+    p: { gate: { on: true, thresh: -66, release: 120 }, comp: { on: true, sustain: 4, attack: 12, level: 0 }, amp: A('usclean', 3.5, 5.5, 4.5, 6, 5.5, 3, 5, 6), cab: CAB('2x12o', 'jensen', { lowCut: 60, highCut: 11000, micA: M({ x: 0.3, dist: 0.02 }) }), mod: { on: true, mode: 'chorus', rate: 0.6, depth: 5, mix: 5 }, delay: { on: true, mode: 'stereo', time: 400, feedback: 28, mix: 18, tone: 5 }, reverb: { on: true, mode: 'hall', decay: 2.6, mix: 20 } } },
+  { cat: 'clean', name: "Lo-fi čistý (tremolo)",
+    desc: "Teplý, mierne tmavý čistý zvuk s tremolom a páskovým delayom – lo-fi a dream pop.",
+    p: { gate: { on: true, thresh: -66, release: 120 }, amp: A('tweed', 3, 5.5, 5, 4.5, 4.5, 3, 5, 7.5), cab: CAB('1x12o', 'jensen', { lowCut: 60, highCut: 7500, micA: M({ x: 0.4, dist: 0.04 }) }), mod: { on: true, mode: 'tremolo', rate: 3.5, depth: 4, mix: 5 }, delay: { on: true, mode: 'tape', time: 380, feedback: 30, mix: 20, tone: 3 }, reverb: { on: true, mode: 'spring', decay: 2.2, mix: 18 } } },
 ];
 
 function migrate(obj) {
@@ -1129,6 +1335,19 @@ function finishBrowserRec() {
   recDone({ name, seconds: n / rate });
 }
 
+// ---------------- optional support (Vitrium is free; the button only opens the donation page) ----------------
+const SUPPORT_URL = ''; // e.g. a Ko-fi / Buy Me a Coffee / PayPal.me / GitHub Sponsors page – the buttons stay hidden while empty
+function openSupport() {
+  if (!SUPPORT_URL) return;
+  if (LIVE) livePost('/api/open', { url: SUPPORT_URL }).catch(() => {});
+  else window.open(SUPPORT_URL, '_blank', 'noopener');
+}
+function setupSupport() {
+  const on = !!SUPPORT_URL;
+  $('#supportFoot').hidden = !on; $('#supportRow').hidden = !on; $('#supportNote').hidden = !on;
+  $('#supportBtn').addEventListener('click', openSupport); $('#supportBtn2').addEventListener('click', openSupport);
+}
+
 // ---------------- settings panel ----------------
 let setOpen = false, micTimer = 0;
 function openSettings(open) {
@@ -1444,12 +1663,31 @@ function tunerShow(buf, sr) {
 function startTuner() { stopTuner(); if (nodes || (LIVE && running)) tunerTimer = setInterval(tunerTick, 60); }
 function stopTuner() { clearInterval(tunerTimer); tunerTimer = 0; }
 
+// ---------------- small dialogs (prompt() and confirm() do not exist inside the desktop app) ----------------
+// ask({ title, text, value (text field when given), ok, danger }) -> the text / true, or null when cancelled
+function ask(o) {
+  return new Promise((resolve) => {
+    const d = $('#dlg'), inp = $('#dlgInput'), okB = $('#dlgOk'), noB = $('#dlgCancel');
+    $('#dlgTitle').textContent = o.title; $('#dlgText').textContent = o.text || ''; $('#dlgText').hidden = !o.text;
+    inp.hidden = o.value === undefined; inp.value = o.value || '';
+    okB.textContent = o.ok || 'OK'; noB.textContent = tr('Zrušiť'); okB.classList.toggle('danger', !!o.danger);
+    const done = (r) => { okB.onclick = noB.onclick = inp.onkeydown = d.oncancel = null; d.close(); resolve(r); };
+    okB.onclick = () => { if (o.value === undefined) done(true); else if (inp.value.trim()) done(inp.value.trim().slice(0, 50)); else inp.focus(); };
+    noB.onclick = () => done(null);
+    d.oncancel = (e) => { e.preventDefault(); done(null); };
+    inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); okB.click(); } };
+    d.showModal();
+    if (o.value !== undefined) { inp.focus(); inp.select(); } else okB.focus();
+  });
+}
+
 // ---------------- presets ----------------
 function userPresets() { try { const a = JSON.parse(LS.get(K_PRESETS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function saveUserPresets(a) { if (!LS.set(K_PRESETS, JSON.stringify(a))) status('Predvoľby sa nepodarilo uložiť (prehliadač nepovolil úložisko).', true); }
 function renderPresets() {
   const s = $('#presetSel'); s.innerHTML = '';
-  const groups = [['metal', 'Metal – štýly kapiel (priblíženia)'], ['rock', 'Rock a blues – štýly (priblíženia)'], ['other', 'Ostatné']];
+  const groups = [['basic', 'Základ'], ['thrash', 'Thrash metal'], ['heavy', 'Heavy a power metal'], ['extreme', 'Black, death a doom metal'],
+    ['modern', 'Moderný a nu metal'], ['rock', 'Rock a blues'], ['alt', 'Grunge, alternatíva a indie'], ['clean', 'Čisté a ambient'], ['other', 'Sóla a špeciálne']];
   groups.forEach(([cat, label]) => {
     const g = el('optgroup'); g.label = tr(label);
     FACTORY.forEach((p, i) => { if (p.cat === cat) g.append(textOpt(tr(p.name), 'f:' + i)); });
@@ -1461,7 +1699,7 @@ function renderPresets() {
   s.value = presetSel;
   if (s.value !== presetSel) { s.value = DEFAULT_PRESET; presetSel = DEFAULT_PRESET; }
   $('#pSave').disabled = !presetSel.startsWith('u:');
-  $('#pDel').disabled = !presetSel.startsWith('u:');
+  $('#pDel').disabled = !presetSel.startsWith('u:'); $('#pRename').disabled = !presetSel.startsWith('u:');
   const [t, i] = presetSel.split(':');
   $('#pDesc').textContent = t === 'f' && FACTORY[+i] ? tr(FACTORY[+i].desc) : '';
 }
@@ -1481,12 +1719,24 @@ function selectPreset(v) {
 function setupPresets() {
   renderPresets();
   $('#presetSel').addEventListener('change', (e) => selectPreset(e.target.value));
-  $('#pSaveAs').addEventListener('click', () => {
-    const name = (prompt(tr('Názov predvoľby:'), tr('Môj zvuk')) || '').trim();
+  $('#pSaveAs').addEventListener('click', async () => {
+    const up = userPresets();
+    const name = await ask({ title: tr('Uložiť ako novú predvoľbu'), text: tr('Daj jej vlastný názov – vlastných predvolieb môžeš mať koľko chceš.'), value: tr('Môj zvuk {n}', { n: up.length + 1 }), ok: tr('Uložiť') });
     if (!name) return;
-    const up = userPresets(); up.push({ name: name.slice(0, 50), params: presetParams(state) }); saveUserPresets(up);
-    presetSel = 'u:' + (up.length - 1); LS.set('gitamp.presetSel', presetSel);
-    dirty = false; $('#pDirty').textContent = ''; renderPresets();
+    let i = up.findIndex((p) => String(p.name).toLowerCase() === name.toLowerCase());
+    if (i >= 0 && !(await ask({ title: tr('Prepísať predvoľbu?'), text: tr('Predvoľba „{name}“ už existuje. Prepísať ju týmto zvukom?', { name: up[i].name }), ok: tr('Prepísať') }))) return;
+    if (i >= 0) up[i] = { name, params: presetParams(state) }; else { up.push({ name, params: presetParams(state) }); i = up.length - 1; }
+    saveUserPresets(up);
+    presetSel = 'u:' + i; LS.set('gitamp.presetSel', presetSel);
+    dirty = false; $('#pDirty').textContent = ''; renderPresets(); status(tr('Uložené do „{name}“.', { name }));
+  });
+  $('#pRename').addEventListener('click', async () => {
+    if (!presetSel.startsWith('u:')) return;
+    const up = userPresets(), i = +presetSel.slice(2);
+    if (!up[i]) return;
+    const name = await ask({ title: tr('Premenovať predvoľbu'), value: String(up[i].name), ok: tr('Premenovať') });
+    if (!name) return;
+    up[i].name = name; saveUserPresets(up); renderPresets();
   });
   $('#pSave').addEventListener('click', () => {
     if (!presetSel.startsWith('u:')) return;
@@ -1495,10 +1745,10 @@ function setupPresets() {
     up[i].params = presetParams(state); saveUserPresets(up);
     dirty = false; $('#pDirty').textContent = ''; status(tr('Uložené do „{name}“.', { name: up[i].name }));
   });
-  $('#pDel').addEventListener('click', () => {
+  $('#pDel').addEventListener('click', async () => {
     if (!presetSel.startsWith('u:')) return;
     const up = userPresets(), i = +presetSel.slice(2);
-    if (!up[i] || !confirm(tr('Zmazať predvoľbu „{name}“?', { name: up[i].name }))) return;
+    if (!up[i] || !(await ask({ title: tr('Zmazať predvoľbu?'), text: tr('„{name}“ sa natrvalo zmaže.', { name: up[i].name }), ok: tr('Zmazať'), danger: true }))) return;
     up.splice(i, 1); saveUserPresets(up); presetSel = DEFAULT_PRESET; LS.set('gitamp.presetSel', presetSel); renderPresets();
   });
   $('#pExport').addEventListener('click', () => {
@@ -1564,6 +1814,7 @@ function init() {
   $('#muteBtn').addEventListener('click', () => { muted = !muted; $('#muteBtn').classList.toggle('on', muted); $('#muteBtn').textContent = tr(muted ? 'Stlmené' : 'Stlmiť'); sendParams(); });
   $('#calBtn').addEventListener('click', () => calibrateInput());
   setupSettings();
+  setupSupport();
   $('#tunerBtn').addEventListener('click', () => {
     tunerOn = !tunerOn; $('#tuner').hidden = !tunerOn; $('#tunerBtn').classList.toggle('on', tunerOn);
     if (tunerOn) startTuner(); else stopTuner();

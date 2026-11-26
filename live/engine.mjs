@@ -97,7 +97,8 @@ function pickRate(inDev, outDev) {
 // opts: { port = 8737, fake, audify (module, required unless fake), htmlPath, log, reuseExisting, lang,
 //         onActive(bool): called when playing starts/ends (the desktop app keeps the PC awake meanwhile),
 //         koffi, koffiPath: the FFI library for Vitrium Direct (WASAPI exclusive) – optional,
-//         recordDir: where recordings go (default: Music\Vitrium), reveal(path): show a file/folder (desktop app) }
+//         recordDir: where recordings go (default: Music\Vitrium), reveal(path): show a file/folder (desktop app),
+//         openExternal(url): open a web page in the browser (desktop app), onLang(lang): the page's language }
 // resolves to { port, url, origin, close(), existing, recover() }
 export function startEngine(opts = {}) {
   const FAKE = !!opts.fake;
@@ -577,9 +578,19 @@ export function startEngine(opts = {}) {
           return;
         }
         if (u.pathname === '/api/record') { const c = JSON.parse(body.toString('utf8') || '{}'); json(res, { ok: true, ...(c.on ? startRecording() : await stopRecording()) }); return; }
+        if (u.pathname === '/api/open') { // only donation / project pages, only https
+          const c = JSON.parse(body.toString('utf8') || '{}');
+          let ok = false;
+          try {
+            const t = new URL(String(c.url));
+            ok = t.protocol === 'https:' && /(^|\.)(ko-fi\.com|buymeacoffee\.com|paypal\.me|paypal\.com|github\.com|patreon\.com|revolut\.me|liberapay\.com)$/.test(t.hostname);
+            if (ok) { if (opts.openExternal) opts.openExternal(t.href); else if (process.platform === 'win32') exec(`start "" "${t.href}"`); }
+          } catch (e) { ok = false; }
+          json(res, { ok }); return;
+        }
         if (u.pathname === '/api/reveal') { const c = JSON.parse(body.toString('utf8') || '{}'); json(res, { ok: reveal(c.file) }); return; }
         if (u.pathname === '/api/prefs') { const c = JSON.parse(body.toString('utf8') || '{}'); if ('keepAwake' in c) prefs.keepAwake = !!c.keepAwake; syncAwake(); json(res, { ok: true, prefs }); return; }
-        if (u.pathname === '/api/lang') { const l = JSON.parse(body.toString('utf8') || '{}').lang; uiLang = l === 'sk' ? 'sk' : 'en'; json(res, { ok: true, lang: uiLang }); return; }
+        if (u.pathname === '/api/lang') { const l = JSON.parse(body.toString('utf8') || '{}').lang; uiLang = l === 'sk' ? 'sk' : 'en'; if (opts.onLang) { try { opts.onLang(uiLang); } catch (e) { /* ignore */ } } json(res, { ok: true, lang: uiLang }); return; }
         if (u.pathname === '/api/params') {
           const p = JSON.parse(body.toString('utf8'));
           if (!p || typeof p !== 'object') throw new Error(M('badParams'));

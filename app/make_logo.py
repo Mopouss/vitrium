@@ -7,6 +7,7 @@
 #   app/logo.png           512 px full original logo (README, still splash picture)
 #   ../src/img/mark.png    128 px V for the page (top bar, title bar, browser tab)
 #   ../docs/logo.png       320 px full logo for the README
+#   app/installer-sidebar.bmp   the picture on the left of the installer pages
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -60,6 +61,16 @@ def with_shadow(im):  # a soft dark-violet halo keeps the V visible on a light t
     sh.alpha_composite(im); return sh
 frames = [(with_shadow(sqb) if s <= 48 else sq).resize((s, s), Image.LANCZOS) for s in ico_sizes]
 frames[-1].save(HERE / 'icon.ico', sizes=[(s, s) for s in ico_sizes], append_images=frames[:-1])
+
+# installer sidebar (NSIS wants 164x314, 24-bit BMP): dark glass with a violet glow, the V and the word
+W_, H_ = 164, 314
+yy, xx = np.mgrid[0:H_, 0:W_].astype(np.float32)
+g1 = np.exp(-(((xx - 82) / 120) ** 2 + ((yy - 110) / 110) ** 2))[..., None] * np.array([70, 24, 110], np.float32)
+g2 = np.exp(-(((xx - 160) / 90) ** 2 + ((yy - 320) / 90) ** 2))[..., None] * np.array([90, 20, 70], np.float32)
+side_img = Image.fromarray(np.clip(np.array([7, 6, 11], np.float32) + g1 + g2, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
+v = full.copy(); v.thumbnail((132, 132), Image.LANCZOS); side_img.alpha_composite(v, ((W_ - v.width) // 2, 70))
+wd = cut(PARTS['word'], scale=1); wd.thumbnail((118, 30), Image.LANCZOS); side_img.alpha_composite(wd, ((W_ - wd.width) // 2, 70 + v.height + 16))
+side_img.convert('RGB').save(HERE / 'installer-sidebar.bmp')
 
 orig = Image.open(HERE / 'logo-source.png').convert('RGB')
 orig.resize((512, 512), Image.LANCZOS).save(HERE / 'logo.png', optimize=True)

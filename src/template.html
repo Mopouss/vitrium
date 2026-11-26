@@ -45,6 +45,12 @@
     <div class="status" id="status" role="status" aria-live="polite" data-t>Nasaď si slúchadlá, potom klikni na Zapnúť a povoľ prístup k vstupu (mikrofónu).</div>
   </header>
 
+<dialog class="dlg" id="dlg" aria-labelledby="dlgTitle">
+  <h3 id="dlgTitle"></h3>
+  <p id="dlgText"></p>
+  <input id="dlgInput" maxlength="50" autocomplete="off" spellcheck="false">
+  <div class="dlg-btns"><button id="dlgCancel" class="small-btn"></button><button id="dlgOk" class="small-btn on"></button></div>
+</dialog>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="settings" id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
   <div class="set-head"><h2 id="setTitle" data-t>Nastavenia</h2><button id="setClose" class="small-btn" data-t>Hotovo</button></div>
@@ -86,6 +92,8 @@
   </section>
   <section>
     <h3 data-t>O programe</h3>
+    <div class="set-row" id="supportRow" hidden><button class="small-btn support-btn" id="supportBtn2"><span aria-hidden="true">♥</span> <span data-t>Podporiť Vitrium</span></button></div>
+    <p class="set-note" id="supportNote" hidden data-t>Vitrium je celé zadarmo. Ak ti pomáha a chceš, môžeš dobrovoľne podporiť jeho vývoj.</p>
     <p class="set-note" data-th="about">Vitrium – gitarový zosilňovač a efekty. Beží celý na tvojom počítači, nič sa neposiela na internet. Open source (licencia MIT). Písma Instrument Serif a Instrument Sans (SIL Open Font License).</p>
   </section>
 </aside>
@@ -106,6 +114,7 @@
     <select id="presetSel" title="Predvoľby"></select>
     <button class="small-btn" id="pSave" title="Prepísať vybranú vlastnú predvoľbu" data-t>Uložiť</button>
     <button class="small-btn" id="pSaveAs" data-t>Uložiť ako…</button>
+    <button class="small-btn" id="pRename" data-t>Premenovať</button>
     <button class="small-btn" id="pDel" data-t>Zmazať</button>
     <button class="small-btn" id="pExport">Export</button>
     <button class="small-btn" id="pImport">Import</button>
@@ -138,6 +147,7 @@
       <li data-th="help12"><b>Looper:</b> klikni na <i>● Nahrávať</i>, zahraj frázu a klikni na <i>▶ Prehrávať</i> – fráza sa opakuje a môžeš hrať k nej. <i>● Dohrávať</i> pridá ďalšiu vrstvu, <i>Stop</i> zastaví, <i>Vymazať</i> začne odznova (najviac 60 s). Looper je až za efektmi, takže zmena zvuku nahratú slučku nezmení.</li>
     </ul>
   </details>
+  <div class="support" id="supportFoot" hidden><button class="support-btn" id="supportBtn"><span aria-hidden="true">♥</span> <span data-t>Podporiť Vitrium</span></button></div>
   <footer class="foot" data-th="foot">Vitrium beží celý v tvojom počítači – nič sa neposiela na internet. Názvy značiek slúžia len na popis štýlu; Vitrium s nimi nemá nič spoločné a nekopíruje ich produkty. Open source (licencia MIT).</footer>
 </div>
 
