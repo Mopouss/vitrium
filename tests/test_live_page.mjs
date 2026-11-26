@@ -177,6 +177,42 @@ try {
   check('the recording is saved as a 24-bit stereo WAV of the right length with sound in it', wav && wav.riff === 'RIFF' && wav.ch === 2 && wav.bits === 24 && wav.rate === 48000 && wav.secs > 1.8 && wav.secs < 3.5 && wav.peakDb > -40 && wav.size === 44 + Math.round(wav.secs * 48000) * 6,
     `${recDone.msg} • ${JSON.stringify(wav)}`);
 
+  // ---- tone match: a "recording" = our own sound through a known EQ; the dialog has to find that EQ and apply it
+  {
+    const fsm = await import('fs'), os = await import('os');
+    const { loadDsp } = await import('./node_dsp.mjs');
+    const { Biquad } = loadDsp(['dsp_common.js'], {}, ['Biquad']);
+    await page.click('.p-eq .tm-btn');
+    const open = await page.evaluate(() => document.querySelector('#tmDlg').open);
+    const cap = await page.evaluate(async () => { const c = await window.Vitrium.captureOutput(4); return { fs: c.fs, x: Array.from(c.x) }; });
+    let pk = 0; for (const v of cap.x) pk = Math.max(pk, Math.abs(v));
+    check('tone match: the engine hands over a few seconds of the sound', open && cap.fs === 48000 && cap.x.length > 3.5 * 48000 && pk > 0.01, `${(cap.x.length / cap.fs).toFixed(1)} s, peak ${pk.toFixed(3)}`);
+    const target = [4, -3, 0, 3, -2, 5, -4], fl = [100, 200, 400, 800, 1600, 3200, 6400].map((f, b) => { const q = new Biquad(); q.set('peak', cap.fs, f, 1.1, target[b]); return q; });
+    const n = cap.x.length, wavB = Buffer.alloc(44 + n * 2);
+    wavB.write('RIFF', 0); wavB.writeUInt32LE(36 + n * 2, 4); wavB.write('WAVE', 8); wavB.write('fmt ', 12); wavB.writeUInt32LE(16, 16); wavB.writeUInt16LE(1, 20); wavB.writeUInt16LE(1, 22);
+    wavB.writeUInt32LE(cap.fs, 24); wavB.writeUInt32LE(cap.fs * 2, 28); wavB.writeUInt16LE(2, 32); wavB.writeUInt16LE(16, 34); wavB.write('data', 36); wavB.writeUInt32LE(n * 2, 40);
+    for (let i = 0; i < n; i++) { let v = cap.x[i]; for (const q of fl) v = q.run(v); wavB.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(v * 0.7 * 32767))), 44 + 2 * i); }
+    const ref = path.join(fsm.mkdtempSync(path.join(os.tmpdir(), 'vitrium-tm-')), 'reference.wav'); fsm.writeFileSync(ref, wavB);
+    await page.setInputFiles('#tmFile', ref);
+    await page.waitForFunction(() => /reference\.wav/.test(document.querySelector('#tmFileInfo').textContent), null, { timeout: 10000 }).catch(() => {});
+    await page.evaluate(() => { const r = document.querySelector('#tmStrength'); r.value = '100'; r.dispatchEvent(new Event('input')); });
+    // a) the real button: 10 s of whatever the (fake) guitar plays now -> a result that brings the sound closer
+    await page.click('#tmRec');
+    await page.waitForFunction(() => /^Recorded/.test(document.querySelector('#tmRecInfo').textContent), null, { timeout: 25000 }).catch(() => {});
+    const live = await page.evaluate(() => ({ info: document.querySelector('#tmRecInfo').textContent, res: document.querySelector('#tmResult').textContent, ok: !!window.Vitrium.toneMatch().result,
+      ink: (() => { const c = document.querySelector('#tmChart'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) k++; return k; })() }));
+    const dist = (live.res.match(/([\d.]+) dB → ([\d.]+) dB/) || []).slice(1).map(Number);
+    check('tone match: "Record 10 s" gives an EQ that brings the sound closer', live.ok && /^Recorded \(1\d\.\d s\)/.test(live.info) && dist.length === 2 && dist[1] < dist[0], `${live.info} • ${live.res}`);
+    check('tone match: the chart is drawn', live.ink > 2000, live.ink + ' px');
+    // b) the same take as the player's sound: the EQ must come out as the one the "recording" was made with
+    const exact = await page.evaluate((x) => { window.Vitrium.toneMatchMine(x, 48000); const r = window.Vitrium.toneMatch().result; return { bands: r && r.bands, cur: window.Vitrium.getState().eq.on ? window.Vitrium.getState().eq.bands.slice() : [0, 0, 0, 0, 0, 0, 0] }; }, cap.x);
+    const want = exact.cur.map((c, i) => Math.max(-12, Math.min(12, c + target[i])));
+    const err = exact.bands ? Math.sqrt(exact.bands.reduce((a, v, i) => a + (v - want[i]) ** 2, 0) / 7) : 99;
+    check('tone match: finds the EQ the recording was made with', err < 1.5, `got [${exact.bands && exact.bands.join(' ')}] for [${want.join(' ')}], rms ${err.toFixed(2)} dB`);
+    await page.click('#tmApply');
+    const eqNow = await page.evaluate(() => ({ on: window.Vitrium.getState().eq.on, bands: window.Vitrium.getState().eq.bands.slice(), open: document.querySelector('#tmDlg').open }));
+    check('tone match: "Apply to EQ" switches the EQ on with those bands', eqNow.on && !eqNow.open && exact.bands && eqNow.bands.every((v, i) => v === exact.bands[i]), eqNow.bands.join(' '));
+  }
   // ---- input calibration: silence -> gate threshold, strumming -> input level
   await fakeCtl({ silent: true });
   await openSettings();

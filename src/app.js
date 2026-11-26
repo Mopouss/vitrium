@@ -713,6 +713,8 @@ function buildPedal(d) {
     const box = el('div', 'eqs');
     EQ_LABELS.forEach((lab, b) => box.append(vslider(lab, () => state.eq.bands[b], (v) => { state.eq.bands[b] = v; changed(true); }, -12, 12)));
     p.append(box);
+    const tm = el('button', 'tm-btn', 'Zladiť podľa nahrávky'); tm.type = 'button'; tm.title = tr('Nastaví EQ tak, aby tvoj zvuk sedel na nahrávku');
+    tm.addEventListener('click', openToneMatch); p.append(tm);
   }
   const kb = el('div', 'knobs');
   d.knobs.forEach((k) => {
@@ -1440,6 +1442,7 @@ function browserRec(on) {
 }
 function onRecPort(e) {
   const d = e.data;
+  if (Cap) { if (d.type === 'chunk') Cap.chunks.push([d.L, d.R]); else if (d.type === 'end') finishCapture(); return; } // tone match
   if (d.type === 'chunk' && Rec.chunks) { Rec.chunks.push([d.L, d.R]); if (Rec.chunks.length * 16384 > Rec.rate * 1800) browserRec(false); } // 30 min at most
   else if (d.type === 'end') finishBrowserRec();
 }
@@ -1458,6 +1461,130 @@ function finishBrowserRec() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })); a.download = name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   recDone({ name, seconds: n / rate });
+}
+
+// ---------------- tone match: EQ settings from a reference recording ----------------
+// 1) a reference file (decoded in the page, never uploaded), 2) a few seconds of the player's own sound,
+// 3) ToneMatch (tonematch.js) compares the two average spectra and proposes the 7 EQ bands.
+const TMS = { buf: null, name: '', ref: null, mine: null, mineEq: null, result: null, busy: false };
+let Cap = null; // browser: the recording worklet's chunks go here while capturing
+async function captureOutput(secs) {
+  if (LIVE) {
+    const r = await fetch('/api/capture', { method: 'POST', headers: { 'X-Vitrium': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ secs }) });
+    if (!r.ok) throw new Error(`${LIVE_NAME}: HTTP ${r.status}`);
+    if ((r.headers.get('Content-Type') || '').includes('json')) { const j = await r.json(); throw new Error(j.error === 'busy' ? tr('Nahrávanie pre zladenie už beží.') : j.error || tr('neznáma chyba')); }
+    return { x: new Float32Array(await r.arrayBuffer()), fs: Number(r.headers.get('X-Rate')) || 48000 };
+  }
+  if (!nodes || !nodes.rec || !running) throw new Error(tr('Najprv zapni zvuk – nahráva sa to, čo počuješ.'));
+  if (Rec.on || Cap) throw new Error(tr('Počas nahrávania to nejde – najprv ho zastav.'));
+  return new Promise((resolve) => {
+    Cap = { chunks: [], fs: ctx.sampleRate, resolve };
+    nodes.rec.port.postMessage({ type: 'rec', on: true });
+    setTimeout(() => { if (nodes && nodes.rec) nodes.rec.port.postMessage({ type: 'rec', on: false }); else finishCapture(); }, secs * 1000);
+  });
+}
+function finishCapture() {
+  const c = Cap; Cap = null; if (!c) return;
+  const n = c.chunks.reduce((a, k) => a + k[0].length, 0), x = new Float32Array(n);
+  let o = 0; for (const [L, R] of c.chunks) for (let i = 0; i < L.length; i++) x[o++] = 0.5 * (L[i] + R[i]);
+  c.resolve({ x, fs: c.fs });
+}
+function tmSection() {
+  const b = TMS.buf; if (!b) return null;
+  const from = Math.max(0, Math.min(b.duration - 1, Number($('#tmFrom').value) || 0)), len = Math.max(3, Math.min(60, Number($('#tmLen').value) || 20));
+  const a = Math.floor(from * b.sampleRate), e = Math.min(b.length, a + Math.floor(len * b.sampleRate));
+  const x = new Float32Array(Math.max(0, e - a));
+  for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += d[a + i] / b.numberOfChannels; }
+  return { x, fs: b.sampleRate, from, len: x.length / b.sampleRate };
+}
+function tmAnalyseRef() { const s = tmSection(); TMS.ref = s && s.x.length ? ToneMatch.averageSpectrum(s.x, s.fs) : null; tmUpdate(); }
+async function tmLoadFile(file) {
+  if (!file) return;
+  $('#tmFileInfo').textContent = tr('Načítavam…');
+  try {
+    const data = await file.arrayBuffer();
+    const buf = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(data);
+    TMS.buf = buf; TMS.name = file.name;
+    $('#tmFrom').max = String(Math.max(0, Math.floor(buf.duration - 3)));
+    if (Number($('#tmFrom').value) > buf.duration - 3) $('#tmFrom').value = '0';
+    $('#tmLen').value = String(Math.min(Number($('#tmLen').value) || 20, Math.max(3, Math.floor(buf.duration))));
+    $('#tmFileInfo').textContent = `${file.name} · ${fmtTime(buf.duration)}`;
+    tmAnalyseRef();
+  } catch (e) {
+    TMS.buf = null; TMS.ref = null; $('#tmFileInfo').textContent = tr('Tento súbor sa nedá prečítať (skús WAV, MP3 alebo FLAC).'); tmUpdate();
+  }
+}
+let tmPlayer = null;
+function tmPreview() {
+  if (tmPlayer) { try { tmPlayer.stop(); } catch (e) { /* already ended */ } tmPlayer = null; $('#tmPlay').textContent = tr('Prehrať úsek'); return; }
+  const s = tmSection(); if (!s || !s.x.length) return;
+  const ac = new AudioContext(), b = ac.createBuffer(1, s.x.length, s.fs); b.copyToChannel(s.x, 0);
+  const src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination); src.start();
+  src.onended = () => { ac.close(); if (tmPlayer === src) { tmPlayer = null; $('#tmPlay').textContent = tr('Prehrať úsek'); } };
+  tmPlayer = src; $('#tmPlay').textContent = tr('Zastaviť');
+}
+async function tmCapture() {
+  if (TMS.busy) return;
+  const secs = 10, btn = $('#tmRec'), info = $('#tmRecInfo');
+  TMS.busy = true; btn.disabled = true;
+  const t0 = performance.now(), tick = setInterval(() => { info.textContent = tr('Hraj… zostáva {s} s', { s: Math.max(0, Math.ceil(secs - (performance.now() - t0) / 1000)) }); }, 200);
+  try {
+    const eqNow = state.eq.on ? state.eq.bands.slice() : [0, 0, 0, 0, 0, 0, 0];
+    const { x, fs } = await captureOutput(secs);
+    let e = 0; for (let i = 0; i < x.length; i++) e += x[i] * x[i];
+    const rmsDb = 10 * Math.log10(e / Math.max(1, x.length) + 1e-12);
+    const sp = x.length > 4 * 8192 && rmsDb > -55 ? ToneMatch.averageSpectrum(x, fs) : null;
+    if (!sp) throw new Error(tr('Nepočul som skoro nič – zapni zvuk a hraj počas nahrávania.'));
+    TMS.mine = sp; TMS.mineEq = eqNow;
+    clearInterval(tick); info.textContent = tr('Nahraté ({s} s).', { s: (x.length / fs).toFixed(1) });
+  } catch (err) { clearInterval(tick); info.textContent = err.message; }
+  TMS.busy = false; btn.disabled = false;
+  tmUpdate();
+}
+function tmUpdate() {
+  const ok = TMS.ref && TMS.mine, strength = Number($('#tmStrength').value) / 100;
+  $('#tmStrengthV').textContent = `${Math.round(strength * 100)} %`;
+  TMS.result = ok ? ToneMatch.match(TMS.ref, TMS.mine, { current: TMS.mineEq, strength }) : null;
+  $('#tmApply').disabled = !TMS.result;
+  const r = TMS.result, out = $('#tmResult');
+  if (!r) out.textContent = TMS.ref ? tr('Teraz nahraj svoj zvuk (krok 2).') : tr('Vyber nahrávku (krok 1).');
+  else {
+    const before = ToneMatch.distance(r.refDb, r.mineDb), after = ToneMatch.distance(r.refDb, r.afterDb);
+    out.textContent = tr('Rozdiel od nahrávky: {a} dB → {b} dB. EQ: {eq}', { a: before.toFixed(1), b: after.toFixed(1),
+      eq: ToneMatch.EQ_F.map((f, i) => `${f >= 1000 ? f / 1000 + 'k' : f} ${r.bands[i] > 0 ? '+' : ''}${r.bands[i]}`).join(' · ') });
+  }
+  tmDraw();
+}
+function tmDraw() {
+  const cv = $('#tmChart'), g = cv.getContext('2d'), W = cv.width, H = cv.height, r = TMS.result;
+  g.clearRect(0, 0, W, H);
+  const fx = (f) => 30 + (W - 40) * Math.log(f / 70) / Math.log(10000 / 70), fy = (d) => H / 2 - 7 - d * (H - 30) / 40;
+  g.strokeStyle = 'rgba(255,255,255,.08)'; g.fillStyle = 'rgba(255,255,255,.45)'; g.font = '10px system-ui, sans-serif'; g.lineWidth = 1;
+  for (const f of [100, 200, 500, 1000, 2000, 5000, 10000]) { g.beginPath(); g.moveTo(fx(f), 4); g.lineTo(fx(f), H - 16); g.stroke(); g.fillText(f >= 1000 ? f / 1000 + 'k' : String(f), fx(f) - 8, H - 4); }
+  for (const d of [-12, 0, 12]) { g.beginPath(); g.moveTo(30, fy(d)); g.lineTo(W - 10, fy(d)); g.stroke(); g.fillText((d > 0 ? '+' : '') + d, 4, fy(d) + 3); }
+  const line = (arr, col, dash) => { if (!arr) return; g.strokeStyle = col; g.lineWidth = 2; g.setLineDash(dash || []); g.beginPath(); arr.forEach((v, i) => { const X = fx(ToneMatch.POINTS[i]), Y = fy(Math.max(-19, Math.min(19, v))); if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.stroke(); g.setLineDash([]); };
+  const pts = (sp) => { if (!sp) return null; const d = ToneMatch.pointsDb(sp), m = d.reduce((a, v) => a + v, 0) / d.length; return d.map((v) => v - m); };
+  if (r) { line(r.eqCurve, 'rgba(167,176,192,.6)', [4, 4]); line(r.mineDb, '#9aa0aa'); line(r.afterDb, '#7dd3fc'); line(r.refDb, '#f9a8d4'); }
+  else { line(pts(TMS.ref), '#f9a8d4'); line(pts(TMS.mine), '#9aa0aa'); }
+}
+function tmApply() {
+  const r = TMS.result; if (!r) return;
+  state.eq.on = true; state.eq.bands = r.bands.slice();
+  changed(true); refreshAll();
+  status(tr('EQ nastavený podľa nahrávky – ulož si to ako vlastnú predvoľbu.'));
+  $('#tmDlg').close();
+}
+function openToneMatch() { tmUpdate(); $('#tmDlg').showModal(); }
+function setupToneMatch() {
+  $('#tmFile').addEventListener('change', (e) => tmLoadFile(e.target.files[0]));
+  $('#tmFrom').addEventListener('change', tmAnalyseRef); $('#tmLen').addEventListener('change', tmAnalyseRef);
+  $('#tmPlay').addEventListener('click', tmPreview);
+  $('#tmRec').addEventListener('click', tmCapture);
+  $('#tmStrength').addEventListener('input', tmUpdate);
+  $('#tmApply').addEventListener('click', tmApply);
+  $('#tmCancel').addEventListener('click', () => $('#tmDlg').close());
+  $('#tmDlg').addEventListener('close', () => { if (tmPlayer) tmPreview(); });
+  $('#tmOpen').addEventListener('click', () => { openSettings(false); openToneMatch(); });
 }
 
 // ---------------- optional support (Vitrium is free; the button only opens the donation page) ----------------
@@ -1940,6 +2067,7 @@ function init() {
   $('#calBtn').addEventListener('click', () => calibrateInput());
   setupSettings();
   setupSupport();
+  setupToneMatch();
   $('#tunerBtn').addEventListener('click', () => {
     tunerOn = !tunerOn; $('#tuner').hidden = !tunerOn; $('#tunerBtn').classList.toggle('on', tunerOn);
     if (tunerOn) startTuner(); else stopTuner();
@@ -1961,6 +2089,8 @@ window.Vitrium = {
   buildIR: (cab, fs) => CabSim.build(cab, fs), cabActive: () => (nodes ? nodes.cabActive : null), irLoads: () => irLoads,
   selectPreset, setActiveMic: (m) => { activeMic = m; refreshAll(); drawCab(); },
   looper: (act) => loopSend(act), looperInfo: () => ({ ...loopInfo }), recInfo: () => ({ on: Rec.on, seconds: Rec.seconds, last: Rec.last, dir: Rec.dir }), tr: (s, v) => tr(s, v),
+  captureOutput, toneMatch: () => ({ ref: !!TMS.ref, mine: !!TMS.mine, result: TMS.result }),
+  toneMatchMine: (x, fs) => { TMS.mine = ToneMatch.averageSpectrum(Float32Array.from(x), fs); TMS.mineEq = state.eq.on ? state.eq.bands.slice() : [0, 0, 0, 0, 0, 0, 0]; tmUpdate(); },
   isLive: () => LIVE, isApp: () => LIVE_APP, liveInfo: () => Live.info, liveStats: () => Live.stats,
 };
 })();

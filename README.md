@@ -45,6 +45,8 @@ more of latency – use the app there.
   The sources for every band preset are listed in [docs/preset-sources.md](docs/preset-sources.md).
 - **Your own presets:** save as many as you like under your own names, rename, delete, export and import.
 - **Record** what you play to WAV (Music\Vitrium), tuner, safety limiter.
+- **Tone match:** load a song you own, play the same part for 10 seconds, and Vitrium sets the 7-band EQ so your
+  sound matches the recording (EQ panel or Settings → Guitar). The file never leaves your computer.
 - **Low latency on Windows without extra drivers:** *Vitrium Direct* talks to Windows' sound system in exclusive mode
   with 3 ms blocks (about 10 ms in total, nothing to install or configure). ASIO (e.g. ASIO4ALL) and WASAPI are still there.
 - **Set input** measures the noise and your hardest strum, then sets the input level and the noise gate; if the sound card
@@ -98,6 +100,7 @@ node tests/test_amp.mjs                  # tube stages, tone stack, gain
 node tests/test_cab.mjs                  # speaker and microphone physics
 node tests/test_fx.mjs                   # every effect type and the looper
 node tests/test_live.mjs                 # convolver = direct convolution, same sound for every buffer size, speed
+node tests/test_tonematch.mjs            # tone match finds a known EQ again
 node tests/test_dsp.mjs out              # the whole chain in Chromium (needs Playwright)
 node tests/test_live_page.mjs out        # page + engine with a test sound card, both languages
 node tests/test_app.mjs out              # the desktop app

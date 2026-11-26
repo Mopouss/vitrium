@@ -211,7 +211,12 @@ if (download) {
 }
 const recOk = recWav && /^Vitrium .*\.wav$/.test(recWav.name) && recWav.ch === 2 && recWav.bits === 24 && recWav.secs > 1.2 && recWav.secs < 2.5;
 console.log('RECORD (browser)', recOk ? 'OK' : 'FAIL', JSON.stringify(recWav));
+// tone match in the browser: the recording worklet hands over the sound in memory
+const capB = await page.evaluate(async () => { const c = await window.Vitrium.captureOutput(1.5); let pk = 0; for (const v of c.x) pk = Math.max(pk, Math.abs(v)); return { n: c.x.length, fs: c.fs, pk }; });
+const capOk = capB.n > 1.2 * capB.fs && capB.pk > 0.005;
+console.log('CAPTURE (browser)', capOk ? 'OK' : 'FAIL', JSON.stringify(capB));
 if (!recOk) errors.push('browser recording failed');
+if (!capOk) errors.push('browser capture for tone match failed');
 await page.screenshot({ path: path.join(outDir, 'gitamp_v2.png'), fullPage: true });
 console.log('ERRORS', JSON.stringify(errors));
 await browser.close();

@@ -233,6 +233,24 @@ body.noglow { --tintA: #2a2c33; --tintB: #1b1c22; }
 .dlg input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--stroke-2); background: rgba(0, 0, 0, .3); color: var(--text); font-size: 15px; }
 .dlg input:focus { outline: 2px solid var(--accent2); outline-offset: 1px; }
 .dlg-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+/* tone match dialog */
+.tmdlg { width: min(560px, calc(100vw - 40px)); max-height: calc(100vh - 40px); overflow: auto; }
+.tm-step { display: flex; gap: 12px; margin: 14px 0 0; }
+.tm-step > b { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: rgba(255, 255, 255, .1); border: 1px solid var(--stroke-2); }
+.tm-step > div { flex: 1; min-width: 0; }
+.tm-step h4 { margin: 2px 0 6px; font-size: 14px; font-weight: 600; }
+.tm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 0; font-size: 13px; }
+.tm-row input[type=number] { width: 64px; padding: 5px 7px; border-radius: var(--r-sm); border: 1px solid var(--stroke-2); background: rgba(0, 0, 0, .3); color: var(--text); }
+.tm-file { position: relative; cursor: pointer; }
+.tm-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.tm-info { color: var(--muted); font-size: 12.5px; }
+.tmdlg canvas { width: 100%; height: auto; display: block; border-radius: var(--r-sm); background: rgba(0, 0, 0, .25); }
+.tm-legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+.tm-legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.tm-legend .l-ref::before { background: #f9a8d4; } .tm-legend .l-mine::before { background: #9aa0aa; } .tm-legend .l-after::before { background: #7dd3fc; }
+.tm-str input { flex: 1; min-width: 120px; }
+.tm-btn { margin-top: 8px; width: 100%; padding: 5px 8px; border-radius: 999px; font-size: 11.5px; color: var(--text); background: rgba(255, 255, 255, .08); border: 1px solid var(--stroke-2); cursor: pointer; }
+.tm-btn:hover { background: rgba(255, 255, 255, .15); }
 .dlg .small-btn.danger { background: #e5483d; color: #fff; border-color: transparent; }
 .dirty { color: var(--accent); font-size: 12px; }
 .pdesc { font-size: 12px; color: var(--muted); margin: 0 0 14px; min-height: 16px; max-width: 1100px; }
@@ -471,6 +489,28 @@ details.help li { margin: 5px 0; color: rgba(255, 255, 255, .86); }
   <input id="dlgInput" maxlength="50" autocomplete="off" spellcheck="false">
   <div class="dlg-btns"><button id="dlgCancel" class="small-btn"></button><button id="dlgOk" class="small-btn on"></button></div>
 </dialog>
+<dialog class="dlg tmdlg" id="tmDlg" aria-labelledby="tmTitle">
+  <h3 id="tmTitle" data-t>Zladiť tón podľa nahrávky</h3>
+  <p data-t>Vitrium porovná zvuk nahrávky s tvojím a nastaví EQ za zosilňovačom. Najlepšie funguje úsek, kde je gitara najviac počuť – riff alebo sólo bez spevu. Súbor zostáva v tvojom počítači.</p>
+  <div class="tm-step"><b>1</b><div>
+    <h4 data-t>Nahrávka</h4>
+    <div class="tm-row"><label class="small-btn tm-file"><input type="file" id="tmFile" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a"><span data-t>Vybrať súbor…</span></label><span id="tmFileInfo" class="tm-info"></span></div>
+    <div class="tm-row"><label><span data-t>Od</span> <input id="tmFrom" type="number" min="0" step="1" value="0"> s</label><label><span data-t>Dĺžka</span> <input id="tmLen" type="number" min="3" max="60" step="1" value="20"> s</label><button id="tmPlay" class="small-btn" type="button" data-t>Prehrať úsek</button></div>
+  </div></div>
+  <div class="tm-step"><b>2</b><div>
+    <h4 data-t>Tvoj zvuk</h4>
+    <p data-t>Zapni zvuk, vyber predvoľbu, ktorá je nahrávke najbližšie, a zahraj to isté asi 10 sekúnd.</p>
+    <div class="tm-row"><button id="tmRec" class="small-btn" type="button" data-t>Nahrať 10 s</button><span id="tmRecInfo" class="tm-info"></span></div>
+  </div></div>
+  <div class="tm-step"><b>3</b><div>
+    <h4 data-t>Výsledok</h4>
+    <canvas id="tmChart" width="500" height="150" aria-hidden="true"></canvas>
+    <div class="tm-legend"><span class="l-ref" data-t>nahrávka</span><span class="l-mine" data-t>tvoj zvuk</span><span class="l-after" data-t>tvoj zvuk s EQ</span></div>
+    <label class="tm-row tm-str"><span data-t>Sila</span><input id="tmStrength" type="range" min="0" max="100" value="80"><output id="tmStrengthV">80 %</output></label>
+    <p id="tmResult" class="tm-info"></p>
+  </div></div>
+  <div class="dlg-btns"><button id="tmCancel" class="small-btn" type="button" data-t>Zavrieť</button><button id="tmApply" class="small-btn on" type="button" disabled data-t>Použiť na EQ</button></div>
+</dialog>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="settings" id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
   <div class="set-head"><h2 id="setTitle" data-t>Nastavenia</h2><button id="setClose" class="small-btn" data-t>Hotovo</button></div>
@@ -495,6 +535,8 @@ details.help li { margin: 5px 0; color: rgba(255, 255, 255, .86); }
     <h3 data-t>Gitara</h3>
     <div class="set-row"><button id="calBtn" class="small-btn" data-t>Nastaviť vstup</button></div>
     <p class="set-note" data-t>Zmeria šum a tvoj najsilnejší úder, potom nastaví vstup a noise gate (a ak zvukovka orezáva, stíši mikrofón vo Windows).</p>
+    <div class="set-row"><button id="tmOpen" class="small-btn" data-t>Zladiť tón podľa nahrávky</button></div>
+    <p class="set-note" data-t>Načítaj skladbu, zahraj to isté a Vitrium nastaví EQ tak, aby tvoj zvuk sedel na nahrávku.</p>
     <label class="set-range" id="micWrap" hidden><span data-t>Úroveň mikrofónu vo Windows</span><input type="range" id="micLvl" min="-20" max="30" step="0.5"><output id="micVal"></output></label>
   </section>
   <section>
@@ -2678,6 +2720,25 @@ const I18N = (() => {
     "Decalius – sólo (štýl)": "Decalius – solo (style)",
     "Sólo v štýle Decalius: spevavý, saturovaný tón s dlhým sustainom, delayom a sálou. Hodnoty zosilňovača vychádzajú z odhadu ToneAdapt pre sólo Hated by Life Itself (gain 8, výšky 7, mierne vyhĺbené stredy), ktorý sám uvádza, že presná výbava nie je známa.":
       "A Decalius-style solo: a singing, saturated tone with long sustain, delay and a hall. The amp values follow ToneAdapt's estimate for the Hated by Life Itself solo (gain 8, treble 7, slightly scooped mids), which itself says the exact gear is unknown.",
+    // ---- tone match
+    'Zladiť tón podľa nahrávky': 'Match tone to a recording',
+    'Zladiť podľa nahrávky': 'Match to a recording',
+    'Nastaví EQ tak, aby tvoj zvuk sedel na nahrávku': 'Sets the EQ so your sound matches a recording',
+    'Vitrium porovná zvuk nahrávky s tvojím a nastaví EQ za zosilňovačom. Najlepšie funguje úsek, kde je gitara najviac počuť – riff alebo sólo bez spevu. Súbor zostáva v tvojom počítači.': 'Vitrium compares the recording with your sound and sets the EQ after the amp. It works best on a part where the guitar is loudest – a riff or a solo without vocals. The file stays on your computer.',
+    'Nahrávka': 'Recording', 'Vybrať súbor…': 'Choose file…', 'Od': 'From', 'Dĺžka': 'Length', 'Prehrať úsek': 'Play section', 'Zastaviť': 'Stop',
+    'Tvoj zvuk': 'Your sound',
+    'Zapni zvuk, vyber predvoľbu, ktorá je nahrávke najbližšie, a zahraj to isté asi 10 sekúnd.': 'Turn the sound on, pick the preset closest to the recording and play the same part for about 10 seconds.',
+    'Nahrať 10 s': 'Record 10 s', 'Výsledok': 'Result', 'nahrávka': 'recording', 'tvoj zvuk': 'your sound', 'tvoj zvuk s EQ': 'your sound with EQ',
+    'Sila': 'Strength', 'Zavrieť': 'Close', 'Použiť na EQ': 'Apply to EQ',
+    'Načítaj skladbu, zahraj to isté a Vitrium nastaví EQ tak, aby tvoj zvuk sedel na nahrávku.': 'Load a song, play the same part and Vitrium sets the EQ so your sound matches the recording.',
+    'Načítavam…': 'Loading…', 'Tento súbor sa nedá prečítať (skús WAV, MP3 alebo FLAC).': 'This file cannot be read (try WAV, MP3 or FLAC).',
+    'Hraj… zostáva {s} s': 'Play… {s} s left', 'Nahraté ({s} s).': 'Recorded ({s} s).',
+    'Nepočul som skoro nič – zapni zvuk a hraj počas nahrávania.': 'I heard almost nothing – turn the sound on and play while it records.',
+    'Nahrávanie pre zladenie už beží.': 'A tone match recording is already running.',
+    'Počas nahrávania to nejde – najprv ho zastav.': 'This does not work while recording – stop the recording first.',
+    'Teraz nahraj svoj zvuk (krok 2).': 'Now record your sound (step 2).', 'Vyber nahrávku (krok 1).': 'Choose a recording (step 1).',
+    'Rozdiel od nahrávky: {a} dB → {b} dB. EQ: {eq}': 'Difference from the recording: {a} dB → {b} dB. EQ: {eq}',
+    'EQ nastavený podľa nahrávky – ulož si to ako vlastnú predvoľbu.': 'EQ set from the recording – save it as your own preset.',
     'Test (bez zvukovky)': 'Test (no sound card)', 'Testovací vstup – umelá gitara': 'Test input – synthetic guitar',
     // ---- help (HTML)
     help1: '<b>Wiring:</b> guitar → sound card (USB interface with a “Hi-Z”/“Instrument” input) → PC. The microphone input of the PC works too, but with more noise.',
@@ -3210,6 +3271,120 @@ const CabSim = (() => {
   }
 
   return { build, SPEAKERS, CABINETS, MICS, CURVE_F, fft, minPhase, R_CONE, _micSpectrum: micSpectrum };
+})();
+
+// ---------------- tone match ----------------
+// Compares the long-term average spectrum of a reference recording with the player's own sound and finds the gains
+// of Vitrium's 7-band EQ (peaking filters at 100 … 6400 Hz, Q 1.1, ±12 dB) that move one towards the other.
+// Pure functions: no DOM, no audio graph (also loaded by tests/test_tonematch.mjs).
+const ToneMatch = (() => {
+  const EQ_F = [100, 200, 400, 800, 1600, 3200, 6400], EQ_Q = 1.1, EQ_MAX = 12;
+  const N = 8192, HOP = N / 2;
+  const POINTS = (() => { const p = []; for (let i = 0; i < 44; i++) p.push(70 * Math.pow(10000 / 70, i / 43)); return p; })();
+
+  // in-place radix-2 FFT (re/im of length N)
+  const rev = new Uint32Array(N), cosT = new Float64Array(N / 2), sinT = new Float64Array(N / 2);
+  for (let i = 0, bits = Math.log2(N); i < N; i++) { let r = 0; for (let b = 0; b < bits; b++) r |= ((i >> b) & 1) << (bits - 1 - b); rev[i] = r; }
+  for (let i = 0; i < N / 2; i++) { cosT[i] = Math.cos(2 * Math.PI * i / N); sinT[i] = -Math.sin(2 * Math.PI * i / N); }
+  function fft(re, im) {
+    for (let i = 0; i < N; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let size = 2; size <= N; size <<= 1) {
+      const half = size >> 1, step = N / size;
+      for (let s = 0; s < N; s += size) {
+        for (let k = 0; k < half; k++) {
+          const c = cosT[k * step], si = sinT[k * step], a = s + k, b = a + half;
+          const tr = re[b] * c - im[b] * si, ti = re[b] * si + im[b] * c;
+          re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        }
+      }
+    }
+  }
+  const HANN = (() => { const w = new Float64Array(N); for (let i = 0; i < N; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N); return w; })();
+
+  // average power spectrum of a mono signal; frames more than 40 dB below the loudest one (pauses, silence) are skipped
+  function averageSpectrum(x, fs) {
+    const frames = [];
+    for (let s = 0; s + N <= x.length; s += HOP) { let e = 0; for (let i = s; i < s + N; i += 4) e += x[i] * x[i]; frames.push([s, e]); }
+    if (!frames.length) return null;
+    const top = Math.max(...frames.map((f) => f[1]));
+    if (!(top > 0)) return null;
+    const pow = new Float64Array(N / 2 + 1), re = new Float64Array(N), im = new Float64Array(N);
+    let used = 0;
+    for (const [s, e] of frames) {
+      if (e < top * 1e-4) continue;
+      for (let i = 0; i < N; i++) { re[i] = x[s + i] * HANN[i]; im[i] = 0; }
+      fft(re, im);
+      for (let k = 0; k <= N / 2; k++) pow[k] += re[k] * re[k] + im[k] * im[k];
+      used++;
+    }
+    for (let k = 0; k <= N / 2; k++) pow[k] /= Math.max(1, used);
+    return { fs, pow, frames: used, seconds: x.length / fs };
+  }
+  // the spectrum in dB at the analysis points, each averaged over 1/3 octave but never narrower than 160 Hz, so a
+  // single held note (harmonics far apart in the lows) still lands on a harmonic; deep gaps are floored at -80 dB
+  const HALF = (f) => Math.max(f * (Math.pow(2, 1 / 6) - 1), 80);
+  function pointsDb(spec) {
+    const binHz = spec.fs / N;
+    const db = POINTS.map((f) => {
+      const half = HALF(f);
+      const lo = Math.max(1, Math.floor((f - half) / binHz)), hi = Math.min(N / 2, Math.max(lo, Math.ceil((f + half) / binHz)));
+      let s = 0; for (let k = lo; k <= hi; k++) s += spec.pow[k];
+      return 10 * Math.log10(s / (hi - lo + 1) + 1e-30);
+    });
+    const top = Math.max(...db);
+    return db.map((v) => Math.max(v, top - 80));
+  }
+  // magnitude (dB) of the RBJ peaking filter Vitrium's EQ uses, at frequency f
+  function peakDb(f0, gain, f, fs = 48000) {
+    const A = Math.pow(10, gain / 40), w0 = 2 * Math.PI * f0 / fs, alpha = Math.sin(w0) / (2 * EQ_Q), cw = Math.cos(w0);
+    const b0 = 1 + alpha * A, b1 = -2 * cw, b2 = 1 - alpha * A, a0 = 1 + alpha / A, a1 = -2 * cw, a2 = 1 - alpha / A;
+    const w = 2 * Math.PI * f / fs, c1 = Math.cos(w), s1 = Math.sin(w), c2 = Math.cos(2 * w), s2 = Math.sin(2 * w);
+    const nr = b0 + b1 * c1 + b2 * c2, ni = -(b1 * s1 + b2 * s2), dr = a0 + a1 * c1 + a2 * c2, di = -(a1 * s1 + a2 * s2);
+    return 10 * Math.log10((nr * nr + ni * ni) / (dr * dr + di * di));
+  }
+  // how much each point matters: a full mix also has bass guitar, kick and cymbals, so the far ends count less
+  const WEIGHT = POINTS.map((f) => (f < 140 ? 0.25 + 0.75 * Math.max(0, (f - 70) / 70) : f > 5500 ? Math.max(0.2, 1 - (f - 5500) / 4500) : 1));
+  // each band's effect at each point, measured through the same smoothing window as the spectra (dB per dB of gain)
+  const smoothDb = (f, fn) => { const h = HALF(f); let s = 0; for (let i = 0; i < 24; i++) s += Math.pow(10, fn(Math.max(5, f - h + 2 * h * (i + 0.5) / 24)) / 10); return 10 * Math.log10(s / 24); };
+  const BASIS = POINTS.map((f) => EQ_F.map((f0) => smoothDb(f, (x) => peakDb(f0, 6, x)) / 6));
+
+  function solve(M, v) { // Gaussian elimination with partial pivoting, M is n x n
+    const n = v.length, a = M.map((r, i) => [...r, v[i]]);
+    for (let c = 0; c < n; c++) {
+      let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(a[r][c]) > Math.abs(a[p][c])) p = r;
+      [a[c], a[p]] = [a[p], a[c]];
+      for (let r = c + 1; r < n; r++) { const k = a[r][c] / a[c][c]; for (let j = c; j <= n; j++) a[r][j] -= k * a[c][j]; }
+    }
+    const x = new Array(n).fill(0);
+    for (let r = n - 1; r >= 0; r--) { let s = a[r][n]; for (let j = r + 1; j < n; j++) s -= a[r][j] * x[j]; x[r] = s / a[r][r]; }
+    return x;
+  }
+  // ref, mine: results of averageSpectrum. current: the EQ bands the player's sound was captured with.
+  // strength 0…1 scales the correction. Returns the new EQ bands, the change and curves for drawing.
+  function match(ref, mine, { current = [0, 0, 0, 0, 0, 0, 0], strength = 1 } = {}) {
+    const r = pointsDb(ref), m = pointsDb(mine);
+    let diff = r.map((v, i) => v - m[i]);
+    const wsum = WEIGHT.reduce((a, b) => a + b, 0);
+    const mean = diff.reduce((a, d, i) => a + d * WEIGHT[i], 0) / wsum; // overall loudness is not the EQ's job
+    diff = diff.map((d) => Math.max(-24, Math.min(24, d - mean)));
+    const n = EQ_F.length, AtA = [...Array(n)].map(() => new Array(n).fill(0)), Atd = new Array(n).fill(0);
+    POINTS.forEach((f, i) => { for (let a = 0; a < n; a++) { Atd[a] += WEIGHT[i] * BASIS[i][a] * diff[i]; for (let b = 0; b < n; b++) AtA[a][b] += WEIGHT[i] * BASIS[i][a] * BASIS[i][b]; } });
+    const lam = 0.03 * AtA.reduce((s, row, i) => s + row[i], 0) / n; // keeps neighbouring bands from fighting each other
+    for (let a = 0; a < n; a++) AtA[a][a] += lam;
+    const g = solve(AtA, Atd).map((x) => x * strength);
+    const bands = current.map((c, i) => Math.round(2 * Math.max(-EQ_MAX, Math.min(EQ_MAX, (Number(c) || 0) + g[i]))) / 2);
+    const change = bands.map((b, i) => b - (Number(current[i]) || 0));
+    const eqCurve = POINTS.map((f) => smoothDb(f, (x) => EQ_F.reduce((s, f0, i) => s + peakDb(f0, change[i], x), 0)));
+    const centre = (arr) => { const k = arr.reduce((a, v, i) => a + v * WEIGHT[i], 0) / wsum; return arr.map((v) => v - k); };
+    return { bands, change, freqs: POINTS.slice(), refDb: centre(r), mineDb: centre(m), afterDb: centre(m.map((v, i) => v + eqCurve[i])), eqCurve, frames: [ref.frames, mine.frames] };
+  }
+  // how far apart two sounds are (weighted RMS of the dB difference after level matching), for a "closer by" number
+  function distance(aDb, bDb) {
+    const wsum = WEIGHT.reduce((a, b) => a + b, 0);
+    const d = aDb.map((v, i) => v - bDb[i]), mean = d.reduce((a, x, i) => a + x * WEIGHT[i], 0) / wsum;
+    return Math.sqrt(d.reduce((a, x, i) => a + WEIGHT[i] * (x - mean) * (x - mean), 0) / wsum);
+  }
+  return { EQ_F, POINTS, averageSpectrum, pointsDb, peakDb, match, distance };
 })();
 
 // ===================== Vitrium application (UI, audio graph, presets) =====================
@@ -3927,6 +4102,8 @@ function buildPedal(d) {
     const box = el('div', 'eqs');
     EQ_LABELS.forEach((lab, b) => box.append(vslider(lab, () => state.eq.bands[b], (v) => { state.eq.bands[b] = v; changed(true); }, -12, 12)));
     p.append(box);
+    const tm = el('button', 'tm-btn', 'Zladiť podľa nahrávky'); tm.type = 'button'; tm.title = tr('Nastaví EQ tak, aby tvoj zvuk sedel na nahrávku');
+    tm.addEventListener('click', openToneMatch); p.append(tm);
   }
   const kb = el('div', 'knobs');
   d.knobs.forEach((k) => {
@@ -4654,6 +4831,7 @@ function browserRec(on) {
 }
 function onRecPort(e) {
   const d = e.data;
+  if (Cap) { if (d.type === 'chunk') Cap.chunks.push([d.L, d.R]); else if (d.type === 'end') finishCapture(); return; } // tone match
   if (d.type === 'chunk' && Rec.chunks) { Rec.chunks.push([d.L, d.R]); if (Rec.chunks.length * 16384 > Rec.rate * 1800) browserRec(false); } // 30 min at most
   else if (d.type === 'end') finishBrowserRec();
 }
@@ -4672,6 +4850,130 @@ function finishBrowserRec() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })); a.download = name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   recDone({ name, seconds: n / rate });
+}
+
+// ---------------- tone match: EQ settings from a reference recording ----------------
+// 1) a reference file (decoded in the page, never uploaded), 2) a few seconds of the player's own sound,
+// 3) ToneMatch (tonematch.js) compares the two average spectra and proposes the 7 EQ bands.
+const TMS = { buf: null, name: '', ref: null, mine: null, mineEq: null, result: null, busy: false };
+let Cap = null; // browser: the recording worklet's chunks go here while capturing
+async function captureOutput(secs) {
+  if (LIVE) {
+    const r = await fetch('/api/capture', { method: 'POST', headers: { 'X-Vitrium': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ secs }) });
+    if (!r.ok) throw new Error(`${LIVE_NAME}: HTTP ${r.status}`);
+    if ((r.headers.get('Content-Type') || '').includes('json')) { const j = await r.json(); throw new Error(j.error === 'busy' ? tr('Nahrávanie pre zladenie už beží.') : j.error || tr('neznáma chyba')); }
+    return { x: new Float32Array(await r.arrayBuffer()), fs: Number(r.headers.get('X-Rate')) || 48000 };
+  }
+  if (!nodes || !nodes.rec || !running) throw new Error(tr('Najprv zapni zvuk – nahráva sa to, čo počuješ.'));
+  if (Rec.on || Cap) throw new Error(tr('Počas nahrávania to nejde – najprv ho zastav.'));
+  return new Promise((resolve) => {
+    Cap = { chunks: [], fs: ctx.sampleRate, resolve };
+    nodes.rec.port.postMessage({ type: 'rec', on: true });
+    setTimeout(() => { if (nodes && nodes.rec) nodes.rec.port.postMessage({ type: 'rec', on: false }); else finishCapture(); }, secs * 1000);
+  });
+}
+function finishCapture() {
+  const c = Cap; Cap = null; if (!c) return;
+  const n = c.chunks.reduce((a, k) => a + k[0].length, 0), x = new Float32Array(n);
+  let o = 0; for (const [L, R] of c.chunks) for (let i = 0; i < L.length; i++) x[o++] = 0.5 * (L[i] + R[i]);
+  c.resolve({ x, fs: c.fs });
+}
+function tmSection() {
+  const b = TMS.buf; if (!b) return null;
+  const from = Math.max(0, Math.min(b.duration - 1, Number($('#tmFrom').value) || 0)), len = Math.max(3, Math.min(60, Number($('#tmLen').value) || 20));
+  const a = Math.floor(from * b.sampleRate), e = Math.min(b.length, a + Math.floor(len * b.sampleRate));
+  const x = new Float32Array(Math.max(0, e - a));
+  for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += d[a + i] / b.numberOfChannels; }
+  return { x, fs: b.sampleRate, from, len: x.length / b.sampleRate };
+}
+function tmAnalyseRef() { const s = tmSection(); TMS.ref = s && s.x.length ? ToneMatch.averageSpectrum(s.x, s.fs) : null; tmUpdate(); }
+async function tmLoadFile(file) {
+  if (!file) return;
+  $('#tmFileInfo').textContent = tr('Načítavam…');
+  try {
+    const data = await file.arrayBuffer();
+    const buf = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(data);
+    TMS.buf = buf; TMS.name = file.name;
+    $('#tmFrom').max = String(Math.max(0, Math.floor(buf.duration - 3)));
+    if (Number($('#tmFrom').value) > buf.duration - 3) $('#tmFrom').value = '0';
+    $('#tmLen').value = String(Math.min(Number($('#tmLen').value) || 20, Math.max(3, Math.floor(buf.duration))));
+    $('#tmFileInfo').textContent = `${file.name} · ${fmtTime(buf.duration)}`;
+    tmAnalyseRef();
+  } catch (e) {
+    TMS.buf = null; TMS.ref = null; $('#tmFileInfo').textContent = tr('Tento súbor sa nedá prečítať (skús WAV, MP3 alebo FLAC).'); tmUpdate();
+  }
+}
+let tmPlayer = null;
+function tmPreview() {
+  if (tmPlayer) { try { tmPlayer.stop(); } catch (e) { /* already ended */ } tmPlayer = null; $('#tmPlay').textContent = tr('Prehrať úsek'); return; }
+  const s = tmSection(); if (!s || !s.x.length) return;
+  const ac = new AudioContext(), b = ac.createBuffer(1, s.x.length, s.fs); b.copyToChannel(s.x, 0);
+  const src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination); src.start();
+  src.onended = () => { ac.close(); if (tmPlayer === src) { tmPlayer = null; $('#tmPlay').textContent = tr('Prehrať úsek'); } };
+  tmPlayer = src; $('#tmPlay').textContent = tr('Zastaviť');
+}
+async function tmCapture() {
+  if (TMS.busy) return;
+  const secs = 10, btn = $('#tmRec'), info = $('#tmRecInfo');
+  TMS.busy = true; btn.disabled = true;
+  const t0 = performance.now(), tick = setInterval(() => { info.textContent = tr('Hraj… zostáva {s} s', { s: Math.max(0, Math.ceil(secs - (performance.now() - t0) / 1000)) }); }, 200);
+  try {
+    const eqNow = state.eq.on ? state.eq.bands.slice() : [0, 0, 0, 0, 0, 0, 0];
+    const { x, fs } = await captureOutput(secs);
+    let e = 0; for (let i = 0; i < x.length; i++) e += x[i] * x[i];
+    const rmsDb = 10 * Math.log10(e / Math.max(1, x.length) + 1e-12);
+    const sp = x.length > 4 * 8192 && rmsDb > -55 ? ToneMatch.averageSpectrum(x, fs) : null;
+    if (!sp) throw new Error(tr('Nepočul som skoro nič – zapni zvuk a hraj počas nahrávania.'));
+    TMS.mine = sp; TMS.mineEq = eqNow;
+    clearInterval(tick); info.textContent = tr('Nahraté ({s} s).', { s: (x.length / fs).toFixed(1) });
+  } catch (err) { clearInterval(tick); info.textContent = err.message; }
+  TMS.busy = false; btn.disabled = false;
+  tmUpdate();
+}
+function tmUpdate() {
+  const ok = TMS.ref && TMS.mine, strength = Number($('#tmStrength').value) / 100;
+  $('#tmStrengthV').textContent = `${Math.round(strength * 100)} %`;
+  TMS.result = ok ? ToneMatch.match(TMS.ref, TMS.mine, { current: TMS.mineEq, strength }) : null;
+  $('#tmApply').disabled = !TMS.result;
+  const r = TMS.result, out = $('#tmResult');
+  if (!r) out.textContent = TMS.ref ? tr('Teraz nahraj svoj zvuk (krok 2).') : tr('Vyber nahrávku (krok 1).');
+  else {
+    const before = ToneMatch.distance(r.refDb, r.mineDb), after = ToneMatch.distance(r.refDb, r.afterDb);
+    out.textContent = tr('Rozdiel od nahrávky: {a} dB → {b} dB. EQ: {eq}', { a: before.toFixed(1), b: after.toFixed(1),
+      eq: ToneMatch.EQ_F.map((f, i) => `${f >= 1000 ? f / 1000 + 'k' : f} ${r.bands[i] > 0 ? '+' : ''}${r.bands[i]}`).join(' · ') });
+  }
+  tmDraw();
+}
+function tmDraw() {
+  const cv = $('#tmChart'), g = cv.getContext('2d'), W = cv.width, H = cv.height, r = TMS.result;
+  g.clearRect(0, 0, W, H);
+  const fx = (f) => 30 + (W - 40) * Math.log(f / 70) / Math.log(10000 / 70), fy = (d) => H / 2 - 7 - d * (H - 30) / 40;
+  g.strokeStyle = 'rgba(255,255,255,.08)'; g.fillStyle = 'rgba(255,255,255,.45)'; g.font = '10px system-ui, sans-serif'; g.lineWidth = 1;
+  for (const f of [100, 200, 500, 1000, 2000, 5000, 10000]) { g.beginPath(); g.moveTo(fx(f), 4); g.lineTo(fx(f), H - 16); g.stroke(); g.fillText(f >= 1000 ? f / 1000 + 'k' : String(f), fx(f) - 8, H - 4); }
+  for (const d of [-12, 0, 12]) { g.beginPath(); g.moveTo(30, fy(d)); g.lineTo(W - 10, fy(d)); g.stroke(); g.fillText((d > 0 ? '+' : '') + d, 4, fy(d) + 3); }
+  const line = (arr, col, dash) => { if (!arr) return; g.strokeStyle = col; g.lineWidth = 2; g.setLineDash(dash || []); g.beginPath(); arr.forEach((v, i) => { const X = fx(ToneMatch.POINTS[i]), Y = fy(Math.max(-19, Math.min(19, v))); if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.stroke(); g.setLineDash([]); };
+  const pts = (sp) => { if (!sp) return null; const d = ToneMatch.pointsDb(sp), m = d.reduce((a, v) => a + v, 0) / d.length; return d.map((v) => v - m); };
+  if (r) { line(r.eqCurve, 'rgba(167,176,192,.6)', [4, 4]); line(r.mineDb, '#9aa0aa'); line(r.afterDb, '#7dd3fc'); line(r.refDb, '#f9a8d4'); }
+  else { line(pts(TMS.ref), '#f9a8d4'); line(pts(TMS.mine), '#9aa0aa'); }
+}
+function tmApply() {
+  const r = TMS.result; if (!r) return;
+  state.eq.on = true; state.eq.bands = r.bands.slice();
+  changed(true); refreshAll();
+  status(tr('EQ nastavený podľa nahrávky – ulož si to ako vlastnú predvoľbu.'));
+  $('#tmDlg').close();
+}
+function openToneMatch() { tmUpdate(); $('#tmDlg').showModal(); }
+function setupToneMatch() {
+  $('#tmFile').addEventListener('change', (e) => tmLoadFile(e.target.files[0]));
+  $('#tmFrom').addEventListener('change', tmAnalyseRef); $('#tmLen').addEventListener('change', tmAnalyseRef);
+  $('#tmPlay').addEventListener('click', tmPreview);
+  $('#tmRec').addEventListener('click', tmCapture);
+  $('#tmStrength').addEventListener('input', tmUpdate);
+  $('#tmApply').addEventListener('click', tmApply);
+  $('#tmCancel').addEventListener('click', () => $('#tmDlg').close());
+  $('#tmDlg').addEventListener('close', () => { if (tmPlayer) tmPreview(); });
+  $('#tmOpen').addEventListener('click', () => { openSettings(false); openToneMatch(); });
 }
 
 // ---------------- optional support (Vitrium is free; the button only opens the donation page) ----------------
@@ -5154,6 +5456,7 @@ function init() {
   $('#calBtn').addEventListener('click', () => calibrateInput());
   setupSettings();
   setupSupport();
+  setupToneMatch();
   $('#tunerBtn').addEventListener('click', () => {
     tunerOn = !tunerOn; $('#tuner').hidden = !tunerOn; $('#tunerBtn').classList.toggle('on', tunerOn);
     if (tunerOn) startTuner(); else stopTuner();
@@ -5175,6 +5478,8 @@ window.Vitrium = {
   buildIR: (cab, fs) => CabSim.build(cab, fs), cabActive: () => (nodes ? nodes.cabActive : null), irLoads: () => irLoads,
   selectPreset, setActiveMic: (m) => { activeMic = m; refreshAll(); drawCab(); },
   looper: (act) => loopSend(act), looperInfo: () => ({ ...loopInfo }), recInfo: () => ({ on: Rec.on, seconds: Rec.seconds, last: Rec.last, dir: Rec.dir }), tr: (s, v) => tr(s, v),
+  captureOutput, toneMatch: () => ({ ref: !!TMS.ref, mine: !!TMS.mine, result: TMS.result }),
+  toneMatchMine: (x, fs) => { TMS.mine = ToneMatch.averageSpectrum(Float32Array.from(x), fs); TMS.mineEq = state.eq.on ? state.eq.bands.slice() : [0, 0, 0, 0, 0, 0, 0]; tmUpdate(); },
   isLive: () => LIVE, isApp: () => LIVE_APP, liveInfo: () => Live.info, liveStats: () => Live.stats,
 };
 })();

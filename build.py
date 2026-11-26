@@ -6,7 +6,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / "src"
 WORKLET = ["dsp_common.js", "dsp_tube.js", "dsp_tonestack.js", "dsp_amp.js", "worklet.js"]
-APP = ["i18n.js", "cabsim.js", "app.js"]
+APP = ["i18n.js", "cabsim.js", "tonematch.js", "app.js"]
 
 
 def read(name):

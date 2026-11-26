@@ -166,6 +166,7 @@ export function startEngine(opts = {}) {
   // ---------------- audio stream ----------------
   let S = null;               // running stream
   let rec = null;             // recording in progress (WavRecorder)
+  let cap = null;             // tone match: a few seconds of the output kept in memory (mono)
   const ring = makeRecRing(); // Vitrium Direct's audio thread hands the recorded audio over through this
   const recDir = opts.recordDir || path.join(os.homedir(), 'Music', 'Vitrium');
   let want = null;            // the setup the user started (kept while the sound card is lost, cleared by Power off)
@@ -234,6 +235,7 @@ export function startEngine(opts = {}) {
       if (!st.heard) { const f = st.inF; for (let i = 0; i < f.length; i++) if (f[i] !== 0) { st.heard = true; break; } }
       st.chain.process(st.inF, inCh, st.outF, outCh, st.frames);
       if (rec) rec.push(st.outF, st.frames, outCh);
+      if (cap) cap.push(st.outF, st.frames, outCh);
       st.rt.write(st.outB);
       st.written++;
       // queue depth right after our write: normally 1 block (played in the next callback). Every
@@ -409,7 +411,21 @@ export function startEngine(opts = {}) {
 
   // ---------------- recording (WAV in Music\Vitrium) ----------------
   const recInfo = () => (rec ? { on: true, file: rec.file, name: path.basename(rec.file), seconds: rec.seconds, dir: recDir } : { on: false, dir: recDir });
-  function drainRing() { drainRecRing(ring, rec ? (buf, n) => rec.push(buf, n, 2) : null); } // Vitrium Direct: take what the audio thread wrote
+  function drainRing() { // Vitrium Direct: take what the audio thread wrote
+    drainRecRing(ring, rec || cap ? (buf, n) => { if (rec) rec.push(buf, n, 2); if (cap) cap.push(buf, n, 2); } : null);
+  }
+  // tone match: keep `secs` seconds of what the player hears (mono) and hand them to the page
+  function startCapture(secs) {
+    const rate = S.rate, total = Math.round(rate * secs), buf = new Float32Array(total);
+    let n = 0, finish;
+    const done = new Promise((r) => { finish = r; });
+    cap = { rate, done, finish: () => finish(),
+      push(f, frames, ch) { for (let i = 0; i < frames && n < total; i++) { let s = 0; for (let c = 0; c < ch; c++) s += f[i * ch + c]; buf[n++] = s / ch; } if (n >= total) finish(); },
+      result: () => buf.subarray(0, n) };
+    if (S.direct && !rec) { Atomics.store(ring.ctl, 0, 0); Atomics.store(ring.ctl, 1, 0); Atomics.store(ring.ctl, 3, 0); Atomics.store(ring.ctl, 2, 1); }
+    return cap;
+  }
+  function endCapture() { if (!rec) Atomics.store(ring.ctl, 2, 0); drainRing(); cap = null; }
   function startRecording() {
     if (!S) throw new Error(M('recNoSound'));
     if (rec) return recInfo();
@@ -438,7 +454,7 @@ export function startEngine(opts = {}) {
     emit('rec', done);
     return done;
   }
-  every(50, () => { if (rec && S && S.direct) drainRing(); });
+  every(50, () => { if ((rec || cap) && S && S.direct) drainRing(); });
   let recEmitT = 0;
   every(250, () => {
     if (!rec) return;
@@ -576,6 +592,18 @@ export function startEngine(opts = {}) {
           if (!v) { json(res, { ok: false }); return; }
           try { const r = v.range(); const db = v.setDb(c.db); log(`Windows level of "${c.name}" set to ${db.toFixed(1)} dB`); json(res, { ok: true, db, min: r.min, max: r.max }); } finally { v.close(); }
           return;
+        }
+        if (u.pathname === '/api/capture') { // tone match: answers with raw mono float32 samples (header x-rate)
+          const c = JSON.parse(body.toString('utf8') || '{}');
+          if (!S) { json(res, { ok: false, error: M('recNoSound') }); return; }
+          if (cap) { json(res, { ok: false, error: 'busy' }); return; }
+          const secs = Math.max(1, Math.min(30, Number(c.secs) || 10)), k = startCapture(secs);
+          const t = setTimeout(k.finish, (secs + 4) * 1000); // the sound stopped: send what there is
+          await k.done; clearTimeout(t);
+          if (S && S.direct) drainRing();
+          const data = Float32Array.from(k.result()); endCapture();
+          res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Rate': String(k.rate) });
+          res.end(Buffer.from(data.buffer)); return;
         }
         if (u.pathname === '/api/record') { const c = JSON.parse(body.toString('utf8') || '{}'); json(res, { ok: true, ...(c.on ? startRecording() : await stopRecording()) }); return; }
         if (u.pathname === '/api/open') { // only donation / project pages, only https
