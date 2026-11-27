@@ -34,9 +34,29 @@ def font_css():
     return "\n".join(out) + "\n"
 
 
+def splice(code, marker, part):
+    """Replace the whole line that holds marker with the text of src/part (kept in its own file so it can be
+    read and edited without opening the large app.js / i18n.js)."""
+    lines = code.split("\n")
+    hits = [i for i, line in enumerate(lines) if marker in line]
+    if len(hits) != 1:
+        sys.exit(f"build error: marker {marker} not found exactly once")
+    lines[hits[0]] = read(part).rstrip("\r\n")
+    return "\n".join(lines)
+
+
+def read_app_file(name):
+    code = read(name)
+    if name == "i18n.js":
+        code = splice(code, "//@PRESETS_EN@", "presets_en.js")
+    if name == "app.js":
+        code = splice(code, "//@PRESETS@", "presets.js")
+    return code
+
+
 def main():
     worklet = "\n".join(read(f) for f in WORKLET)
-    app = "\n".join(read(f) for f in APP)
+    app = "\n".join(read_app_file(f) for f in APP)
     for name, code in (("worklet", worklet), ("app", app)):
         low = code.lower()
         if "</script" in low or "<!--" in code:
