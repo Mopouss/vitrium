@@ -43,7 +43,8 @@ const AMP_LIST = [
   ['slo', 'Super Lead', 'Americký „super lead“ (v štýle Soldano SLO-100): hladký, spevavý kaskádový predzosilňovač, 6L6.'],
   ['calimark', 'Cali Mark', 'Kalifornský lead: tónová korekcia pred skreslením + 5-pásmový EQ (v štýle Mesa/Boogie Mark IIC+), 6L6.'],
   ['calirecto', 'Cali Recto', 'Hutný moderný zvuk, voľnejšie basy a „prepad“ napájania (v štýle Mesa/Boogie Dual Rectifier), 6L6.'],
-  ['modern', 'Modern', 'Veľmi vysoký zisk a tesné basy (v štýle moderných high-gain hláv), 6L6.'],
+  ['ssmetal', 'Solid Metal', 'Tranzistorová metalová hlava (v štýle Randall RG100ES): tvrdé diódové orezanie, tesné basy, agresívne horné stredy, bez elektrónkového stláčania.'],
+  ['modern', 'Modern','Veľmi vysoký zisk a tesné basy (v štýle moderných high-gain hláv), 6L6.'],
   ['m51', 'Modern 51', 'Moderný americký high-gain (v štýle Peavey 5150): päť kaskádových stupňov, veľmi tesné basy, 6L6.'],
   ['german', 'German HG', 'Nemecký high-gain (v štýle Engl / Diezel): tesný, stredový, s veľkým koncovým stupňom 6550.'],
 ];
@@ -53,7 +54,7 @@ const AMP_TINT = {
   jc: ['#2aa7e0', '#55657d'], usclean: ['#1f7fd1', '#0fa3a0'], tweed: ['#c98b3c', '#6e4320'], chime: ['#d9a632', '#8f1f3a'],
   britcrunch: ['#d2802a', '#7a3412'], ods: ['#219c8e', '#3b2a78'], citrus: ['#f07a18', '#93300f'], brit800: ['#c9302a', '#5b2378'],
   hotrod: ['#e0204f', '#4b1fa0'], slo: ['#c2620e', '#1f3d93'], calimark: ['#7c46ea', '#c92e5d'], calirecto: ['#a3163c', '#3e2290'],
-  modern: ['#0f9486', '#2448b8'], m51: ['#d42020', '#2a1a4a'], german: ['#2a6ed8', '#24384f'],
+  ssmetal: ['#8a8f99', '#b3121f'], modern: ['#0f9486', '#2448b8'], m51: ['#d42020', '#2a1a4a'], german: ['#2a6ed8', '#24384f'],
 };
 
 // ---------------- default settings ----------------
@@ -220,16 +221,42 @@ const POST = [
       K10('tone', 'Tone', 6), { k: 'mix', label: 'Mix', min: 0, max: 100, def: 15, dec: 0, unit: ' %' }] },
 ];
 const EQ_LABELS = ['100', '200', '400', '800', '1.6k', '3.2k', '6.4k'];
+// plain names of the 7 EQ bands (shown on the EQ pedal and in tone match)
+const TM_BANDS = ['Spodok', 'Hutnosť', 'Nízke stredy', 'Stredy', 'Horné stredy', 'Ostrosť', 'Výšky'];
 const pedalInfo = {};
-function vslider(label, get, set, min, max) {
+function vslider(label, get, set, min, max, name) {
   const c = el('div', 'eqb');
-  const r = el('input'); r.type = 'range'; r.min = min; r.max = max; r.step = 0.5; r.title = label;
-  const val = el('span', null, '0');
-  r.addEventListener('input', () => { set(+r.value); val.textContent = fmtDb(+r.value); });
+  const r = el('input'); r.type = 'range'; r.min = min; r.max = max; r.step = 0.5;
+  r.title = (name ? tr(name) + ' ' : '') + label + (name ? ' Hz' : '') + ' – ' + tr('dvojklik = 0');
+  r.setAttribute('aria-label', r.title);
+  const val = el('span', 'eqv', '0');
+  const show = (v) => { val.textContent = fmtDb(v); c.classList.toggle('up', v > 0); c.classList.toggle('down', v < 0); };
+  r.addEventListener('input', () => { set(+r.value); show(+r.value); });
   r.addEventListener('dblclick', () => { r.value = 0; r.dispatchEvent(new Event('input')); });
-  c.append(val, r, el('span', null, label));
-  refreshers.push(() => { r.value = get(); val.textContent = fmtDb(get()); });
+  c.append(val, r);
+  if (name) c.append(el('span', 'eqn', name));
+  c.append(el('span', 'eqhz', label));
+  refreshers.push(() => { r.value = get(); show(get()); });
   return c;
+}
+// the EQ's frequency response drawn behind the faders (same peaking filters as the DSP, via ToneMatch.peakDb)
+function eqCurve(svg) {
+  const W = 300, H = 100, f0 = 70, f1 = 9000, path = sv('path', { class: 'eqcurve' }, svg), fill = sv('path', { class: 'eqfill' }, svg);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none');
+  svg.prepend(sv('line', { x1: 0, x2: W, y1: H / 2, y2: H / 2, class: 'eqzero' }));
+  const draw = () => {
+    const on = state.eq.on, pts = [];
+    for (let i = 0; i <= 60; i++) {
+      const f = f0 * Math.pow(f1 / f0, i / 60);
+      let db = 0; ToneMatch.EQ_F.forEach((fc, b) => { const g = Number(state.eq.bands[b]) || 0; if (g) db += ToneMatch.peakDb(fc, g, f); });
+      pts.push([(i / 60) * W, H / 2 - Math.max(-14, Math.min(14, db)) / 14 * (H / 2 - 4)]);
+    }
+    const d = pts.map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)).join('');
+    path.setAttribute('d', d); fill.setAttribute('d', d + `L${W} ${H / 2}L0 ${H / 2}Z`);
+    svg.classList.toggle('off', !on);
+  };
+  refreshers.push(draw);
+  return draw;
 }
 function buildPedal(d) {
   const p = el('div', 'pedal ' + d.cls + ' k' + d.knobs.length);
@@ -237,11 +264,17 @@ function buildPedal(d) {
   const led = el('div', 'led'); p.append(led);
   if (d.modes) { const s = options(el('select'), d.modes); s.setAttribute('aria-label', tr(d.title)); bindSelect(s, () => state[d.id].mode, (v) => { state[d.id].mode = v; changed(true); refreshAll(); }); p.append(s); }
   if (d.eq) {
-    const box = el('div', 'eqs');
-    EQ_LABELS.forEach((lab, b) => box.append(vslider(lab, () => state.eq.bands[b], (v) => { state.eq.bands[b] = v; changed(true); }, -12, 12)));
+    const box = el('div', 'eqs'), svg = sv('svg', { class: 'eqgraph', 'aria-hidden': 'true' });
+    box.append(svg);
+    const redraw = eqCurve(svg);
+    EQ_LABELS.forEach((lab, b) => box.append(vslider(lab, () => state.eq.bands[b], (v) => { state.eq.bands[b] = v; changed(true); redraw(); }, -12, 12, TM_BANDS[b])));
     p.append(box);
+    const acts = el('div', 'eqacts');
+    const flat = el('button', 'small-btn', 'Vyrovnať'); flat.type = 'button'; flat.title = tr('Všetky pásma na 0 dB');
+    flat.addEventListener('click', () => { state.eq.bands = [0, 0, 0, 0, 0, 0, 0]; changed(true); refreshAll(); });
     const tm = el('button', 'tm-btn', 'Zladiť podľa nahrávky'); tm.type = 'button'; tm.title = tr('Nastaví EQ tak, aby tvoj zvuk sedel na nahrávku');
-    tm.addEventListener('click', openToneMatch); p.append(tm);
+    tm.addEventListener('click', openToneMatch);
+    acts.append(flat, tm); p.append(acts);
   }
   const kb = el('div', 'knobs');
   d.knobs.forEach((k) => {
@@ -1083,7 +1116,7 @@ setInterval(() => { micGuard().catch(() => {}); }, 2500);
 // ---------------- tone match: EQ settings from a reference recording ----------------
 // 1) a reference file (decoded in the page, never uploaded), 2) a few seconds of the player's own sound,
 // 3) ToneMatch (tonematch.js) compares the two average spectra and proposes the 7 EQ bands.
-const TMS = { buf: null, name: '', ref: null, mine: null, mineEq: null, result: null, busy: false };
+const TMS = { buf: null, name: '', ref: null, mine: null, mineEq: null, result: null, busy: false, trial: null };
 let Cap = null; // browser: the recording worklet's chunks go here while capturing
 async function captureOutput(secs) {
   if (LIVE) {
@@ -1114,7 +1147,27 @@ function tmSection() {
   for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += d[a + i] / b.numberOfChannels; }
   return { x, fs: b.sampleRate, from, len: x.length / b.sampleRate };
 }
-function tmAnalyseRef() { const s = tmSection(); TMS.ref = s && s.x.length ? ToneMatch.averageSpectrum(s.x, s.fs) : null; tmUpdate(); }
+function tmAnalyseRef() {
+  $('#tmFromV').textContent = fmtTime(Number($('#tmFrom').value) || 0);
+  const s = tmSection(); TMS.ref = s && s.x.length ? ToneMatch.averageSpectrum(s.x, s.fs) : null; tmUpdate();
+}
+// the loudest stretch of the song (riffs and choruses are loud, intros and pauses quiet) as the starting section
+function tmLoudestStart(b, len) {
+  const fs = b.sampleRate, n = Math.floor(b.duration), e = new Float64Array(n);
+  for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let s = 0; s < n; s++) { let a = 0; for (let i = s * fs, k = i + fs; i < k; i += 8) a += d[i] * d[i]; e[s] += a; } }
+  const w = Math.min(n, Math.max(1, Math.round(len)));
+  let best = 0, sum = 0, top = -1;
+  for (let s = 0; s < n; s++) { sum += e[s]; if (s >= w) sum -= e[s - w]; if (s >= w - 1 && sum > top) { top = sum; best = s - w + 1; } }
+  return best;
+}
+const tmScore = (d) => Math.round(Math.max(0, Math.min(100, 100 - 10 * d)));
+function tmTrial(on) {
+  if (on && !TMS.trial && TMS.result) { TMS.trial = { on: state.eq.on, bands: state.eq.bands.slice() }; state.eq.on = true; state.eq.bands = TMS.result.bands.slice(); }
+  else if (!on && TMS.trial) { state.eq.on = TMS.trial.on; state.eq.bands = TMS.trial.bands; TMS.trial = null; }
+  else return;
+  changed(false); refreshAll();
+  $('#tmTry').textContent = tr(TMS.trial ? 'Späť na pôvodný' : 'Vypočuť s EQ'); $('#tmTry').classList.toggle('on', !!TMS.trial);
+}
 async function tmLoadFile(file) {
   if (!file) return;
   $('#tmFileInfo').textContent = tr('Načítavam…');
@@ -1123,8 +1176,8 @@ async function tmLoadFile(file) {
     const buf = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(data);
     TMS.buf = buf; TMS.name = file.name;
     $('#tmFrom').max = String(Math.max(0, Math.floor(buf.duration - 3)));
-    if (Number($('#tmFrom').value) > buf.duration - 3) $('#tmFrom').value = '0';
     $('#tmLen').value = String(Math.min(Number($('#tmLen').value) || 20, Math.max(3, Math.floor(buf.duration))));
+    $('#tmFrom').value = String(Math.min(Number($('#tmFrom').max), tmLoudestStart(buf, Number($('#tmLen').value))));
     $('#tmFileInfo').textContent = `${file.name} · ${fmtTime(buf.duration)}`;
     tmAnalyseRef();
   } catch (e) {
@@ -1143,6 +1196,7 @@ function tmPreview() {
 async function tmCapture() {
   if (TMS.busy) return;
   const secs = 10, btn = $('#tmRec'), info = $('#tmRecInfo');
+  tmTrial(false); // record with the player's own EQ, not the trial one
   TMS.busy = true; btn.disabled = true;
   const t0 = performance.now(), tick = setInterval(() => { info.textContent = tr('Hraj… zostáva {s} s', { s: Math.max(0, Math.ceil(secs - (performance.now() - t0) / 1000)) }); }, 200);
   try {
@@ -1162,13 +1216,36 @@ function tmUpdate() {
   const ok = TMS.ref && TMS.mine, strength = Number($('#tmStrength').value) / 100;
   $('#tmStrengthV').textContent = `${Math.round(strength * 100)} %`;
   TMS.result = ok ? ToneMatch.match(TMS.ref, TMS.mine, { current: TMS.mineEq, strength }) : null;
-  $('#tmApply').disabled = !TMS.result;
-  const r = TMS.result, out = $('#tmResult');
-  if (!r) out.textContent = TMS.ref ? tr('Teraz nahraj svoj zvuk (krok 2).') : tr('Vyber nahrávku (krok 1).');
+  if (TMS.trial && TMS.result) { state.eq.bands = TMS.result.bands.slice(); changed(false); refreshAll(); }
+  if (TMS.trial && !TMS.result) tmTrial(false);
+  $('#tmApply').disabled = !TMS.result; $('#tmTry').disabled = !TMS.result;
+  $('#tmStep1').classList.toggle('done', !!TMS.ref); $('#tmStep2').classList.toggle('done', !!TMS.mine);
+  const r = TMS.result, out = $('#tmResult'), bandsEl = $('#tmBands');
+  $('#tmScore').hidden = !r; bandsEl.hidden = !r;
+  if (!r) { out.textContent = TMS.ref ? tr('Teraz zahraj svoj zvuk (krok 2).') : tr('Vyber skladbu (krok 1).'); delete out.dataset.before; }
   else {
     const before = ToneMatch.distance(r.refDb, r.mineDb), after = ToneMatch.distance(r.refDb, r.afterDb);
-    out.textContent = tr('Rozdiel od nahrávky: {a} dB → {b} dB. EQ: {eq}', { a: before.toFixed(1), b: after.toFixed(1),
-      eq: ToneMatch.EQ_F.map((f, i) => `${f >= 1000 ? f / 1000 + 'k' : f} ${r.bands[i] > 0 ? '+' : ''}${r.bands[i]}`).join(' · ') });
+    out.dataset.before = before.toFixed(2); out.dataset.after = after.toFixed(2);
+    $('#tmScoreA').textContent = tmScore(before) + ' %'; $('#tmScoreB').textContent = tmScore(after) + ' %';
+    // one column per EQ band: the new value, with the change drawn as a bar from the middle
+    bandsEl.textContent = '';
+    ToneMatch.EQ_F.forEach((f, i) => {
+      const c = r.change[i], col = el('div', 'tm-band' + (c > 0.25 ? ' up' : c < -0.25 ? ' down' : ''));
+      const bar = el('div', 'tm-bar'), fill = el('i'); fill.style.height = Math.min(50, Math.abs(c) / 12 * 50) + '%';
+      bar.append(fill);
+      const v = el('b'); v.textContent = (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c).toFixed(Math.abs(c) % 1 ? 1 : 0);
+      const nm = el('span', '', TM_BANDS[i]), hz = el('small'); hz.textContent = f >= 1000 ? f / 1000 + 'k' : String(f);
+      col.title = `${tr(TM_BANDS[i])} ${hz.textContent} Hz: ${r.bands[i] > 0 ? '+' : ''}${r.bands[i]} dB`;
+      col.append(v, bar, nm, hz); bandsEl.append(col);
+    });
+    // plain-language summary: the two biggest moves, and advice when the EQ cannot close the gap
+    const big = r.change.map((c, i) => [c, i]).filter(([c]) => Math.abs(c) >= 1).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0])).slice(0, 2);
+    const parts = [];
+    if (!big.length) parts.push(tr('Tvoj zvuk už má farbu ako nahrávka – EQ skoro netreba meniť.'));
+    else parts.push(tr('Najviac sa mení: {list}.', { list: big.map(([c, i]) => `${tr(TM_BANDS[i]).toLowerCase()} ${c > 0 ? '+' : '−'}${Math.abs(c)} dB`).join(', ') }));
+    if (tmScore(after) < 70) parts.push(tr('EQ to celé nedorovná – zvyšok rozdielu je v skreslení alebo zosilňovači. Skús predvoľbu s iným zosilňovačom alebo iný gain a nahraj znova.'));
+    else parts.push(tr('Klikni Vypočuť s EQ a porovnaj. Ak sa ti to páči, Použiť na EQ.'));
+    out.textContent = parts.join(' ');
   }
   tmDraw();
 }
@@ -1186,6 +1263,7 @@ function tmDraw() {
 }
 function tmApply() {
   const r = TMS.result; if (!r) return;
+  TMS.trial = null; $('#tmTry').textContent = tr('Vypočuť s EQ'); $('#tmTry').classList.remove('on');
   state.eq.on = true; state.eq.bands = r.bands.slice();
   changed(true); refreshAll();
   status(tr('EQ nastavený podľa nahrávky – ulož si to ako vlastnú predvoľbu.'));
@@ -1194,13 +1272,15 @@ function tmApply() {
 function openToneMatch() { tmUpdate(); $('#tmDlg').showModal(); }
 function setupToneMatch() {
   $('#tmFile').addEventListener('change', (e) => tmLoadFile(e.target.files[0]));
+  $('#tmFrom').addEventListener('input', () => { $('#tmFromV').textContent = fmtTime(Number($('#tmFrom').value) || 0); });
   $('#tmFrom').addEventListener('change', tmAnalyseRef); $('#tmLen').addEventListener('change', tmAnalyseRef);
   $('#tmPlay').addEventListener('click', tmPreview);
   $('#tmRec').addEventListener('click', tmCapture);
   $('#tmStrength').addEventListener('input', tmUpdate);
   $('#tmApply').addEventListener('click', tmApply);
+  $('#tmTry').addEventListener('click', () => tmTrial(!TMS.trial));
   $('#tmCancel').addEventListener('click', () => $('#tmDlg').close());
-  $('#tmDlg').addEventListener('close', () => { if (tmPlayer) tmPreview(); });
+  $('#tmDlg').addEventListener('close', () => { if (tmPlayer) tmPreview(); tmTrial(false); });
   $('#tmOpen').addEventListener('click', () => { openSettings(false); openToneMatch(); });
 }
 

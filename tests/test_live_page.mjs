@@ -200,9 +200,14 @@ try {
     await page.click('#tmRec');
     await page.waitForFunction(() => /^Recorded/.test(document.querySelector('#tmRecInfo').textContent), null, { timeout: 25000 }).catch(() => {});
     const live = await page.evaluate(() => ({ info: document.querySelector('#tmRecInfo').textContent, res: document.querySelector('#tmResult').textContent, ok: !!window.Vitrium.toneMatch().result,
+      before: Number(document.querySelector('#tmResult').dataset.before), after: Number(document.querySelector('#tmResult').dataset.after),
+      score: document.querySelector('#tmScoreA').textContent + ' → ' + document.querySelector('#tmScoreB').textContent, bands: document.querySelectorAll('#tmBands .tm-band').length,
       ink: (() => { const c = document.querySelector('#tmChart'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) k++; return k; })() }));
-    const dist = (live.res.match(/([\d.]+) dB → ([\d.]+) dB/) || []).slice(1).map(Number);
-    check('tone match: "Record 10 s" gives an EQ that brings the sound closer', live.ok && /^Recorded \(1\d\.\d s\)/.test(live.info) && dist.length === 2 && dist[1] < dist[0], `${live.info} • ${live.res}`);
+    check('tone match: "Record 10 s" gives an EQ that brings the sound closer', live.ok && /^Recorded \(1\d\.\d s\)/.test(live.info) && live.after < live.before && live.bands === 7, `${live.info} • ${live.score} • ${live.res}`);
+    // "Listen with EQ" switches the EQ on for a moment; closing the dialog puts the old EQ back
+    const trial = await page.evaluate(() => { const was = JSON.stringify(window.Vitrium.getState().eq); document.querySelector('#tmTry').click(); const during = window.Vitrium.getState().eq.on;
+      document.querySelector('#tmTry').click(); return { during, back: JSON.stringify(window.Vitrium.getState().eq) === was }; });
+    check('tone match: "Listen with EQ" tries the EQ and puts the old one back', trial.during && trial.back, JSON.stringify(trial));
     check('tone match: the chart is drawn', live.ink > 2000, live.ink + ' px');
     // b) the same take as the player's sound: the EQ must come out as the one the "recording" was made with
     const exact = await page.evaluate((x) => { window.Vitrium.toneMatchMine(x, 48000); const r = window.Vitrium.toneMatch().result; return { bands: r && r.bands, cur: window.Vitrium.getState().eq.on ? window.Vitrium.getState().eq.bands.slice() : [0, 0, 0, 0, 0, 0, 0] }; }, cap.x);

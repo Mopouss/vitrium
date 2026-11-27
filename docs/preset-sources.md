@@ -63,8 +63,23 @@ Overdrives (level full, drive at zero); later a JCM800 with a Super Overdrive. (
 
 **Pantera – Cowboys from Hell.** Randall solid-state amps; an MXR EQ before the amp set to a hump around 800 Hz (not a
 V), a Furman EQ cutting a wider mid band. (The first version wrongly said V-shaped EQ.)
+Added in November 2026: the head on Cowboys from Hell was a Randall RG100ES (solid state). His tech Grady Champion
+says the Furman + MXR EQs in front of the amp worked like a giant gain stage. Dimebag's own chain (Guitar World reader
+Q&A): Furman PQ-4 → MXR blue six-band → Rocktron Hush noise gate → amps (later sources say PQ-3). He called the Bill
+Lawrence bridge pickup "the key to my sound" (L-500L or L-500XL; sources differ). Solos: wah (Vox early, Dunlop later)
+and a DigiTech WH-1 Whammy. Tuning on Cowboys from Hell: E standard (Line 6 tour-rig template). Fan-site knob
+settings (gain 8-9, mids 3-4) disagree and are only a starting point. Vitrium got a solid-state high-gain model
+(Solid Metal) for this preset, since the earlier tube "Modern" model could not give the solid-state edge.
 [Ground Guitar](https://www.groundguitar.com/dimebag-darrell-gear/dimebag-darrells-mxr-mx-109-six-band-equalizer/) ·
-[Guitar World](https://guitarworld.com/features/dimebag-darrells-guitar-gear-everything-you-need-to-nail-the-game-changing-pantera-guitarists-sound)
+[Guitar World](https://guitarworld.com/features/dimebag-darrells-guitar-gear-everything-you-need-to-nail-the-game-changing-pantera-guitarists-sound) ·
+[Guitar World Q&A](https://www.guitarworld.com/artists/guitarists/dimebag-darrell-reader-q-and-a) ·
+[MusicRadar – Grady Champion](https://www.musicradar.com/news/dimebag-day-dimes-longtime-tech-grady-champion-talks-guitar-amps-and-tone) ·
+[Mixdown](https://mixdownmag.com.au/features/columns/gear-rundown-dimebag-darrell/) ·
+[Line 6](https://line6.com/tone-templates-diagrams/dimebag-darrell--cowboys-from-hell-tour-rig.html)
+
+**Pantera – Dimebag solo.** Same rig plus the wah and the WH-1 Whammy from the Guitar World Q&A above. The short delay
+is an estimate (no source documents a delay); the whammy is left to Vitrium's Pitch pedal, since a fixed shift
+would not match his dives.
 
 ## Heavy and power metal
 

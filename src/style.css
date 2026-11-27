@@ -233,6 +233,24 @@ body.noglow { --tintA: #2a2c33; --tintB: #1b1c22; }
 .tm-legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
 .tm-legend .l-ref::before { background: #f9a8d4; } .tm-legend .l-mine::before { background: #9aa0aa; } .tm-legend .l-after::before { background: #7dd3fc; }
 .tm-str input { flex: 1; min-width: 120px; }
+.tm-step.done > b { background: rgba(125, 211, 252, .22); border-color: #7dd3fc; color: #7dd3fc; }
+.tm-range input[type=range] { flex: 1; min-width: 140px; }
+.tm-range output { min-width: 38px; font-variant-numeric: tabular-nums; }
+.tm-hint { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.tm-score { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 6px; font-size: 13px; color: var(--muted); }
+.tm-score b { font-size: 26px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; }
+.tm-score b.after { color: #7dd3fc; }
+.tm-bands { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 8px 0 6px; }
+.tm-band { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; line-height: 1.15; text-align: center; color: var(--muted); }
+.tm-band b { font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; }
+.tm-band span { color: var(--text); }
+.tm-band small { font-size: 10px; }
+.tm-bar { position: relative; width: 14px; height: 64px; border-radius: 7px; background: rgba(255, 255, 255, .07); }
+.tm-bar::before { content: ""; position: absolute; left: -3px; right: -3px; top: 50%; height: 1px; background: rgba(255, 255, 255, .3); }
+.tm-bar i { position: absolute; left: 0; right: 0; height: 0; border-radius: 7px; }
+.tm-band.up .tm-bar i { bottom: 50%; background: #7dd3fc; }
+.tm-band.down .tm-bar i { top: 50%; background: #f9a8d4; }
+.tm-more summary { cursor: pointer; margin: 6px 0; font-size: 12px; color: var(--muted); }
 .tm-btn { margin-top: 8px; width: 100%; padding: 5px 8px; border-radius: 999px; font-size: 11.5px; color: var(--text); background: rgba(255, 255, 255, .08); border: 1px solid var(--stroke-2); cursor: pointer; }
 .tm-btn:hover { background: rgba(255, 255, 255, .15); }
 .dlg .small-btn.danger { background: #e5483d; color: #fff; border-color: transparent; }
@@ -253,6 +271,42 @@ body.noglow { --tintA: #2a2c33; --tintB: #1b1c22; }
   display: flex; flex-direction: column; align-items: center; gap: 7px; flex: 1 1 210px;
   transition: filter .3s var(--ease), opacity .3s var(--ease);
 }
+/* stompbox body: a bevelled top edge, a darker side wall under the face (stacked shadows = the box's thickness),
+   four corner screws and a cast-metal sheen, so the pedal reads as a solid object, not a flat card */
+.pedal {
+  border-radius: 16px; margin-bottom: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .04) 7%, transparent 16%),
+    radial-gradient(120% 70% at 18% 0%, rgba(255, 255, 255, .2), transparent 50%),
+    linear-gradient(165deg, color-mix(in oklab, var(--pc) 52%, #15161c), color-mix(in oklab, var(--pc) 20%, #0d0e12) 78%);
+  border: 1px solid color-mix(in oklab, var(--pc) 55%, rgba(255, 255, 255, .2));
+  border-bottom-color: color-mix(in oklab, var(--pc) 30%, #000);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, var(--pc) 45%, #000), 0 2px 0 color-mix(in oklab, var(--pc) 40%, #000),
+    0 3px 0 color-mix(in oklab, var(--pc) 35%, #000), 0 4px 0 color-mix(in oklab, var(--pc) 30%, #000),
+    0 5px 0 color-mix(in oklab, var(--pc) 25%, #000), 0 6px 0 color-mix(in oklab, var(--pc) 20%, #000),
+    0 7px 0 #07070a, 0 16px 26px rgba(0, 0, 0, .55), 0 26px 40px rgba(0, 0, 0, .3),
+    inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 -10px 18px rgba(0, 0, 0, .28);
+  transition: filter .3s var(--ease), opacity .3s var(--ease), transform .2s var(--ease);
+}
+.pedal::before { /* corner screws */
+  content: ""; position: absolute; inset: 7px; pointer-events: none; border-radius: 10px;
+  --screw: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, .85), rgba(170, 175, 185, .7) 30%, rgba(40, 42, 50, .9) 62%, transparent 66%);
+  background: var(--screw) left top / 9px 9px no-repeat, var(--screw) right top / 9px 9px no-repeat,
+    var(--screw) left bottom / 9px 9px no-repeat, var(--screw) right bottom / 9px 9px no-repeat;
+  opacity: .8;
+}
+.pedal:hover { transform: translateY(-1px); }
+.pedal .knob svg { filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); }
+.pedal .fs {
+  width: 48px; height: 48px; border: 1px solid rgba(0, 0, 0, .5);
+  background: radial-gradient(circle at 50% 50%, #e9ecf2 0 34%, #8d929c 36%, #d6d9e0 46%, #6b707a 58%, #2b2d33 64%, #15161a 70%),
+    conic-gradient(from 200deg, #fff, #8d929c, #f3f4f7, #5d616a, #fff);
+  box-shadow: 0 5px 0 #0b0b0e, 0 9px 14px rgba(0, 0, 0, .6), inset 0 1px 1px rgba(255, 255, 255, .8), inset 0 -2px 3px rgba(0, 0, 0, .4);
+}
+.pedal .fs:active { transform: translateY(3px); box-shadow: 0 2px 0 #0b0b0e, 0 4px 8px rgba(0, 0, 0, .6), inset 0 1px 1px rgba(255, 255, 255, .8); }
+.pedal .led { width: 11px; height: 11px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6); }
+.pedal .led.on { box-shadow: 0 0 12px var(--led), 0 0 3px var(--led), inset 0 -1px 2px rgba(0, 0, 0, .3); }
+.pedal .ptitle { text-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 -1px 0 rgba(255, 255, 255, .12); }
 .pedal.off { filter: saturate(.25) brightness(.8); opacity: .82; }
 .pedal.k4 { flex: 1.3 1 262px; }
 .pedal.k1 { flex: 1 1 190px; }
@@ -318,9 +372,51 @@ body.noglow { --tintA: #2a2c33; --tintB: #1b1c22; }
 .geq .ttl { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); align-self: center; margin-right: 6px; }
 
 /* sliders (EQ) */
-.eqs { display: flex; gap: 4px; align-items: flex-end; }
-.eqb { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: rgba(255, 255, 255, .78); }
-.eqb input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 18px; height: 86px; accent-color: #fff; }
+/* EQ: the colour of the sound – a wide pedal with tall faders, band names and the live response curve behind */
+/* wide but as low as the other pedals: faders on the left, level + footswitch on the right */
+.pedal.p-eq {
+  flex: 1.6 1 330px; display: grid; grid-template-columns: minmax(0, 1fr) 62px; grid-template-rows: auto 1fr auto;
+  column-gap: 10px; row-gap: 7px; align-items: center;
+}
+.pedal.p-eq > .ptitle { grid-column: 1; grid-row: 1; }
+.pedal.p-eq > .led { grid-column: 2; grid-row: 1; justify-self: center; }
+.pedal.p-eq > .eqs { grid-column: 1; grid-row: 2; }
+.pedal.p-eq > .eqacts { grid-column: 1; grid-row: 3; }
+.pedal.p-eq > .knobs { grid-column: 2; grid-row: 2; align-self: start; }
+.pedal.p-eq > .pinfo { grid-column: 2; grid-row: 3; text-align: center; }
+.pedal.p-eq > .fs { grid-column: 2; grid-row: 2; align-self: end; justify-self: center; margin-top: 0; }
+.eqs {
+  position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; width: 100%; padding: 7px 6px 5px;
+  border-radius: 12px; background: linear-gradient(180deg, rgba(0, 0, 0, .38), rgba(0, 0, 0, .22));
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .08);
+}
+.eqgraph { position: absolute; left: 6px; right: 6px; top: 24px; height: 100px; width: calc(100% - 12px); pointer-events: none; overflow: visible; }
+.eqgraph .eqzero { stroke: rgba(255, 255, 255, .18); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.eqgraph .eqcurve { fill: none; stroke: #7dd3fc; stroke-width: 2.5; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px rgba(125, 211, 252, .6)); }
+.eqgraph .eqfill { fill: rgba(125, 211, 252, .12); stroke: none; }
+.eqgraph.off .eqcurve { stroke: rgba(255, 255, 255, .35); filter: none; } .eqgraph.off .eqfill { fill: rgba(255, 255, 255, .04); }
+.eqb { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; font-size: 10.5px; color: rgba(255, 255, 255, .7); text-align: center; line-height: 1.1; }
+.eqb .eqv { font-size: 12px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; min-height: 15px; }
+.eqb.up .eqv { color: #7dd3fc; } .eqb.down .eqv { color: #f9a8d4; }
+.eqb .eqn { color: rgba(255, 255, 255, .92); font-size: 10px; font-weight: 550; overflow-wrap: anywhere; }
+.eqb .eqhz { font-size: 10px; color: rgba(255, 255, 255, .5); }
+.eqb input[type=range] {
+  -webkit-appearance: none; appearance: none; writing-mode: vertical-lr; direction: rtl;
+  width: 30px; height: 100px; margin: 0; background: transparent; cursor: ns-resize;
+}
+.eqb input[type=range]::-webkit-slider-runnable-track { width: 6px; border-radius: 3px; background: rgba(0, 0, 0, .55); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .08); }
+.eqb input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 28px; height: 16px; margin-left: -11px; border-radius: 4px;
+  background: linear-gradient(180deg, #f4f5f8, #b9bdc6 45%, #7f848e 55%, #d9dce2);
+  border: 1px solid rgba(0, 0, 0, .55); box-shadow: 0 3px 5px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+.eqb input[type=range]::-moz-range-track { width: 6px; border-radius: 3px; background: rgba(0, 0, 0, .55); }
+.eqb input[type=range]::-moz-range-thumb { width: 28px; height: 16px; border-radius: 4px; background: linear-gradient(180deg, #f4f5f8, #b9bdc6 45%, #7f848e 55%, #d9dce2); border: 1px solid rgba(0, 0, 0, .55); }
+.eqb input[type=range]:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; border-radius: 6px; }
+.eqacts { display: flex; gap: 8px; width: 100%; align-items: center; }
+.eqacts .small-btn { flex: none; padding: 6px 12px; font-size: 12px; }
+.eqacts .tm-btn { margin-top: 0; flex: 1; padding: 7px 10px; font-size: 12.5px; font-weight: 600; background: linear-gradient(90deg, rgba(125, 211, 252, .22), rgba(249, 168, 212, .2)); border-color: rgba(125, 211, 252, .45); }
+.eqacts .tm-btn:hover { background: linear-gradient(90deg, rgba(125, 211, 252, .34), rgba(249, 168, 212, .3)); }
 
 /* ---------- cabinet & microphones ---------- */
 .cabpanel {

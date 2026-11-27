@@ -53,25 +53,31 @@
 </dialog>
 <dialog class="dlg tmdlg" id="tmDlg" aria-labelledby="tmTitle">
   <h3 id="tmTitle" data-t>Zladiť tón podľa nahrávky</h3>
-  <p data-t>Vitrium porovná zvuk nahrávky s tvojím a nastaví EQ za zosilňovačom. Najlepšie funguje úsek, kde je gitara najviac počuť – riff alebo sólo bez spevu. Súbor zostáva v tvojom počítači.</p>
-  <div class="tm-step"><b>1</b><div>
-    <h4 data-t>Nahrávka</h4>
+  <p data-t>Vitrium porovná farbu zvuku nahrávky s tvojím a nastaví EQ za zosilňovačom. Mení len farbu (basy, stredy, výšky) – skreslenie a zosilňovač si vyberáš predvoľbou. Súbor zostáva v tvojom počítači.</p>
+  <div class="tm-step" id="tmStep1"><b>1</b><div>
+    <h4 data-t>Nahraj skladbu</h4>
     <div class="tm-row"><label class="small-btn tm-file"><input type="file" id="tmFile" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a"><span data-t>Vybrať súbor…</span></label><span id="tmFileInfo" class="tm-info"></span></div>
-    <div class="tm-row"><label><span data-t>Od</span> <input id="tmFrom" type="number" min="0" step="1" value="0"> s</label><label><span data-t>Dĺžka</span> <input id="tmLen" type="number" min="3" max="60" step="1" value="20"> s</label><button id="tmPlay" class="small-btn" type="button" data-t>Prehrať úsek</button></div>
+    <div class="tm-row tm-range"><span data-t>Úsek od</span><input id="tmFrom" type="range" min="0" max="0" step="1" value="0"><output id="tmFromV">0:00</output>
+      <label><span data-t>dĺžka</span> <input id="tmLen" type="number" min="3" max="60" step="1" value="20"> s</label><button id="tmPlay" class="small-btn" type="button" data-t>Prehrať úsek</button></div>
+    <p class="tm-hint" data-t>Sám vyberiem najhlasnejší úsek. Ak v ňom prevláda spev, posuň ho na riff alebo sólo.</p>
   </div></div>
-  <div class="tm-step"><b>2</b><div>
-    <h4 data-t>Tvoj zvuk</h4>
-    <p data-t>Zapni zvuk, vyber predvoľbu, ktorá je nahrávke najbližšie, a zahraj to isté asi 10 sekúnd.</p>
+  <div class="tm-step" id="tmStep2"><b>2</b><div>
+    <h4 data-t>Zahraj to isté</h4>
+    <p data-t>Vyber predvoľbu, ktorá je nahrávke najbližšie (rovnaký druh skreslenia), zapni zvuk a zahraj ten istý riff asi 10 sekúnd.</p>
     <div class="tm-row"><button id="tmRec" class="small-btn" type="button" data-t>Nahrať 10 s</button><span id="tmRecInfo" class="tm-info"></span></div>
   </div></div>
-  <div class="tm-step"><b>3</b><div>
+  <div class="tm-step" id="tmStep3"><b>3</b><div>
     <h4 data-t>Výsledok</h4>
-    <canvas id="tmChart" width="500" height="150" aria-hidden="true"></canvas>
-    <div class="tm-legend"><span class="l-ref" data-t>nahrávka</span><span class="l-mine" data-t>tvoj zvuk</span><span class="l-after" data-t>tvoj zvuk s EQ</span></div>
-    <label class="tm-row tm-str"><span data-t>Sila</span><input id="tmStrength" type="range" min="0" max="100" value="80"><output id="tmStrengthV">80 %</output></label>
+    <div class="tm-score" id="tmScore" hidden><span data-t>Zhoda s nahrávkou</span><b id="tmScoreA">–</b><i aria-hidden="true">→</i><b id="tmScoreB" class="after">–</b></div>
+    <div class="tm-bands" id="tmBands" aria-label="EQ"></div>
     <p id="tmResult" class="tm-info"></p>
+    <details class="tm-more"><summary data-t>Graf frekvencií</summary>
+      <canvas id="tmChart" width="500" height="150" aria-hidden="true"></canvas>
+      <div class="tm-legend"><span class="l-ref" data-t>nahrávka</span><span class="l-mine" data-t>tvoj zvuk</span><span class="l-after" data-t>tvoj zvuk s EQ</span></div>
+    </details>
+    <label class="tm-row tm-str"><span data-t>Sila</span><input id="tmStrength" type="range" min="0" max="100" value="80"><output id="tmStrengthV">80 %</output></label>
   </div></div>
-  <div class="dlg-btns"><button id="tmCancel" class="small-btn" type="button" data-t>Zavrieť</button><button id="tmApply" class="small-btn on" type="button" disabled data-t>Použiť na EQ</button></div>
+  <div class="dlg-btns"><button id="tmTry" class="small-btn" type="button" disabled data-t>Vypočuť s EQ</button><button id="tmCancel" class="small-btn" type="button" data-t>Zavrieť</button><button id="tmApply" class="small-btn on" type="button" disabled data-t>Použiť na EQ</button></div>
 </dialog>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="settings" id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>

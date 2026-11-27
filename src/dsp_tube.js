@@ -132,11 +132,21 @@ class RCNetwork {
 
 // solid-state gain stage (op-amp / transistor, e.g. a transistor "jazz" amp): clean gain right up to the
 // supply rails, then a hard knee – no tube softness. cfg: { gain (dB), rail (V) }
+// transistor / op-amp gain stage that clips hard at its rails. Optional hp (Hz): coupling high-pass in front
+// (tightens the low end before clipping, like the small input caps of solid-state metal preamps);
+// optional lp (Hz): treble roll-off after the clipper (feedback cap / RC filter between stages).
 class SolidStateStage {
-  constructor(cfg) { this.g = db2g(cfg.gain || 20); this.rail = cfg.rail || 12; this.ir = 1 / this.rail; this.zout = 1000; }
-  reset() {}
+  constructor(cfg, fo) {
+    this.g = db2g(cfg.gain || 20); this.rail = cfg.rail || 12; this.ir = 1 / this.rail; this.zout = 1000;
+    this.hp = null; this.lp = null;
+    if (cfg.hp && fo) { const w = 2 * Math.PI * cfg.hp; this.hp = new IIR1(); this.hp.setAnalog([0, 1], [w, 1], fo); }
+    if (cfg.lp && fo) { const w = 2 * Math.PI * cfg.lp; this.lp = new IIR1(); this.lp.setAnalog([w, 0], [w, 1], fo); }
+  }
+  reset() { if (this.hp) this.hp.reset(); if (this.lp) this.lp.reset(); }
   run(x) {
+    if (this.hp) x = this.hp.run(x);
     const v = x * this.g * this.ir, a2 = v * v, a8 = a2 * a2 * a2 * a2;
-    return this.rail * v / Math.sqrt(Math.sqrt(Math.sqrt(1 + a8))); // v / (1 + |v|^8)^(1/8)
+    const y = this.rail * v / Math.sqrt(Math.sqrt(Math.sqrt(1 + a8))); // v / (1 + |v|^8)^(1/8)
+    return this.lp ? this.lp.run(y) : y;
   }
 }

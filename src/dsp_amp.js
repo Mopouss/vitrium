@@ -264,6 +264,19 @@ const AMPS = {
       { t: 'ss', gain: 40, rail: 13 },
     ],
   },
+  ssmetal: { // solid-state metal head (Randall RG100ES style): op-amp gain stages into hard diode clipping,
+    // tight low end cut before the clippers, aggressive upper mids and fizz, no tube sag or compression
+    name: 'Solid Metal', pa: 'SS', sag: 0, inRs: 34e3,
+    master: [-24, 0], gc: 0.12, trim: 12, res: [90, 2.5], depth0: 5, presF: 5500,
+    chain: [
+      { t: 'ss', gain: 14, rail: 13, hp: 90 },
+      { t: 'pot', R: 50e3, Cb: 0, range: 46, Cm: 0 },
+      { t: 'ss', gain: 36, rail: 1.4, hp: 260, lp: 9000 },
+      { t: 'ss', gain: 22, rail: 1.6, hp: 140, lp: 6500 },
+      { t: 'ts', R1: 100e3, R2: 1e6, R3: 25e3, R4: 47e3, C1: 470e-12, C2: 47e-9, C3: 22e-9, RL: 1e6 },
+      { t: 'ss', gain: 26, rail: 13 },
+    ],
+  },
 };
 const GEQ_F = [80, 240, 750, 2200, 6600];
 const potTaper = (p, decades) => (Math.pow(10, decades * p) - 1) / (Math.pow(10, decades) - 1);
@@ -298,7 +311,7 @@ class AmpEngine {
     for (const b of r.chain) {
       let blk;
       if (b.t === 'stage') blk = new TubeStage(b, zout, fo);
-      else if (b.t === 'ss') blk = new SolidStateStage(b);
+      else if (b.t === 'ss') blk = new SolidStateStage(b, fo);
       else if (b.t === 'pot') { blk = new GainPot(b, zout, fo); this.pot = blk; }
       else if (b.t === 'rc') { blk = new RCNetwork(); blk.set(b.Rs + zout, b.Cs, b.Rp, b.Cp, fo); }
       else if (b.t === 'cf') blk = new CathodeFollower(b);
