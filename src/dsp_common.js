@@ -45,6 +45,53 @@ class Biquad {
 }
 
 // one-pole lowpass; hp() = input minus lowpass (first-order highpass)
+// Noise reducer for noisy inputs (a laptop microphone jack, long cables): the input is split into three bands
+// (lows / mids / highs, Linkwitz-Riley crossovers like in a speaker, so the bands stay in phase and add back up
+// flat) and each band is turned down only while it sits near its own noise floor. The floor is learned all the
+// time (it follows quiet moments down fast and creeps up 2 dB/s), so a note opens the bands it really has while the
+// hiss in the others stays down - also while playing, which a gate cannot do. No latency (plain IIR filters).
+class NoiseReducer {
+  constructor(fs) {
+    const bq = (t, f) => { const q = new Biquad(); q.set(t, fs, f, Math.SQRT1_2); return q; };
+    const F1 = 650, F2 = 3500;
+    this.lo = [bq('lp', F1), bq('lp', F1)]; this.r = [bq('hp', F1), bq('hp', F1)];
+    this.mid = [bq('lp', F2), bq('lp', F2)]; this.hi = [bq('hp', F2), bq('hp', F2)];
+    this.apL = [bq('lp', F2), bq('lp', F2)]; this.apH = [bq('hp', F2), bq('hp', F2)]; // the lows get the same phase turn as the split above them
+    this.all = [...this.lo, ...this.r, ...this.mid, ...this.hi, ...this.apL, ...this.apH];
+    this.pw = new Float64Array(3); this.flo = new Float64Array(3).fill(1e-6); this.g = new Float64Array(3).fill(1);
+    this.pA = 1 - Math.exp(-1 / (0.025 * fs));            // power envelope, ~25 ms
+    this.fDown = 1 - Math.exp(-1 / (0.12 * fs));          // the floor follows quiet moments down quickly
+    this.fUp = Math.pow(10, 2 / 10 / fs);                  // and creeps up 2 dB/s (power)
+    this.gA = 1 - Math.exp(-1 / (0.0015 * fs)); this.gR = 1 - Math.exp(-1 / (0.07 * fs));
+    this.depth = 1; this.on = false;
+  }
+  set(amount) { // 0 … 10 = off … up to 24 dB less noise
+    const a = Math.max(0, Math.min(10, Number(amount) || 0));
+    this.on = a > 0.05; this.depth = Math.pow(10, -2.4 * a / 20);
+  }
+  reset() { this.all.forEach((b) => b.reset()); this.pw.fill(0); this.flo.fill(1e-6); this.g.fill(1); }
+  band(i, s) {
+    const pw = this.pw[i] + this.pA * (s * s - this.pw[i]); this.pw[i] = pw;
+    let f = this.flo[i] * this.fUp;
+    if (pw < f) f += this.fDown * (pw - f);
+    if (f < 1e-14) f = 1e-14;
+    this.flo[i] = f;
+    // power over the floor: below 6 dB the band is noise, above 15 dB it is playing
+    const r = pw / f;
+    const t = r <= 3.98 ? 0 : r >= 31.6 ? 1 : Math.log(r / 3.98) / 2.07;
+    const target = t >= 1 ? 1 : Math.pow(this.depth, 1 - t);
+    let g = this.g[i]; g += (target > g ? this.gA : this.gR) * (target - g); this.g[i] = g;
+    return s * g;
+  }
+  run(x) {
+    let lo = this.lo[1].run(this.lo[0].run(x));
+    lo = this.apL[1].run(this.apL[0].run(lo)) + this.apH[1].run(this.apH[0].run(lo));
+    const r = this.r[1].run(this.r[0].run(x));
+    const mid = this.mid[1].run(this.mid[0].run(r)), hi = this.hi[1].run(this.hi[0].run(r));
+    return this.band(0, lo) + this.band(1, mid) + this.band(2, hi);
+  }
+}
+
 class OnePole {
   constructor() { this.a = 1; this.y = 0; }
   set(fc, fs) { this.a = 1 - Math.exp(-TAU * clamp(fc, 0.5, fs * 0.49) / fs); }

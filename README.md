@@ -45,6 +45,8 @@ more of latency – use the app there.
   The sources for every band preset are listed in [docs/preset-sources.md](docs/preset-sources.md).
 - **Your own presets:** save as many as you like under your own names, rename, delete, export and import.
 - **Record** what you play to WAV (Music\Vitrium), tuner, safety limiter.
+- **Input noise reduction:** three bands (Linkwitz-Riley crossovers) each turned down only while they sit at their own
+  noise floor, before the drive – hiss goes down between and under the notes (Settings → Guitar, 0 = off).
 - **Automatic input:** the calibration is remembered per sound card, every preset's noise gate is lifted above your
   noise, Vitrium follows noise changes and clipping by itself and sets the Windows microphone level back when another
   program (Discord, Teams…) changes it. Without a calibration it sets the input from your playing.
@@ -104,6 +106,7 @@ node tests/test_cab.mjs                  # speaker and microphone physics
 node tests/test_fx.mjs                   # every effect type and the looper
 node tests/test_live.mjs                 # convolver = direct convolution, same sound for every buffer size, speed
 node tests/test_tonematch.mjs            # tone match finds a known EQ again
+node tests/test_noise.mjs                # noise reduction: less hiss, same notes
 node tests/test_dsp.mjs out              # the whole chain in Chromium (needs Playwright)
 node tests/test_live_page.mjs out        # page + engine with a test sound card, both languages
 node tests/test_app.mjs out              # the desktop app

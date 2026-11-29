@@ -62,7 +62,7 @@ const MIC_DEF = { on: true, type: 'd57', x: 0.25, y: 0.08, dist: 0.01, tilt: 0, 
 const DEFAULT = {
   io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveInName: '', liveOutName: '', liveFrames: 0, directSeen: false, setupShown: false, keepAwake: true },
   ui: { glow: true, scale: 100 },
-  input: { gain: 0 },
+  input: { gain: 0, nr: 5 },
   gate: { on: true, thresh: -62, release: 80 },
   comp: { on: false, sustain: 4, attack: 10, level: 0 },
   drive: { on: false, mode: 'od', drive: 3, tone: 5, level: 6 },
@@ -1320,6 +1320,7 @@ async function refreshSettings() {
   $('#awakeWrap').hidden = !LIVE;
   $('#awakeChk').checked = state.io.keepAwake !== false;
   $('#autoInChk').checked = state.io.autoInput !== false; $('#lockMicChk').checked = state.io.lockMic !== false;
+  $('#nrLvl').value = String(state.input.nr ?? 5); $('#nrVal').textContent = nrText(state.input.nr ?? 5);
   $('#glowChk').checked = state.ui.glow !== false;
   $('#scaleSel').value = String(state.ui.scale || 100);
   const s = Live.stats, i = Live.info;
@@ -1329,6 +1330,7 @@ async function refreshSettings() {
   const w = $('#micWrap'); w.hidden = !m;
   if (m) { const r = $('#micLvl'); r.min = String(m.min); r.max = String(m.max); r.step = '0.5'; r.value = String(m.db); $('#micVal').textContent = m.db.toFixed(1) + ' dB'; }
 }
+const nrText = (v) => (+v ? `${v} (−${Math.round(2.4 * v)} dB)` : tr('vyp.'));
 function applyUi() {
   document.body.classList.toggle('noglow', state.ui.glow === false);
   document.body.style.zoom = String((state.ui.scale || 100) / 100);
@@ -1345,6 +1347,7 @@ function setupSettings() {
   $('#scrim').addEventListener('click', () => openSettings(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && setOpen) openSettings(false); });
   $('#awakeChk').addEventListener('change', (e) => { state.io.keepAwake = e.target.checked; changed(false); sendPrefs(); });
+  $('#nrLvl').addEventListener('input', (e) => { state.input.nr = +e.target.value; $('#nrVal').textContent = nrText(state.input.nr); changed(false); });
   $('#autoInChk').addEventListener('change', (e) => { state.io.autoInput = e.target.checked; if (e.target.checked) { gateUser = false; adaptGate(); } changed(false); });
   $('#lockMicChk').addEventListener('change', (e) => { state.io.lockMic = e.target.checked; micTarget = null; changed(false); });
   $('#glowChk').addEventListener('change', (e) => { state.ui.glow = e.target.checked; changed(false); applyUi(); });

@@ -154,6 +154,8 @@ const I18N = (() => {
     'Moderný a nu metal': 'Modern & nu metal', 'Rock a blues': 'Rock & blues', 'Grunge, alternatíva a indie': 'Grunge, alternative & indie',
     'Čisté a ambient': 'Clean & ambient', 'Sóla a špeciálne': 'Leads & special',
     // ---- automatic input
+    'Odšumenie vstupu': 'Input noise reduction',
+    'Stlmí šum a syčanie zvukovky po pásmach ešte pred skreslením – aj počas hrania. 0 = vypnuté. Najviac pomôže pri mikrofónovom vstupe počítača a pri skreslení.': 'Turns the sound card hiss and hum down band by band before anything distorts it – also while you play. 0 = off. Helps most with a computer microphone input and with distortion.',
     'Automaticky prispôsobiť vstup a noise gate': 'Adjust input and noise gate automatically',
     'Vitrium si pre každú zvukovku zapamätá šum a silu tvojho hrania a podľa toho nastaví noise gate v každej predvoľbe. Keď sa šum zmení alebo zvukovka orezáva, upraví to sám.': 'For each sound card Vitrium remembers the noise and how hard you play, and sets the noise gate of every preset from that. When the noise changes or the sound card clips, it adjusts by itself.',
     'Strážiť úroveň mikrofónu vo Windows': 'Guard the Windows microphone level',

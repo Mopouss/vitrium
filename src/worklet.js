@@ -27,6 +27,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.otLP.set('lp', fs, Math.min(17000, fs * 0.42), 0.6);
 
     this.gEnv = 0; this.gGain = 1; this.gHold = 0; this.gTarget = 1; this.gateOn = false;
+    this.nr = new NoiseReducer(fs);
     this.cEnv = 0;
     this.inG = 1; this.inGT = 1; this.paIn = 0.3; this.paInT = 0.3; this.outG = 0; this.outGT = 0;
     this.dG = 1; this.dGT = 1; this.dG2 = 1; this.dLv = 1; this.dLvT = 1; this.dMix = 0; this.dMixT = 0; this.dMode = 1; this.kBlend = 0.5;
@@ -51,6 +52,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.dirty = false;
     const p = this.p, fs = this.fs, fo = this.fo;
     this.inGT = db2g(clamp(num(p.input && p.input.gain, 0), -24, 30));
+    this.nr.set(p.input ? p.input.nr : 0);
 
     const g = p.gate || {};
     const thr = clamp(num(g.thresh, -60), -100, 0);
@@ -239,6 +241,7 @@ class AmpProcessor extends AudioWorkletProcessor {
         if (this.gEnv > this.gOpen) { this.gTarget = 1; this.gHold = this.gHoldN; }
         else if (this.gEnv < this.gClose) { if (this.gHold > 0) this.gHold--; else this.gTarget = 0; }
       } else this.gTarget = 1;
+      if (this.nr.on) x = this.nr.run(x); // hiss and hum down band by band, before anything distorts them
       this.gGain += (this.gTarget > this.gGain ? this.gAtk : this.gRel) * (this.gTarget - this.gGain);
 
       if (this.cMix > 1e-4) {
@@ -304,6 +307,7 @@ class AmpProcessor extends AudioWorkletProcessor {
   }
 
   resetAll() {
+    this.nr.reset();
     [this.dShelf, this.dMid, this.depth, this.pres, this.color, this.otLP].forEach((b) => b.reset());
     [this.dcIn, this.dcOut, this.dHP, this.dHP2, this.dLP1, this.dLP2, this.dLP3, this.dGBW, this.dDC, this.pLp].forEach((o) => { o.y = 0; });
     this.os.reset(); this.eng.reset(); this.pa.reset(); this.wSvf.reset(); this.psA.reset(); this.psB.reset();

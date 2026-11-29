@@ -640,6 +640,8 @@ details.help li { margin: 5px 0; color: rgba(255, 255, 255, .86); }
     <div class="set-row"><button id="tmOpen" class="small-btn" data-t>Zladiť tón podľa nahrávky</button></div>
     <p class="set-note" data-t>Načítaj skladbu, zahraj to isté a Vitrium nastaví EQ tak, aby tvoj zvuk sedel na nahrávku.</p>
     <label class="set-range" id="micWrap" hidden><span data-t>Úroveň mikrofónu vo Windows</span><input type="range" id="micLvl" min="-20" max="30" step="0.5"><output id="micVal"></output></label>
+    <label class="set-range"><span data-t>Odšumenie vstupu</span><input type="range" id="nrLvl" min="0" max="10" step="1"><output id="nrVal"></output></label>
+    <p class="set-note" data-t>Stlmí šum a syčanie zvukovky po pásmach ešte pred skreslením – aj počas hrania. 0 = vypnuté. Najviac pomôže pri mikrofónovom vstupe počítača a pri skreslení.</p>
     <label class="set-row chk"><span data-t>Automaticky prispôsobiť vstup a noise gate</span><input type="checkbox" id="autoInChk"></label>
     <p class="set-note" data-t>Vitrium si pre každú zvukovku zapamätá šum a silu tvojho hrania a podľa toho nastaví noise gate v každej predvoľbe. Keď sa šum zmení alebo zvukovka orezáva, upraví to sám.</p>
     <label class="set-row chk"><span data-t>Strážiť úroveň mikrofónu vo Windows</span><input type="checkbox" id="lockMicChk"></label>
@@ -768,6 +770,53 @@ class Biquad {
 }
 
 // one-pole lowpass; hp() = input minus lowpass (first-order highpass)
+// Noise reducer for noisy inputs (a laptop microphone jack, long cables): the input is split into three bands
+// (lows / mids / highs, Linkwitz-Riley crossovers like in a speaker, so the bands stay in phase and add back up
+// flat) and each band is turned down only while it sits near its own noise floor. The floor is learned all the
+// time (it follows quiet moments down fast and creeps up 2 dB/s), so a note opens the bands it really has while the
+// hiss in the others stays down - also while playing, which a gate cannot do. No latency (plain IIR filters).
+class NoiseReducer {
+  constructor(fs) {
+    const bq = (t, f) => { const q = new Biquad(); q.set(t, fs, f, Math.SQRT1_2); return q; };
+    const F1 = 650, F2 = 3500;
+    this.lo = [bq('lp', F1), bq('lp', F1)]; this.r = [bq('hp', F1), bq('hp', F1)];
+    this.mid = [bq('lp', F2), bq('lp', F2)]; this.hi = [bq('hp', F2), bq('hp', F2)];
+    this.apL = [bq('lp', F2), bq('lp', F2)]; this.apH = [bq('hp', F2), bq('hp', F2)]; // the lows get the same phase turn as the split above them
+    this.all = [...this.lo, ...this.r, ...this.mid, ...this.hi, ...this.apL, ...this.apH];
+    this.pw = new Float64Array(3); this.flo = new Float64Array(3).fill(1e-6); this.g = new Float64Array(3).fill(1);
+    this.pA = 1 - Math.exp(-1 / (0.025 * fs));            // power envelope, ~25 ms
+    this.fDown = 1 - Math.exp(-1 / (0.12 * fs));          // the floor follows quiet moments down quickly
+    this.fUp = Math.pow(10, 2 / 10 / fs);                  // and creeps up 2 dB/s (power)
+    this.gA = 1 - Math.exp(-1 / (0.0015 * fs)); this.gR = 1 - Math.exp(-1 / (0.07 * fs));
+    this.depth = 1; this.on = false;
+  }
+  set(amount) { // 0 … 10 = off … up to 24 dB less noise
+    const a = Math.max(0, Math.min(10, Number(amount) || 0));
+    this.on = a > 0.05; this.depth = Math.pow(10, -2.4 * a / 20);
+  }
+  reset() { this.all.forEach((b) => b.reset()); this.pw.fill(0); this.flo.fill(1e-6); this.g.fill(1); }
+  band(i, s) {
+    const pw = this.pw[i] + this.pA * (s * s - this.pw[i]); this.pw[i] = pw;
+    let f = this.flo[i] * this.fUp;
+    if (pw < f) f += this.fDown * (pw - f);
+    if (f < 1e-14) f = 1e-14;
+    this.flo[i] = f;
+    // power over the floor: below 6 dB the band is noise, above 15 dB it is playing
+    const r = pw / f;
+    const t = r <= 3.98 ? 0 : r >= 31.6 ? 1 : Math.log(r / 3.98) / 2.07;
+    const target = t >= 1 ? 1 : Math.pow(this.depth, 1 - t);
+    let g = this.g[i]; g += (target > g ? this.gA : this.gR) * (target - g); this.g[i] = g;
+    return s * g;
+  }
+  run(x) {
+    let lo = this.lo[1].run(this.lo[0].run(x));
+    lo = this.apL[1].run(this.apL[0].run(lo)) + this.apH[1].run(this.apH[0].run(lo));
+    const r = this.r[1].run(this.r[0].run(x));
+    const mid = this.mid[1].run(this.mid[0].run(r)), hi = this.hi[1].run(this.hi[0].run(r));
+    return this.band(0, lo) + this.band(1, mid) + this.band(2, hi);
+  }
+}
+
 class OnePole {
   constructor() { this.a = 1; this.y = 0; }
   set(fc, fs) { this.a = 1 - Math.exp(-TAU * clamp(fc, 0.5, fs * 0.49) / fs); }
@@ -1589,6 +1638,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.otLP.set('lp', fs, Math.min(17000, fs * 0.42), 0.6);
 
     this.gEnv = 0; this.gGain = 1; this.gHold = 0; this.gTarget = 1; this.gateOn = false;
+    this.nr = new NoiseReducer(fs);
     this.cEnv = 0;
     this.inG = 1; this.inGT = 1; this.paIn = 0.3; this.paInT = 0.3; this.outG = 0; this.outGT = 0;
     this.dG = 1; this.dGT = 1; this.dG2 = 1; this.dLv = 1; this.dLvT = 1; this.dMix = 0; this.dMixT = 0; this.dMode = 1; this.kBlend = 0.5;
@@ -1613,6 +1663,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.dirty = false;
     const p = this.p, fs = this.fs, fo = this.fo;
     this.inGT = db2g(clamp(num(p.input && p.input.gain, 0), -24, 30));
+    this.nr.set(p.input ? p.input.nr : 0);
 
     const g = p.gate || {};
     const thr = clamp(num(g.thresh, -60), -100, 0);
@@ -1801,6 +1852,7 @@ class AmpProcessor extends AudioWorkletProcessor {
         if (this.gEnv > this.gOpen) { this.gTarget = 1; this.gHold = this.gHoldN; }
         else if (this.gEnv < this.gClose) { if (this.gHold > 0) this.gHold--; else this.gTarget = 0; }
       } else this.gTarget = 1;
+      if (this.nr.on) x = this.nr.run(x); // hiss and hum down band by band, before anything distorts them
       this.gGain += (this.gTarget > this.gGain ? this.gAtk : this.gRel) * (this.gTarget - this.gGain);
 
       if (this.cMix > 1e-4) {
@@ -1866,6 +1918,7 @@ class AmpProcessor extends AudioWorkletProcessor {
   }
 
   resetAll() {
+    this.nr.reset();
     [this.dShelf, this.dMid, this.depth, this.pres, this.color, this.otLP].forEach((b) => b.reset());
     [this.dcIn, this.dcOut, this.dHP, this.dHP2, this.dLP1, this.dLP2, this.dLP3, this.dGBW, this.dDC, this.pLp].forEach((o) => { o.y = 0; });
     this.os.reset(); this.eng.reset(); this.pa.reset(); this.wSvf.reset(); this.psA.reset(); this.psB.reset();
@@ -2856,6 +2909,8 @@ const I18N = (() => {
     'Moderný a nu metal': 'Modern & nu metal', 'Rock a blues': 'Rock & blues', 'Grunge, alternatíva a indie': 'Grunge, alternative & indie',
     'Čisté a ambient': 'Clean & ambient', 'Sóla a špeciálne': 'Leads & special',
     // ---- automatic input
+    'Odšumenie vstupu': 'Input noise reduction',
+    'Stlmí šum a syčanie zvukovky po pásmach ešte pred skreslením – aj počas hrania. 0 = vypnuté. Najviac pomôže pri mikrofónovom vstupe počítača a pri skreslení.': 'Turns the sound card hiss and hum down band by band before anything distorts it – also while you play. 0 = off. Helps most with a computer microphone input and with distortion.',
     'Automaticky prispôsobiť vstup a noise gate': 'Adjust input and noise gate automatically',
     'Vitrium si pre každú zvukovku zapamätá šum a silu tvojho hrania a podľa toho nastaví noise gate v každej predvoľbe. Keď sa šum zmení alebo zvukovka orezáva, upraví to sám.': 'For each sound card Vitrium remembers the noise and how hard you play, and sets the noise gate of every preset from that. When the noise changes or the sound card clips, it adjusts by itself.',
     'Strážiť úroveň mikrofónu vo Windows': 'Guard the Windows microphone level',
@@ -3628,7 +3683,7 @@ const MIC_DEF = { on: true, type: 'd57', x: 0.25, y: 0.08, dist: 0.01, tilt: 0, 
 const DEFAULT = {
   io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveInName: '', liveOutName: '', liveFrames: 0, directSeen: false, setupShown: false, keepAwake: true },
   ui: { glow: true, scale: 100 },
-  input: { gain: 0 },
+  input: { gain: 0, nr: 5 },
   gate: { on: true, thresh: -62, release: 80 },
   comp: { on: false, sustain: 4, attack: 10, level: 0 },
   drive: { on: false, mode: 'od', drive: 3, tone: 5, level: 6 },
@@ -5362,6 +5417,7 @@ async function refreshSettings() {
   $('#awakeWrap').hidden = !LIVE;
   $('#awakeChk').checked = state.io.keepAwake !== false;
   $('#autoInChk').checked = state.io.autoInput !== false; $('#lockMicChk').checked = state.io.lockMic !== false;
+  $('#nrLvl').value = String(state.input.nr ?? 5); $('#nrVal').textContent = nrText(state.input.nr ?? 5);
   $('#glowChk').checked = state.ui.glow !== false;
   $('#scaleSel').value = String(state.ui.scale || 100);
   const s = Live.stats, i = Live.info;
@@ -5371,6 +5427,7 @@ async function refreshSettings() {
   const w = $('#micWrap'); w.hidden = !m;
   if (m) { const r = $('#micLvl'); r.min = String(m.min); r.max = String(m.max); r.step = '0.5'; r.value = String(m.db); $('#micVal').textContent = m.db.toFixed(1) + ' dB'; }
 }
+const nrText = (v) => (+v ? `${v} (−${Math.round(2.4 * v)} dB)` : tr('vyp.'));
 function applyUi() {
   document.body.classList.toggle('noglow', state.ui.glow === false);
   document.body.style.zoom = String((state.ui.scale || 100) / 100);
@@ -5387,6 +5444,7 @@ function setupSettings() {
   $('#scrim').addEventListener('click', () => openSettings(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && setOpen) openSettings(false); });
   $('#awakeChk').addEventListener('change', (e) => { state.io.keepAwake = e.target.checked; changed(false); sendPrefs(); });
+  $('#nrLvl').addEventListener('input', (e) => { state.input.nr = +e.target.value; $('#nrVal').textContent = nrText(state.input.nr); changed(false); });
   $('#autoInChk').addEventListener('change', (e) => { state.io.autoInput = e.target.checked; if (e.target.checked) { gateUser = false; adaptGate(); } changed(false); });
   $('#lockMicChk').addEventListener('change', (e) => { state.io.lockMic = e.target.checked; micTarget = null; changed(false); });
   $('#glowChk').addEventListener('change', (e) => { state.ui.glow = e.target.checked; changed(false); applyUi(); });
