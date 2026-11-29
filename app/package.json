@@ -78,6 +78,8 @@
     },
     "nsis": {
       "artifactName": "Vitrium-Setup.exe",
+      "installerLanguages": ["en_US"],
+      "multiLanguageInstaller": false,
       "oneClick": false,
       "perMachine": false,
       "allowElevation": true,

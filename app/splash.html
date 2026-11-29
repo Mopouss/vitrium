@@ -45,7 +45,7 @@
   .still .card { inset: 0; border-radius: 0; box-shadow: none; }
   .still .card, .still .pour, .still .drop, .still .word, .still p, .still .bar, .still .shine { animation: none !important; }
   .still .pour { stroke-dashoffset: 0; } .still .drop, .still .word, .still p, .still .bar { opacity: 1; }
-  .still .shine { transform: translateX(-900px); } .still .bar i { animation: none; width: 30%; transform: translateX(20%); }
+  .still .shine { transform: translateX(-900px); } .still .bar { display: none; } /* a still picture: no bar that seems stuck */
   @media (prefers-reduced-motion: reduce) {
     .pour, .drop, .word, p, .bar, .shine, .bar i { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
   }
@@ -98,7 +98,7 @@
   if (still) {
     document.body.classList.add('still');
     const svg = document.getElementById('logo'); svg.pauseAnimations(); svg.setCurrentTime(3.2);
-    if (q.get('still')) { document.body.style.background = '#010002'; msg.textContent = 'guitar amp · gitarový zosilňovač'; }
+    if (q.get('still')) { document.body.style.background = '#010002'; msg.textContent = 'Starting Vitrium…'; }
   }
 </script>
 </body>
