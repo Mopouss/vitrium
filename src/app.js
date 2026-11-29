@@ -1284,6 +1284,47 @@ function setupToneMatch() {
   $('#tmOpen').addEventListener('click', () => { openSettings(false); openToneMatch(); });
 }
 
+// ---------------- updates: checked only when the player clicks the button, never by itself ----------------
+const APP_VERSION = '@APP_VERSION@';
+const UPDATE_REPO = 'Mopouss/vitrium'; // where new versions are published (GitHub "owner/repository", its Releases page)
+const verCmp = (a, b) => {
+  const p = (v) => String(v).replace(/^v/i, '').split(/[.-]/).map((x) => parseInt(x, 10) || 0), x = p(a), y = p(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return Math.sign(d); }
+  return 0;
+};
+let updUrl = '';
+async function checkUpdates() {
+  const btn = $('#updBtn'), msg = $('#updMsg');
+  btn.disabled = true; msg.hidden = false; msg.textContent = tr('Zisťujem…'); $('#updGetRow').hidden = true;
+  let r;
+  try {
+    if (LIVE) r = await fetch('/api/latest?repo=' + encodeURIComponent(UPDATE_REPO), { cache: 'no-store' }).then((x) => x.json());
+    else {
+      const x = await fetch(`https://api.github.com/repos/${UPDATE_REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+      const j = x.ok ? await x.json() : null;
+      r = x.status === 404 ? { ok: false, error: 'none' } : j ? { ok: true, tag: j.tag_name, name: j.name, url: j.html_url, notes: String(j.body || '').slice(0, 600) } : { ok: false, error: 'http' };
+    }
+  } catch (e) { r = { ok: false, error: 'offline' }; }
+  btn.disabled = false;
+  if (!r.ok) { msg.textContent = tr(r.error === 'none' ? 'Zatiaľ nie je zverejnená žiadna verzia.' : 'Nepodarilo sa spojiť s GitHubom – skontroluj internet a skús znova.'); return; }
+  const v = String(r.tag || '').replace(/^v/i, '');
+  if (verCmp(v, APP_VERSION) > 0) {
+    const note = String(r.notes || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 3).join(' ');
+    msg.textContent = tr('Je dostupná nová verzia {v} (máš {cur}).', { v, cur: APP_VERSION }) + (note ? ' ' + note : '');
+    updUrl = r.url || `https://github.com/${UPDATE_REPO}/releases/latest`; $('#updGetRow').hidden = false;
+  } else msg.textContent = tr('Máš najnovšiu verziu ({cur}).', { cur: APP_VERSION });
+}
+function openUpdatePage() {
+  if (!updUrl) return;
+  if (LIVE) livePost('/api/open', { url: updUrl }).catch(() => {});
+  else window.open(updUrl, '_blank', 'noopener');
+}
+function setupUpdates() {
+  $('#verTxt').textContent = APP_VERSION;
+  $('#updBtn').addEventListener('click', checkUpdates);
+  $('#updGet').addEventListener('click', openUpdatePage);
+}
+
 // ---------------- optional support (Vitrium is free; the button only opens the donation page) ----------------
 const SUPPORT_URL = 'https://revolut.me/mopoou'; // the author's Revolut page; the buttons stay hidden if this is empty
 function openSupport() {
@@ -1783,6 +1824,7 @@ function init() {
   setupSettings();
   setupSupport();
   setupToneMatch();
+  setupUpdates();
   $('#tunerBtn').addEventListener('click', () => {
     tunerOn = !tunerOn; $('#tuner').hidden = !tunerOn; $('#tunerBtn').classList.toggle('on', tunerOn);
     if (tunerOn) startTuner(); else stopTuner();

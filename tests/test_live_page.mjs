@@ -188,10 +188,11 @@ try {
     let pk = 0; for (const v of cap.x) pk = Math.max(pk, Math.abs(v));
     check('tone match: the engine hands over a few seconds of the sound', open && cap.fs === 48000 && cap.x.length > 3.5 * 48000 && pk > 0.01, `${(cap.x.length / cap.fs).toFixed(1)} s, peak ${pk.toFixed(3)}`);
     const target = [4, -3, 0, 3, -2, 5, -4], fl = [100, 200, 400, 800, 1600, 3200, 6400].map((f, b) => { const q = new Biquad(); q.set('peak', cap.fs, f, 1.1, target[b]); return q; });
-    const n = cap.x.length, wavB = Buffer.alloc(44 + n * 2);
-    wavB.write('RIFF', 0); wavB.writeUInt32LE(36 + n * 2, 4); wavB.write('WAVE', 8); wavB.write('fmt ', 12); wavB.writeUInt32LE(16, 16); wavB.writeUInt16LE(1, 20); wavB.writeUInt16LE(1, 22);
-    wavB.writeUInt32LE(cap.fs, 24); wavB.writeUInt32LE(cap.fs * 2, 28); wavB.writeUInt16LE(2, 32); wavB.writeUInt16LE(16, 34); wavB.write('data', 36); wavB.writeUInt32LE(n * 2, 40);
-    for (let i = 0; i < n; i++) { let v = cap.x[i]; for (const q of fl) v = q.run(v); wavB.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(v * 0.7 * 32767))), 44 + 2 * i); }
+    // 32-bit float WAV: no 16-bit noise floor under highs the input noise reduction has already cleaned
+    const n = cap.x.length, wavB = Buffer.alloc(44 + n * 4);
+    wavB.write('RIFF', 0); wavB.writeUInt32LE(36 + n * 4, 4); wavB.write('WAVE', 8); wavB.write('fmt ', 12); wavB.writeUInt32LE(16, 16); wavB.writeUInt16LE(3, 20); wavB.writeUInt16LE(1, 22);
+    wavB.writeUInt32LE(cap.fs, 24); wavB.writeUInt32LE(cap.fs * 4, 28); wavB.writeUInt16LE(4, 32); wavB.writeUInt16LE(32, 34); wavB.write('data', 36); wavB.writeUInt32LE(n * 4, 40);
+    for (let i = 0; i < n; i++) { let v = cap.x[i]; for (const q of fl) v = q.run(v); wavB.writeFloatLE(v * 0.7, 44 + 4 * i); }
     const ref = path.join(fsm.mkdtempSync(path.join(os.tmpdir(), 'vitrium-tm-')), 'reference.wav'); fsm.writeFileSync(ref, wavB);
     await page.setInputFiles('#tmFile', ref);
     await page.waitForFunction(() => /reference\.wav/.test(document.querySelector('#tmFileInfo').textContent), null, { timeout: 10000 }).catch(() => {});
@@ -258,6 +259,25 @@ try {
     const first = await page.evaluate(() => ({ a: window.Vitrium.inputAuto(), g: window.Vitrium.getState().input.gain, st: document.querySelector('#status').textContent }));
     check('auto input: without a calibration the playing sets the input by itself', first.a.cal && first.a.cal.auto === true && /set the input from your playing/.test(first.st), `input ${first.g} dB • ${first.st}`);
     await fakeCtl({ noiseDb: null, micDb: 0 });
+  }
+
+  // ---- updates: nothing happens by itself; the button asks (the test engine answers instead of GitHub)
+  {
+    const quiet = await page.evaluate(() => document.querySelector('#updMsg').hidden && document.querySelector('#updGetRow').hidden);
+    await openSettings();
+    const ver = await page.evaluate(() => document.querySelector('#verTxt').textContent);
+    const ask = async () => { await page.click('#updBtn'); await page.waitForFunction(() => !/Checking/.test(document.querySelector('#updMsg').textContent), null, { timeout: 5000 }).catch(() => {}); return page.evaluate(() => ({ msg: document.querySelector('#updMsg').textContent, get: !document.querySelector('#updGetRow').hidden })); };
+    await fakeCtl({ latest: { tag: 'v9.9.9', url: 'https://github.com/Mopouss/vitrium/releases/tag/v9.9.9', notes: 'Less noise.\nBetter tone match.' } });
+    const newer = await ask();
+    await fakeCtl({ latest: { tag: 'v' + ver, url: 'https://github.com/Mopouss/vitrium/releases/latest' } });
+    const same = await ask();
+    await fakeCtl({ latest: null });
+    const none = await ask();
+    await closeSettings();
+    check('updates: nothing is checked until the button is clicked', quiet && /^\d+\.\d+\.\d+$/.test(ver), `version ${ver}`);
+    check('updates: a newer release shows its version and a download button', /new version 9\.9\.9 is available \(you have /.test(newer.msg) && /Less noise/.test(newer.msg) && newer.get, newer.msg);
+    check('updates: the same version says it is the latest', /You have the latest version/.test(same.msg) && !same.get, same.msg);
+    check('updates: nothing published yet is said plainly', /No version has been published yet/.test(none.msg) && !none.get, none.msg);
   }
 
   // ---- the sound card disappears (sleep / unplugged) and comes back: the sound resumes by itself

@@ -139,7 +139,7 @@ const I18N = (() => {
     'Beží: odozva ~{ms} ms • procesor {cpu} % • výpadky {x}': 'Running: latency ~{ms} ms • CPU {cpu} % • dropouts {x}',
     'Vyber, kam máš zapojenú gitaru (Vstup) a slúchadlá (Výstup).': 'Choose where your guitar (Input) and headphones (Output) are plugged in.',
     'V prehliadači sa zvukovka vyberá pri zapnutí zvuku; najmenšie oneskorenie má aplikácia Vitrium.': 'In the browser the sound card is chosen when you turn the sound on; the Vitrium app has the lowest latency.',
-    about: 'Vitrium – guitar amp & effects. Runs entirely on your computer, nothing is sent to the internet. Open source (MIT license). Fonts Instrument Serif and Instrument Sans (SIL Open Font License).',
+    about: 'Vitrium – guitar amp & effects. Runs entirely on your computer, nothing is sent to the internet – it only connects to GitHub when you click Check for updates. Open source (MIT license). Fonts Instrument Serif and Instrument Sans (SIL Open Font License).',
     'Nahrávať': 'Record', 'Zastaviť nahrávanie': 'Stop recording', 'Nahrá to, čo počuješ, do súboru WAV': 'Records what you hear to a WAV file',
     'Nahrávka uložená: {name} ({t})': 'Recording saved: {name} ({t})', 'Ukázať v priečinku': 'Show in folder', 'Nahrávanie': 'Recording',
     'Otvoriť priečinok s nahrávkami': 'Open the recordings folder', 'Nahrávky (WAV, 24 bit) sa ukladajú do: {dir}': 'Recordings (WAV, 24-bit) are saved to: {dir}',
@@ -153,6 +153,12 @@ const I18N = (() => {
     'Základ': 'Basics', 'Heavy a power metal': 'Heavy & power metal', 'Black, death a doom metal': 'Black, death & doom metal',
     'Moderný a nu metal': 'Modern & nu metal', 'Rock a blues': 'Rock & blues', 'Grunge, alternatíva a indie': 'Grunge, alternative & indie',
     'Čisté a ambient': 'Clean & ambient', 'Sóla a špeciálne': 'Leads & special',
+    // ---- updates
+    'Verzia': 'Version', 'Skontrolovať aktualizácie': 'Check for updates', 'Stiahnuť novú verziu': 'Download the new version', 'Zisťujem…': 'Checking…',
+    'Zatiaľ nie je zverejnená žiadna verzia.': 'No version has been published yet.',
+    'Nepodarilo sa spojiť s GitHubom – skontroluj internet a skús znova.': 'Could not reach GitHub – check your internet connection and try again.',
+    'Je dostupná nová verzia {v} (máš {cur}).': 'A new version {v} is available (you have {cur}).',
+    'Máš najnovšiu verziu ({cur}).': 'You have the latest version ({cur}).',
     // ---- automatic input
     'Odšumenie vstupu': 'Input noise reduction',
     'Stlmí šum a syčanie zvukovky po pásmach ešte pred skreslením – aj počas hrania. 0 = vypnuté. Najviac pomôže pri mikrofónovom vstupe počítača a pri skreslení.': 'Turns the sound card hiss and hum down band by band before anything distorts it – also while you play. 0 = off. Helps most with a computer microphone input and with distortion.',

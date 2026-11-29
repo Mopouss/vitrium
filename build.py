@@ -51,6 +51,12 @@ def read_app_file(name):
         code = splice(code, "//@PRESETS_EN@", "presets_en.js")
     if name == "app.js":
         code = splice(code, "//@PRESETS@", "presets.js")
+        # the version shown in Settings = the desktop app's version (app/package.json)
+        import json
+        version = json.loads((ROOT / "app" / "package.json").read_text(encoding="utf-8"))["version"]
+        if code.count("@APP_VERSION@") != 1:
+            sys.exit("build error: @APP_VERSION@ not found exactly once in app.js")
+        code = code.replace("@APP_VERSION@", version)
     return code
 
 

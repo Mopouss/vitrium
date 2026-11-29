@@ -549,6 +549,19 @@ export function startEngine(opts = {}) {
       }
       if (u.pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
       if (u.pathname === '/api/ping') { json(res, { app: 'Vitrium Live', version: VERSION }); return; }
+      if (u.pathname === '/api/latest') { // "Check for updates" (only when the player clicks it): the newest GitHub release
+        const repo = String(u.searchParams.get('repo') || '');
+        if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { json(res, { ok: false, error: 'repo' }); return; }
+        if (FAKE) { const f = fakeCtl.latest; json(res, f ? { ok: true, ...f } : { ok: false, error: 'none' }); return; } // tests: never online
+        try {
+          const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { 'User-Agent': 'Vitrium', Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(8000) });
+          if (r.status === 404) { json(res, { ok: false, error: 'none' }); return; }
+          if (!r.ok) { json(res, { ok: false, error: 'http' }); return; }
+          const j = await r.json();
+          json(res, { ok: true, tag: j.tag_name, name: j.name, url: j.html_url, notes: String(j.body || '').slice(0, 600) });
+        } catch (e) { json(res, { ok: false, error: 'offline' }); }
+        return;
+      }
       if (u.pathname === '/api/miclevel') { // Windows' level of an input device (by its name)
         const v = (W || FAKE) && micVolume(u.searchParams.get('name'));
         if (!v) { json(res, { ok: false }); return; }
@@ -588,6 +601,7 @@ export function startEngine(opts = {}) {
           const c = JSON.parse(body.toString('utf8') || '{}');
           if (c.down) { fakeCtl.downUntil = performance.now() + c.down; if (S) S.rt.dead = true; }
           if ('extra' in c) fakeCtl.extra = !!c.extra;
+          if ('latest' in c) fakeCtl.latest = c.latest; // tests: the "newest GitHub release"
           if ('silent' in c) { fakeCtl.silent = !!c.silent; if (S && S.rt) S.rt.silent = fakeCtl.silent; }
           if ('noiseDb' in c) fakeCtl.noiseDb = c.noiseDb === null ? undefined : Number(c.noiseDb);
           if ('micDb' in c) fakeCtl.micDb = Number(c.micDb) || 0; // another program changes the "Windows level"
