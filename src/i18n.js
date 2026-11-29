@@ -153,6 +153,8 @@ const I18N = (() => {
     'Základ': 'Basics', 'Heavy a power metal': 'Heavy & power metal', 'Black, death a doom metal': 'Black, death & doom metal',
     'Moderný a nu metal': 'Modern & nu metal', 'Rock a blues': 'Rock & blues', 'Grunge, alternatíva a indie': 'Grunge, alternative & indie',
     'Čisté a ambient': 'Clean & ambient', 'Sóla a špeciálne': 'Leads & special',
+    // ---- preset bar
+    'Predošlá predvoľba': 'Previous preset', 'Ďalšia predvoľba': 'Next preset',
     // ---- updates
     'Verzia': 'Version', 'Skontrolovať aktualizácie': 'Check for updates', 'Stiahnuť novú verziu': 'Download the new version', 'Zisťujem…': 'Checking…',
     'Zatiaľ nie je zverejnená žiadna verzia.': 'No version has been published yet.',

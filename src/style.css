@@ -202,8 +202,54 @@ body.noglow { --tintA: #2a2c33; --tintB: #1b1c22; }
 .status.err { color: #ff9a8f; }
 
 /* ---------- presets ---------- */
-.presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 6px; }
-.presets select { min-width: 270px; max-width: 400px; font-weight: 600; }
+/* preset bar: a glass card tinted like the amp, the preset name large, its group above it */
+.presets {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 18px;
+  margin: 14px 0 16px; padding: 12px 14px 12px 12px; border-radius: var(--r-lg); border: 1px solid var(--stroke);
+  background: var(--sheen),
+    linear-gradient(120deg, color-mix(in srgb, var(--tintA) 20%, transparent), color-mix(in srgb, var(--tintB) 14%, transparent) 55%, transparent),
+    linear-gradient(180deg, rgba(30, 31, 38, .58), rgba(18, 19, 24, .52));
+  box-shadow: var(--shadow), var(--hi);
+  -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
+}
+.p-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.p-step {
+  flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; padding: 0 0 2px;
+  font-size: 20px; line-height: 1; color: var(--text); background: rgba(255, 255, 255, .08); border: 1px solid var(--stroke);
+  transition: background-color .15s, border-color .15s, transform .15s var(--ease);
+}
+.p-step:hover { background: rgba(255, 255, 255, .16); border-color: var(--stroke-2); }
+.p-step:active { transform: scale(.94); }
+.p-pick {
+  flex: 1; min-width: 0; max-width: 560px; display: flex; flex-direction: column; gap: 1px; padding: 6px 14px 7px; cursor: pointer;
+  border-radius: var(--r-md); background: rgba(0, 0, 0, .24); border: 1px solid var(--stroke); transition: border-color .15s, background-color .15s;
+}
+.p-pick:hover { border-color: var(--stroke-2); background: rgba(0, 0, 0, .3); }
+.p-pick:focus-within { border-color: var(--accent2); }
+.p-cat { font-size: 11.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.presets .p-pick select {
+  width: 100%; min-width: 0; max-width: none; padding: 0 26px 0 0; border: 0; border-radius: 0; background-color: transparent; background-position: right 4px center; box-shadow: none;
+  font-family: var(--serif); font-size: 21px; font-weight: 400; color: var(--text); text-overflow: ellipsis; outline: none;
+}
+.presets .p-pick select:hover { background-color: transparent; }
+.p-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.p-group { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid var(--stroke); }
+.p-group button {
+  border: 0; background: transparent; color: var(--text); padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  transition: background-color .15s, color .15s, transform .15s var(--ease);
+}
+.p-group button:hover:not(:disabled) { background: rgba(255, 255, 255, .13); }
+.p-group button:active:not(:disabled) { transform: scale(.96); }
+.p-group button:disabled { opacity: .35; cursor: default; }
+.p-group button.pri { background: rgba(255, 255, 255, .92); color: #111; }
+.p-group button.pri:hover { background: #fff; }
+.presets .pdesc { grid-column: 1 / -1; margin: 0; padding: 10px 4px 0; border-top: 1px solid rgba(255, 255, 255, .07); max-width: none; font-size: 12.5px; line-height: 1.5; }
+.presets .pdesc:empty { display: none; }
+.presets .dirty:not(:empty) {
+  flex: none; white-space: nowrap; font-size: 11.5px; padding: 3px 10px; border-radius: 999px;
+  background: rgba(255, 181, 71, .14); border: 1px solid rgba(255, 181, 71, .35);
+}
+@media (max-width: 900px) { .presets { grid-template-columns: 1fr; } .p-actions { justify-content: flex-start; } }
 /* small dialog (preset name, delete) */
 .dlg {
   width: min(400px, calc(100vw - 40px)); padding: 20px 22px; border-radius: var(--r-lg); border: 1px solid var(--stroke-2); color: var(--text);

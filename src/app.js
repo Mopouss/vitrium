@@ -1709,6 +1709,12 @@ function renderPresets() {
   $('#pDel').disabled = !presetSel.startsWith('u:'); $('#pRename').disabled = !presetSel.startsWith('u:');
   const [t, i] = presetSel.split(':');
   $('#pDesc').textContent = t === 'f' && FACTORY[+i] ? tr(FACTORY[+i].desc) : '';
+  const grp = t === 'f' && FACTORY[+i] ? groups.find((g) => g[0] === FACTORY[+i].cat) : null;
+  $('#pCat').textContent = t === 'u' ? tr('Moje') : grp ? tr(grp[1]) : '';
+}
+function stepPreset(d) { // the arrows go through the list in its order and wrap around
+  const opts = [...$('#presetSel').options], i = opts.findIndex((o) => o.value === presetSel);
+  if (opts.length) selectPreset(opts[(i + d + opts.length) % opts.length].value);
 }
 function applyPresetParams(params) {
   PRESET_KEYS.forEach((k) => { state[k] = clone(DEFAULT[k]); });
@@ -1727,6 +1733,9 @@ function selectPreset(v) {
 function setupPresets() {
   renderPresets();
   $('#presetSel').addEventListener('change', (e) => selectPreset(e.target.value));
+  $('#pPrev').addEventListener('click', () => stepPreset(-1)); $('#pNext').addEventListener('click', () => stepPreset(1));
+  [['#pPrev', 'Predošlá predvoľba'], ['#pNext', 'Ďalšia predvoľba']].forEach(([id, t]) => { $(id).title = tr(t); $(id).setAttribute('aria-label', tr(t)); });
+  $('.presets').setAttribute('aria-label', tr('Predvoľby'));
   $('#pSaveAs').addEventListener('click', async () => {
     const up = userPresets();
     const name = await ask({ title: tr('Uložiť ako novú predvoľbu'), text: tr('Daj jej vlastný názov – vlastných predvolieb môžeš mať koľko chceš.'), value: tr('Môj zvuk {n}', { n: up.length + 1 }), ok: tr('Uložiť') });

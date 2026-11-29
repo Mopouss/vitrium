@@ -149,18 +149,28 @@
     </div>
   </div>
 
-  <div class="presets">
-    <select id="presetSel" title="Predvoľby"></select>
-    <button class="small-btn" id="pSave" title="Prepísať vybranú vlastnú predvoľbu" data-t>Uložiť</button>
-    <button class="small-btn" id="pSaveAs" data-t>Uložiť ako…</button>
-    <button class="small-btn" id="pRename" data-t>Premenovať</button>
-    <button class="small-btn" id="pDel" data-t>Zmazať</button>
-    <button class="small-btn" id="pExport">Export</button>
-    <button class="small-btn" id="pImport">Import</button>
-    <input type="file" id="pImportFile" accept=".json,application/json" hidden>
-    <span class="dirty" id="pDirty"></span>
-  </div>
-  <div class="pdesc" id="pDesc"></div>
+  <section class="presets" aria-label="Predvoľby">
+    <div class="p-main">
+      <button class="p-step" id="pPrev" type="button" title="Predošlá predvoľba" aria-label="Predošlá predvoľba">‹</button>
+      <label class="p-pick"><span class="p-cat" id="pCat"></span><select id="presetSel" title="Predvoľby"></select></label>
+      <button class="p-step" id="pNext" type="button" title="Ďalšia predvoľba" aria-label="Ďalšia predvoľba">›</button>
+      <span class="dirty" id="pDirty"></span>
+    </div>
+    <div class="p-actions">
+      <div class="p-group">
+        <button id="pSave" title="Prepísať vybranú vlastnú predvoľbu" data-t>Uložiť</button>
+        <button id="pSaveAs" class="pri" data-t>Uložiť ako…</button>
+        <button id="pRename" data-t>Premenovať</button>
+        <button id="pDel" data-t>Zmazať</button>
+      </div>
+      <div class="p-group">
+        <button id="pExport">Export</button>
+        <button id="pImport">Import</button>
+      </div>
+      <input type="file" id="pImportFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="pdesc" id="pDesc"></div>
+  </section>
 
   <main class="chain">
     <div class="row" id="rowPre"></div>
