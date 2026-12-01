@@ -61,7 +61,7 @@ const AMP_TINT = {
 const MIC_DEF = { on: true, type: 'd57', x: 0.25, y: 0.08, dist: 0.01, tilt: 0, back: false, spk: 0, level: 0, invert: false };
 const DEFAULT = {
   io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveInName: '', liveOutName: '', liveFrames: 0, directSeen: false, setupShown: false, keepAwake: true },
-  ui: { glow: true, scale: 100 },
+  ui: { glow: true, scale: 100, theme: 'glass' },
   input: { gain: 0, nr: 5 },
   gate: { on: true, thresh: -62, release: 80 },
   comp: { on: false, sustain: 4, attack: 10, level: 0 },
@@ -1364,6 +1364,7 @@ async function refreshSettings() {
   $('#nrLvl').value = String(state.input.nr ?? 5); $('#nrVal').textContent = nrText(state.input.nr ?? 5);
   $('#glowChk').checked = state.ui.glow !== false;
   $('#scaleSel').value = String(state.ui.scale || 100);
+  $('#themeSel').value = state.ui.theme || 'glass';
   const s = Live.stats, i = Live.info;
   $('#setAudioInfo').textContent = LIVE && running && i ? tr('Beží: odozva ~{ms} ms • procesor {cpu} % • výpadky {x}', { ms: Math.round(s && s.latencyMs ? s.latencyMs : i.latencyMs), cpu: s ? s.cpu.toFixed(0) : '–', x: s ? s.xruns + s.drops : 0 })
     : LIVE ? tr('Vyber, kam máš zapojenú gitaru (Vstup) a slúchadlá (Výstup).') : tr('V prehliadači sa zvukovka vyberá pri zapnutí zvuku; najmenšie oneskorenie má aplikácia Vitrium.');
@@ -1374,6 +1375,7 @@ async function refreshSettings() {
 const nrText = (v) => (+v ? `${v} (−${Math.round(2.4 * v)} dB)` : tr('vyp.'));
 function applyUi() {
   document.body.classList.toggle('noglow', state.ui.glow === false);
+  document.documentElement.dataset.theme = state.ui.theme || 'glass'; // look: glass / dark / gothic (style.css, end)
   document.body.style.zoom = String((state.ui.scale || 100) / 100);
 }
 function sendPrefs() { if (LIVE && Live.connected) livePost('/api/prefs', { keepAwake: state.io.keepAwake !== false }).catch(() => { /* older engine */ }); }
@@ -1393,6 +1395,7 @@ function setupSettings() {
   $('#lockMicChk').addEventListener('change', (e) => { state.io.lockMic = e.target.checked; micTarget = null; changed(false); });
   $('#glowChk').addEventListener('change', (e) => { state.ui.glow = e.target.checked; changed(false); applyUi(); });
   $('#scaleSel').addEventListener('change', (e) => { state.ui.scale = +e.target.value; changed(false); applyUi(); });
+  $('#themeSel').addEventListener('change', (e) => { state.ui.theme = e.target.value; changed(false); applyUi(); });
   $('#micLvl').addEventListener('input', (e) => {
     const db = +e.target.value; $('#micVal').textContent = db.toFixed(1) + ' dB';
     clearTimeout(micTimer); micTimer = setTimeout(async () => {

@@ -588,6 +588,119 @@ details.help li { margin: 5px 0; color: rgba(255, 255, 255, .86); }
   *, *::before { transition: none !important; }
 }
 
+/* ===================== themes (Settings → App → Look) =====================
+   "glass" is everything above. The other themes only change colours, surfaces and corners – never sizes or
+   spacing, so a part never grows or pushes its neighbours when the theme changes. */
+
+/* ---------- Dark: plain, flat and calm (no glass, no blur, no amp-coloured glow) ---------- */
+html[data-theme="dark"] {
+  --bg: #0e0f12; --stroke: rgba(255, 255, 255, .09); --stroke-2: rgba(255, 255, 255, .17);
+  --sheen: linear-gradient(transparent, transparent); --glass: linear-gradient(#17181c, #17181c);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .45); --hi: 0 0 0 transparent;
+}
+html[data-theme="dark"] body { background: #0e0f12; }
+html[data-theme="dark"] body.app .titlebar { background: #0b0c0e; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--stroke); }
+html[data-theme="dark"] .top, html[data-theme="dark"] .presets { background: #16171b; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme="dark"] .settings, html[data-theme="dark"] .dlg { background: #15161a; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme="dark"] .amp { background: #17181c; }
+html[data-theme="dark"] .brand .name, html[data-theme="dark"] .amp .logo { background: none; color: var(--text); }
+html[data-theme="dark"] .mark { filter: none; }
+html[data-theme="dark"] .pedal {
+  background: color-mix(in oklab, var(--pc) 16%, #18191d);
+  border: 1px solid color-mix(in oklab, var(--pc) 38%, #2a2b31); border-top-color: color-mix(in oklab, var(--pc) 80%, #18191d);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .45), inset 0 2px 0 color-mix(in oklab, var(--pc) 80%, #18191d);
+}
+html[data-theme="dark"] .pedal::before { opacity: .35; }
+html[data-theme="dark"] .pedal:hover { transform: none; }
+html[data-theme="dark"] .pedal .knob svg { filter: none; }
+html[data-theme="dark"] :is(.small-btn.on, .seg button.sel, .models button.sel, .p-group button.pri) { background: var(--accent); color: #17120a; box-shadow: none; }
+html[data-theme="dark"] .resp .curve { stroke: var(--accent); }
+html[data-theme="dark"] .k-val { filter: none; }
+
+/* ---------- Gothic metal: black iron, bone-white engraving, blood red ---------- */
+html[data-theme="gothic"] {
+  --bg: #050404; --text: #ece6da; --muted: rgba(236, 230, 218, .62); --faint: rgba(236, 230, 218, .42);
+  --stroke: rgba(196, 186, 172, .2); --stroke-2: rgba(214, 204, 190, .34);
+  --accent: #d4203d; --accent2: #f0596f; --led: #ff2a45;
+  --r-lg: 6px; --r-md: 4px; --r-sm: 3px;
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 30%);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --glass: var(--grain), linear-gradient(180deg, #161314, #0b0909);
+  --shadow: 0 14px 30px rgba(0, 0, 0, .7);
+  --hi: inset 0 0 0 3px #0a0808, inset 0 0 0 4px rgba(196, 186, 172, .1), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+/* the glow follows the amp like in the glass look, but darkened and pulled towards blood red so it stays gothic;
+   with "Background colour follows the amp" off it is plain crimson */
+html[data-theme="gothic"] body {
+  --gA: color-mix(in oklab, color-mix(in oklab, var(--tintA) 80%, #8c0a1e) 72%, #000);
+  --gB: color-mix(in oklab, color-mix(in oklab, var(--tintB) 78%, #4a0812) 66%, #000);
+  background-color: #040303;
+  background-image:
+    radial-gradient(900px 520px at 50% -12%, color-mix(in oklab, var(--gA) 75%, transparent), transparent 65%),
+    radial-gradient(700px 900px at -10% 60%, color-mix(in oklab, var(--gB) 55%, transparent), transparent 60%),
+    radial-gradient(700px 900px at 110% 60%, color-mix(in oklab, var(--gB) 55%, transparent), transparent 60%),
+    linear-gradient(180deg, #0b0808, #030202);
+}
+html[data-theme="gothic"] body.noglow { --tintA: #96101f; --tintB: #3c0610; }
+html[data-theme="gothic"] ::-webkit-scrollbar-thumb { background-color: rgba(160, 20, 40, .5); }
+html[data-theme="gothic"] body.app .titlebar { background: linear-gradient(180deg, rgba(5, 4, 4, .92), rgba(5, 4, 4, .6)); border-bottom: 1px solid rgba(160, 20, 40, .35); }
+/* engraved capitals instead of the soft italic */
+html[data-theme="gothic"] :is(.ptitle, .amp .logo, .brand .name, .settings h2, .settings h3, .dlg h3, .flowlabel, .geq .ttl) {
+  font-style: normal; text-transform: uppercase; letter-spacing: .08em;
+}
+html[data-theme="gothic"] :is(.brand .name, .amp .logo) {
+  background: linear-gradient(180deg, #f4efe6 20%, #a9a196 55%, #ece6da 80%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 10px rgba(200, 20, 45, .45));
+}
+/* smaller capitals, but the same line height as the glass look, so no box changes its height */
+html[data-theme="gothic"] .amp .logo { font-size: 30px; line-height: 34px; }
+html[data-theme="gothic"] .brand .name { font-size: 24px; line-height: 27px; }
+html[data-theme="gothic"] :is(.pedal .ptitle, .cabpanel .ptitle, .master .ptitle) { font-size: 18px; line-height: 23.1px; color: #ece6da; text-shadow: 0 1px 0 #000, 0 0 12px rgba(200, 20, 45, .35); }
+html[data-theme="gothic"] .settings h3 { color: #ece6da; font-size: 18px; line-height: 27px; }
+html[data-theme="gothic"] .flowlabel { font-size: 15px; line-height: 27.5px; }
+html[data-theme="gothic"] .mark { filter: drop-shadow(0 0 10px rgba(200, 20, 45, .5)) saturate(.6); }
+/* iron surfaces with a thin engraved inner frame */
+html[data-theme="gothic"] .top { background: var(--sheen), var(--glass); }
+html[data-theme="gothic"] .presets {
+  background: var(--sheen), linear-gradient(120deg, color-mix(in oklab, var(--gA) 45%, transparent), transparent 60%), var(--glass);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-theme="gothic"] .p-pick { background: rgba(0, 0, 0, .55); }
+html[data-theme="gothic"] .amp {
+  background: radial-gradient(90% 140% at 100% 0%, color-mix(in oklab, var(--gA) 50%, transparent), transparent 58%),
+    radial-gradient(70% 120% at 0% 100%, color-mix(in oklab, var(--gB) 35%, transparent), transparent 60%), var(--sheen), var(--glass);
+  border-color: rgba(196, 186, 172, .28);
+}
+html[data-theme="gothic"] :is(.settings, .dlg) {
+  background: var(--sheen), linear-gradient(180deg, rgba(22, 18, 19, .97), rgba(8, 6, 7, .98));
+  -webkit-backdrop-filter: none; backdrop-filter: none; border-color: rgba(160, 20, 40, .45);
+}
+/* square, forged controls */
+html[data-theme="gothic"] :is(.small-btn, .tap, .posbtns button, .seg, .seg button, .models, .models button, .p-group, .p-group button,
+  .mictabs, .mictabs button, .recbtn, .power, .tm-btn, .support-btn, .limit, select, .dirty) { border-radius: 3px; }
+html[data-theme="gothic"] :is(.small-btn.on, .seg button.sel, .models button.sel, .p-group button.pri, .mictabs button.sel.r) {
+  background: linear-gradient(180deg, #c81a36, #7d0b1d); color: #fff; box-shadow: 0 0 14px rgba(200, 20, 45, .45), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+html[data-theme="gothic"] .power { background: linear-gradient(180deg, #e9e3d8, #9d968c); color: #120c0c; border-color: rgba(255, 255, 255, .5); }
+html[data-theme="gothic"] .power.on { background: linear-gradient(180deg, #d01c39, #6f0918); color: #fff; box-shadow: 0 0 22px rgba(220, 20, 50, .55), inset 0 1px 0 rgba(255, 255, 255, .3); }
+/* stompboxes become dark iron with a hint of their colour */
+html[data-theme="gothic"] .pedal {
+  border-radius: 5px;
+  background: var(--grain), linear-gradient(165deg, color-mix(in oklab, var(--pc) 16%, #171314), #090707 80%);
+  border: 1px solid rgba(196, 186, 172, .26); border-bottom-color: #000;
+  box-shadow: 0 1px 0 #1a1516, 0 2px 0 #151112, 0 3px 0 #110e0f, 0 4px 0 #0d0a0b, 0 5px 0 #0a0809, 0 6px 0 #070606,
+    0 16px 26px rgba(0, 0, 0, .7), inset 0 0 0 3px #0b0909, inset 0 0 0 4px color-mix(in oklab, var(--pc) 30%, rgba(196, 186, 172, .12)), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+html[data-theme="gothic"] .pedal.off { filter: grayscale(.8) brightness(.7); }
+html[data-theme="gothic"] :is(.chk, .tinfo) input[type=checkbox]:checked { background: #b3162f; box-shadow: 0 0 10px rgba(200, 20, 45, .45); }
+html[data-theme="gothic"] .k-val { stroke: #d4203d; filter: drop-shadow(0 0 4px rgba(212, 32, 61, .7)); }
+html[data-theme="gothic"] .pedal .k-val { stroke: #ece6da; filter: drop-shadow(0 0 3px rgba(212, 32, 61, .6)); }
+html[data-theme="gothic"] :is(.eqgraph .eqcurve, .resp .curve) { stroke: #e0243f; filter: drop-shadow(0 0 4px rgba(224, 36, 63, .6)); }
+html[data-theme="gothic"] .eqgraph .eqfill { fill: rgba(224, 36, 63, .1); }
+html[data-theme="gothic"] .cabview .spk.sel { stroke: #d4203d; }
+html[data-theme="gothic"] .meter i { background: linear-gradient(90deg, #8d8578 0%, #c9c1b3 70%, #e0243f 100%); background-size: 160px 100%; }
+html[data-theme="gothic"] .support-btn { background: linear-gradient(180deg, rgba(160, 20, 40, .35), rgba(60, 8, 16, .35)); border-color: rgba(200, 20, 45, .5); }
+
 </style>
 </head>
 <body>
@@ -701,6 +814,8 @@ details.help li { margin: 5px 0; color: rgba(255, 255, 255, .86); }
   <section>
     <h3 data-t>Aplikácia</h3>
     <div class="set-row"><span data-t>Jazyk</span><div class="seg lang" id="langSw" role="group" title="Jazyk"><button data-l="sk">SK</button><button data-l="en">EN</button></div></div>
+    <label class="set-row"><span data-t>Vzhľad</span>
+      <select id="themeSel"><option value="glass" data-t>Sklo</option><option value="dark" data-t>Tmavý</option><option value="gothic" data-t>Gotický metal</option></select></label>
     <label class="set-row chk" id="awakeWrap" hidden><span data-t>Počas hrania nenechať počítač zaspať</span><input type="checkbox" id="awakeChk"></label>
     <label class="set-row chk"><span data-t>Farebné pozadie podľa zosilňovača</span><input type="checkbox" id="glowChk"></label>
     <label class="set-row"><span data-t>Veľkosť rozhrania</span>
@@ -2969,6 +3084,8 @@ const I18N = (() => {
     'Čisté a ambient': 'Clean & ambient', 'Sóla a špeciálne': 'Leads & special',
     // ---- preset bar
     'Predošlá predvoľba': 'Previous preset', 'Ďalšia predvoľba': 'Next preset',
+    // ---- look
+    'Vzhľad': 'Look', 'Sklo': 'Glass', 'Tmavý': 'Dark', 'Gotický metal': 'Gothic metal',
     // ---- updates
     'Verzia': 'Version', 'Skontrolovať aktualizácie': 'Check for updates', 'Stiahnuť novú verziu': 'Download the new version', 'Zisťujem…': 'Checking…',
     'Zatiaľ nie je zverejnená žiadna verzia.': 'No version has been published yet.',
@@ -3749,7 +3866,7 @@ const AMP_TINT = {
 const MIC_DEF = { on: true, type: 'd57', x: 0.25, y: 0.08, dist: 0.01, tilt: 0, back: false, spk: 0, level: 0, invert: false };
 const DEFAULT = {
   io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveInName: '', liveOutName: '', liveFrames: 0, directSeen: false, setupShown: false, keepAwake: true },
-  ui: { glow: true, scale: 100 },
+  ui: { glow: true, scale: 100, theme: 'glass' },
   input: { gain: 0, nr: 5 },
   gate: { on: true, thresh: -62, release: 80 },
   comp: { on: false, sustain: 4, attack: 10, level: 0 },
@@ -5528,6 +5645,7 @@ async function refreshSettings() {
   $('#nrLvl').value = String(state.input.nr ?? 5); $('#nrVal').textContent = nrText(state.input.nr ?? 5);
   $('#glowChk').checked = state.ui.glow !== false;
   $('#scaleSel').value = String(state.ui.scale || 100);
+  $('#themeSel').value = state.ui.theme || 'glass';
   const s = Live.stats, i = Live.info;
   $('#setAudioInfo').textContent = LIVE && running && i ? tr('Beží: odozva ~{ms} ms • procesor {cpu} % • výpadky {x}', { ms: Math.round(s && s.latencyMs ? s.latencyMs : i.latencyMs), cpu: s ? s.cpu.toFixed(0) : '–', x: s ? s.xruns + s.drops : 0 })
     : LIVE ? tr('Vyber, kam máš zapojenú gitaru (Vstup) a slúchadlá (Výstup).') : tr('V prehliadači sa zvukovka vyberá pri zapnutí zvuku; najmenšie oneskorenie má aplikácia Vitrium.');
@@ -5538,6 +5656,7 @@ async function refreshSettings() {
 const nrText = (v) => (+v ? `${v} (−${Math.round(2.4 * v)} dB)` : tr('vyp.'));
 function applyUi() {
   document.body.classList.toggle('noglow', state.ui.glow === false);
+  document.documentElement.dataset.theme = state.ui.theme || 'glass'; // look: glass / dark / gothic (style.css, end)
   document.body.style.zoom = String((state.ui.scale || 100) / 100);
 }
 function sendPrefs() { if (LIVE && Live.connected) livePost('/api/prefs', { keepAwake: state.io.keepAwake !== false }).catch(() => { /* older engine */ }); }
@@ -5557,6 +5676,7 @@ function setupSettings() {
   $('#lockMicChk').addEventListener('change', (e) => { state.io.lockMic = e.target.checked; micTarget = null; changed(false); });
   $('#glowChk').addEventListener('change', (e) => { state.ui.glow = e.target.checked; changed(false); applyUi(); });
   $('#scaleSel').addEventListener('change', (e) => { state.ui.scale = +e.target.value; changed(false); applyUi(); });
+  $('#themeSel').addEventListener('change', (e) => { state.ui.theme = e.target.value; changed(false); applyUi(); });
   $('#micLvl').addEventListener('input', (e) => {
     const db = +e.target.value; $('#micVal').textContent = db.toFixed(1) + ' dB';
     clearTimeout(micTimer); micTimer = setTimeout(async () => {
