@@ -5,7 +5,10 @@ English first (like the app), with a corner for Slovak and Czech players.
 
 ## Discord server
 
-**Name:** Vitrium · **Icon:** `docs/logo.png` · **Banner:** the splash picture (`app/splash.bmp` as PNG)
+**Name:** Vitrium · **Icon:** `docs/profile.png` (the V without the glowing frame) · **Banner:** the splash picture (`app/splash.bmp` as PNG)
+
+**Live (2026-12-01):** permanent invite https://discord.gg/ejsuykPdVW · Onboarding on ("What do you play?" → genre roles,
+all 11 channels default) · AutoMod: mention spam, spam content, 7 scam phrases.
 
 Turn on *Community* (Server Settings → Enable Community): it gives a rules screen, announcement channels,
 forum channels and onboarding.
@@ -71,7 +74,8 @@ forum channels and onboarding.
 
 ## TikTok and Instagram
 
-**Handle ideas** (check which is free, take the same one on both): `@vitrium.amp`, `@vitriumamp`, `@getvitrium`
+**Handles:** Instagram `@vitrium.amp` (creator account, category Digital creator). TikTok is still `@vitrium81` –
+change it to `@vitrium.amp` in the phone app (the TikTok website refused every new username on 2026-12-01).
 
 **Profile picture:** the V logo on black (`docs/logo.png`).
 

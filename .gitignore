@@ -2,3 +2,6 @@ live/node_modules/
 tests/out/
 Vitrium.exe
 Vitrium-Setup.exe
+
+# rendered ad videos (re-render with marketing/ad/render.mjs)
+marketing/ad/out/
