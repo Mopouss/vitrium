@@ -210,11 +210,16 @@ try {
       document.querySelector('#tmTry').click(); return { during, back: JSON.stringify(window.Vitrium.getState().eq) === was }; });
     check('tone match: "Listen with EQ" tries the EQ and puts the old one back', trial.during && trial.back, JSON.stringify(trial));
     check('tone match: the chart is drawn', live.ink > 2000, live.ink + ' px');
-    // b) the same take as the player's sound: the EQ must come out as the one the "recording" was made with
-    const exact = await page.evaluate((x) => { window.Vitrium.toneMatchMine(x, 48000); const r = window.Vitrium.toneMatch().result; return { bands: r && r.bands, cur: window.Vitrium.getState().eq.on ? window.Vitrium.getState().eq.bands.slice() : [0, 0, 0, 0, 0, 0, 0] }; }, cap.x);
-    const want = exact.cur.map((c, i) => Math.max(-12, Math.min(12, c + target[i])));
-    const err = exact.bands ? Math.sqrt(exact.bands.reduce((a, v, i) => a + (v - want[i]) ** 2, 0) / 7) : 99;
-    check('tone match: finds the EQ the recording was made with', err < 1.5, `got [${exact.bands && exact.bands.join(' ')}] for [${want.join(' ')}], rms ${err.toFixed(2)} dB`);
+    // b) the same take as the player's sound: the EQ must come out as the one the "recording" was made with.
+    //    The page analyses only a whole-second section of the song (here 3 or 4 s of the ~4 s file, depending on how
+    //    long the capture came out), so "my sound" must be exactly that section of the take, not the whole take.
+    const sec = await page.evaluate(() => ({ from: Number(document.querySelector('#tmFrom').value) || 0, len: Number(document.querySelector('#tmLen').value) || 0 }));
+    const a0 = Math.round(sec.from * cap.fs), mine = cap.x.slice(a0, Math.min(cap.x.length, a0 + Math.round(sec.len * cap.fs)));
+    const exactOf = (x) => page.evaluate((x) => { window.Vitrium.toneMatchMine(x, 48000); const r = window.Vitrium.toneMatch().result; return { bands: r && r.bands, cur: window.Vitrium.getState().eq.on ? window.Vitrium.getState().eq.bands.slice() : [0, 0, 0, 0, 0, 0, 0] }; }, x);
+    const rmsOf = (ex) => { const want = ex.cur.map((c, i) => Math.max(-12, Math.min(12, c + target[i]))); return { want, err: ex.bands ? Math.sqrt(ex.bands.reduce((a, v, i) => a + (v - want[i]) ** 2, 0) / 7) : 99 }; };
+    const whole = rmsOf(await exactOf(cap.x)); // only for the report: the old way (whole take against the section)
+    const exact = await exactOf(mine), { want, err } = rmsOf(exact);
+    check('tone match: finds the EQ the recording was made with', err < 1.5, `got [${exact.bands && exact.bands.join(' ')}] for [${want.join(' ')}], rms ${err.toFixed(2)} dB (section ${sec.from}–${sec.from + sec.len} s of ${(cap.x.length / cap.fs).toFixed(2)} s; whole take ${whole.err.toFixed(2)} dB)`);
     await page.click('#tmApply');
     const eqNow = await page.evaluate(() => ({ on: window.Vitrium.getState().eq.on, bands: window.Vitrium.getState().eq.bands.slice(), open: document.querySelector('#tmDlg').open }));
     check('tone match: "Apply to EQ" switches the EQ on with those bands', eqNow.on && !eqNow.open && exact.bands && eqNow.bands.every((v, i) => v === exact.bands[i]), eqNow.bands.join(' '));
