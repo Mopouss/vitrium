@@ -14,6 +14,15 @@ const FAKE = process.argv.includes('--fake-audio');
 // packaged: resources/app.asar/main.mjs next to resources/live/*.mjs and resources/Vitrium.html;
 // in the repository the same files sit at app/main.mjs, live/*.mjs and Vitrium.html
 const root = app.isPackaged ? process.resourcesPath : path.resolve(here, '..');
+// updates without the installer (live/updater.mjs): newer Vitrium.html + live/*.mjs saved under <user data>/updates,
+// used only if their signature (public key: app/update-key.pem) and hashes are right. In the repository (npm start)
+// the files of the repository are always used; tests can give their own key and "GitHub" with --fake-audio.
+const argVal = (k) => { const a = process.argv.find((x) => x.startsWith(k + '=')); return a ? a.slice(k.length + 1) : null; };
+const TEST_KEY = FAKE ? argVal('--update-key') : null, TEST_API = FAKE ? argVal('--update-api') : null;
+function updatePubKey() {
+  if (!app.isPackaged && !TEST_KEY) return null;
+  try { return fs.readFileSync(TEST_KEY || path.join(here, 'update-key.pem'), 'utf8'); } catch (e) { return null; }
+}
 
 let win = null, engine = null, awakeId = -1;
 const ICON = path.join(here, process.platform === 'win32' ? 'icon.ico' : 'icon.png');
@@ -55,13 +64,25 @@ function revealMain() {
 async function start() {
   Menu.setApplicationMenu(null);
   showSplash();
-  const { startEngine } = await import(pathToFileURL(path.join(root, 'live', 'engine.mjs')).href);
+  const appVer = app.getVersion(), pub = updatePubKey(), updDir = path.join(app.getPath('userData'), 'updates');
+  let picked = null;
+  if (pub) { try { const { pickUpdate } = await import(pathToFileURL(path.join(root, 'live', 'updater.mjs')).href); picked = pickUpdate(updDir, pub, appVer, appVer); } catch (e) { picked = null; } }
+  let runRoot = picked ? picked.root : root, startEngine;
+  try { ({ startEngine } = await import(pathToFileURL(path.join(runRoot, 'live', 'engine.mjs')).href)); } catch (e) {
+    if (!picked) throw e;
+    // the update's engine does not load: forget it and run the installed one
+    try { fs.renameSync(path.join(updDir, 'current.json'), path.join(updDir, 'current.bad.json')); } catch (e2) { /* ignore */ }
+    picked = null; runRoot = root;
+    ({ startEngine } = await import(pathToFileURL(path.join(root, 'live', 'engine.mjs')).href));
+  }
+  if (pub) setTimeout(() => cleanUpdates(updDir, picked && picked.version), 20000);
   const audify = FAKE ? null : require('audify');
   // Vitrium Direct (own WASAPI exclusive backend): koffi's native part lives outside the asar archive
   let koffi = null, koffiPath = null;
   if (!FAKE) { try { koffiPath = require.resolve('koffi').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1'); koffi = require(koffiPath); } catch (e) { koffi = null; } }
-  engine = await startEngine({ port: 8737, fake: FAKE, audify, htmlPath: path.join(root, 'Vitrium.html'), onActive: keepAwake, koffi, koffiPath,
+  engine = await startEngine({ port: 8737, fake: FAKE, audify, htmlPath: path.join(runRoot, 'Vitrium.html'), onActive: keepAwake, koffi, koffiPath,
     recordDir: path.join(app.getPath('music'), 'Vitrium'), reveal: (p) => (p.endsWith('.wav') ? shell.showItemInFolder(p) : shell.openPath(p)),
+    update: pub ? { dir: updDir, shell: appVer, current: picked ? picked.version : appVer, pubPem: pub, api: TEST_API || undefined, restart } : undefined,
     openExternal: (u) => shell.openExternal(u), onLang: (l) => { try { fs.writeFileSync(LANG_FILE(), l); } catch (e) { /* ignore */ } } });
   // if the PC slept anyway (lid closed, power button): open the sound card again right away
   powerMonitor.on('resume', () => setTimeout(() => engine && engine.recover && engine.recover(), 1500));
@@ -83,6 +104,18 @@ async function start() {
   win.once('ready-to-show', revealMain);
   win.on('closed', () => { win = null; });
   await win.loadURL(engine.url + '&app');
+}
+
+// after an update: start again with the same arguments (the sound card is let go first)
+function restart() { try { if (engine) engine.close(); } catch (e) { /* ignore */ } app.relaunch(); app.exit(0); }
+// old update folders: everything except the one in use (and current.json)
+function cleanUpdates(dir, keep) {
+  try {
+    for (const n of fs.readdirSync(dir)) {
+      if (n === keep || n === 'current.json' || n === 'current.bad.json') continue;
+      if (/^\d+\.\d+\.\d+(\.tmp-\d+)?$/.test(n)) fs.rmSync(path.join(dir, n), { recursive: true, force: true });
+    }
+  } catch (e) { /* no updates folder yet */ }
 }
 
 if (!app.requestSingleInstanceLock()) app.quit(); // Vitrium is already open: that window gets focused

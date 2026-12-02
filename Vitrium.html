@@ -213,6 +213,7 @@ body.app .settings { top: 46px; }
 .set-range input { accent-color: #fff; width: 100%; }
 .set-range output { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
 .settings .chk { justify-content: space-between; }
+.upd-row { justify-content: flex-start; flex-wrap: wrap; }
 body.noglow { --tintA: #2a2c33; --tintB: #1b1c22; }
 .status { width: 100%; font-size: 12px; color: var(--muted); }
 .status.err { color: #ff9a8f; }
@@ -827,7 +828,7 @@ html[data-theme="gothic"] .support-btn { background: linear-gradient(180deg, rgb
     <p class="set-note" id="supportNote" hidden data-t>Vitrium je celé zadarmo. Ak ti pomáha a chceš, môžeš dobrovoľne podporiť jeho vývoj.</p>
     <div class="set-row"><span><span data-t>Verzia</span> <b id="verTxt"></b></span><button class="small-btn" id="updBtn" data-t>Skontrolovať aktualizácie</button></div>
     <p class="set-note" id="updMsg" hidden></p>
-    <div class="set-row" id="updGetRow" hidden><button class="small-btn on" id="updGet" data-t>Stiahnuť novú verziu</button></div>
+    <div class="set-row upd-row" id="updGetRow" hidden><button class="small-btn on" id="updInstall" hidden data-t>Nainštalovať aktualizáciu</button><button class="small-btn on" id="updRestart" hidden data-t>Reštartovať Vitrium</button><button class="small-btn on" id="updGet" data-t>Stiahnuť novú verziu</button></div>
     <p class="set-note" data-th="about">Vitrium – gitarový zosilňovač a efekty. Beží celý na tvojom počítači, nič sa neposiela na internet – na GitHub sa pripojí len keď klikneš na Skontrolovať aktualizácie. Open source (licencia MIT). Písma Instrument Serif a Instrument Sans (SIL Open Font License).</p>
   </section>
 </aside>
@@ -3092,6 +3093,14 @@ const I18N = (() => {
     'Nepodarilo sa spojiť s GitHubom – skontroluj internet a skús znova.': 'Could not reach GitHub – check your internet connection and try again.',
     'Je dostupná nová verzia {v} (máš {cur}).': 'A new version {v} is available (you have {cur}).',
     'Máš najnovšiu verziu ({cur}).': 'You have the latest version ({cur}).',
+    'Nainštalovať aktualizáciu': 'Install update', 'Reštartovať Vitrium': 'Restart Vitrium', 'Reštartujem…': 'Restarting…',
+    'Nainštaluje sa priamo tu, bez inštalátora – nastavenia aj tvoje presety ostanú.': 'It installs right here, without the installer – your settings and presets stay.',
+    'Táto verzia potrebuje nový inštalátor.': 'This version needs the new installer.',
+    'Sťahujem a overujem aktualizáciu…': 'Downloading and checking the update…',
+    'Aktualizácia {v} je pripravená. Použije sa po reštarte Vitria.': 'Update {v} is ready. It is used after Vitrium restarts.',
+    'Aktualizácia neprešla kontrolou podpisu, nič sa nezmenilo. Stiahni novú verziu z GitHubu.': 'The update failed the signature check, nothing was changed. Download the new version from GitHub.',
+    'Aktualizáciu sa nepodarilo uložiť na disk.': 'The update could not be saved to disk.',
+    'Aktualizáciu sa nepodarilo stiahnuť – skontroluj internet a skús znova.': 'The update could not be downloaded – check your internet connection and try again.',
     // ---- automatic input
     'Odšumenie vstupu': 'Input noise reduction',
     'Stlmí šum a syčanie zvukovky po pásmach ešte pred skreslením – aj počas hrania. 0 = vypnuté. Najviac pomôže pri mikrofónovom vstupe počítača a pri skreslení.': 'Turns the sound card hiss and hum down band by band before anything distorts it – also while you play. 0 = off. Helps most with a computer microphone input and with distortion.',
@@ -5577,6 +5586,7 @@ let updUrl = '';
 async function checkUpdates() {
   const btn = $('#updBtn'), msg = $('#updMsg');
   btn.disabled = true; msg.hidden = false; msg.textContent = tr('Zisťujem…'); $('#updGetRow').hidden = true;
+  updVer = '';
   let r;
   try {
     if (LIVE) r = await fetch('/api/latest?repo=' + encodeURIComponent(UPDATE_REPO), { cache: 'no-store' }).then((x) => x.json());
@@ -5591,10 +5601,33 @@ async function checkUpdates() {
   const v = String(r.tag || '').replace(/^v/i, '');
   if (verCmp(v, APP_VERSION) > 0) {
     const note = String(r.notes || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 3).join(' ');
-    msg.textContent = tr('Je dostupná nová verzia {v} (máš {cur}).', { v, cur: APP_VERSION }) + (note ? ' ' + note : '');
-    updUrl = r.url || `https://github.com/${UPDATE_REPO}/releases/latest`; $('#updGetRow').hidden = false;
+    // the desktop app can take just the new files (no installer); otherwise the download page
+    const can = !!(LIVE && r.update && r.update.canInstall);
+    msg.textContent = tr('Je dostupná nová verzia {v} (máš {cur}).', { v, cur: APP_VERSION }) + (note ? ' ' + note : '')
+      + (can ? ' ' + tr('Nainštaluje sa priamo tu, bez inštalátora – nastavenia aj tvoje presety ostanú.') : r.update && r.update.reason === 'installer' ? ' ' + tr('Táto verzia potrebuje nový inštalátor.') : '');
+    updUrl = r.url || `https://github.com/${UPDATE_REPO}/releases/latest`; updVer = can ? r.update.version : '';
+    $('#updInstall').hidden = !can; $('#updRestart').hidden = true; $('#updGet').hidden = false; $('#updGet').classList.toggle('on', !can);
+    $('#updGetRow').hidden = false;
   } else msg.textContent = tr('Máš najnovšiu verziu ({cur}).', { cur: APP_VERSION });
 }
+let updVer = '';
+async function installUpdateNow() {
+  const b = $('#updInstall'), msg = $('#updMsg');
+  b.disabled = true; $('#updBtn').disabled = true; msg.textContent = tr('Sťahujem a overujem aktualizáciu…');
+  let r;
+  try { r = await livePost('/api/update', { repo: UPDATE_REPO }); } catch (e) { r = { ok: false, error: 'offline' }; }
+  b.disabled = false; $('#updBtn').disabled = false;
+  if (r.ok) {
+    msg.textContent = tr('Aktualizácia {v} je pripravená. Použije sa po reštarte Vitria.', { v: r.version || updVer });
+    b.hidden = true; $('#updGet').hidden = true; $('#updRestart').hidden = false;
+    return;
+  }
+  msg.textContent = tr(r.error === 'sig' || r.error === 'hash' || r.error === 'format' ? 'Aktualizácia neprešla kontrolou podpisu, nič sa nezmenilo. Stiahni novú verziu z GitHubu.'
+    : r.error === 'installer' ? 'Táto verzia potrebuje nový inštalátor.' : r.error === 'write' ? 'Aktualizáciu sa nepodarilo uložiť na disk.'
+    : 'Aktualizáciu sa nepodarilo stiahnuť – skontroluj internet a skús znova.');
+  b.hidden = true; $('#updGet').hidden = false; $('#updGet').classList.add('on');
+}
+function restartApp() { $('#updMsg').textContent = tr('Reštartujem…'); livePost('/api/restart', {}).catch(() => {}); }
 function openUpdatePage() {
   if (!updUrl) return;
   if (LIVE) livePost('/api/open', { url: updUrl }).catch(() => {});
@@ -5604,6 +5637,8 @@ function setupUpdates() {
   $('#verTxt').textContent = APP_VERSION;
   $('#updBtn').addEventListener('click', checkUpdates);
   $('#updGet').addEventListener('click', openUpdatePage);
+  $('#updInstall').addEventListener('click', installUpdateNow);
+  $('#updRestart').addEventListener('click', restartApp);
 }
 
 // ---------------- optional support (Vitrium is free; the button only opens the donation page) ----------------

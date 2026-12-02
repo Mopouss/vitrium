@@ -19,6 +19,10 @@ looper you need to play without any other tool. The interface is in English and 
 4. In Vitrium, the **Settings** panel opens on the first start: pick your **Input** (where the guitar is plugged in)
    and **Output** (your headphones), click **Power on**, then **Set input**.
 
+**Updates:** *Settings → About → Check for updates* (Vitrium only goes online when you click it). Most updates install
+right there with **Install update** – no new installer, your settings and presets stay – and are used after a
+restart. A release that changes the app itself says so and links the new installer, which also updates in place.
+
 Uninstall it any time from *Settings → Apps* in Windows. Vitrium is free and stays free; there is an optional
 **Support Vitrium** button for anyone who wants to help.
 
@@ -99,6 +103,20 @@ cd app && npm install && npm run dist    # -> app/dist/Vitrium-Setup.exe (npm ru
 ```
 Without Electron, `Vitrium Live.cmd` starts the engine with Node.js and opens the page in your browser.
 
+### Releasing an update players can install without the installer
+The page (`Vitrium.html`) and the engine (`live/*.mjs`) can be updated from inside the app. Bump `app/package.json`'s
+version, then:
+```
+python build.py
+node make_update.mjs [--min-shell 1.0.0]   # -> dist-update/vitrium-update.json, .sig, -info.json
+```
+Attach the three files (and `Vitrium-Setup.exe`) to a GitHub release tagged `v<version>`. The package is signed with
+an ed25519 key: `node make_update.mjs keygen` made it once; the private key lives outside the repository
+(`~/.vitrium/update-signing-key.pem` – back it up, never commit it), the public key is `app/update-key.pem` inside the
+app. The app checks the signature and every file's hash before and after saving and falls back to the installed files
+if anything is off. Raise `--min-shell` when a release also changes `app/main.mjs` or the native libraries – older apps
+are then sent to the installer.
+
 ## Tests
 ```
 node tests/test_amp.mjs                  # tube stages, tone stack, gain
@@ -110,6 +128,7 @@ node tests/test_noise.mjs                # noise reduction: less hiss, same note
 node tests/test_dsp.mjs out              # the whole chain in Chromium (needs Playwright)
 node tests/test_live_page.mjs out        # page + engine with a test sound card, both languages
 node tests/test_app.mjs out              # the desktop app
+node tests/test_update.mjs               # in-app updates: signature, install, restart, fall back (local stand-in for GitHub)
 ```
 
 ## Notes

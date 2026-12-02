@@ -1296,6 +1296,7 @@ let updUrl = '';
 async function checkUpdates() {
   const btn = $('#updBtn'), msg = $('#updMsg');
   btn.disabled = true; msg.hidden = false; msg.textContent = tr('Zisťujem…'); $('#updGetRow').hidden = true;
+  updVer = '';
   let r;
   try {
     if (LIVE) r = await fetch('/api/latest?repo=' + encodeURIComponent(UPDATE_REPO), { cache: 'no-store' }).then((x) => x.json());
@@ -1310,10 +1311,33 @@ async function checkUpdates() {
   const v = String(r.tag || '').replace(/^v/i, '');
   if (verCmp(v, APP_VERSION) > 0) {
     const note = String(r.notes || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 3).join(' ');
-    msg.textContent = tr('Je dostupná nová verzia {v} (máš {cur}).', { v, cur: APP_VERSION }) + (note ? ' ' + note : '');
-    updUrl = r.url || `https://github.com/${UPDATE_REPO}/releases/latest`; $('#updGetRow').hidden = false;
+    // the desktop app can take just the new files (no installer); otherwise the download page
+    const can = !!(LIVE && r.update && r.update.canInstall);
+    msg.textContent = tr('Je dostupná nová verzia {v} (máš {cur}).', { v, cur: APP_VERSION }) + (note ? ' ' + note : '')
+      + (can ? ' ' + tr('Nainštaluje sa priamo tu, bez inštalátora – nastavenia aj tvoje presety ostanú.') : r.update && r.update.reason === 'installer' ? ' ' + tr('Táto verzia potrebuje nový inštalátor.') : '');
+    updUrl = r.url || `https://github.com/${UPDATE_REPO}/releases/latest`; updVer = can ? r.update.version : '';
+    $('#updInstall').hidden = !can; $('#updRestart').hidden = true; $('#updGet').hidden = false; $('#updGet').classList.toggle('on', !can);
+    $('#updGetRow').hidden = false;
   } else msg.textContent = tr('Máš najnovšiu verziu ({cur}).', { cur: APP_VERSION });
 }
+let updVer = '';
+async function installUpdateNow() {
+  const b = $('#updInstall'), msg = $('#updMsg');
+  b.disabled = true; $('#updBtn').disabled = true; msg.textContent = tr('Sťahujem a overujem aktualizáciu…');
+  let r;
+  try { r = await livePost('/api/update', { repo: UPDATE_REPO }); } catch (e) { r = { ok: false, error: 'offline' }; }
+  b.disabled = false; $('#updBtn').disabled = false;
+  if (r.ok) {
+    msg.textContent = tr('Aktualizácia {v} je pripravená. Použije sa po reštarte Vitria.', { v: r.version || updVer });
+    b.hidden = true; $('#updGet').hidden = true; $('#updRestart').hidden = false;
+    return;
+  }
+  msg.textContent = tr(r.error === 'sig' || r.error === 'hash' || r.error === 'format' ? 'Aktualizácia neprešla kontrolou podpisu, nič sa nezmenilo. Stiahni novú verziu z GitHubu.'
+    : r.error === 'installer' ? 'Táto verzia potrebuje nový inštalátor.' : r.error === 'write' ? 'Aktualizáciu sa nepodarilo uložiť na disk.'
+    : 'Aktualizáciu sa nepodarilo stiahnuť – skontroluj internet a skús znova.');
+  b.hidden = true; $('#updGet').hidden = false; $('#updGet').classList.add('on');
+}
+function restartApp() { $('#updMsg').textContent = tr('Reštartujem…'); livePost('/api/restart', {}).catch(() => {}); }
 function openUpdatePage() {
   if (!updUrl) return;
   if (LIVE) livePost('/api/open', { url: updUrl }).catch(() => {});
@@ -1323,6 +1347,8 @@ function setupUpdates() {
   $('#verTxt').textContent = APP_VERSION;
   $('#updBtn').addEventListener('click', checkUpdates);
   $('#updGet').addEventListener('click', openUpdatePage);
+  $('#updInstall').addEventListener('click', installUpdateNow);
+  $('#updRestart').addEventListener('click', restartApp);
 }
 
 // ---------------- optional support (Vitrium is free; the button only opens the donation page) ----------------

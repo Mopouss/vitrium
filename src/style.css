@@ -197,6 +197,7 @@ body.app .settings { top: 46px; }
 .set-range input { accent-color: #fff; width: 100%; }
 .set-range output { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
 .settings .chk { justify-content: space-between; }
+.upd-row { justify-content: flex-start; flex-wrap: wrap; }
 body.noglow { --tintA: #2a2c33; --tintB: #1b1c22; }
 .status { width: 100%; font-size: 12px; color: var(--muted); }
 .status.err { color: #ff9a8f; }

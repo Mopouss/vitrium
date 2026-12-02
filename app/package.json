@@ -40,7 +40,8 @@
       "!node_modules/audify/vendor/**",
       "!node_modules/audify/src/**",
       "!node_modules/audify/CMakeLists.txt",
-      "!node_modules/audify/binding.gyp"
+      "!node_modules/audify/binding.gyp",
+      "update-key.pem"
     ],
     "extraResources": [
       {
@@ -51,7 +52,8 @@
           "dsp_host.mjs",
           "wasapi.mjs",
           "direct_worker.mjs",
-          "recorder.mjs"
+          "recorder.mjs",
+          "updater.mjs"
         ]
       },
       {
@@ -78,7 +80,9 @@
     },
     "nsis": {
       "artifactName": "Vitrium-Setup.exe",
-      "installerLanguages": ["en_US"],
+      "installerLanguages": [
+        "en_US"
+      ],
       "multiLanguageInstaller": false,
       "oneClick": false,
       "perMachine": false,

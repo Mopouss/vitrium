@@ -19,6 +19,7 @@ import { Worker } from 'worker_threads';
 import { extractWorkletSource, LiveChain } from './dsp_host.mjs';
 import { makeWasapi } from './wasapi.mjs';
 import { WavRecorder, makeRecRing, drainRecRing } from './recorder.mjs';
+import { latestRelease, installUpdate } from './updater.mjs';
 
 export const VERSION = '1.2';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -100,7 +101,8 @@ function pickRate(inDev, outDev) {
 //         onActive(bool): called when playing starts/ends (the desktop app keeps the PC awake meanwhile),
 //         koffi, koffiPath: the FFI library for Vitrium Direct (WASAPI exclusive) – optional,
 //         recordDir: where recordings go (default: Music\Vitrium), reveal(path): show a file/folder (desktop app),
-//         openExternal(url): open a web page in the browser (desktop app), onLang(lang): the page's language }
+//         openExternal(url): open a web page in the browser (desktop app), onLang(lang): the page's language,
+//         update: { dir, shell, current, pubPem, api, restart() } – installing new files without the installer (desktop app) }
 // resolves to { port, url, origin, close(), existing, recover() }
 export function startEngine(opts = {}) {
   const FAKE = !!opts.fake;
@@ -534,6 +536,7 @@ export function startEngine(opts = {}) {
     req.on('error', reject);
   });
   const tunBuf = new Float32Array(4096);
+  const updCfg = () => { const up = opts.update || {}; return { api: up.api || 'https://api.github.com', dir: up.dir || null, shell: up.shell || '0.0.0', current: up.current || '0.0.0', pubPem: up.pubPem || null }; };
 
   async function handle(req, res) {
     if (!hostOk(req)) { res.writeHead(403); res.end(); return; } // blocks DNS-rebinding tricks
@@ -552,14 +555,9 @@ export function startEngine(opts = {}) {
       if (u.pathname === '/api/latest') { // "Check for updates" (only when the player clicks it): the newest GitHub release
         const repo = String(u.searchParams.get('repo') || '');
         if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { json(res, { ok: false, error: 'repo' }); return; }
-        if (FAKE) { const f = fakeCtl.latest; json(res, f ? { ok: true, ...f } : { ok: false, error: 'none' }); return; } // tests: never online
-        try {
-          const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { 'User-Agent': 'Vitrium', Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(8000) });
-          if (r.status === 404) { json(res, { ok: false, error: 'none' }); return; }
-          if (!r.ok) { json(res, { ok: false, error: 'http' }); return; }
-          const j = await r.json();
-          json(res, { ok: true, tag: j.tag_name, name: j.name, url: j.html_url, notes: String(j.body || '').slice(0, 600) });
-        } catch (e) { json(res, { ok: false, error: 'offline' }); }
+        // tests: never online, unless a test gives its own local "GitHub" (update.api)
+        if (FAKE && !(opts.update && opts.update.api)) { const f = fakeCtl.latest; json(res, f ? { ok: true, ...f } : { ok: false, error: 'none' }); return; }
+        try { json(res, await latestRelease(updCfg(), repo)); } catch (e) { json(res, { ok: false, error: 'offline' }); }
         return;
       }
       if (u.pathname === '/api/miclevel') { // Windows' level of an input device (by its name)
@@ -626,6 +624,18 @@ export function startEngine(opts = {}) {
           const data = Float32Array.from(k.result()); endCapture();
           res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Rate': String(k.rate) });
           res.end(Buffer.from(data.buffer)); return;
+        }
+        if (u.pathname === '/api/update') { // "Install update" (only on the player's click): new page + engine files, used after a restart
+          const repo = String(JSON.parse(body.toString('utf8') || '{}').repo || '');
+          if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { json(res, { ok: false, error: 'repo' }); return; }
+          try { json(res, await installUpdate(updCfg(), repo, log)); } catch (e) { json(res, { ok: false, error: 'offline' }); }
+          return;
+        }
+        if (u.pathname === '/api/restart') { // after an update: start Vitrium again (desktop app)
+          const ok = !!(opts.update && opts.update.restart);
+          json(res, { ok });
+          if (ok) setTimeout(() => opts.update.restart(), 300);
+          return;
         }
         if (u.pathname === '/api/record') { const c = JSON.parse(body.toString('utf8') || '{}'); json(res, { ok: true, ...(c.on ? startRecording() : await stopRecording()) }); return; }
         if (u.pathname === '/api/open') { // only donation / project pages, only https

@@ -5,3 +5,5 @@ Vitrium-Setup.exe
 
 # rendered ad videos (re-render with marketing/ad/render.mjs)
 marketing/ad/out/
+# signed update packages (make_update.mjs) – attached to GitHub releases, not committed
+dist-update/
