@@ -39,6 +39,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     // pitch shifter
     this.psA = new PitchShifter(fs, 46); this.psB = new PitchShifter(fs, 46);
     this.pMix = 0; this.pMixT = 0; this.pTwo = false; this.pDown = true; this.pLp = new OnePole(); this.pLp.set(3500, fs);
+    this.pSub = false; this.sub = new OctaveDivider(fs);
 
     this.flip = 1e-18;
     this.meterN = 0; this.inPk = 0; this.outPk = 0; this.grPk = 0;
@@ -92,6 +93,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     else if (ps.mode === 'detune') { ra = Math.pow(2, 9 / 1200); rb = Math.pow(2, -9 / 1200); two = true; }
     this.psA.ratio = ra; this.psB.ratio = rb; this.pTwo = two;
     this.pDown = ps.mode === 'octdown' || ps.mode === undefined || (ps.mode === 'shift' && iv < 0);
+    this.pSub = ps.mode === 'bass'; // "bass from guitar": analog-style octave divider instead of the shifter
 
     const d = p.drive || {};
     this.dMixT = d.on ? 1 : 0;
@@ -275,9 +277,13 @@ class AmpProcessor extends AudioWorkletProcessor {
       // pitch shifter (before the drive, like a pitch pedal at the start of the board)
       if (this.pMixT > 0 || this.pMix > 1e-4) {
         this.pMix += sm * (this.pMixT - this.pMix);
-        let w = this.psA.run(x);
-        if (this.pTwo) w = 0.6 * (w + this.psB.run(x));
-        if (this.pDown) w = this.pLp.lp(w);
+        let w;
+        if (this.pSub) w = this.sub.run(x);
+        else {
+          w = this.psA.run(x);
+          if (this.pTwo) w = 0.6 * (w + this.psB.run(x));
+          if (this.pDown) w = this.pLp.lp(w);
+        }
         x += this.pMix * (w - x);
       }
 
@@ -310,7 +316,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.nr.reset();
     [this.dShelf, this.dMid, this.depth, this.pres, this.color, this.otLP].forEach((b) => b.reset());
     [this.dcIn, this.dcOut, this.dHP, this.dHP2, this.dLP1, this.dLP2, this.dLP3, this.dGBW, this.dDC, this.pLp].forEach((o) => { o.y = 0; });
-    this.os.reset(); this.eng.reset(); this.pa.reset(); this.wSvf.reset(); this.psA.reset(); this.psB.reset();
+    this.os.reset(); this.eng.reset(); this.pa.reset(); this.wSvf.reset(); this.psA.reset(); this.psB.reset(); this.sub.reset();
     this.cEnv = 0; this.gEnv = 0; this.wEnv = 0;
   }
 }

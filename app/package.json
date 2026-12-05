@@ -1,7 +1,7 @@
 {
   "name": "vitrium",
   "productName": "Vitrium",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Vitrium – free guitar amp & effects with low latency",
   "private": true,
   "type": "module",
@@ -53,7 +53,12 @@
           "wasapi.mjs",
           "direct_worker.mjs",
           "recorder.mjs",
-          "updater.mjs"
+          "updater.mjs",
+          "studio.mjs",
+          "studio_mix.mjs",
+          "studio_dsp.mjs",
+          "studio_sounds.mjs",
+          "studio_tabs.mjs"
         ]
       },
       {
@@ -84,11 +89,8 @@
         "en_US"
       ],
       "multiLanguageInstaller": false,
-      "oneClick": false,
+      "oneClick": true,
       "perMachine": false,
-      "allowElevation": true,
-      "allowToChangeInstallationDirectory": true,
-      "license": "license.txt",
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
       "shortcutName": "Vitrium",
@@ -97,15 +99,13 @@
       "deleteAppDataOnUninstall": false,
       "installerIcon": "icon.ico",
       "uninstallerIcon": "icon.ico",
-      "installerHeaderIcon": "icon.ico",
-      "installerSidebar": "installer-sidebar.bmp",
-      "uninstallerSidebar": "installer-sidebar.bmp"
+      "installerHeaderIcon": "icon.ico"
     },
     "portable": {
       "artifactName": "Vitrium.exe",
       "splashImage": "splash.bmp"
     },
-    "copyright": "Copyright © 2026 Mopouss – MIT license"
+    "copyright": "Copyright © 2026 Mopouss – GNU GPL v3 or later"
   },
-  "license": "MIT"
+  "license": "GPL-3.0-or-later"
 }

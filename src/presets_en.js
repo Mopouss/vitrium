@@ -396,3 +396,29 @@
     "Decalius – sólo (štýl)": "Decalius – solo (style)",
     "Sólo v štýle Decalius: spevavý, saturovaný tón s dlhým sustainom, delayom a sálou. Hodnoty zosilňovača vychádzajú z odhadu ToneAdapt pre sólo Hated by Life Itself (gain 8, výšky 7, mierne vyhĺbené stredy), ktorý sám uvádza, že presná výbava nie je známa.":
       "A Decalius-style solo: a singing, saturated tone with long sustain, delay and a hall. The amp values follow ToneAdapt's estimate for the Hated by Life Itself solo (gain 8, treble 7, slightly scooped mids), which itself says the exact gear is unknown.",
+    "Pre tých, čo nemajú basu: gitara znie o oktávu nižšie (ako oktávový pedál; trocha pôvodného zvuku dodá tónom zreteľnosť) a ide cez basový zosilňovač do boxu 8x10. Hraj jednotlivé tóny na hrubších strunách – akordy oktávový delič zmätú.":
+      "For those without a bass: the guitar sounds an octave lower (like an octave pedal; a little of the dry sound keeps the notes defined) and goes through a bass amp into an 8x10 cab. Play single notes on the thicker strings – chords confuse the octave divider.",
+    "Basa – čistá (DI)": "Bass – clean (DI)",
+    "Čistý, plný a vyrovnaný basový zvuk priamo do pultu, bez boxu: DI predzosilňovač a kompresor – univerzálny základ na nahrávanie.":
+      "A clean, full and even bass sound straight to the desk, no cab: a DI preamp and a compressor – an all-round starting point for recording.",
+    "Basa – rocková (trsátko)": "Bass – rock (pick)",
+    "Celoelektrónková basová hlava do boxu 8x10, mierne zahryznutá – pevný rockový zvuk na hru trsátkom.":
+      "An all-tube bass head into an 8x10 cab with a little bite – a solid rock sound for playing with a pick.",
+    "Basa – skreslená (metal)": "Bass – distorted (metal)",
+    "Hranatý, skreslený basový zvuk na metal a stoner: DI predzosilňovač s vytočeným ziskom do boxu 4x10.":
+      "An edgy, distorted bass sound for metal and stoner: a DI preamp with the gain cranked into a 4x10 cab.",
+    "Motown – James Jamerson (štýl)": "Motown – James Jamerson (style)",
+    "Fender Precision s hrubými plochými strunami (flatwound), ktoré takmer nemenil, stlmenými tlmítkom pri kobylke. Na nahrávkach hral väčšinou priamo do pultu, v kluboch cez Ampeg B-15 (či aj v štúdiu, zdroje sa nezhodujú). Tu tmavý, okrúhly a krátky tón: Flip Top do boxu 1x15.":
+      "A Fender Precision with heavy flatwound strings he hardly ever changed, damped by the foam mute at the bridge. On records he mostly played straight into the desk, in clubs through an Ampeg B-15 (whether in the studio too, sources disagree). Here a dark, round and short tone: Flip Top into a 1x15 cab.",
+    "Motörhead – Lemmy (štýl)": "Motörhead – Lemmy (style)",
+    "Lemmy (2003): dve staré hlavy Marshall JMP Super Bass – Presence aj Volume okolo 3 hodín (asi 8 z 10), Bass a Treble úplne dole, Middle naplno. Basa Rickenbacker, žiadne efekty, boxy 4x15 a 4x12. Tu Brit Bass s rovnakým nastavením do boxu 4x15; hraj trsátkom, kľudne aj akordy.":
+      "Lemmy (2003): two old Marshall JMP Super Bass heads – Presence and Volume at about 3 o'clock (about 8 of 10), Bass and Treble all the way down, Middle full up. A Rickenbacker bass, no effects, 4x15 and 4x12 cabs. Here the Brit Bass with the same settings into a 4x15 cab; play with a pick, chords are fine too.",
+    "Metallica – Cliff Burton (štýl)": "Metallica – Cliff Burton (style)",
+    "Podľa gear stránok a fór (zdroje sa rozchádzajú, priamy rozhovor som nenašiel): basa Rickenbacker 4001 (Kill ’Em All), neskôr Aria Pro II SB-1000, skreslenie Electro-Harmonix Big Muff, wah Morley a hlavy Mesa/Boogie s boxmi 4x12 a 1x15. Tu Bass 300 so „Sustain fuzzom“ do boxu 1x15; na sólové pasáže zapni wah.":
+      "Per gear sites and forums (sources disagree; I found no direct interview): a Rickenbacker 4001 bass (Kill 'Em All), later an Aria Pro II SB-1000, an Electro-Harmonix Big Muff for distortion, a Morley wah and Mesa/Boogie heads with 4x12 and 1x15 cabs. Here the Bass 300 with the 'Sustain fuzz' into a 1x15 cab; switch the wah on for solo passages.",
+    "Rush – Geddy Lee (štýl)": "Rush – Geddy Lee (style)",
+    "Geddy Lee má podľa obchodu Long & McQuade od roku 2001 v zostave predzosilňovače Tech 21 SansAmp (RBI, RPM) a na pódiu namiesto basových zosilňovačov rekvizity. Jeho signature GED-2112 spája „hlboký čistý“ zvuk s „hranatým crunchom“. Tu Bass DI priamo do pultu, so ziskom medzi čistým a crunchom.":
+      "According to the Long & McQuade store, Geddy Lee's rig has had Tech 21 SansAmp preamps (RBI, RPM) since 2001, and props instead of bass amps on stage. His GED-2112 signature combines a 'deep clean' sound with an 'edgy crunch'. Here the Bass DI straight to the desk, with the gain between clean and crunch.",
+    "Red Hot Chili Peppers – Flea (štýl)": "Red Hot Chili Peppers – Flea (style)",
+    "Blood Sugar Sex Magik (Mixdown, 2023): takmer celý album na basu Wal Mach II (odtiaľ stredový tón) cez koncertnú zostavu – hlavy Gallien-Krueger a boxy Mesa/Boogie – bez efektov (okrem envelope filtra Q-Tron v jednej skladbe). Tu Bass Punch, box 4x10 je odhad. Na Unlimited Love (2022) prešiel na Ampeg SVT – pre ten zvuk prepni na Bass 300.":
+      "Blood Sugar Sex Magik (Mixdown, 2023): almost the whole album on a Wal Mach II bass (hence the mid-rich tone) through his live rig – Gallien-Krueger heads and Mesa/Boogie cabs – with no effects (except a Q-Tron envelope filter on one song). Here the Bass Punch; the 4x10 cab is a guess. On Unlimited Love (2022) he moved to an Ampeg SVT – switch to the Bass 300 for that sound.",

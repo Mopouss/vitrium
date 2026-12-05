@@ -35,7 +35,7 @@ const I18N = (() => {
     'otvorený': 'open', 'zavretý': 'closed', 'stláča −{x} dB': 'reducing −{x} dB',
     'Wah (pedál)': 'Wah (pedal)', 'Pedál': 'Pedal', 'Citliv.': 'Sens', 'Rezon.': 'Reso',
     'Pitch / oktáva': 'Pitch / octave', 'Oktáva dole': 'Octave down', 'Oktáva hore': 'Octave up', 'Obe oktávy': 'Both octaves',
-    'Kvinta +7': 'Fifth +7', 'Vlastný posun': 'Custom shift', 'Detune (zdvojenie)': 'Detune (doubling)', ' pt': ' st',
+    'Kvinta +7': 'Fifth +7', 'Vlastný posun': 'Custom shift', 'Detune (zdvojenie)': 'Detune (doubling)', 'Basa z gitary': 'Bass from guitar', ' pt': ' st',
     'Rotačný reproduktor': 'Rotary speaker', 'Nosná': 'Carrier', 'Rýchlosť': 'Speed', 'Killswitch (sekanie)': 'Killswitch (stutter)', 'Otvorené': 'Open',
     'Digitálny': 'Digital', 'Analógový': 'Analog', 'Páskový': 'Tape', 'Reverzný': 'Reverse',
     'Izba': 'Room', 'Sála': 'Hall', 'Pružinový': 'Spring',
@@ -60,6 +60,12 @@ const I18N = (() => {
     'Kalifornský lead: tónová korekcia pred skreslením + 5-pásmový EQ (v štýle Mesa/Boogie Mark IIC+), 6L6.': 'Californian lead: tone stack before the distortion + 5-band EQ (in the style of a Mesa/Boogie Mark IIC+), 6L6.',
     'Hutný moderný zvuk, voľnejšie basy a „prepad“ napájania (v štýle Mesa/Boogie Dual Rectifier), 6L6.': 'Thick modern tone, looser bass and power supply “sag” (in the style of a Mesa/Boogie Dual Rectifier), 6L6.',
     'Veľmi vysoký zisk a tesné basy (v štýle moderných high-gain hláv), 6L6.': 'Very high gain and tight bass (in the style of modern high-gain heads), 6L6.',
+    'Vintage basové kombo s preklápacou hlavou (v štýle Ampeg B-15 Portaflex z roku 1960, 25 W): okrúhly, teplý zvuk šesťdesiatych rokov, pri vytočení sa mäkko zahryzne.': 'Vintage bass combo with a flip-over amp (in the style of the 1960 Ampeg B-15 Portaflex, 25 W): the round, warm sound of the sixties, soft break-up when cranked.',
+    'Tranzistorová basová hlava (v štýle Gallien-Krueger 800RB): čistý, úderný a jasný zvuk s obrovskou rezervou, 5-pásmový EQ.': 'Solid-state bass head (in the style of the Gallien-Krueger 800RB): clean, punchy and bright with a huge headroom, 5-band EQ.',
+    'Veľká celoelektrónková basová hlava (v štýle Ampeg SVT: 300 W, šesť koncových 6550): mohutný rockový zvuk, ktorý sa pri vyššom zisku zahryzne.': 'Big all-tube bass head (in the style of the Ampeg SVT: 300 W, six 6550 power tubes): a huge rock sound that starts to growl at higher gain.',
+    'Basový predzosilňovač a DI box s emuláciou elektrónkového zosilňovača (v štýle Tech 21 SansAmp Bass Driver DI): od hlbokého čistého zvuku po hranatý crunch – znie dobre aj priamo, bez boxu.': 'Bass preamp and DI box with a tube amp emulation (in the style of the Tech 21 SansAmp Bass Driver DI): from a deep clean tone to an edgy crunch – sounds good straight to the desk, without a cab.',
+    'Britská basová hlava 70. rokov (v štýle Marshall Super Bass, 100 W, EL34): stredový zvuk, ktorý sa pri vytočení chlpato skreslí.': 'British bass head of the 70s (in the style of the Marshall Super Bass, 100 W, EL34): a mid-heavy sound that turns hairy when cranked.',
+    'Basový zosilňovač – box sa prepol na {cab}, mikrofón na basové nastavenie.': 'Bass amp – the cabinet switched to {cab}, the mic to a bass setup.', 'Gitarový zosilňovač – box sa prepol na {cab}, mikrofón na gitarové nastavenie.': 'Guitar amp – the cabinet switched to {cab}, the mic to a guitar setup.',
     //@PRESETS_EN@ (English preset texts live in src/presets_en.js)
     // ---- cabinet & microphones
     'Reprobox': 'Cabinet', 'Režim': 'Mode', 'Simulácia s mikrofónmi': 'Simulation with microphones',
@@ -84,6 +90,9 @@ const I18N = (() => {
     '{spk} reproduktor • {where}{dir} • {x} / {y} cm od stredu • {side} {dist} cm': '{spk} speaker • {where}{dir} • {x} / {y} cm from center • {side} {dist} cm',
     'ľavý horný': 'top left', 'pravý horný': 'top right', 'ľavý dolný': 'bottom left', 'pravý dolný': 'bottom right', 'ľavý': 'left', 'pravý': 'right', 'reproduktor': 'single',
     '4x12 uzavretý': '4x12 closed', '2x12 uzavretý': '2x12 closed', '2x12 otvorený (combo)': '2x12 open (combo)', '1x12 combo otvorený': '1x12 open combo',
+    '8x10 uzavretý (basový)': '8x10 closed (bass)', '4x10 uzavretý (basový)': '4x10 closed (bass)', '1x15 uzavretý (basový)': '1x15 closed (bass)', '4x15 uzavretý (basový)': '4x15 closed (bass)',
+    'ľavý stredný horný': 'upper middle left', 'pravý stredný horný': 'upper middle right', 'ľavý stredný dolný': 'lower middle left', 'pravý stredný dolný': 'lower middle right',
+    'Basový 10" – úderný, jasný': 'Bass 10" – punchy, bright', 'Basový 15" – hlboký, okrúhly': 'Bass 15" – deep, round',
     'V30 štýl – agresívne stredy': 'V30 style – aggressive mids', 'Greenback štýl – teplý vintage': 'Greenback style – warm vintage',
     'T75 štýl – vyhĺbené stredy, ostré výšky': 'T75 style – scooped mids, sharp highs', 'Jensen štýl – americký čistý, iskrivý': 'Jensen style – American clean, sparkly',
     'Alnico Blue štýl – zvonivý, jasný': 'Alnico Blue style – chiming, bright', 'Creamback štýl – plný, hladký': 'Creamback style – full, smooth',
@@ -139,8 +148,9 @@ const I18N = (() => {
     'Beží: odozva ~{ms} ms • procesor {cpu} % • výpadky {x}': 'Running: latency ~{ms} ms • CPU {cpu} % • dropouts {x}',
     'Vyber, kam máš zapojenú gitaru (Vstup) a slúchadlá (Výstup).': 'Choose where your guitar (Input) and headphones (Output) are plugged in.',
     'V prehliadači sa zvukovka vyberá pri zapnutí zvuku; najmenšie oneskorenie má aplikácia Vitrium.': 'In the browser the sound card is chosen when you turn the sound on; the Vitrium app has the lowest latency.',
-    about: 'Vitrium – guitar amp & effects. Runs entirely on your computer, nothing is sent to the internet – it only connects to GitHub when you click Check for updates. Open source (MIT license). Fonts Instrument Serif and Instrument Sans (SIL Open Font License).',
+    about: 'Vitrium – guitar amp & effects. Runs entirely on your computer, nothing is sent to the internet – it only connects to GitHub when you click Check for updates. Open source under the GNU GPL v3 – changed versions must stay open. Fonts Instrument Serif and Instrument Sans (SIL Open Font License).',
     'Nahrávať': 'Record', 'Zastaviť nahrávanie': 'Stop recording', 'Nahrá to, čo počuješ, do súboru WAV': 'Records what you hear to a WAV file',
+    //@STUDIO_EN@ (English texts of the studio and the tabs live in src/studio_en.js)
     'Nahrávka uložená: {name} ({t})': 'Recording saved: {name} ({t})', 'Ukázať v priečinku': 'Show in folder', 'Nahrávanie': 'Recording',
     'Otvoriť priečinok s nahrávkami': 'Open the recordings folder', 'Nahrávky (WAV, 24 bit) sa ukladajú do: {dir}': 'Recordings (WAV, 24-bit) are saved to: {dir}',
     'V prehliadači sa nahrávka po zastavení stiahne ako súbor WAV.': 'In the browser the recording downloads as a WAV file when you stop it.',
@@ -164,7 +174,11 @@ const I18N = (() => {
     'Je dostupná nová verzia {v} (máš {cur}).': 'A new version {v} is available (you have {cur}).',
     'Máš najnovšiu verziu ({cur}).': 'You have the latest version ({cur}).',
     'Nainštalovať aktualizáciu': 'Install update', 'Reštartovať Vitrium': 'Restart Vitrium', 'Reštartujem…': 'Restarting…',
-    'Nainštaluje sa priamo tu, bez inštalátora – nastavenia aj tvoje presety ostanú.': 'It installs right here, without the installer – your settings and presets stay.',
+    'Stiahnu sa len zmenené súbory{size} – nastavenia aj tvoje presety ostanú.': 'Only the changed files are downloaded{size} – your settings and presets stay.',
+    'Stiahne sa nová verzia programu{size}, Vitrium sa samo nainštaluje a znova otvorí – nastavenia aj tvoje presety ostanú.': 'The new version of the program is downloaded{size}, Vitrium installs it by itself and opens again – your settings and presets stay.',
+    'Sťahujem novú verziu programu…': 'Downloading the new version…',
+    'Verzia {v} je stiahnutá a overená. Vitrium sa zavrie, nainštaluje a o chvíľu sa samo otvorí.': 'Version {v} is downloaded and checked. Vitrium closes, installs it and opens again in a moment.',
+    'Reštartovať a nainštalovať': 'Restart and install', 'Zatváram Vitrium a inštalujem…': 'Closing Vitrium and installing…',
     'Táto verzia potrebuje nový inštalátor.': 'This version needs the new installer.',
     'Sťahujem a overujem aktualizáciu…': 'Downloading and checking the update…',
     'Aktualizácia {v} je pripravená. Použije sa po reštarte Vitria.': 'Update {v} is ready. It is used after Vitrium restarts.',
@@ -227,7 +241,7 @@ const I18N = (() => {
     help11: '<b>Effects:</b> WAH works as a pedal (the Pedal knob), as an auto-wah that follows your picking, or as an auto filter. PITCH adds an octave down or up, a fifth or doubling. For DRIVE, MODULATION, DELAY and REVERB pick the type in the drop-down – knobs that do nothing in that type are dimmed.',
     help12: '<b>Looper:</b> click <i>● Record</i>, play a phrase and click <i>▶ Play</i> – the phrase repeats and you can play over it. <i>● Overdub</i> adds another layer, <i>Stop</i> stops it, <i>Clear</i> starts over (up to 60 s). The looper sits after the effects, so changing your tone does not change the recorded loop.',
     help10: '<b>Your own IR:</b> in CABINET choose “Your own IR file” and load a .wav (e.g. a free IR pack).',
-    foot: 'Vitrium runs entirely on your computer – nothing is sent to the internet. Brand names only describe a style; Vitrium is not affiliated with them and does not copy their products. Open source (MIT license).',
+    foot: 'Vitrium runs entirely on your computer – nothing is sent to the internet. Brand names only describe a style; Vitrium is not affiliated with them and does not copy their products. Open source (GNU GPL v3).',
   };
   const KEY = 'vitrium.lang';
   let lang = 'en';
@@ -244,6 +258,7 @@ const I18N = (() => {
     root.querySelectorAll('[data-t]').forEach((e) => { e.textContent = tr(e.textContent.trim()); });
     root.querySelectorAll('[data-th]').forEach((e) => { const h = EN[e.getAttribute('data-th')]; if (h) e.innerHTML = h; });
     root.querySelectorAll('[title]').forEach((e) => { e.title = tr(e.title); });
+    root.querySelectorAll('[aria-label]').forEach((e) => { e.setAttribute('aria-label', tr(e.getAttribute('aria-label'))); });
   }
   function setLang(l) { try { localStorage.setItem(KEY, l); } catch (e) { /* ignore */ } location.reload(); }
   return { get lang() { return lang; }, tr, translateDom, setLang, EN };

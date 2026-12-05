@@ -6,7 +6,8 @@
 
 Vitrium computes tube amps from their circuits (12AX7/12AT7/12AY7 stages, tone stacks, EL34/6L6/EL84/6V6/KT88/6550
 power amps), mics a speaker cabinet with microphones you drag across the speaker, and has the pedals, effects and
-looper you need to play without any other tool. The interface is in English and Slovak.
+looper you need to play without any other tool – for bass too. The Windows app adds a recording studio (guitar, bass,
+drums, keys and vocals on one timeline) and a guitar tab editor. The interface is in English and Slovak.
 
 ![Vitrium](docs/screenshot.png)
 
@@ -20,8 +21,9 @@ looper you need to play without any other tool. The interface is in English and 
    and **Output** (your headphones), click **Power on**, then **Set input**.
 
 **Updates:** *Settings → About → Check for updates* (Vitrium only goes online when you click it). Most updates install
-right there with **Install update** – no new installer, your settings and presets stay – and are used after a
-restart. A release that changes the app itself says so and links the new installer, which also updates in place.
+right there with **Install update** – your settings and presets stay. Usually only the changed files (about 1 MB)
+are downloaded and used after a restart; when the app itself changed, Vitrium downloads the new version, checks it,
+installs it silently and opens again. The installer itself is one click: no wizard, Vitrium opens when it is done.
 
 Uninstall it any time from *Settings → Apps* in Windows. Vitrium is free and stays free; there is an optional
 **Support Vitrium** button for anyone who wants to help.
@@ -30,24 +32,39 @@ Uninstall it any time from *Settings → Apps* in Windows. Vitrium is free and s
 more of latency – use the app there.
 
 ## Features
-- **15 amps computed from components**, from clean to high gain: Jazz Clean (solid-state), US Clean, Tweed,
-  Brit Chime, Brit Crunch, Boutique OD, Citrus, Brit 800, Brit Hot Rod, Super Lead, Cali Mark (with 5-band EQ),
-  Cali Recto, Modern, Modern 51, German HG; switchable power tubes (EL34 / 6L6 / EL84 / 6V6 / KT88 / 6550).
+- **16 guitar amps and 5 bass amps computed from components**, from clean to high gain: Jazz Clean (solid-state),
+  US Clean, Tweed, Brit Chime, Brit Crunch, Boutique OD, Citrus, Brit 800, Brit Hot Rod, Super Lead, Cali Mark
+  (with 5-band EQ), Cali Recto, Solid Metal (solid-state), Modern, Modern 51, German HG; for bass Flip Top, Bass 300,
+  Bass Punch (with 5-band EQ), Bass DI and Brit Bass. Switchable power tubes (EL34 / 6L6 / EL84 / 6V6 / KT88 / 6550).
   The background glow takes the colours of the selected amp.
-- **Cabinet simulator:** 4 cabinets, 6 speaker types, 4 microphones; drag the mic across the speaker, distance, tilt,
-  front/back, a second mic, a room mic, phase alignment, frequency response graph, low/high cut – or load your own IR (.wav).
-- **Before the amp:** noise gate, compressor, wah (pedal / auto-wah / auto filter), pitch (octave down, octave up,
-  both octaves, fifth, custom shift, detune), drive with 8 types (boost, overdrive, transparent OD, distortion, metal,
+- **Cabinet simulator:** 8 cabinets (4 for guitar; 8x10, 4x10, 1x15 and 4x15 for bass), 8 speaker types,
+  4 microphones; drag the mic across the speaker, distance, tilt, front/back, a second mic, a room mic, phase alignment,
+  frequency response graph, low/high cut – or load your own IR (.wav). Picking a bass amp switches to a bass cab and
+  a bass mic position by itself (and back for a guitar amp).
+- **Before the amp:** noise gate, compressor, wah (pedal / auto-wah / auto filter), pitch (octave down, bass from guitar,
+  octave up, both octaves, fifth, custom shift, detune), drive with 8 types (boost, overdrive, transparent OD, distortion, metal,
   fuzz, sustain fuzz, octave fuzz).
 - **After the amp:** 7-band EQ, doubler, modulation with 10 types (chorus, flanger, phaser, tremolo, vibrato, vibe,
   rotary speaker, auto-pan, ring mod, killswitch stutter), delay with 5 types (digital, ping-pong, analog, tape, reverse) and tap tempo,
   reverb with 5 types (room, hall, plate, spring, shimmer).
 - **Looper:** up to 60 s in stereo – record, play, overdub more layers, stop, clear.
-- **138 presets** in groups – thrash, heavy and power metal, black/death/doom, DSBM, modern and nu metal, rock and blues,
-  grunge and indie, clean and ambient, leads – plus an *Empty* preset with everything off. Band styles are
-  approximations checked against interviews and rig rundowns; each says what is documented and what is estimated.
-  The sources for every band preset are listed in [docs/preset-sources.md](docs/preset-sources.md).
+- **147 presets** in groups – thrash, heavy and power metal, black/death/doom, DSBM, modern and nu metal, rock and
+  blues, grunge and indie, clean and ambient, bass, leads – plus an *Empty* preset with everything off. No bass? *Bass
+  from guitar* plays your guitar an octave lower through a bass amp. Band styles are approximations checked against
+  interviews and rig rundowns; each says what is documented and what is estimated. The sources for every band preset
+  are listed in [docs/preset-sources.md](docs/preset-sources.md).
 - **Your own presets:** save as many as you like under your own names, rename, delete, export and import.
+- **Studio** (Windows app): record a song track by track – takes go through the amp with the sound card's latency
+  taken out. Up to 16 tracks (guitar, bass, vocals, keys, drums, sound effects, audio files) with volume, pan, mute,
+  solo and effects; metronome and count-in, a loop, section markers, several takes of a part to pick from, fades,
+  split, duplicate, repeat, reverse and undo. Drums from a step sequencer or a library of beats and fills (rock,
+  metal, punk, funk, pop, disco, blues, reggae, hip-hop, jazz) with 5 kits; keys from a piano roll, the PC keyboard or
+  a MIDI keyboard with 11 sounds; vocals with EQ, compressor, chorus, reverb, delay and autotune (heard live while you
+  record too); 12 one-shot effects (riser, crash, whoosh…); a mixer; export of the song to WAV. Projects are folders
+  in Music\Vitrium\Studio, and every drum, key and effect sound is synthesized by Vitrium itself.
+- **Tabs** (Windows app): a guitar tab editor you type from the keyboard – frets, note lengths, techniques (bend,
+  slide, hammer-on, palm mute…), chords, tunings, capo – played back through the amp or an acoustic guitar with a
+  metronome and slow-down, saved as TXT or PDF. Vitrium can also write a tab from a studio recording (single notes).
 - **Record** what you play to WAV (Music\Vitrium), tuner, safety limiter.
 - **Input noise reduction:** three bands (Linkwitz-Riley crossovers) each turned down only while they sit at their own
   noise floor, before the drive – hiss goes down between and under the notes (Settings → Guitar, 0 = off).
@@ -63,6 +80,7 @@ more of latency – use the app there.
 - **No surprises:** while you play, the PC does not go to sleep;
   if the sound card disappears (sleep, unplugged USB) Vitrium opens it again by itself, and plugged-in devices show up
   in the lists without a restart.
+- **Looks:** Glass, Dark and Gothic metal (Settings → App).
 - **English / Slovak:** English by default, switch to Slovak in **Settings**.
 
 ## Latency (Windows, USB PCM2902 sound card)
@@ -108,14 +126,16 @@ The page (`Vitrium.html`) and the engine (`live/*.mjs`) can be updated from insi
 version, then:
 ```
 python build.py
-node make_update.mjs [--min-shell 1.0.0]   # -> dist-update/vitrium-update.json, .sig, -info.json
+cd app && npm run dist && cd ..           # -> app/dist/Vitrium-Setup.exe
+node make_update.mjs [--min-shell 1.1.0]   # -> dist-update/vitrium-update.json, .sig, -info.json (+ the installer's SHA-256)
 ```
-Attach the three files (and `Vitrium-Setup.exe`) to a GitHub release tagged `v<version>`. The package is signed with
+Attach the three files and that exact `Vitrium-Setup.exe` to a GitHub release tagged `v<version>`. The package is signed with
 an ed25519 key: `node make_update.mjs keygen` made it once; the private key lives outside the repository
 (`~/.vitrium/update-signing-key.pem` – back it up, never commit it), the public key is `app/update-key.pem` inside the
 app. The app checks the signature and every file's hash before and after saving and falls back to the installed files
 if anything is off. Raise `--min-shell` when a release also changes `app/main.mjs` or the native libraries – older apps
-are then sent to the installer.
+then download `Vitrium-Setup.exe`, compare its SHA-256 with the signed one and run it silently (`/S --updated
+--force-run`): Vitrium closes, the new version replaces it and opens.
 
 ## Tests
 ```
@@ -129,6 +149,8 @@ node tests/test_dsp.mjs out              # the whole chain in Chromium (needs Pl
 node tests/test_live_page.mjs out        # page + engine with a test sound card, both languages
 node tests/test_app.mjs out              # the desktop app
 node tests/test_update.mjs               # in-app updates: signature, install, restart, fall back (local stand-in for GitHub)
+node tests/test_studio.mjs               # studio engine: takes, latency, mix, drums, notes, effects, tabs, export
+node tests/test_studio_app.mjs out       # the studio and tabs in the desktop app (in English, no Slovak left)
 ```
 
 ## Notes
@@ -136,4 +158,9 @@ Brand and band names only describe a style; Vitrium is not affiliated with them 
 The amps and the cabinet are computed models with typical component values, not captures of real units.
 
 ## License
-[MIT](LICENSE) © 2026 Mopouss. A Slovak guide is in [CITAJ.md](CITAJ.md).
+Vitrium © 2026 Mopouss, free software under the [GNU General Public License v3](LICENSE) or (at your option) any later
+version. You may use, study, change and share it, also commercially – but every copy and every changed version you
+pass on must stay under the GPL, with its source code, so nobody can turn Vitrium into a closed program.
+
+The name **Vitrium** and the V logo are not part of that license: changed versions must carry another name and logo.
+Fonts: Instrument Serif and Instrument Sans (SIL Open Font License, `src/fonts`). A Slovak guide is in [CITAJ.md](CITAJ.md).

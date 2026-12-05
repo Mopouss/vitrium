@@ -296,3 +296,41 @@ class PitchShifter {
     return y;
   }
 }
+
+// "bass from guitar": an analog-style octave divider (like the classic octave pedals). Monophonic and with no
+// added latency, so single-note bass lines stay tight. A steep low-pass isolates the note's fundamental, a
+// comparator with hysteresis drives a flip-flop, and the flip-flop turns that filtered note upside down on every
+// other cycle: the result sits one octave lower and keeps the note's envelope. The flips happen at zero
+// crossings, so they do not click. Chords confuse it (one note at a time, like on a real bass).
+class OctaveDivider {
+  constructor(fs) {
+    this.hp = new OnePole(); this.hp.set(45, fs);
+    this.l1 = new Biquad(); this.l2 = new Biquad(); // 4th-order Butterworth low-pass at 110 Hz
+    this.l1.set('lp', fs, 110, 0.5412); this.l2.set('lp', fs, 110, 1.3066);
+    this.tone = new Biquad(); this.tone.set('lp', fs, 1200, 0.6);
+    this.atk = 1 - Math.exp(-1 / (0.003 * fs)); this.rel = 1 - Math.exp(-1 / (0.08 * fs));
+    this.sAl = 1 - Math.exp(-1 / (0.0006 * fs)); // the polarity flip is smoothed over well under a millisecond
+    this.gAl = 1 - Math.exp(-1 / (0.025 * fs));
+    this.reset();
+  }
+  reset() {
+    this.hp.y = 0; this.l1.reset(); this.l2.reset(); this.tone.reset();
+    this.eIn = 0; this.eF = 0; this.prev = 0; this.arm = false; this.sgn = 1; this.s = 1; this.g = 1;
+  }
+  run(x) {
+    const h = this.hp.hp(x);
+    const f = this.l2.run(this.l1.run(h));
+    const ah = h < 0 ? -h : h, af = f < 0 ? -f : f;
+    this.eIn += (ah > this.eIn ? this.atk : this.rel) * (ah - this.eIn);
+    this.eF += (af > this.eF ? this.atk : this.rel) * (af - this.eF);
+    // arm once the wave has clearly gone negative, flip at the next upward zero crossing (one flip per cycle)
+    if (f < -0.25 * this.eF) this.arm = true;
+    else if (this.arm && this.prev <= 0 && f > 0) { this.arm = false; this.sgn = -this.sgn; }
+    this.prev = f;
+    this.s += this.sAl * (this.sgn - this.s);
+    // the low-pass weakens higher notes: bring the octave back up to the level of the note itself
+    const gT = Math.min(40, this.eIn / (this.eF + 1e-7));
+    this.g += this.gAl * (gT - this.g);
+    return this.tone.run(f * this.s * this.g);
+  }
+}

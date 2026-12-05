@@ -5,8 +5,10 @@
 *English: see [README.md](README.md).*
 
 Vitrium je bezplatný open source gitarový zosilňovač s efektmi v „liquid glass“ vzhľade. Zosilňovače sa počítajú
-ako skutočné obvody, reprobox má posúvateľné mikrofóny. Rozhranie je po slovensky aj po anglicky (prepínač **SK | EN**
-hore; predvolene podľa jazyka systému). Nič sa neposiela na internet.
+ako skutočné obvody, reprobox má posúvateľné mikrofóny; nechýbajú ani basové zosilňovače. Aplikácia pre Windows má
+aj nahrávacie štúdio (gitara, basa, bicie, klávesy a hlas na jednej časovej osi) a editor gitarových tabov.
+Rozhranie je po slovensky aj po anglicky (prepínač **SK | EN** v Nastaveniach; predvolene anglicky).
+Nič sa neposiela na internet.
 
 ## Ako stiahnuť a nainštalovať (Windows 10 / 11)
 1. Stiahni **`Vitrium-Setup.exe`** zo stránky [Releases](../../releases).
@@ -62,25 +64,43 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
 
 ## Čo obsahuje
 - **Pedále pred zosilňovačom:** noise gate, kompresor, wah (pedál / auto-wah / auto filter), pitch (oktáva dole,
-  oktáva hore, obe oktávy, kvinta, vlastný posun, detune), drive s 8 typmi (Boost, Overdrive, Transparent OD,
+  basa z gitary, oktáva hore, obe oktávy, kvinta, vlastný posun, detune), drive s 8 typmi (Boost, Overdrive, Transparent OD,
   Distortion, Metal, Fuzz, Sustain fuzz, Octave fuzz)
-- **15 zosilňovačov** počítaných zo súčiastok (elektrónky 12AX7/12AT7/12AY7, tónová korekcia, koncový stupeň),
-  od čistých po high-gain: Jazz Clean (tranzistorový), US Clean, Tweed, Brit Chime, Brit Crunch, Boutique OD,
-  Citrus, Brit 800, Brit Hot Rod, Super Lead, Cali Mark (s 5-pásmovým EQ), Cali Recto, Modern, Modern 51, German HG.
+- **16 gitarových a 5 basových zosilňovačov** počítaných zo súčiastok (elektrónky 12AX7/12AT7/12AY7, tónová korekcia,
+  koncový stupeň), od čistých po high-gain: Jazz Clean (tranzistorový), US Clean, Tweed, Brit Chime, Brit Crunch,
+  Boutique OD, Citrus, Brit 800, Brit Hot Rod, Super Lead, Cali Mark (s 5-pásmovým EQ), Cali Recto, Solid Metal
+  (tranzistorový), Modern, Modern 51, German HG; pre basu Flip Top, Bass 300, Bass Punch (s 5-pásmovým EQ), Bass DI
+  a Brit Bass.
   Farba pozadia sa mení podľa zvoleného zosilňovača. Koncové elektrónky sa dajú prepnúť
   (EL34 / 6L6 / EL84 / 6V6 / KT88 / 6550).
-- **Reprobox s mikrofónmi:** 4 boxy, 6 typov reproduktorov, 4 typy mikrofónov, **mikrofón ťaháš myšou po
-  reproduktore**, vzdialenosť, náklon, spredu/zozadu, druhý mikrofón B, „Room“ mikrofón, zarovnanie fázy,
-  graf frekvenčnej odozvy, Low cut / High cut. Alebo vlastný IR súbor (.wav).
+- **Reprobox s mikrofónmi:** 8 boxov (4 gitarové; 8x10, 4x10, 1x15 a 4x15 pre basu), 8 typov reproduktorov,
+  4 typy mikrofónov, **mikrofón ťaháš myšou po reproduktore**, vzdialenosť, náklon, spredu/zozadu, druhý mikrofón B,
+  „Room“ mikrofón, zarovnanie fázy, graf frekvenčnej odozvy, Low cut / High cut. Alebo vlastný IR súbor (.wav).
+  Keď zvolíš basový zosilňovač, box aj mikrofón sa samé prepnú na basové (pri gitarovom späť).
 - **Efekty za zosilňovačom:** 7-pásmový EQ, Doubler, Modulácia s 10 typmi (chorus, flanger, phaser, tremolo, vibrato,
   vibe, rotačný reproduktor, auto-pan, ring mod, killswitch – rytmické sekanie), Delay s 5 typmi (digitálny, ping-pong, analógový, páskový,
   reverzný) a TAP, Reverb s 5 typmi (izba, sála, plate, pružinový, shimmer)
 - **Looper** do 60 s: nahrávanie, prehrávanie, dohrávanie ďalších vrstiev, stop, vymazanie.
-- **138 predvolieb** v skupinách: thrash, heavy a power metal, black/death/doom, DSBM, moderný a nu metal, rock a blues,
-  grunge a indie, čisté a ambient, sóla – plus *Prázdny* (všetko vypnuté). Štýly kapiel sú priblíženia podľa verejne
-  dostupných informácií (rozhovory, rozbory aparatúr), popis pri každej hovorí, čo je overené a čo odhad. Zdroje
-  ku každej predvoľbe s kapelou sú v [docs/preset-sources.md](docs/preset-sources.md).
+- **147 predvolieb** v skupinách: thrash, heavy a power metal, black/death/doom, DSBM, moderný a nu metal, rock a
+  blues, grunge a indie, čisté a ambient, basa, sóla – plus *Prázdny* (všetko vypnuté). Nemáš basu? *Basa z gitary*
+  zahrá tvoju gitaru o oktávu nižšie cez basový zosilňovač. Štýly kapiel sú priblíženia podľa verejne dostupných
+  informácií (rozhovory, rozbory aparatúr), popis pri každej hovorí, čo je overené a čo odhad. Zdroje ku každej
+  predvoľbe s kapelou sú v [docs/preset-sources.md](docs/preset-sources.md).
 - **Vlastné predvoľby:** ukladaj koľko chceš s vlastným názvom, premenuj, zmaž, exportuj a importuj.
+- **Štúdio** (v aplikácii pre Windows): nahráš pesničku stopu po stope – nahrávky idú cez zosilňovač a oneskorenie
+  zvukovky sa z nich odráta samo. Až 16 stôp (gitara, basa, hlas, klávesy, bicie, zvukové efekty, zvukové súbory) s
+  hlasitosťou, panorámou, mute, solo a efektmi; metronóm a odpočítavanie, slučka, značky sekcií, viac nahrávok jednej
+  časti na výber, fade, strih, kopírovanie, opakovanie, otočenie a Späť. Bicie z krokového sekvencera alebo z knižnice
+  rytmov a prechodov (rock, metal, punk, funk, pop, disco, blues, reggae, hip-hop, jazz) s 5 súpravami; klávesy v
+  piano rolle, z klávesnice PC alebo MIDI klávesov s 11 zvukmi; hlas s EQ, kompresorom, chorusom, dozvukom, delayom a
+  autotune (počuješ ho aj naživo pri nahrávaní); 12 jednorazových efektov (riser, crash, whoosh…); mix; export
+  pesničky do WAV. Projekty sú priečinky v Hudba\Vitrium\Studio a všetky zvuky bicích, kláves a efektov si Vitrium
+  vyrába samo.
+- **Taby** (v aplikácii pre Windows): editor gitarových tabov, ktorý píšeš z klávesnice – pražce, dĺžky nôt, techniky
+  (bend, slide, hammer-on, palm mute…), akordy, ladenia, capo – prehrávanie cez zosilňovač alebo akustickú gitaru s
+  metronómom a spomalením, uloženie do TXT alebo PDF. Vitrium vie tab zapísať aj z nahrávky v štúdiu (jednotlivé
+  tóny).
+- **Vzhľad:** Sklo, Tmavý a Gotický metal (Nastavenia → Aplikácia).
 - **Nahrávanie** toho, čo hráš, do WAV (Hudba\Vitrium).
 - **Odšumenie vstupu:** stlmí šum a syčanie zvukovky po troch pásmach ešte pred skreslením, medzi tónmi aj počas
   hrania (Nastavenia → Gitara, 0 = vypnuté).
@@ -109,4 +129,6 @@ Gombík pod pedálom ho zapne/vypne. V aplikácii F11 = celá obrazovka.
   `npm run dist` → `app/dist/Vitrium.exe` (jeden súbor). Ikona: `python make_icon.py`.
 - Testy: `node tests/test_amp.mjs`, `node tests/test_cab.mjs`, `node tests/test_live.mjs`,
   `node tests/test_dsp.mjs <priečinok>`, `node tests/test_live_page.mjs <priečinok>`, `node tests/test_app.mjs <priečinok>`.
-- Licencia: [MIT](LICENSE).
+- Licencia: [GNU GPL v3](LICENSE) alebo novšia. Vitrium môže ktokoľvek používať, upravovať a šíriť (aj za peniaze),
+  ale každá kópia a každá upravená verzia musí ostať pod GPL aj so zdrojovým kódom – nikto z neho nespraví
+  uzavretý program. Meno **Vitrium** a logo V do licencie nepatria: upravené verzie musia mať iné meno a logo.

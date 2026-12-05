@@ -1,7 +1,7 @@
 // Fast Node checks of the amp DSP (run: node tests/test_amp.mjs)
 import { loadDsp } from './node_dsp.mjs';
 const D = loadDsp(['dsp_common.js', 'dsp_tube.js', 'dsp_tonestack.js', 'dsp_amp.js', 'worklet.js'], { Function },
-  ['TubeStage', 'tmbAnalog', 'tmbEvalMag', 'bilinear', 'AMPS', 'AmpEngine']);
+  ['TubeStage', 'tmbAnalog', 'tmbEvalMag', 'bilinear', 'AMPS', 'AmpEngine', 'OctaveDivider']);
 let fails = 0;
 const check = (name, ok, info) => { console.log((ok ? 'OK  ' : 'FAIL') + ' ' + name + (info ? '  (' + info + ')' : '')); if (!ok) fails++; };
 const fo = 192000;
@@ -52,6 +52,22 @@ for (const id of ['tweed', 'chime', 'ods']) {
 check('jc (solid-state clean) stays clean at gain 5 even with a hot signal (THD < 1 %)', thd('jc', 5) < 1, thd('jc', 5).toFixed(2) + ' %');
 check('jc clips hard when pushed (gain 10)', thd('jc', 10) > 5, thd('jc', 10).toFixed(1) + ' %');
 for (const id of ['citrus', 'hotrod', 'slo', 'm51', 'german', 'ssmetal']) check(`${id} at gain 7 distorts (THD > 20 %)`, thd(id, 7) > 20, thd(id, 7).toFixed(0) + ' %');
+// the bass amps: clean at low gain, the tube ones and the DI grind when pushed
+for (const id of ['b15', 'svt', 'gkbass', 'bassdi', 'britbass']) check(`${id} (bass) at gain 2 is clean (THD < 3 %)`, thd(id, 2) < 3, thd(id, 2).toFixed(1) + ' %');
+for (const id of ['svt', 'bassdi', 'britbass']) check(`${id} (bass) grinds at gain 10 (THD > 8 %)`, thd(id, 10) > 8, thd(id, 10).toFixed(1) + ' %');
+check('gkbass (solid-state bass) keeps its headroom at gain 6 (THD < 2 %)', thd('gkbass', 6) < 2, thd('gkbass', 6).toFixed(2) + ' %');
+// "bass from guitar": the octave divider follows a plucked note exactly one octave down
+{
+  const fs = 48000;
+  for (const f0 of [82.41, 110, 146.83, 196]) {
+    const od = new D.OctaveDivider(fs), n = fs, y = new Float64Array(n);
+    for (let i = 0; i < n; i++) { const t = i / fs, env = Math.exp(-t * 1.5); let x = 0; for (let h = 1; h <= 8; h++) x += Math.sin(2 * Math.PI * f0 * h * t) / h; y[i] = od.run(0.3 * env * x); }
+    // strongest bin between 30 and 400 Hz over the last half second
+    let best = 0, bf = 0;
+    for (let f = 30; f <= 400; f += 0.5) { const w = 2 * Math.PI * f / fs; let re = 0, im = 0; for (let i = n / 2; i < n; i++) { re += y[i] * Math.cos(w * i); im += y[i] * Math.sin(w * i); } const m = re * re + im * im; if (m > best) { best = m; bf = f; } }
+    check(`octave divider: ${f0} Hz -> ${(f0 / 2).toFixed(1)} Hz`, Math.abs(bf - f0 / 2) < 1.5, bf + ' Hz');
+  }
+}
 // 4) processors run without NaN for every amp
 {
   const Amp = D.registry['gitamp-amp'];

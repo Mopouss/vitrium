@@ -3,6 +3,8 @@ const M = (o) => ({ ...MIC_DEF, ...o });
 const METAL_CAB = (o) => ({ mode: 'sim', cab: '4x12', speaker: 'v30', align: true, lowCut: 80, highCut: 9000, micB: { on: false }, room: { on: false }, ...o });
 // compact helpers for presets: a cabinet, an amp, and every pedal switched off
 const CAB = (cab, speaker, o) => ({ mode: 'sim', cab, speaker, align: true, lowCut: 60, highCut: 10000, micA: M({ x: 0.3 }), micB: { on: false }, room: { on: false }, ...o });
+// bass cabinet: low cut far down, darker top, a 421-style dynamic mic a few centimetres from the grille
+const BASS_CAB = (cab, o) => ({ mode: 'sim', cab, speaker: cab === '1x15' || cab === '4x15' ? 'b15' : 'b10', align: true, lowCut: 30, highCut: 7000, micA: M({ type: 'd421', x: 0.3, y: 0, dist: 0.05 }), micB: { on: false }, room: { on: false }, ...o });
 const A = (model, gain, bass, mid, treble, presence, depth, master, level, extra) => ({ model, gain, bass, mid, treble, presence, depth, master, level, pa: 'auto', geq: [0, 0, 0, 0, 0], ...extra });
 const OFF = { gate: { on: false }, comp: { on: false }, wah: { on: false }, pitch: { on: false }, drive: { on: false }, eq: { on: false }, doubler: { on: false }, mod: { on: false }, delay: { on: false }, reverb: { on: false } };
 const FACTORY = [
@@ -474,4 +476,41 @@ const FACTORY = [
   { cat: 'dsbm', name: "Decalius – sólo (štýl)",
     desc: "Sólo v štýle Decalius: spevavý, saturovaný tón s dlhým sustainom, delayom a sálou. Hodnoty zosilňovača vychádzajú z odhadu ToneAdapt pre sólo Hated by Life Itself (gain 8, výšky 7, mierne vyhĺbené stredy), ktorý sám uvádza, že presná výbava nie je známa.",
     p: { gate: { on: true, thresh: -62, release: 90 }, amp: A('brit800', 8, 5.5, 5, 7, 6, 4.5, 5, 5), cab: METAL_CAB({ lowCut: 90, highCut: 8000, micA: M({ x: 0.3 }) }), delay: { on: true, mode: 'stereo', time: 450, feedback: 30, mix: 18, tone: 4.5 }, reverb: { on: true, mode: 'hall', decay: 2.8, predelay: 20, tone: 4.5, mix: 18 } } },
+  // ---------------- bass ----------------
+  { cat: 'bass', name: 'Basa z gitary',
+    desc: 'Pre tých, čo nemajú basu: gitara znie o oktávu nižšie (ako oktávový pedál; trocha pôvodného zvuku dodá tónom zreteľnosť) a ide cez basový zosilňovač do boxu 8x10. Hraj jednotlivé tóny na hrubších strunách – akordy oktávový delič zmätú.',
+    p: { gate: { on: true, thresh: -60, release: 70 }, comp: { on: true, sustain: 5, attack: 12, level: 0 }, pitch: { on: true, mode: 'bass', interval: 7, mix: 70 },
+      amp: A('svt', 5, 4, 7, 5.5, 4, 5, 5, 3.7), cab: BASS_CAB('8x10', { highCut: 5000 }) } },
+  { cat: 'bass', name: 'Basa – čistá (DI)',
+    desc: 'Čistý, plný a vyrovnaný basový zvuk priamo do pultu, bez boxu: DI predzosilňovač a kompresor – univerzálny základ na nahrávanie.',
+    p: { gate: { on: true, thresh: -64, release: 90 }, comp: { on: true, sustain: 4, attack: 15, level: 0 },
+      amp: A('bassdi', 3, 3.5, 7, 6.5, 5, 3, 5, 6.5), cab: { mode: 'off', lowCut: 30, highCut: 9000 } } },
+  { cat: 'bass', name: 'Basa – rocková (trsátko)',
+    desc: 'Celoelektrónková basová hlava do boxu 8x10, mierne zahryznutá – pevný rockový zvuk na hru trsátkom.',
+    p: { gate: { on: true, thresh: -62, release: 80 }, comp: { on: true, sustain: 3, attack: 10, level: -5 },
+      amp: A('svt', 8, 3, 7.5, 6, 6, 3, 5.5, 2.4), cab: BASS_CAB('8x10') } },
+  { cat: 'bass', name: 'Basa – skreslená (metal)',
+    desc: 'Hranatý, skreslený basový zvuk na metal a stoner: DI predzosilňovač s vytočeným ziskom do boxu 4x10.',
+    p: { gate: { on: true, thresh: -58, release: 60 }, comp: { on: true, sustain: 4, attack: 8, level: -4 },
+      amp: A('bassdi', 9.5, 3.5, 8, 6.5, 6, 3, 5, 3), cab: BASS_CAB('4x10', { highCut: 6000 }) } },
+  { cat: 'bass', name: 'Motown – James Jamerson (štýl)',
+    desc: 'Fender Precision s hrubými plochými strunami (flatwound), ktoré takmer nemenil, stlmenými tlmítkom pri kobylke. Na nahrávkach hral väčšinou priamo do pultu, v kluboch cez Ampeg B-15 (či aj v štúdiu, zdroje sa nezhodujú). Tu tmavý, okrúhly a krátky tón: Flip Top do boxu 1x15.',
+    p: { gate: { on: true, thresh: -64, release: 90 }, comp: { on: true, sustain: 3, attack: 20, level: 0 },
+      amp: A('b15', 3.5, 3, 7.5, 5, 4, 3.5, 5, 5.4), cab: BASS_CAB('1x15', { highCut: 4500 }) } },
+  { cat: 'bass', name: 'Motörhead – Lemmy (štýl)',
+    desc: 'Lemmy (2003): dve staré hlavy Marshall JMP Super Bass – Presence aj Volume okolo 3 hodín (asi 8 z 10), Bass a Treble úplne dole, Middle naplno. Basa Rickenbacker, žiadne efekty, boxy 4x15 a 4x12. Tu Brit Bass s rovnakým nastavením do boxu 4x15; hraj trsátkom, kľudne aj akordy.',
+    p: { gate: { on: true, thresh: -58, release: 60 },
+      amp: A('britbass', 8, 0, 10, 0, 8, 2, 7.5, 4.9), cab: BASS_CAB('4x15', { lowCut: 80, highCut: 7000, micA: M({ type: 'd421', x: 0.2, y: 0, dist: 0.05 }) }) } },
+  { cat: 'bass', name: 'Metallica – Cliff Burton (štýl)',
+    desc: 'Podľa gear stránok a fór (zdroje sa rozchádzajú, priamy rozhovor som nenašiel): basa Rickenbacker 4001 (Kill ’Em All), neskôr Aria Pro II SB-1000, skreslenie Electro-Harmonix Big Muff, wah Morley a hlavy Mesa/Boogie s boxmi 4x12 a 1x15. Tu Bass 300 so „Sustain fuzzom“ do boxu 1x15; na sólové pasáže zapni wah.',
+    p: { gate: { on: true, thresh: -58, release: 60 }, drive: { on: true, mode: 'muff', drive: 5, tone: 5.5, level: 3 },
+      amp: A('svt', 5, 4, 7, 5.5, 5.5, 3.5, 5.5, 4.8), cab: BASS_CAB('1x15', { highCut: 6000 }) } },
+  { cat: 'bass', name: 'Rush – Geddy Lee (štýl)',
+    desc: 'Geddy Lee má podľa obchodu Long & McQuade od roku 2001 v zostave predzosilňovače Tech 21 SansAmp (RBI, RPM) a na pódiu namiesto basových zosilňovačov rekvizity. Jeho signature GED-2112 spája „hlboký čistý“ zvuk s „hranatým crunchom“. Tu Bass DI priamo do pultu, so ziskom medzi čistým a crunchom.',
+    p: { gate: { on: true, thresh: -62, release: 80 }, comp: { on: true, sustain: 3, attack: 12, level: 0 },
+      amp: A('bassdi', 6, 3.5, 7, 7.5, 7, 3, 5, 2.9), cab: { mode: 'off', lowCut: 30, highCut: 9000 } } },
+  { cat: 'bass', name: 'Red Hot Chili Peppers – Flea (štýl)',
+    desc: 'Blood Sugar Sex Magik (Mixdown, 2023): takmer celý album na basu Wal Mach II (odtiaľ stredový tón) cez koncertnú zostavu – hlavy Gallien-Krueger a boxy Mesa/Boogie – bez efektov (okrem envelope filtra Q-Tron v jednej skladbe). Tu Bass Punch, box 4x10 je odhad. Na Unlimited Love (2022) prešiel na Ampeg SVT – pre ten zvuk prepni na Bass 300.',
+    p: { gate: { on: true, thresh: -62, release: 80 },
+      amp: A('gkbass', 4.5, 4, 7, 6.5, 6.5, 3.5, 5, 5.2, { geq: [0, 0, 3, 2, 1] }), cab: BASS_CAB('4x10', { highCut: 8000 }) } },
 ];

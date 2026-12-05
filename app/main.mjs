@@ -7,6 +7,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { createRequire } from 'module';
+import { spawn } from 'child_process';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -27,6 +28,8 @@ function updatePubKey() {
 let win = null, engine = null, awakeId = -1;
 const ICON = path.join(here, process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 const LANG_FILE = () => path.join(app.getPath('userData'), 'language.txt');
+// the language the user chose last time (English until they switch to Slovak)
+const savedLang = () => { try { return fs.readFileSync(LANG_FILE(), 'utf8').trim() === 'sk' ? 'sk' : 'en'; } catch (e) { return 'en'; } };
 // while you play, Windows must not go to sleep or turn the screen off (sleep stops the sound card)
 function keepAwake(on) {
   if (on && awakeId < 0) awakeId = powerSaveBlocker.start('prevent-display-sleep');
@@ -43,9 +46,7 @@ function showSplash() {
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false } });
   splash.once('ready-to-show', () => splash && splash.show());
   splash.on('closed', () => { splash = null; });
-  // the language the user chose last time (English until they switch to Slovak)
-  let lang = 'en'; try { lang = fs.readFileSync(LANG_FILE(), 'utf8').trim() === 'sk' ? 'sk' : 'en'; } catch (e) { /* first start */ }
-  splash.loadFile(path.join(here, 'splash.html'), { query: { lang } }).catch(() => {});
+  splash.loadFile(path.join(here, 'splash.html'), { query: { lang: savedLang() } }).catch(() => {});
 }
 // the main window fades in over the splash (after the intro has played), then the splash goes away
 function revealMain() {
@@ -81,8 +82,19 @@ async function start() {
   let koffi = null, koffiPath = null;
   if (!FAKE) { try { koffiPath = require.resolve('koffi').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1'); koffi = require(koffiPath); } catch (e) { koffi = null; } }
   engine = await startEngine({ port: 8737, fake: FAKE, audify, htmlPath: path.join(runRoot, 'Vitrium.html'), onActive: keepAwake, koffi, koffiPath,
-    recordDir: path.join(app.getPath('music'), 'Vitrium'), reveal: (p) => (p.endsWith('.wav') ? shell.showItemInFolder(p) : shell.openPath(p)),
-    update: pub ? { dir: updDir, shell: appVer, current: picked ? picked.version : appVer, pubPem: pub, api: TEST_API || undefined, restart } : undefined,
+    lang: savedLang(), // so the first studio project gets its names in the user's language before the page reports it
+    // tests (--fake-audio) keep their recordings and studio projects in their own temporary profile and open no folders
+    recordDir: FAKE ? path.join(app.getPath('userData'), 'Music') : path.join(app.getPath('music'), 'Vitrium'),
+    reveal: FAKE ? () => {} : (p) => (p.endsWith('.wav') ? shell.showItemInFolder(p) : shell.openPath(p)),
+    update: pub ? { dir: updDir, shell: appVer, current: picked ? picked.version : appVer, pubPem: pub, api: TEST_API || undefined, restart, runInstaller } : undefined,
+    // a tab as PDF: printed by a hidden window that runs no scripts
+    pdf: async (html, file) => {
+      const w = new BrowserWindow({ show: false, width: 800, height: 1100, webPreferences: { javascript: false, sandbox: true, contextIsolation: true, nodeIntegration: false } });
+      try {
+        await w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+        fs.writeFileSync(file, await w.webContents.printToPDF({ pageSize: 'A4', printBackground: true, margins: { top: 0.5, bottom: 0.5, left: 0.55, right: 0.55 } }));
+      } finally { w.destroy(); }
+    },
     openExternal: (u) => shell.openExternal(u), onLang: (l) => { try { fs.writeFileSync(LANG_FILE(), l); } catch (e) { /* ignore */ } } });
   // if the PC slept anyway (lid closed, power button): open the sound card again right away
   powerMonitor.on('resume', () => setTimeout(() => engine && engine.recover && engine.recover(), 1500));
@@ -108,11 +120,19 @@ async function start() {
 
 // after an update: start again with the same arguments (the sound card is let go first)
 function restart() { try { if (engine) engine.close(); } catch (e) { /* ignore */ } app.relaunch(); app.exit(0); }
-// old update folders: everything except the one in use (and current.json)
+// a new whole program (checked by live/updater.mjs): run its installer silently and quit; the installer replaces
+// the old Vitrium, keeps the settings and opens the new one (/S = no wizard, --force-run = open Vitrium afterwards)
+function runInstaller(file) {
+  try { if (engine) engine.close(); } catch (e) { /* ignore */ }
+  if (FAKE) { try { fs.writeFileSync(path.join(app.getPath('userData'), 'installer-run.json'), JSON.stringify({ file, args: ['/S', '--updated', '--force-run'] })); } catch (e) { /* ignore */ } app.exit(0); return; }
+  spawn(file, ['/S', '--updated', '--force-run'], { detached: true, stdio: 'ignore' }).unref();
+  app.exit(0);
+}
+// old update folders: everything except the one in use (and current.json, the downloaded installer)
 function cleanUpdates(dir, keep) {
   try {
     for (const n of fs.readdirSync(dir)) {
-      if (n === keep || n === 'current.json' || n === 'current.bad.json') continue;
+      if (n === keep || n === 'current.json' || n === 'current.bad.json' || n === 'setup') continue;
       if (/^\d+\.\d+\.\d+(\.tmp-\d+)?$/.test(n)) fs.rmSync(path.join(dir, n), { recursive: true, force: true });
     }
   } catch (e) { /* no updates folder yet */ }

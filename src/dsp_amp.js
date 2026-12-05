@@ -277,6 +277,64 @@ const AMPS = {
       { t: 'ss', gain: 26, rail: 13 },
     ],
   },
+  // ---- bass amps: the same blocks with a full low end (big coupling and cathode capacitors, tone stacks
+  // voiced lower, depth resonance around 60-80 Hz). Approximations of the amp families, not replicas. ----
+  b15: { // 1960s "flip-top" bass combo: low-gain preamp, warm and round, soft and saggy when cranked
+    name: 'Flip Top', pa: '6L6', sag: 0.45, inRs: 34e3,
+    master: [-14, 10], gc: 0.45, trim: 5, res: [75, 1.0], depth0: 3, presF: 2500,
+    chain: [
+      { t: 'stage', tube: '12AT7', Vb: 270, Rp: 100e3, Rk: 1.5e3, Ck: 100e-6, Cc: 1, Rg: 1e6, Rgs: 0 },
+      { t: 'ts', R1: 250e3, R2: 250e3, R3: 25e3, R4: 100e3, C1: 1e-9, C2: 100e-9, C3: 22e-9, RL: 1e6 },
+      { t: 'pot', R: 1e6, Cb: 0, range: 40, Cm: 100e-12 },
+      { t: 'stage', tube: '12AT7', Vb: 270, Rp: 100e3, Rk: 1.5e3, Ck: 100e-6, Cc: 47e-9, Rg: 1e6, Rgs: 0, Cp: 470e-12 },
+    ],
+  },
+  svt: { // big all-tube bass head (300 W, six 6550): deep and solid, grinds when the preamp is pushed
+    name: 'Bass 300', pa: '6550', sag: 0.2, inRs: 34e3,
+    master: [-20, 4], gc: 0.35, trim: 17, res: [65, 1.5], depth0: 4, presF: 3200,
+    chain: [
+      { t: 'stage', Vb: 250, Rp: 100e3, Rk: 1.5e3, Ck: 100e-6, Cc: 1, Rg: 1e6, Rgs: 0 },
+      { t: 'ts', R1: 250e3, R2: 500e3, R3: 10e3, R4: 56e3, C1: 680e-12, C2: 22e-9, C3: 100e-9, RL: 1e6 },
+      { t: 'pot', R: 1e6, Cb: 0, range: 40, Cm: 30e-12 },
+      { t: 'stage', Vb: 280, Rp: 100e3, Rk: 1.5e3, Ck: 100e-6, Cc: 47e-9, Rg: 1e6, Rgs: 0, Cp: 100e-12 },
+      { t: 'cf', vpos: 90, vneg: 160 },
+    ],
+  },
+  gkbass: { // solid-state bass head: clean, punchy and bright with a huge headroom; graphic EQ
+    name: 'Bass Punch', pa: 'SS', sag: 0, inRs: 34e3, geq: true,
+    master: [-14, 10], gc: 0.5, trim: 11.5, res: [60, 1.0], depth0: 3, presF: 4000,
+    chain: [
+      { t: 'ss', gain: 14, rail: 13 },
+      { t: 'ts', R1: 250e3, R2: 500e3, R3: 25e3, R4: 100e3, C1: 680e-12, C2: 22e-9, C3: 47e-9, RL: 1e6 },
+      { t: 'pot', R: 50e3, Cb: 0, range: 40, Cm: 0 },
+      { t: 'ss', gain: 44, rail: 13 },
+      { t: 'geq' },
+    ],
+  },
+  bassdi: { // bass preamp / DI box with a tube amp emulation: from deep clean to edgy crunch, voiced so it can
+    // go straight to the desk (the output stage already rolls the fizz off like a speaker would)
+    name: 'Bass DI', pa: 'SS', sag: 0, inRs: 34e3,
+    master: [-14, 10], gc: 0.45, trim: 3, res: [80, 0.5], depth0: 3, presF: 3500,
+    chain: [
+      { t: 'ss', gain: 16, rail: 13, hp: 25 },
+      { t: 'pot', R: 50e3, Cb: 0, range: 40, Cm: 0 },
+      { t: 'stage', Vb: 250, Rp: 100e3, Rk: 2.7e3, Ck: 0, Cc: 47e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'ts', R1: 250e3, R2: 500e3, R3: 25e3, R4: 56e3, C1: 1e-9, C2: 22e-9, C3: 47e-9, RL: 1e6 },
+      { t: 'ss', gain: 20, rail: 13, lp: 6000 },
+    ],
+  },
+  britbass: { // British 100 W bass head of the 70s (EL34): mid-heavy, hairy grind when turned up
+    name: 'Brit Bass', pa: 'EL34', sag: 0.35, inRs: 34e3,
+    master: [-21, 3], gc: 0.35, trim: 9, res: [70, 1.5], depth0: 4, presF: 3000,
+    chain: [
+      { t: 'stage', Vb: 290, Rp: 100e3, Rk: 820, Ck: 250e-6, Cc: 1, Rg: 1e6, Rgs: 34e3 },
+      { t: 'pot', R: 1e6, Cb: 0, range: 40, Cm: 30e-12 },
+      { t: 'rc', Rs: 470e3, Cs: 0, Rp: 1e6, Cp: 100e-12 },
+      { t: 'stage', Vb: 300, Rp: 100e3, Rk: 820, Ck: 250e-6, Cc: 47e-9, Rg: 1e6, Rgs: 0 },
+      { t: 'cf', vpos: 90, vneg: 160 },
+      { t: 'ts', R1: 250e3, R2: 250e3, R3: 25e3, R4: 82e3, C1: 1e-9, C2: 220e-9, C3: 22e-9, RL: 1e6 },
+    ],
+  },
 };
 const GEQ_F = [80, 240, 750, 2200, 6600];
 const potTaper = (p, decades) => (Math.pow(10, decades * p) - 1) / (Math.pow(10, decades) - 1);

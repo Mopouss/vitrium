@@ -47,7 +47,16 @@ const AMP_LIST = [
   ['modern', 'Modern','Veľmi vysoký zisk a tesné basy (v štýle moderných high-gain hláv), 6L6.'],
   ['m51', 'Modern 51', 'Moderný americký high-gain (v štýle Peavey 5150): päť kaskádových stupňov, veľmi tesné basy, 6L6.'],
   ['german', 'German HG', 'Nemecký high-gain (v štýle Engl / Diezel): tesný, stredový, s veľkým koncovým stupňom 6550.'],
+  // bass amps (their own group in the amp head), also from clean to dirty
+  ['b15', 'Flip Top', 'Vintage basové kombo s preklápacou hlavou (v štýle Ampeg B-15 Portaflex z roku 1960, 25 W): okrúhly, teplý zvuk šesťdesiatych rokov, pri vytočení sa mäkko zahryzne.', 'bass'],
+  ['gkbass', 'Bass Punch', 'Tranzistorová basová hlava (v štýle Gallien-Krueger 800RB): čistý, úderný a jasný zvuk s obrovskou rezervou, 5-pásmový EQ.', 'bass'],
+  ['svt', 'Bass 300', 'Veľká celoelektrónková basová hlava (v štýle Ampeg SVT: 300 W, šesť koncových 6550): mohutný rockový zvuk, ktorý sa pri vyššom zisku zahryzne.', 'bass'],
+  ['bassdi', 'Bass DI', 'Basový predzosilňovač a DI box s emuláciou elektrónkového zosilňovača (v štýle Tech 21 SansAmp Bass Driver DI): od hlbokého čistého zvuku po hranatý crunch – znie dobre aj priamo, bez boxu.', 'bass'],
+  ['britbass', 'Brit Bass', 'Britská basová hlava 70. rokov (v štýle Marshall Super Bass, 100 W, EL34): stredový zvuk, ktorý sa pri vytočení chlpato skreslí.', 'bass'],
 ];
+// amps with the 5-band graphic EQ, and the cab each bass amp brings along when you switch from a guitar amp
+const AMP_GEQ = new Set(['calimark', 'gkbass']);
+const AMP_BASS_CAB = { b15: '1x15', gkbass: '4x10', svt: '8x10', bassdi: '4x10', britbass: '4x15' };
 const MODEL_MIGRATE = { clean: 'usclean', crunch: 'britcrunch', lead: 'calimark' };
 // background glow colours per amp (liquid glass look)
 const AMP_TINT = {
@@ -55,6 +64,7 @@ const AMP_TINT = {
   britcrunch: ['#d2802a', '#7a3412'], ods: ['#219c8e', '#3b2a78'], citrus: ['#f07a18', '#93300f'], brit800: ['#c9302a', '#5b2378'],
   hotrod: ['#e0204f', '#4b1fa0'], slo: ['#c2620e', '#1f3d93'], calimark: ['#7c46ea', '#c92e5d'], calirecto: ['#a3163c', '#3e2290'],
   ssmetal: ['#8a8f99', '#b3121f'], modern: ['#0f9486', '#2448b8'], m51: ['#d42020', '#2a1a4a'], german: ['#2a6ed8', '#24384f'],
+  b15: ['#3b78c9', '#1c2b55'], gkbass: ['#cfa63a', '#2d2b33'], svt: ['#5577b8', '#6b1d2c'], bassdi: ['#9aa7b3', '#1e5f4b'], britbass: ['#c08a2c', '#4b1010'],
 };
 
 // ---------------- default settings ----------------
@@ -194,7 +204,7 @@ const PRE = [
       { k: 'rate', label: 'Tempo', min: 0.05, max: 8, def: 1, dec: 2, unit: ' Hz', log: true, onlyIn: ['autofilter'] },
       { k: 'mix', label: 'Mix', min: 0, max: 100, def: 100, dec: 0, unit: ' %' }] },
   { id: 'pitch', title: 'Pitch / oktáva', cls: 'p-pitch',
-    modes: [['octdown', 'Oktáva dole'], ['octup', 'Oktáva hore'], ['dual', 'Obe oktávy'], ['fifth', 'Kvinta +7'], ['shift', 'Vlastný posun'], ['detune', 'Detune (zdvojenie)']],
+    modes: [['octdown', 'Oktáva dole'], ['bass', 'Basa z gitary'], ['octup', 'Oktáva hore'], ['dual', 'Obe oktávy'], ['fifth', 'Kvinta +7'], ['shift', 'Vlastný posun'], ['detune', 'Detune (zdvojenie)']],
     knobs: [{ k: 'interval', label: 'Interval', min: -12, max: 12, def: 7, step: 1, fmt: (v) => (v > 0 ? '+' : '') + Math.round(v) + tr(' pt'), onlyIn: ['shift'] },
       { k: 'mix', label: 'Mix', min: 0, max: 100, def: 50, dec: 0, unit: ' %' }] },
   { id: 'drive', title: 'Drive', cls: 'p-drive',
@@ -307,15 +317,36 @@ function buildPedal(d) {
 }
 
 // ---------------- amp head ----------------
+// switching between a guitar and a bass amp also swaps a cab of the other kind, so the sound is right at once
+function pickAmp(v) {
+  const wasBass = !!AMP_BASS_CAB[state.amp.model], isBass = !!AMP_BASS_CAB[v], C = CabSim.CABINETS;
+  state.amp.model = v;
+  const cabBass = !!(C[state.cab.cab] || {}).bass;
+  if (wasBass !== isBass && cabBass !== isBass && state.cab.mode === 'sim') {
+    const c = isBass ? AMP_BASS_CAB[v] : '4x12';
+    state.cab.cab = c; state.cab.speaker = C[c].speaker;
+    ['micA', 'micB'].forEach((m) => { if (state.cab[m].spk >= C[c].spk.length) state.cab[m].spk = 0; });
+    // the main mic moves too: a 421-type a few cm off a bass cab, the usual 57 right at the grille of a guitar cab
+    Object.assign(state.cab.micA, isBass ? { type: 'd421', x: 0.3, y: 0, dist: 0.05, tilt: 0, back: false }
+      : { type: MIC_DEF.type, x: MIC_DEF.x, y: MIC_DEF.y, dist: MIC_DEF.dist, tilt: 0, back: false });
+    if (isBass) state.cab.lowCut = Math.min(state.cab.lowCut, 30);
+    status(tr(isBass ? 'Basový zosilňovač – box sa prepol na {cab}, mikrofón na basové nastavenie.' : 'Gitarový zosilňovač – box sa prepol na {cab}, mikrofón na gitarové nastavenie.', { cab: tr(C[c].name) }));
+    cabChanged();
+  } else changed(true);
+  refreshAll();
+}
 function buildAmp() {
   const a = el('div', 'amp'), f = el('div', 'face'), head = el('div', 'head');
   head.append(el('div', 'logo', 'Vitrium'));
   const models = el('div', 'models');
-  AMP_LIST.forEach(([v, t, desc]) => {
+  let bassGroup = null;
+  AMP_LIST.forEach(([v, t, desc, kind]) => {
     const b = el('button', null, t); b.title = tr(desc);
-    b.addEventListener('click', () => { state.amp.model = v; changed(true); refreshAll(); });
+    b.addEventListener('click', () => pickAmp(v));
     refreshers.push(() => b.classList.toggle('sel', state.amp.model === v));
-    models.append(b);
+    if (kind !== 'bass') { models.append(b); return; }
+    if (!bassGroup) { bassGroup = el('span', 'mgroup'); bassGroup.append(el('span', 'mlabel', 'Basa')); models.append(bassGroup); }
+    bassGroup.append(b);
   });
   head.append(models); f.append(head);
   const desc = el('div', 'ampdesc');
@@ -339,7 +370,7 @@ function buildAmp() {
   paL.append(pa); opts.append(paL);
   const geq = el('div', 'geq'); geq.append(el('span', 'ttl', '5-pásmový EQ'));
   ['80', '240', '750', '2.2k', '6.6k'].forEach((lab, i) => geq.append(vslider(lab, () => state.amp.geq[i], (v) => { state.amp.geq[i] = v; changed(true); }, -12, 12)));
-  refreshers.push(() => { geq.hidden = state.amp.model !== 'calimark'; });
+  refreshers.push(() => { geq.hidden = !AMP_GEQ.has(state.amp.model); });
   opts.append(geq);
   f.append(opts);
   a.append(f);
@@ -480,15 +511,17 @@ function cabChanged() { changed(true); drawCab(); requestIR(false); }
 function drawCab() {
   if (!cabView) return;
   const C = CabSim, cab = C.CABINETS[state.cab.cab] || C.CABINETS['4x12'];
-  const W = state.cab.cab === '1x12o' ? 480 : 760, H = state.cab.cab === '4x12' ? 760 : 480;
+  // 1000 units per metre; big cabs are drawn smaller and tall ones sit in a square, so the view keeps its size
+  const sc = Math.min(1, 760 / Math.max(cab.w * 1000, cab.h * 1000)), k = 1000 * sc;
+  const cw = cab.w * k, ch = cab.h * k, W = Math.max(cw, ch), H = ch, ox = (W - cw) / 2, gm = 34 * sc;
   cabView.setAttribute('viewBox', `0 0 ${W} ${H}`);
   cabView.innerHTML = '';
-  sv('rect', { class: 'box', x: 4, y: 4, width: W - 8, height: H - 8, rx: 26 }, cabView);
-  sv('rect', { class: 'grill', x: 34, y: 34, width: W - 68, height: H - 68, rx: 12 }, cabView);
-  const cx = W / 2, cy = H / 2;
+  sv('rect', { class: 'box', x: ox + 4, y: 4, width: cw - 8, height: ch - 8, rx: 26 * sc }, cabView);
+  sv('rect', { class: 'grill', x: ox + gm, y: gm, width: cw - 2 * gm, height: ch - 2 * gm, rx: 12 * sc }, cabView);
+  const cx = W / 2, cy = H / 2, rs = (cab.rs || 0.15) * k, rc = (cab.rc || C.R_CONE) * k;
   const micSpk = activeMic === 'room' ? -1 : curMic().spk;
   cab.spk.forEach((s, i) => {
-    const c = sv('circle', { class: 'spk' + (i === micSpk ? ' sel' : ''), cx: cx + s[0] * 1000, cy: cy - s[1] * 1000, r: 150 }, cabView);
+    const c = sv('circle', { class: 'spk' + (i === micSpk ? ' sel' : ''), cx: cx + s[0] * k, cy: cy - s[1] * k, r: rs }, cabView);
     c.addEventListener('click', () => { if (activeMic === 'room') return; curMic().spk = i; cabChanged(); refreshAll(); });
     sv('title', {}, c).textContent = tr(cab.labels[i]);
   });
@@ -496,7 +529,7 @@ function drawCab() {
     const mc = state.cab[m];
     if (!mc.on || mc.back) return;
     const s = cab.spk[Math.min(mc.spk, cab.spk.length - 1)];
-    sv('circle', { class: 'dot', cx: cx + s[0] * 1000 + mc.x * 120, cy: cy - s[1] * 1000 - mc.y * 120, r: 26, fill: m === 'micA' ? 'var(--micA)' : 'var(--micB)', 'pointer-events': 'none' }, cabView);
+    sv('circle', { class: 'dot', cx: cx + s[0] * k + mc.x * rc, cy: cy - s[1] * k - mc.y * rc, r: 26 * Math.max(0.75, sc), fill: m === 'micA' ? 'var(--micA)' : 'var(--micB)', 'pointer-events': 'none' }, cabView);
   });
   drawSpk();
 }
@@ -534,11 +567,12 @@ function describePos(m) {
   const dir = [];
   if (m.y > 0.12) dir.push(tr('hore')); else if (m.y < -0.12) dir.push(tr('dole'));
   if (m.x > 0.12) dir.push(tr('vpravo')); else if (m.x < -0.12) dir.push(tr('vľavo'));
-  const cab = CabSim.CABINETS[state.cab.cab];
+  const cab = CabSim.CABINETS[state.cab.cab], cm = (cab.rc || CabSim.R_CONE) * 100; // positions are in cone radii
+  // a single-speaker cab needs no "which speaker" word (it read "reproduktor reproduktor")
   return tr('{spk} reproduktor • {where}{dir} • {x} / {y} cm od stredu • {side} {dist} cm', {
-    spk: tr(cab.labels[Math.min(m.spk, cab.labels.length - 1)]), where, dir: dir.length ? ' • ' + dir.join(' ') : '',
-    x: (m.x * 12).toFixed(1), y: (m.y * 12).toFixed(1), side: tr(m.back ? 'zozadu' : 'spredu'), dist: (m.dist * 100).toFixed(1),
-  });
+    spk: cab.spk.length > 1 ? tr(cab.labels[Math.min(m.spk, cab.labels.length - 1)]) : '', where, dir: dir.length ? ' • ' + dir.join(' ') : '',
+    x: (m.x * cm).toFixed(1), y: (m.y * cm).toFixed(1), side: tr(m.back ? 'zozadu' : 'spredu'), dist: (m.dist * 100).toFixed(1),
+  }).trim();
 }
 
 function setupSpkDrag() {
@@ -903,6 +937,7 @@ function liveConnect() {
   if (Live.es) return;
   const es = new EventSource('/api/events');
   Live.es = es;
+  studioListen(es); // the studio's own events (src/studio.js)
   es.addEventListener('hello', (e) => {
     const d = JSON.parse(e.data);
     Live.connected = true; Live.apis = d.apis || [];
@@ -926,6 +961,7 @@ function liveConnect() {
   es.addEventListener('rec', (e) => onRec(JSON.parse(e.data)));
   es.addEventListener('meter', (e) => { const d = JSON.parse(e.data); if (d.amp) onMeter('amp', { type: 'meter', ...d.amp }); if (d.fx) onMeter('fx', { type: 'meter', ...d.fx }); });
   es.addEventListener('stats', (e) => { Live.stats = JSON.parse(e.data); });
+  es.addEventListener('update', (e) => { if (!$('#updInstall').disabled) return; updProgress(JSON.parse(e.data)); }); // download progress
   es.addEventListener('status', (e) => {
     const d = JSON.parse(e.data);
     if (d.running && d.info) liveAttach(d.info);
@@ -1295,8 +1331,8 @@ const verCmp = (a, b) => {
 let updUrl = '';
 async function checkUpdates() {
   const btn = $('#updBtn'), msg = $('#updMsg');
-  btn.disabled = true; msg.hidden = false; msg.textContent = tr('Zisťujem…'); $('#updGetRow').hidden = true;
-  updVer = '';
+  btn.disabled = true; msg.hidden = false; msg.textContent = tr('Zisťujem…'); $('#updGetRow').hidden = true; updProgress(null);
+  upd.ver = ''; upd.full = false;
   let r;
   try {
     if (LIVE) r = await fetch('/api/latest?repo=' + encodeURIComponent(UPDATE_REPO), { cache: 'no-store' }).then((x) => x.json());
@@ -1311,33 +1347,54 @@ async function checkUpdates() {
   const v = String(r.tag || '').replace(/^v/i, '');
   if (verCmp(v, APP_VERSION) > 0) {
     const note = String(r.notes || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 3).join(' ');
-    // the desktop app can take just the new files (no installer); otherwise the download page
-    const can = !!(LIVE && r.update && r.update.canInstall);
-    msg.textContent = tr('Je dostupná nová verzia {v} (máš {cur}).', { v, cur: APP_VERSION }) + (note ? ' ' + note : '')
-      + (can ? ' ' + tr('Nainštaluje sa priamo tu, bez inštalátora – nastavenia aj tvoje presety ostanú.') : r.update && r.update.reason === 'installer' ? ' ' + tr('Táto verzia potrebuje nový inštalátor.') : '');
-    updUrl = r.url || `https://github.com/${UPDATE_REPO}/releases/latest`; updVer = can ? r.update.version : '';
-    $('#updInstall').hidden = !can; $('#updRestart').hidden = true; $('#updGet').hidden = false; $('#updGet').classList.toggle('on', !can);
+    // the desktop app installs it itself: just the new files (small), or the whole program when the app itself changed
+    const u = (LIVE && r.update) || {}, can = !!(u.canInstall || u.canFull);
+    upd.full = !u.canInstall && !!u.canFull; upd.ver = can ? u.version : '';
+    const size = u.size ? ` (${mb(u.size)})` : '';
+    const how = u.canInstall ? tr('Stiahnu sa len zmenené súbory{size} – nastavenia aj tvoje presety ostanú.', { size })
+      : upd.full ? tr('Stiahne sa nová verzia programu{size}, Vitrium sa samo nainštaluje a znova otvorí – nastavenia aj tvoje presety ostanú.', { size })
+        : u.reason === 'installer' ? tr('Táto verzia potrebuje nový inštalátor.') : '';
+    msg.textContent = [tr('Je dostupná nová verzia {v} (máš {cur}).', { v, cur: APP_VERSION }), note, how].filter(Boolean).join(' ');
+    updUrl = r.url || `https://github.com/${UPDATE_REPO}/releases/latest`;
+    $('#updInstall').hidden = !can; $('#updRestart').hidden = true; $('#updGet').hidden = can; $('#updGet').classList.add('on');
     $('#updGetRow').hidden = false;
   } else msg.textContent = tr('Máš najnovšiu verziu ({cur}).', { cur: APP_VERSION });
 }
-let updVer = '';
+const upd = { ver: '', full: false };
+const mb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' kB');
+// the glass progress bar under the message: d = { got, total } from the engine, null = hide
+function updProgress(d) {
+  const p = $('#updProg');
+  if (!d) { p.hidden = true; return; }
+  p.hidden = false;
+  const f = d.total ? Math.min(1, d.got / d.total) : 0;
+  p.querySelector('i').style.transform = `scaleX(${f.toFixed(4)})`;
+  p.querySelector('span').textContent = d.total ? `${mb(d.got)} / ${mb(d.total)}` : mb(d.got);
+}
 async function installUpdateNow() {
   const b = $('#updInstall'), msg = $('#updMsg');
-  b.disabled = true; $('#updBtn').disabled = true; msg.textContent = tr('Sťahujem a overujem aktualizáciu…');
+  b.disabled = true; $('#updBtn').disabled = true;
+  msg.textContent = tr(upd.full ? 'Sťahujem novú verziu programu…' : 'Sťahujem a overujem aktualizáciu…');
+  updProgress({ got: 0, total: 0 });
   let r;
-  try { r = await livePost('/api/update', { repo: UPDATE_REPO }); } catch (e) { r = { ok: false, error: 'offline' }; }
-  b.disabled = false; $('#updBtn').disabled = false;
+  try { r = await livePost('/api/update', { repo: UPDATE_REPO, full: upd.full }); } catch (e) { r = { ok: false, error: 'offline' }; }
+  b.disabled = false; $('#updBtn').disabled = false; updProgress(null);
   if (r.ok) {
-    msg.textContent = tr('Aktualizácia {v} je pripravená. Použije sa po reštarte Vitria.', { v: r.version || updVer });
-    b.hidden = true; $('#updGet').hidden = true; $('#updRestart').hidden = false;
+    msg.textContent = r.full ? tr('Verzia {v} je stiahnutá a overená. Vitrium sa zavrie, nainštaluje a o chvíľu sa samo otvorí.', { v: r.version || upd.ver })
+      : tr('Aktualizácia {v} je pripravená. Použije sa po reštarte Vitria.', { v: r.version || upd.ver });
+    $('#updRestart').textContent = tr(r.full ? 'Reštartovať a nainštalovať' : 'Reštartovať Vitrium');
+    b.hidden = true; $('#updGet').hidden = true; $('#updRestart').hidden = false; upd.ready = r.full ? 'full' : 'files';
     return;
   }
   msg.textContent = tr(r.error === 'sig' || r.error === 'hash' || r.error === 'format' ? 'Aktualizácia neprešla kontrolou podpisu, nič sa nezmenilo. Stiahni novú verziu z GitHubu.'
     : r.error === 'installer' ? 'Táto verzia potrebuje nový inštalátor.' : r.error === 'write' ? 'Aktualizáciu sa nepodarilo uložiť na disk.'
     : 'Aktualizáciu sa nepodarilo stiahnuť – skontroluj internet a skús znova.');
-  b.hidden = true; $('#updGet').hidden = false; $('#updGet').classList.add('on');
+  b.hidden = true; $('#updGet').hidden = false;
 }
-function restartApp() { $('#updMsg').textContent = tr('Reštartujem…'); livePost('/api/restart', {}).catch(() => {}); }
+function restartApp() {
+  $('#updMsg').textContent = tr(upd.ready === 'full' ? 'Zatváram Vitrium a inštalujem…' : 'Reštartujem…'); $('#updRestart').disabled = true;
+  livePost('/api/restart', { installer: upd.ready === 'full' }).catch(() => {});
+}
 function openUpdatePage() {
   if (!updUrl) return;
   if (LIVE) livePost('/api/open', { url: updUrl }).catch(() => {});
@@ -1723,7 +1780,7 @@ function saveUserPresets(a) { if (!LS.set(K_PRESETS, JSON.stringify(a))) status(
 function renderPresets() {
   const s = $('#presetSel'); s.innerHTML = '';
   const groups = [['basic', 'Základ'], ['thrash', 'Thrash metal'], ['heavy', 'Heavy a power metal'], ['extreme', 'Black, death a doom metal'], ['dsbm', 'DSBM (depresívny black metal)'],
-    ['modern', 'Moderný a nu metal'], ['rock', 'Rock a blues'], ['alt', 'Grunge, alternatíva a indie'], ['clean', 'Čisté a ambient'], ['other', 'Sóla a špeciálne']];
+    ['modern', 'Moderný a nu metal'], ['rock', 'Rock a blues'], ['alt', 'Grunge, alternatíva a indie'], ['clean', 'Čisté a ambient'], ['bass', 'Basa'], ['other', 'Sóla a špeciálne']];
   groups.forEach(([cat, label]) => {
     const g = el('optgroup'); g.label = tr(label);
     FACTORY.forEach((p, i) => { if (p.cat === cat) g.append(textOpt(tr(p.name), 'f:' + i)); });
@@ -1876,6 +1933,7 @@ function init() {
 init();
 
 // hooks for automated tests (harmless in normal use)
+//@STUDIO@
 window.Vitrium = {
   lang: () => I18N.lang, liveConnected: () => Live.connected,
   DEFAULT, FACTORY, PRESET_KEYS, AMP_LIST, factoryState, workletParams, mergeDeep, clone, yin, loadWorklet,

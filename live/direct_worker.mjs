@@ -16,10 +16,13 @@ const post = (m) => parentPort.postMessage(m);
 const { makeWasapi, makeConverters } = await import('./wasapi.mjs');
 const { LiveChain } = await import('./dsp_host.mjs');
 const { REC_RING, writeRecRing } = await import('./recorder.mjs');
+const { StudioMix } = await import('./studio_mix.mjs');
 
 const wd = workerData;
 // recording: the processed stereo goes into a ring the main thread drains (no disk access in this thread)
 const recCtl = wd.recSab ? new Int32Array(wd.recSab, 0, 4) : null, recData = wd.recSab ? new Float32Array(wd.recSab, 16, 2 * REC_RING) : null;
+// the studio's clips and metronome are mixed in here, right after the amp (no extra latency)
+const studio = wd.studioCtl ? new StudioMix(wd.studioCtl, wd.studioTake, wd.studioMeter) : null;
 let koffi, W, inS = null, outS = null, mm = null, which = '';
 function closeAll() { try { if (inS) inS.close(); } catch (e) { /* ignore */ } try { if (outS) outS.close(); } catch (e) { /* ignore */ } inS = outS = null; if (W && mm) W.unProAudio(mm); }
 
@@ -91,8 +94,10 @@ function onInput(ab, n, silent) {
   st.inputs++;
   if (silent) inF.fill(0, 0, n * inCh); else convIn.toF(ab, n, inF);
   if (!st.heard) for (let i = 0; i < n * inCh; i++) if (inF[i] !== 0) { st.heard = true; break; }
+  if (studio) studio.pre(inF, n, inCh); // a tab played through the amp goes into the amp's input
   chain.process(inF, inCh, proc, 2, n);
   if (recCtl) writeRecRing(recCtl, recData, proc, n);
+  if (studio) studio.process(proc, n, 2, inF, inCh);
   let pk = st.outPk;
   for (let i = 0; i < n; i++) {
     const l = proc[2 * i], r = proc[2 * i + 1];
@@ -129,6 +134,10 @@ function handleMessages() {
     if (d.type === 'params') chain.setParams(d.params);
     else if (d.type === 'sim') chain.setSimIR(d.f ? new Float32Array(d.f) : null);
     else if (d.type === 'user') chain.setUserIR(d.f ? new Float32Array(d.f) : null);
+    else if (d.type === 'studio') { if (studio) studio.setSong(d.song); }
+    else if (d.type === 'studio-sounds') { if (studio) studio.setSounds(d.sounds); }
+    else if (d.type === 'studio-live') { if (studio) studio.live(d.track, d.e, d.a, d.b); }
+    else if (d.type === 'studio-preview') { if (studio) studio.preview(d.d); }
     else if (d.type === 'tuner') { const b = new Float32Array(4096); chain.tunerSamples(b); post({ type: 'tuner', f: b.buffer }); }
   }
 }

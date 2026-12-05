@@ -13,7 +13,7 @@ Some things to keep in mind:
 - Where no source documents the gear (for example Helloween's Keeper of the Seven Keys), the preset says it is a
   general approximation and makes no gear claims.
 
-Sources were checked in November 2026.
+Sources were checked in November 2026 (the bass section in December 2026).
 
 ## Thrash
 
@@ -476,3 +476,53 @@ tone in a dusty lo-fi mix that sounds cleanly recorded and then heavily compress
 
 **Decalius – solo.** Amp values follow ToneAdapt's estimate for the Hated by Life Itself solo, which itself says
 the gear is unknown. [ToneAdapt](https://www.toneadapt.com/community/hated-by-life-itself--decalius--solo--distorted--guitar)
+
+## Bass
+
+The bass amps are models in the style of the classic heads, not replicas; their descriptions in the app name the
+amp they lean on. Sources for those facts: **Flip Top** – Ampeg B-15 Portaflex, designed by Jess Oliver in 1958,
+on sale in 1960, 25 W ([Guitar World: the B-15](https://www.guitarworld.com/features/the-history-of-the-legendary-ampeg-b-15) ·
+[Premier Guitar: B-15N Portaflex](https://www.premierguitar.com/articles/Ampeg_B_15N_Portaflex)); **Bass 300** – Ampeg SVT,
+300 W from 1969; the first units used 6146B output tubes, six 6550s from about 1970, as in today's reissue
+([Guitar Center: Heritage SVT](https://www.guitarcenter.com/Ampeg/Heritage-50th-Anniversary-SVT-300W-Tube-Bass-Amp-Head.gc));
+**Bass Punch** – Gallien-Krueger 800RB, solid state, 300 W low + 100 W high (single secondary listing), Flea's head
+before 2022 ([MusicRadar: GK Legacy 800](https://www.musicradar.com/reviews/gallien-krueger-legacy-800) · Guitar World, Flea entry below); **Bass DI** – Tech 21 SansAmp
+Bass Driver DI, tube amp emulation with a blend control that also works as a plain DI
+([Long & McQuade: Bass Driver DI V2](https://www.long-mcquade.com/73102/Guitars/Bass-Amps/Tech-21/SansAmp-Bass-Driver-DI-Version-2.htm) ·
+[Sound On Sound: SansAmp VT Bass DI](https://www.soundonsound.com/reviews/tech-21-sansamp-vt-bass-di)); **Brit Bass** – Marshall
+1992 Super Bass, 100 W with four EL34s
+([MusicRadar: Lemmy's signature Marshall](https://www.musicradar.com/news/guitars/lemmy-gets-signature-marshall-bass-head-144707) ·
+[Premier Guitar: Marshall 1992LEM](https://www.premierguitar.com/articles/marshall-introduces-lemmy-kilmister-bass-head-1)).
+The bass cabinets' close-miked low end is calibrated against the published response of an SVT-810E 8x10:
+58 Hz–5 kHz (±3 dB), usable down to 40 Hz (−10 dB) ([Sweetwater: SVT-810E](https://www.sweetwater.com/store/detail/SVT810E)).
+The generic presets (Basa – čistá, rocková, skreslená, Basa z gitary) make no band claims.
+
+**Motörhead – Lemmy.** Guitar World asked Lemmy in 2003 how he set his amps: two old Marshall JMP Super Bass heads,
+Presence and Volume at about 3 o'clock, Bass and Treble all the way down, Middle full up; a Rickenbacker bass and no
+effects; 4x15 and 4x12 cabs. The preset keeps those settings on the Brit Bass and cuts the deep lows like his Bass at
+zero does. [Guitar World: Lemmy's overdriven bass tone](https://www.guitarworld.com/features/how-to-get-lemmys-overdriven-bass-tone)
+
+**Metallica – Cliff Burton.** No direct interview found; gear sites and forums disagree by period. Most consistent:
+a Rickenbacker 4001 on Kill 'Em All, later an Aria Pro II SB-1000, an Electro-Harmonix Big Muff, a Morley wah
+(Power Wah Fuzz or Power Wah Boost, accounts differ) and Mesa/Boogie heads with 4x12 and 1x15 cabs.
+[Thomann: sound like Cliff Burton](https://www.thomannmusic.com/blog/gear/one-way-sound-like-cliff-burton/) ·
+[Uberproaudio: Cliff Burton's rig](https://www.uberproaudio.com/who-plays-what/387-cliff-burton-bass-rig-metallica) ·
+[TalkBass: Cliff Burton rig rundown](https://www.talkbass.com/threads/cliff-burton-rig-rundown-document.1213171/)
+
+**Rush – Geddy Lee.** Long & McQuade's listing says Geddy has had the SansAmp RBI and/or RPM in his rig since 2001.
+In Tech 21's 2017 interview he describes his GED-2112 signature as a 'deep clean' tone coupled with the 'edgy crunch'
+of the SansAmp RPM. [Long & McQuade: GED-2112](https://www.long-mcquade.com/85694/Guitars/Pedals-Effects/Tech-21/Geddy-Lee-Signature-SansAmp-Rackmount-Bass-Preamp.htm) ·
+[Rush Is A Band: Geddy Lee on the GED-2112](https://www.rushisaband.com/blog/2017/09/22/4972/Geddy-Lee-on-his-GED-2112-Signature-SansAmp-in-new-Tech-21-interview/)
+
+**Red Hot Chili Peppers – Flea (Blood Sugar Sex Magik).** Mixdown (2023): the album was played on a Wal Mach II
+through his live rig, Gallien-Krueger heads with Mesa/Boogie cabs, with no effects except an old EHX Q-Tron envelope
+filter on Sir Psycho Sexy. The 4x10 cab in the preset is a guess. For Unlimited Love (2022) he swapped the GKs for
+Ampeg SVTs. [Mixdown: Blood Sugar Sex Magik gear](https://mixdownmag.com.au/features/columns/gear-rundown-red-hot-chili-peppers-blood-sugar-sex-magik/) ·
+[Guitar World: Flea's Unlimited Love rig](https://guitarworld.com/news/flea-red-hot-chili-peppers-unlimited-love-new-bass-amp-setup)
+
+**Motown – James Jamerson.** A Fender Precision with heavy flatwounds he rarely changed and the bridge-cover foam mute
+pressed against the strings; mostly recorded straight into the desk, a B-15 Portaflex in clubs. Whether a B-15 was
+also used in the studio is disputed between sources (search summaries; not every article was read in full).
+[Guitar World: the sound and style of James Jamerson](https://www.guitarworld.com/features/the-sound-and-style-of-motown-master-james-jamerson) ·
+[MusicRadar: play bass like James Jamerson](https://www.musicradar.com/news/play-bass-like-james-jamerson) ·
+[TalkBass: the Motown sound](https://www.talkbass.com/threads/motown-sound.843365/)

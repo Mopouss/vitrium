@@ -19,7 +19,8 @@ import { Worker } from 'worker_threads';
 import { extractWorkletSource, LiveChain } from './dsp_host.mjs';
 import { makeWasapi } from './wasapi.mjs';
 import { WavRecorder, makeRecRing, drainRecRing } from './recorder.mjs';
-import { latestRelease, installUpdate } from './updater.mjs';
+import { latestRelease, installUpdate, downloadSetup } from './updater.mjs';
+import { createStudio } from './studio.mjs';
 
 export const VERSION = '1.2';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -102,7 +103,7 @@ function pickRate(inDev, outDev) {
 //         koffi, koffiPath: the FFI library for Vitrium Direct (WASAPI exclusive) – optional,
 //         recordDir: where recordings go (default: Music\Vitrium), reveal(path): show a file/folder (desktop app),
 //         openExternal(url): open a web page in the browser (desktop app), onLang(lang): the page's language,
-//         update: { dir, shell, current, pubPem, api, restart() } – installing new files without the installer (desktop app) }
+//         update: { dir, shell, current, pubPem, api, restart(), runInstaller(file) } – updates from inside the app (desktop app) }
 // resolves to { port, url, origin, close(), existing, recover() }
 export function startEngine(opts = {}) {
   const FAKE = !!opts.fake;
@@ -182,9 +183,13 @@ export function startEngine(opts = {}) {
   let lastParams = null;      // last params from the page (applied to a new stream at once)
   const lastIR = { sim: null, user: null }; // { f: Float32Array, rate }
   const meter = { amp: null, fx: null };
+  // the recording studio (projects in Music\Vitrium\Studio); its mixer runs inside whichever audio path is on
+  const studio = createStudio({ dir: path.join(recDir, 'Studio'), tabsDir: path.join(recDir, 'Taby'), log, emit: (t, d) => emit(t, d), stream: () => S, lang: () => uiLang,
+    toWorker: (m) => { if (S && S.direct) { try { S.direct.postMessage(m); } catch (e) { /* ignore */ } } }, reveal: (p) => reveal(p) });
 
   function stopStream(reason, silent) {
     if (!S) return;
+    studio.onStreamStop();
     if (rec) stopRecording();
     const s = S; S = null;
     try { s.rt.stop(); } catch (e) { /* ignore */ }
@@ -237,9 +242,11 @@ export function startEngine(opts = {}) {
       if (buf.length !== st.inB.length) return;
       buf.copy(st.inB);
       if (!st.heard) { const f = st.inF; for (let i = 0; i < f.length; i++) if (f[i] !== 0) { st.heard = true; break; } }
+      studio.mix.pre(st.inF, st.frames, inCh); // a tab played through the amp goes into the amp's input
       st.chain.process(st.inF, inCh, st.outF, outCh, st.frames);
       if (rec) rec.push(st.outF, st.frames, outCh);
       if (cap) cap.push(st.outF, st.frames, outCh);
+      studio.mix.process(st.outF, st.frames, outCh, st.inF, inCh);
       st.rt.write(st.outB);
       st.written++;
       // queue depth right after our write: normally 1 block (played in the next callback). Every
@@ -310,6 +317,7 @@ export function startEngine(opts = {}) {
     st.latencyExact = api.id === 'asio' && lat > 0;
     st.lastInputs = 0; st.lastInputT = performance.now();
     S = st;
+    studio.onStreamStart();
     try { rt.start(); } catch (e) { S = null; try { rt.closeStream(); } catch (e2) { /* ignore */ } throw new Error(M('startFail', { api: api.name, err: e.message })); }
     const info = streamInfo();
     emit('status', { running: true, info });
@@ -380,7 +388,7 @@ export function startEngine(opts = {}) {
     await directExit;
     const src = extractWorkletSource(fs.readFileSync(HTML_PATH, 'utf8'));
     return new Promise((resolve, reject) => {
-      const w = new Worker(new URL('./direct_worker.mjs', import.meta.url), { workerData: { koffiPath, inId: inDev.id, outId: outDev.id, frames: Number(cfg.frames) || 0, src, params: lastParams, recSab: ring.sab } });
+      const w = new Worker(new URL('./direct_worker.mjs', import.meta.url), { workerData: { koffiPath, inId: inDev.id, outId: outDev.id, frames: Number(cfg.frames) || 0, src, params: lastParams, recSab: ring.sab, studioCtl: studio.shared.ctlSab, studioTake: studio.shared.take.sab, studioMeter: studio.shared.meterSab } });
       directPending = w;
       let done; directExit = new Promise((r) => { done = r; });
       const st = { cfg, attempt, api: 'direct', apiName: api.name, inDev, outDev, inCh: 2, outCh: 2, direct: w, inputs: 0, heard: false, warned: false,
@@ -402,6 +410,7 @@ export function startEngine(opts = {}) {
           Object.assign(st, { ready: true, rate: m.info.rate, frames: m.info.inFrames, latencyMs: m.info.latencyMs, latencyExact: false });
           for (const kind of ['sim', 'user']) { const ir = lastIR[kind]; if (ir && ir.rate === st.rate) st.chain[kind === 'sim' ? 'setSimIR' : 'setUserIR'](ir.f); }
           S = st;
+          studio.onStreamStart();
           const info = streamInfo();
           emit('status', { running: true, info });
           log(`Sound running: Vitrium Direct (exclusive) • ${inDev.name} → ${outDev.name} • ${st.rate} Hz • blocks ${m.info.inFrames}/${m.info.outFrames} (${(1000 * m.info.inFrames / st.rate).toFixed(1)} ms) • ${m.info.inFmt}/${m.info.outFmt} • latency ~${Math.round(st.latencyMs)} ms`);
@@ -463,6 +472,7 @@ export function startEngine(opts = {}) {
     return done;
   }
   every(50, () => { if ((rec || cap) && S && S.direct) drainRing(); });
+  every(50, () => studio.tick());
   let recEmitT = 0;
   every(250, () => {
     if (!rec) return;
@@ -506,6 +516,9 @@ export function startEngine(opts = {}) {
   const sig = (apis) => apis.map((a) => a.id + ':' + a.devices.map((d) => d.name + '/' + d.inputChannels + '/' + d.outputChannels).join('|')).join(';');
   every(2000, () => {
     if (S || !clients.size) return;
+    // the first look after the sound stopped compares with the list the page already has (a device plugged in while
+    // the sound ran, or right after it stopped, would otherwise become the starting point and never show up)
+    if (!devSig && apiCache) devSig = sig(apiCache);
     const apis = listApis(true, ['wasapi', 'direct']);
     const s = sig(apis);
     if (devSig && s !== devSig) { log('Sound devices changed.'); emit('devices', { apis }); if (want && !S) scheduleRetry(200); }
@@ -536,7 +549,8 @@ export function startEngine(opts = {}) {
     req.on('error', reject);
   });
   const tunBuf = new Float32Array(4096);
-  const updCfg = () => { const up = opts.update || {}; return { api: up.api || 'https://api.github.com', dir: up.dir || null, shell: up.shell || '0.0.0', current: up.current || '0.0.0', pubPem: up.pubPem || null }; };
+  const updCfg = () => { const up = opts.update || {}; return { api: up.api || 'https://api.github.com', dir: up.dir || null, shell: up.shell || '0.0.0', current: up.current || '0.0.0', pubPem: up.pubPem || null, canRunInstaller: !!up.runInstaller }; };
+  let pendingSetup = null; // the checked installer, run only by "Restart and install"
 
   async function handle(req, res) {
     if (!hostOk(req)) { res.writeHead(403); res.end(); return; } // blocks DNS-rebinding tricks
@@ -575,6 +589,13 @@ export function startEngine(opts = {}) {
         res.write(`event: hello\ndata: ${JSON.stringify({ app: 'Vitrium Live', version: VERSION, fake: FAKE, running: !!S, retrying: !!want && !S, info: streamInfo(), apis: listApis(false), rec: recInfo() })}\n\n`);
         return;
       }
+      if (u.pathname === '/api/studio/peaks') { // waveform of one take: loudness per 1/200 s (bytes)
+        const p = studio.peaks(String(u.searchParams.get('file') || ''));
+        if (!p) { res.writeHead(404); res.end(); return; }
+        res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store' });
+        res.end(p);
+        return;
+      }
       if (u.pathname === '/api/tuner') {
         if (!S) { res.writeHead(204); res.end(); return; }
         S.chain.tunerSamples(tunBuf);
@@ -586,7 +607,7 @@ export function startEngine(opts = {}) {
       // only the Vitrium page itself may send commands (custom header = no cross-site form posts)
       if (!originOk(req) || req.headers['x-vitrium'] !== '1') { res.writeHead(403); res.end(); return; }
       let body;
-      try { body = await readBody(req, 16 << 20); } catch (e) { json(res, { ok: false, error: e.message }, 413); return; }
+      try { body = await readBody(req, u.pathname === '/api/studio/import' ? 512 << 20 : 16 << 20); } catch (e) { json(res, { ok: false, error: e.message }, 413); return; }
       try {
         if (u.pathname === '/api/start') {
           const cfg = JSON.parse(body.toString('utf8') || '{}');
@@ -626,15 +647,23 @@ export function startEngine(opts = {}) {
           res.end(Buffer.from(data.buffer)); return;
         }
         if (u.pathname === '/api/update') { // "Install update" (only on the player's click): new page + engine files, used after a restart
-          const repo = String(JSON.parse(body.toString('utf8') || '{}').repo || '');
+          const c = JSON.parse(body.toString('utf8') || '{}'), repo = String(c.repo || '');
           if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { json(res, { ok: false, error: 'repo' }); return; }
-          try { json(res, await installUpdate(updCfg(), repo, log)); } catch (e) { json(res, { ok: false, error: 'offline' }); }
+          const prog = (got, total) => emit('update', { got, total });
+          try {
+            if (c.full) { // the whole program: download + check the installer, run it on "Restart"
+              const r = await downloadSetup(updCfg(), repo, log, prog);
+              pendingSetup = r.ok ? r.file : null;
+              json(res, r.ok ? { ok: true, version: r.version, full: true } : r);
+            } else json(res, await installUpdate(updCfg(), repo, log, prog));
+          } catch (e) { json(res, { ok: false, error: 'offline' }); }
           return;
         }
-        if (u.pathname === '/api/restart') { // after an update: start Vitrium again (desktop app)
-          const ok = !!(opts.update && opts.update.restart);
+        if (u.pathname === '/api/restart') { // after an update: start Vitrium again, or install the downloaded program (desktop app)
+          const c = JSON.parse(body.toString('utf8') || '{}'), up = opts.update || {};
+          const inst = !!(c.installer && pendingSetup && up.runInstaller), ok = inst || !!up.restart;
           json(res, { ok });
-          if (ok) setTimeout(() => opts.update.restart(), 300);
+          if (ok) setTimeout(() => (inst ? up.runInstaller(pendingSetup) : up.restart()), 300);
           return;
         }
         if (u.pathname === '/api/record') { const c = JSON.parse(body.toString('utf8') || '{}'); json(res, { ok: true, ...(c.on ? startRecording() : await stopRecording()) }); return; }
@@ -648,9 +677,29 @@ export function startEngine(opts = {}) {
           } catch (e) { ok = false; }
           json(res, { ok }); return;
         }
+        if (u.pathname === '/api/pdf') { // a tab as PDF (desktop app: printed by Electron; elsewhere the page prints it itself)
+          const c = JSON.parse(body.toString('utf8') || '{}');
+          if (!opts.pdf) { json(res, { ok: false, fallback: true }); return; }
+          const name = String(c.name || 'Tab').replace(/[\/:*?"<>|\x00-\x1f]/g, '').trim().slice(0, 60) || 'Tab';
+          const dir = studio.tabsDir(); fs.mkdirSync(dir, { recursive: true });
+          const file = path.join(dir, name + '.pdf');
+          await opts.pdf(String(c.html || ''), file);
+          reveal(file);
+          json(res, { ok: true, file, name: path.basename(file) });
+          return;
+        }
         if (u.pathname === '/api/reveal') { const c = JSON.parse(body.toString('utf8') || '{}'); json(res, { ok: reveal(c.file) }); return; }
         if (u.pathname === '/api/prefs') { const c = JSON.parse(body.toString('utf8') || '{}'); if ('keepAwake' in c) prefs.keepAwake = !!c.keepAwake; syncAwake(); json(res, { ok: true, prefs }); return; }
         if (u.pathname === '/api/lang') { const l = JSON.parse(body.toString('utf8') || '{}').lang; uiLang = l === 'sk' ? 'sk' : 'en'; if (opts.onLang) { try { opts.onLang(uiLang); } catch (e) { /* ignore */ } } json(res, { ok: true, lang: uiLang }); return; }
+        if (u.pathname === '/api/studio') { json(res, { ok: true, ...studio.command(JSON.parse(body.toString('utf8') || '{}')) }); return; }
+        if (u.pathname === '/api/studio/import') { // audio decoded by the page: interleaved stereo float32
+          const n = body.length >> 2, f = new Float32Array(n);
+          Buffer.from(f.buffer).set(body.subarray(0, n * 4));
+          for (let i = 0; i < n; i++) if (!Number.isFinite(f[i])) f[i] = 0;
+          studio.importAudio(f, Number(u.searchParams.get('rate')) || 48000, u.searchParams.get('name') || '', Number(u.searchParams.get('track')) || 0);
+          json(res, { ok: true, ...studio.command({ op: 'state' }) });
+          return;
+        }
         if (u.pathname === '/api/params') {
           const p = JSON.parse(body.toString('utf8'));
           if (!p || typeof p !== 'object') throw new Error(M('badParams'));

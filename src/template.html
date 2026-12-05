@@ -30,6 +30,7 @@
 <div class="wrap">
   <header class="top">
     <div class="brand"><span class="mark" aria-hidden="true"></span><div><div class="name">Vitrium</div><small data-t>gitarový zosilňovač a efekty</small></div></div>
+    <div class="views seg" id="views" role="tablist" aria-label="Zobrazenie" hidden><button data-v="amp" class="sel" role="tab" data-t>Zosilňovač</button><button data-v="studio" role="tab" data-t>Štúdio</button><button data-v="tabs" role="tab" data-t>Taby</button></div>
     <button id="powerBtn" class="power" title="Zapnúť/vypnúť zvuk" data-t>Zapnúť</button>
     <button id="recBtn" class="recbtn" disabled aria-pressed="false" title="Nahrá to, čo počuješ, do súboru WAV"><i class="dot" aria-hidden="true"></i><span id="recTxt" data-t>Nahrávať</span></button>
     <div class="meters">
@@ -134,8 +135,9 @@
     <p class="set-note" id="supportNote" hidden data-t>Vitrium je celé zadarmo. Ak ti pomáha a chceš, môžeš dobrovoľne podporiť jeho vývoj.</p>
     <div class="set-row"><span><span data-t>Verzia</span> <b id="verTxt"></b></span><button class="small-btn" id="updBtn" data-t>Skontrolovať aktualizácie</button></div>
     <p class="set-note" id="updMsg" hidden></p>
+    <div class="upd-prog" id="updProg" hidden><b><i></i></b><span></span></div>
     <div class="set-row upd-row" id="updGetRow" hidden><button class="small-btn on" id="updInstall" hidden data-t>Nainštalovať aktualizáciu</button><button class="small-btn on" id="updRestart" hidden data-t>Reštartovať Vitrium</button><button class="small-btn on" id="updGet" data-t>Stiahnuť novú verziu</button></div>
-    <p class="set-note" data-th="about">Vitrium – gitarový zosilňovač a efekty. Beží celý na tvojom počítači, nič sa neposiela na internet – na GitHub sa pripojí len keď klikneš na Skontrolovať aktualizácie. Open source (licencia MIT). Písma Instrument Serif a Instrument Sans (SIL Open Font License).</p>
+    <p class="set-note" data-th="about">Vitrium – gitarový zosilňovač a efekty. Beží celý na tvojom počítači, nič sa neposiela na internet – na GitHub sa pripojí len keď klikneš na Skontrolovať aktualizácie. Open source pod licenciou GNU GPL v3 – upravené verzie musia ostať otvorené. Písma Instrument Serif a Instrument Sans (SIL Open Font License).</p>
   </section>
 </aside>
 
@@ -181,6 +183,56 @@
     <div class="row" id="rowPost"></div>
   </main>
 
+  <section class="studio" id="studio" aria-label="Štúdio" hidden>
+    <div class="st-bar">
+      <div class="st-transport">
+        <button id="stHome" class="st-tbtn" type="button" title="Na začiatok (Enter)" aria-label="Na začiatok"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="4" width="2.4" height="12" rx="1"/><path d="M16 4.6v10.8c0 .6-.7 1-1.2.6L7.6 10.6a.8.8 0 0 1 0-1.2l7.2-5.4c.5-.4 1.2 0 1.2.6z"/></svg></button>
+        <button id="stPlay" class="st-tbtn st-play" type="button" title="Prehrať (medzerník)" aria-label="Prehrať / zastaviť"></button>
+        <button id="stRec" class="st-tbtn st-rec" type="button" title="Nahrávať na vybranú stopu (R)" aria-label="Nahrávať"><i></i></button>
+        <div class="st-time"><b id="stTime">1.1</b><small id="stSec">0:00.0</small></div>
+      </div>
+      <div class="st-tempo">
+        <label class="st-bpm" title="Tempo"><input id="stBpm" type="number" min="30" max="300" step="1" value="120" aria-label="Tempo"><span>BPM</span></label>
+        <select id="stBeats" aria-label="Takt" title="Takt"><option value="2">2/4</option><option value="3">3/4</option><option value="4">4/4</option><option value="5">5/4</option><option value="6">6/8</option><option value="7">7/8</option></select>
+        <button id="stMetro" class="st-tg" type="button" title="Metronóm (M)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3h5l3.1 14H4.4z"/><path d="M10 13.4 14.2 5.4"/><path d="M5.9 13.4h8.2"/></svg><span class="st-lbl" data-t>Metronóm</span></button>
+        <button id="stCount" class="st-tg" type="button" title="Pred nahrávaním odráta jeden takt"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11.2" r="5.8"/><path d="M10 11.2V8M8.1 2.8h3.8M15.2 5.6l1.1-1.1"/></svg><span class="st-lbl" data-t>Odpočítanie</span></button>
+        <button id="stLoop" class="st-tg" type="button" title="Slučka – opakuje časť skladby (L)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.8 9.4V8.2a3.2 3.2 0 0 1 3.2-3.2h8.8"/><path d="M13.6 2.8 15.8 5l-2.2 2.2"/><path d="M16.2 10.6v1.2a3.2 3.2 0 0 1-3.2 3.2H4.2"/><path d="M6.4 17.2 4.2 15l2.2-2.2"/></svg><span class="st-lbl" data-t>Slučka</span></button>
+        <button id="stType" class="st-tg" type="button" title="Hrať na klávesnici PC – klávesy a bicie (Ctrl+K)"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.3" y="5" width="15.4" height="10.2" rx="2.2"/><path d="M5.6 8.4h.01M8.6 8.4h.01M11.6 8.4h.01M14.5 8.4h.01M6.6 11.9h6.8"/></svg><span class="st-lbl" data-t>Klávesnica</span></button>
+      </div>
+      <div class="st-edit">
+        <button id="stUndo" class="st-tg st-ic" type="button" title="Späť (Ctrl+Z)" aria-label="Späť (Ctrl+Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 3.5 8.5l4 4"/><path d="M4 8.5h7.5a5 5 0 0 1 0 10H9"/></svg></button>
+        <button id="stRedo" class="st-tg st-ic" type="button" title="Znova (Ctrl+Y)" aria-label="Znova (Ctrl+Y)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5l4 4-4 4"/><path d="M16 8.5H8.5a5 5 0 0 0 0 10H11"/></svg></button>
+        <button id="stSplit" class="st-tg" type="button" title="Strihne vybraný klip na mieste prehrávania (S)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5.4" cy="5.6" r="2.4"/><circle cx="5.4" cy="14.4" r="2.4"/><path d="M7.4 7 16.6 15.8M7.4 13 16.6 4.2"/></svg><span class="st-lbl" data-t>Strihnúť</span></button>
+        <button id="stMark" class="st-tg" type="button" title="Pridá značku časti (Refrén, Sloha…) na miesto prehrávania" aria-haspopup="menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 17.6V2.8"/><path d="M5 3.4h9.6l-2.1 3.5 2.1 3.5H5"/></svg><span class="st-lbl" data-t>Značka</span></button>
+      </div>
+      <div class="st-proj">
+        <select id="stProj" aria-label="Projekt" title="Projekt"></select>
+        <button id="stProjMore" class="st-tg st-ic" type="button" title="Projekt: nový, premenovať, pridať zvukový súbor, priečinok" aria-label="Projekt" aria-haspopup="menu"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="10" r="1.5" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.5" fill="currentColor" stroke="none"/></svg></button>
+        <button id="stExport" class="st-tg st-export" type="button" title="Zmieša všetky stopy do jedného súboru WAV"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9.6"/><path d="M6.3 9 10 12.7 13.7 9"/><path d="M4 16h12"/></svg><span class="st-lbl" data-t>Export WAV</span></button>
+        <input type="file" id="stImport" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a" hidden>
+      </div>
+    </div>
+    <div class="st-msg" id="stMsg" role="status" aria-live="polite"></div>
+    <div class="st-body">
+      <div class="st-heads" id="stHeads"></div>
+      <div class="st-lanes" id="stLanes"><canvas id="stCanvas"></canvas><div id="stSpace" class="st-space"></div></div>
+    </div>
+    <div class="st-dock" id="stDock">
+      <div class="st-dtabs" role="tablist" aria-label="Panel">
+        <button data-d="clip" role="tab" type="button"><span data-t>Klip</span></button>
+        <button data-d="track" role="tab" type="button"><span data-t>Stopa</span></button>
+        <button data-d="lib" role="tab" type="button"><span data-t>Knižnica</span></button>
+        <button data-d="mix" role="tab" type="button"><span data-t>Mix</span></button>
+        <span class="st-dtitle" id="stDTitle"></span>
+        <label class="st-zoomctl" title="Priblíženie (Ctrl + koliesko myši)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5"/><path d="m12.4 12.4 4.2 4.2M6.6 8.6h4M8.6 6.6v4"/></svg><input id="stZoom" type="range" min="0" max="100" value="40" aria-label="Priblíženie"></label>
+        <button id="stDockToggle" class="st-dcollapse" type="button" title="Skryť panel" aria-expanded="true" aria-controls="stDBody"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 8 4.5 4.5L14.5 8"/></svg></button>
+      </div>
+      <div class="st-dbody" id="stDBody"></div>
+    </div>
+  </section>
+
+  <section class="tabsv" id="tabs" aria-label="Taby" hidden></section>
+
   <details class="help">
     <summary data-t>Návod a tipy</summary>
     <ul>
@@ -199,7 +251,7 @@
     </ul>
   </details>
   <div class="support" id="supportFoot" hidden><button class="support-btn" id="supportBtn"><span aria-hidden="true">♥</span> <span data-t>Podporiť Vitrium</span></button></div>
-  <footer class="foot" data-th="foot">Vitrium beží celý v tvojom počítači – nič sa neposiela na internet. Názvy značiek slúžia len na popis štýlu; Vitrium s nimi nemá nič spoločné a nekopíruje ich produkty. Open source (licencia MIT).</footer>
+  <footer class="foot" data-th="foot">Vitrium beží celý v tvojom počítači – nič sa neposiela na internet. Názvy značiek slúžia len na popis štýlu; Vitrium s nimi nemá nič spoločné a nekopíruje ich produkty. Open source (GNU GPL v3).</footer>
 </div>
 
 <!-- ==================== AUDIO WORKLET (DSP) ==================== -->

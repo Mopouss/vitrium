@@ -81,6 +81,7 @@ const CabSim = (() => {
       else if (e[0] === 'lp1') g *= lp1(f, e[1]);
       else if (e[0] === 'pk') g *= pk(f, e[1], e[2], e[3]);
       else if (e[0] === 'hs') g *= shelf(f, e[1], e[2]);
+      else if (e[0] === 'ls') g *= shelf(f, e[1], -e[2]) * Math.pow(10, e[2] / 20); // low shelf: dB below fc
     }
     return g;
   }
@@ -119,20 +120,47 @@ const CabSim = (() => {
       modes: [[1250, 3.5, 1.5, 1], [2200, 3, 4, 0], [3000, 5, -5, 1], [3900, 4.5, 3, 2], [4900, 5.5, -4.5, 2], [6000, 6.5, 2, 3]],
       asym: [[2700, 4.5, 2], [4300, 5.5, -2.5]], cap: [3900, 2.8, 3],
     },
+    // bass speakers: stiffer, heavier cones – fewer and milder break-up modes, the highs end much lower
+    b10: {
+      name: 'Basový 10" – úderný, jasný', bass: true, fb: 1500, hf: 4800, rise: [700, 2200, 3],
+      modes: [[1700, 3, 1.5, 1], [2600, 2.8, 3.5, 0], [3400, 5, -4, 1], [4300, 5, 3, 2], [5400, 6, -5, 3]],
+      asym: [[2900, 5, 1.5], [4100, 6, -2]], cap: [3600, 2.5, 2.5],
+    },
+    b15: {
+      name: 'Basový 15" – hlboký, okrúhly', bass: true, fb: 750, hf: 2800, rise: [400, 1500, 2],
+      modes: [[900, 2.5, 1.5, 1], [1450, 2.5, 3, 0], [2000, 4, -3.5, 1], [2600, 4, 2.5, 2], [3300, 5, -4, 3]],
+      asym: [[1700, 4, 1.5], [2400, 5, -2]], cap: [2200, 2, 2],
+    },
   };
   const BETA = [0, 2.405, 5.520, 8.654];
-  const R_CONE = 0.12, PISTON_A = 0.11;
+  const R_CONE = 0.12, PISTON_A = 0.11; // 12" speaker; other sizes scale both (cab.rc = cone radius)
 
   // ---------- cabinets ----------
   const CABINETS = {
-    '4x12': { name: '4x12 uzavretý', closed: true, h0: 0.40, spk: [[-0.165, 0.17], [0.165, 0.17], [-0.165, -0.17], [0.165, -0.17]],
+    '4x12': { name: '4x12 uzavretý', closed: true, h0: 0.40, w: 0.76, h: 0.76, spk: [[-0.165, 0.17], [0.165, 0.17], [-0.165, -0.17], [0.165, -0.17]],
       labels: ['ľavý horný', 'pravý horný', 'ľavý dolný', 'pravý dolný'], lf: [['hp', 88, 1.15], ['pk', 175, 4, 1], ['pk', 320, 5, 0.8], ['pk', 450, 2, -1.5]], speaker: 'v30' },
-    '2x12c': { name: '2x12 uzavretý', closed: true, h0: 0.28, spk: [[-0.165, 0], [0.165, 0]],
+    '2x12c': { name: '2x12 uzavretý', closed: true, h0: 0.28, w: 0.76, h: 0.48, spk: [[-0.165, 0], [0.165, 0]],
       labels: ['ľavý', 'pravý'], lf: [['hp', 100, 1.0], ['pk', 210, 4, 1]], speaker: 'v30' },
-    '2x12o': { name: '2x12 otvorený (combo)', closed: false, h0: 0.30, spk: [[-0.165, 0], [0.165, 0]],
+    '2x12o': { name: '2x12 otvorený (combo)', closed: false, h0: 0.30, w: 0.76, h: 0.48, spk: [[-0.165, 0], [0.165, 0]],
       labels: ['ľavý', 'pravý'], lf: [['hp', 82, 0.7], ['hp1', 135], ['pk', 220, 1.5, 1.5], ['pk', 380, 2, -2]], speaker: 'jensen' },
-    '1x12o': { name: '1x12 combo otvorený', closed: false, h0: 0.28, spk: [[0, 0]],
+    '1x12o': { name: '1x12 combo otvorený', closed: false, h0: 0.28, w: 0.48, h: 0.48, spk: [[0, 0]],
       labels: ['reproduktor'], lf: [['hp', 90, 0.7], ['hp1', 165], ['pk', 260, 1.5, 1]], speaker: 'greenback' },
+    // bass cabinets: 10" and 15" speakers (rs = frame radius for the drawing, rc = cone radius), reach much lower.
+    // The low shelf calibrates the close-miked low end (all cones summing + proximity effect) to what typical
+    // bass cab recordings show: about +4..+5 dB at 80-200 Hz over 1 kHz with a 421-type mic a few cm away
+    // (the far-field spec of an SVT-810E-type 8x10 is 58 Hz-5 kHz +/-3 dB, -10 dB at 40 Hz).
+    '8x10': { name: '8x10 uzavretý (basový)', bass: true, closed: true, h0: 0.66, w: 0.62, h: 1.22, rs: 0.125, rc: 0.1,
+      spk: [[-0.14, 0.435], [0.14, 0.435], [-0.14, 0.145], [0.14, 0.145], [-0.14, -0.145], [0.14, -0.145], [-0.14, -0.435], [0.14, -0.435]],
+      labels: ['ľavý horný', 'pravý horný', 'ľavý stredný horný', 'pravý stredný horný', 'ľavý stredný dolný', 'pravý stredný dolný', 'ľavý dolný', 'pravý dolný'],
+      lf: [['hp', 55, 0.8], ['ls', 170, -9.5], ['pk', 500, 1.2, 1.5]], speaker: 'b10' },
+    '4x10': { name: '4x10 uzavretý (basový)', bass: true, closed: true, h0: 0.38, w: 0.62, h: 0.64, rs: 0.125, rc: 0.1,
+      spk: [[-0.145, 0.145], [0.145, 0.145], [-0.145, -0.145], [0.145, -0.145]],
+      labels: ['ľavý horný', 'pravý horný', 'ľavý dolný', 'pravý dolný'], lf: [['hp', 55, 0.85], ['ls', 170, -8.5], ['pk', 110, 1.8, 1], ['pk', 500, 1.2, 1]], speaker: 'b10' },
+    '1x15': { name: '1x15 uzavretý (basový)', bass: true, closed: true, h0: 0.34, w: 0.56, h: 0.6, rs: 0.19, rc: 0.16, spk: [[0, 0]],
+      labels: ['reproduktor'], lf: [['hp', 48, 0.9], ['ls', 150, -4], ['pk', 90, 1.5, 2], ['pk', 300, 2, -1]], speaker: 'b15' },
+    '4x15': { name: '4x15 uzavretý (basový)', bass: true, closed: true, h0: 0.52, w: 0.96, h: 0.96, rs: 0.19, rc: 0.16,
+      spk: [[-0.215, 0.215], [0.215, 0.215], [-0.215, -0.215], [0.215, -0.215]],
+      labels: ['ľavý horný', 'pravý horný', 'ľavý dolný', 'pravý dolný'], lf: [['hp', 42, 0.85], ['ls', 160, -6.5], ['pk', 80, 1.6, 2], ['pk', 450, 1.5, 2]], speaker: 'b15' },
   };
 
   // ---------- microphones ----------
@@ -176,10 +204,10 @@ const CabSim = (() => {
   }
 
   // cone depth: the dust cap sits deeper than the cone edge
-  const coneDepth = (r) => 0.012 + 0.035 * (1 - Math.min(1, r / R_CONE)) + 0.005;
+  const coneDepth = (r, rc) => (0.012 + 0.035 * (1 - Math.min(1, r / rc))) * rc / R_CONE + 0.005;
 
   // average Bessel mode shape over the area the microphone "hears" (bigger when farther away)
-  function modeWeights(spk, lx, ly, dist) {
+  function modeWeights(spk, lx, ly, dist, rc) {
     const rho = 0.012 + 0.25 * dist;
     const pts = [[0, 0]];
     for (let ring = 1; ring <= 2; ring++) for (let a = 0; a < 8; a++) {
@@ -189,7 +217,7 @@ const CabSim = (() => {
     const w = spk.modes.map(() => 0), wa = spk.asym.map(() => 0);
     let cap = 0;
     for (const [px, py] of pts) {
-      const x = lx + px, y = ly + py, r = Math.hypot(x, y), u = r / R_CONE, phi = Math.atan2(y, x);
+      const x = lx + px, y = ly + py, r = Math.hypot(x, y), u = r / rc, phi = Math.atan2(y, x);
       spk.modes.forEach((m, i) => { w[i] += m[3] === 0 ? 1 : (u >= 1 ? 0 : besselJ(0, BETA[m[3]] * u)); });
       spk.asym.forEach((m, i) => { wa[i] += u >= 1 ? 0 : besselJ(1, 3.832 * u) / 0.582 * Math.cos(phi - m[3]); });
       cap += Math.exp(-(r / 0.03) * (r / 0.03));
@@ -207,11 +235,11 @@ const CabSim = (() => {
   // geo: { lx, ly (mic position relative to this speaker centre, m), dist (m from grille), tilt (rad, toward
   //        own speaker centre), axis: [ax, ay, az] optional mic axis, own: bool, back: bool, closed }
   function pathMag(out, nb, fs, N, spk, cab, mic, geo) {
-    const r = Math.hypot(geo.lx, geo.ly);
-    const zc = geo.dist + coneDepth(geo.own ? r : R_CONE);
-    const latEff = Math.max(0, r - 0.7 * R_CONE);
+    const r = Math.hypot(geo.lx, geo.ly), rc = cab.rc || R_CONE;
+    const zc = geo.dist + coneDepth(geo.own ? r : rc, rc);
+    const latEff = Math.max(0, r - 0.7 * rc);
     const dEff = Math.sqrt(latEff * latEff + zc * zc + 0.05 * 0.05);
-    const W = geo.own ? modeWeights(spk, geo.lx, geo.ly, geo.dist) : { w: spk.modes.map((m) => (m[3] === 0 ? 1 : 0)), wa: spk.asym.map(() => 0), cap: 0 };
+    const W = geo.own ? modeWeights(spk, geo.lx, geo.ly, geo.dist, rc) : { w: spk.modes.map((m) => (m[3] === 0 ? 1 : 0)), wa: spk.asym.map(() => 0), cap: 0 };
     // mic axis: points toward the cab (-z), tilted by `tilt` toward `geo.aim` (lateral unit vector)
     const ax = geo.axis;
     const alphaS = Math.atan2(r, zc + 0.025); // angle of the mic seen from the speaker axis
@@ -230,7 +258,7 @@ const CabSim = (() => {
         for (let i = 0; i < np; i++) g *= pkA(f, P[i]);
         // highs come from the centre of the cone: off-centre / off-axis positions get darker
         const kk = TAU2 * f / C;
-        const reff = R_CONE * Math.min(1, Math.pow(spk.fb / f, 0.75));
+        const reff = rc * Math.min(1, Math.pow(spk.fb / f, 0.75));
         const D = jincAt(kk * reff * sinA);
         g *= Math.sqrt(D * D + 0.03) / Math.sqrt(1.03);
         // microphone incidence: toward the nearest active part of the cone
@@ -283,7 +311,8 @@ const CabSim = (() => {
     const mag = new Float64Array(nb), re = new Float64Array(N), im = new Float64Array(N);
     const mainIdx = clampInt(m.spk, 0, cab.spk.length - 1);
     const C0 = cab.spk[mainIdx];
-    const mx = clampN(m.x, -1.6, 1.6) * R_CONE, my = clampN(m.y, -1.6, 1.6) * R_CONE;
+    const rc = cab.rc || R_CONE;
+    const mx = clampN(m.x, -1.6, 1.6) * rc, my = clampN(m.y, -1.6, 1.6) * rc;
     const dist = clampN(m.dist, 0, 2);
     const tilt = clampN(m.tilt, 0, 80) * Math.PI / 180;
     const rMain = Math.hypot(mx, my);
@@ -301,7 +330,7 @@ const CabSim = (() => {
       paths.push({ mag: mag.slice(), gain: -1, delay: mainDelay });
     } else {
       // on-axis pressure of a baffled piston (radius a): near field ~ sqrt(z^2+a^2)-z, far field ~ a^2/(2r)
-      const A2 = PISTON_A * PISTON_A;
+      const pa = PISTON_A * rc / R_CONE, A2 = pa * pa;
       let aOwn = 1;
       cab.spk.forEach((Cj, j) => {
         const spk = speakerVariant(cfg.speaker, cfg.cab, j);

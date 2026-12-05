@@ -9,7 +9,7 @@ const W = +w, H = +h, FPS = +fpsA;
 const browser = await chromium.launch({ channel: 'msedge', args: ['--allow-file-access-from-files', '--force-color-profile=srgb'] });
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
 page.on('pageerror', (e) => console.log('PAGE ERROR', e.message));
-await page.goto(pathToFileURL(path.resolve('ad.html')).href + `?w=${W}&h=${H}`);
+await page.goto(pathToFileURL(path.resolve(process.env.PAGE || 'ad.html')).href + `?w=${W}&h=${H}`); // PAGE=themes.html for the second ad
 await page.evaluate(() => window.AD.ready);
 const draw = (t) => page.evaluate(async (t) => { window.AD.render(t); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, t);
 if (out.startsWith('stills:')) {

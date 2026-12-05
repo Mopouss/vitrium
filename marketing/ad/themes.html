@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vitrium ad – three looks</title>
+<style>
+  /* The Vitrium ad "One amp. Three looks." (Glass, Dark, Gothic metal) – same engine as ad.html: every frame is drawn
+     by render(t) from the time alone, so frames can be rendered one by one. Shots: capture_themes.mjs + prep_themes.py.
+     ?w=&h= picks the size (1920x1080 or 1080x1920), ?t= shows one moment. Render: node render.mjs <w> <h> <out> 30 themes.html */
+  @font-face { font-family: 'IS'; font-weight: 400 700; src: url(assets/instrument-sans-latin-wght-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'IS'; font-weight: 400 700; src: url(assets/instrument-sans-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+  @font-face { font-family: 'ISerif'; font-style: italic; src: url(assets/instrument-serif-latin-400-italic.woff2) format('woff2'); }
+  html, body { margin: 0; overflow: hidden; background: #040306; }
+  #stage { position: relative; overflow: hidden; background: #040306; font-family: 'IS', sans-serif; color: #f6f3f8; }
+  .m { position: absolute; left: 0; top: 0; visibility: hidden; will-change: transform, opacity; }
+  .full { inset: 0; width: 100%; height: 100%; }
+  .tint { background-size: cover; background-position: center; filter: blur(calc(40px * var(--u))) saturate(1.5); transform: scale(1.25); }
+  .rowtxt { white-space: nowrap; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+  .head { width: 100%; text-align: center; font-weight: 600; letter-spacing: -.012em; white-space: nowrap; }
+  .head span { display: inline-block; white-space: pre; }
+  .card { overflow: hidden; border-radius: calc(16px * var(--u)); box-shadow: 0 calc(40px * var(--u)) calc(120px * var(--u)) rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .09); transform-origin: 50% 50%; }
+  .card img { position: absolute; left: 0; top: 0; display: block; }
+  .icon svg { width: 100%; height: 100%; overflow: visible; }
+  .ring { border-radius: 50%; border: calc(3px * var(--u)) solid rgba(255, 255, 255, .9); box-sizing: border-box; }
+  .lines div { font-weight: 600; letter-spacing: -.015em; line-height: 1.18; }
+  #logoSvg { overflow: visible; }
+  #pick { display: flex; align-items: center; gap: calc(36px * var(--u)); white-space: nowrap; }
+  #pick .lbl { font-weight: 600; color: rgba(236, 237, 245, .7); }
+  #pick .pill { display: inline-flex; align-items: center; gap: calc(26px * var(--u)); padding: calc(20px * var(--u)) calc(34px * var(--u)) calc(20px * var(--u)) calc(40px * var(--u));
+    border-radius: calc(26px * var(--u)); background: rgba(255, 255, 255, .08); border: calc(2px * var(--u)) solid rgba(255, 255, 255, .16);
+    box-shadow: 0 calc(20px * var(--u)) calc(50px * var(--u)) rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .18); color: #f6f3f8; font-weight: 600; }
+  #pick .pill svg { width: calc(34px * var(--u)); height: calc(22px * var(--u)); }
+  #pick.goth .lbl { font-family: Georgia, serif; letter-spacing: .1em; text-transform: uppercase; color: rgba(236, 230, 218, .7); }
+  #pick.goth .pill { border-radius: calc(6px * var(--u)); background: linear-gradient(180deg, #1a1516, #0b0909); border-color: rgba(214, 40, 60, .7);
+    box-shadow: 0 0 calc(40px * var(--u)) rgba(220, 20, 50, .55), inset 0 0 0 calc(3px * var(--u)) #0a0808, inset 0 0 0 calc(4px * var(--u)) rgba(196, 186, 172, .15); color: #ece6da; }
+  /* the splash logo's own motion (same as app/splash.html), driven by render() */
+  .pour { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pour 1.25s cubic-bezier(.55, .05, .3, 1) .2s forwards; }
+  @keyframes pour { to { stroke-dashoffset: 0; } }
+  .drop { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; animation: dropFall .5s cubic-bezier(.5, 0, .9, .4) 1.15s forwards, dropLand .7s cubic-bezier(.3, 1.6, .5, 1) 1.65s, bob 2.6s ease-in-out 2.4s infinite; animation-fill-mode: forwards, none, none; }
+  @keyframes dropFall { from { opacity: 0; transform: translateY(-210px) scale(.8, 1.15); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+  @keyframes dropLand { 0% { transform: scale(1.25, .72); } 45% { transform: scale(.9, 1.12); } 100% { transform: none; } }
+  @keyframes bob { 50% { transform: translateY(-7px) scale(.98, 1.03); } }
+  .shine { transform: translateX(-900px); animation: shine 3.6s ease-in-out 1.6s infinite both; }
+  @keyframes shine { from { transform: translateX(-900px); } 55%, to { transform: translateX(900px); } }
+  .word { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: wordIn 1s cubic-bezier(.2, .8, .2, 1) 1.45s forwards; }
+  @keyframes wordIn { from { opacity: 0; transform: scale(1.08, 1); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <!-- original line icons: stompbox, amp, cabinet (fill/stroke = currentColor) -->
+      <symbol id="i-pedal" viewBox="0 0 100 140">
+        <rect x="8" y="6" width="84" height="128" rx="12" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="5"/>
+        <circle cx="30" cy="34" r="11" fill="none" stroke="currentColor" stroke-width="5"/><line x1="30" y1="34" x2="30" y2="24" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="70" cy="34" r="11" fill="none" stroke="currentColor" stroke-width="5"/><line x1="70" y1="34" x2="78" y2="28" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="50" cy="62" r="5" fill="currentColor"/>
+        <circle cx="50" cy="104" r="15" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="50" cy="104" r="6" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-pedal3" viewBox="0 0 100 140">
+        <rect x="8" y="6" width="84" height="128" rx="12" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="5"/>
+        <circle cx="26" cy="32" r="9" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="50" cy="32" r="9" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="74" cy="32" r="9" fill="none" stroke="currentColor" stroke-width="5"/>
+        <path d="M22 66 h56" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 9"/>
+        <circle cx="50" cy="104" r="15" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="50" cy="104" r="6" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-pedal2" viewBox="0 0 100 140">
+        <path d="M14 6 h72 a8 8 0 0 1 8 8 v112 a8 8 0 0 1 -8 8 h-72 a8 8 0 0 1 -8 -8 v-112 a8 8 0 0 1 8 -8z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="5"/>
+        <circle cx="50" cy="38" r="17" fill="none" stroke="currentColor" stroke-width="5"/><line x1="50" y1="38" x2="60" y2="26" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+        <path d="M20 72 q15 -12 30 0 t30 0" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+        <rect x="32" y="92" width="36" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="5"/>
+      </symbol>
+      <symbol id="i-amp" viewBox="0 0 160 120">
+        <rect x="6" y="8" width="148" height="104" rx="12" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="5"/>
+        <line x1="6" y1="40" x2="154" y2="40" stroke="currentColor" stroke-width="5"/>
+        <circle cx="30" cy="24" r="6" fill="currentColor"/><circle cx="54" cy="24" r="6" fill="currentColor"/><circle cx="78" cy="24" r="6" fill="currentColor"/><circle cx="102" cy="24" r="6" fill="currentColor"/>
+        <rect x="124" y="18" width="16" height="12" rx="3" fill="currentColor"/>
+        <path d="M22 54 h116 M22 68 h116 M22 82 h116 M22 96 h116" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+      </symbol>
+      <symbol id="i-cab" viewBox="0 0 130 130">
+        <rect x="6" y="6" width="118" height="118" rx="12" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="5"/>
+        <circle cx="38" cy="38" r="22" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="92" cy="38" r="22" fill="none" stroke="currentColor" stroke-width="5"/>
+        <circle cx="38" cy="92" r="22" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="92" cy="92" r="22" fill="none" stroke="currentColor" stroke-width="5"/>
+        <circle cx="38" cy="38" r="7" fill="currentColor"/><circle cx="92" cy="38" r="7" fill="currentColor"/><circle cx="38" cy="92" r="7" fill="currentColor"/><circle cx="92" cy="92" r="7" fill="currentColor"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="m full" id="glow"></div>
+  <div class="m full tint" id="tint-p1" style="background-image:url(assets/p1_tint.png)"></div>
+  <div class="m full tint" id="tint-p2" style="background-image:url(assets/p2_tint.png)"></div>
+  <div class="m full tint" id="tint-p3" style="background-image:url(assets/p3_tint.png)"></div>
+  <div class="m full tint" id="tint-p4" style="background-image:url(assets/p4_tint.png)"></div>
+  <div class="m full tint" id="tint-p5" style="background-image:url(assets/p5_tint.png)"></div>
+  <div class="m full tint" id="tint-rec" style="background-image:url(assets/rec_tint.png)"></div>
+  <div class="m rowtxt" id="row1"></div>
+  <div class="m rowtxt" id="row2"></div>
+
+  <div class="m card" id="c-p1"><img src="assets/p1.jpg"></div>
+  <div class="m card" id="c-p2"><img src="assets/p2.jpg"></div>
+  <div class="m card" id="c-p3"><img src="assets/p3.jpg"></div>
+  <div class="m card" id="c-p4"><img src="assets/p4.jpg"></div>
+  <div class="m card" id="c-p5"><img src="assets/p5.jpg"></div>
+  <div class="m card" id="c-rec"><img src="assets/rec.jpg"></div>
+  <div class="m card" id="c-tm"><img src="assets/tm_res.png"></div>
+  <div class="m card" id="c-nr"><img src="assets/nr_crop.png"></div>
+  <div class="m" id="sweep"></div>
+  <svg class="m" id="wave"><path id="waveP" fill="none" stroke-linejoin="round"/></svg>
+
+  <div class="m icon" id="hookIcon"><svg><use id="hookUse" href="#i-pedal"/></svg></div>
+  <div class="m icon" id="hookIconOld"><svg><use id="hookUseOld" href="#i-pedal"/></svg></div>
+  <div id="orbit"></div>
+
+  <div class="m full" id="flash"></div>
+  <div class="m ring" id="ring0"></div><div class="m ring" id="ring1"></div><div class="m ring" id="ring2"></div>
+
+  <div class="m" id="logo">
+    <svg id="logoSvg" viewBox="200 250 860 720" width="100%" height="100%">
+      <defs>
+        <filter id="liquid" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.0045 0.008" numOctaves="1" seed="7" result="n">
+            <animate attributeName="baseFrequency" dur="8s" values="0.0045 0.008;0.0075 0.005;0.0045 0.008" repeatCount="indefinite"/>
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="60" xChannelSelector="R" yChannelSelector="G">
+            <animate attributeName="scale" begin="0s" dur="1.7s" values="70;8" keyTimes="0;1" calcMode="spline" keySplines=".2 .8 .3 1" fill="freeze"/>
+            <animate attributeName="scale" begin="1.62s" dur=".9s" values="8;30;8" keyTimes="0;.25;1" calcMode="spline" keySplines=".2 .8 .3 1;.3 0 .2 1" fill="freeze"/>
+            <animate attributeName="scale" begin="2.6s" dur="3.4s" values="8;16;8" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>
+          </feDisplacementMap>
+        </filter>
+        <mask id="pourMask" maskUnits="userSpaceOnUse" x="150" y="250" width="1000" height="650">
+          <path class="pour" pathLength="1" d="M 240 356 C 360 352, 470 690, 600 772 C 700 830, 820 560, 925 400" fill="none" stroke="#fff" stroke-width="250" stroke-linecap="round"/>
+        </mask>
+        <linearGradient id="shineGrad" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <mask id="glassMask" maskUnits="userSpaceOnUse" x="200" y="300" width="860" height="520">
+          <image href="assets/v-body.png" x="225" y="320" width="693" height="486"/>
+        </mask>
+      </defs>
+      <g filter="url(#liquid)">
+        <g mask="url(#pourMask)">
+          <image href="assets/v-body.png" x="225" y="320" width="693" height="486"/>
+          <g mask="url(#glassMask)" style="mix-blend-mode: screen"><rect class="shine" x="200" y="300" width="260" height="520" fill="url(#shineGrad)"/></g>
+        </g>
+        <image class="drop" href="assets/v-drop.png" x="918" y="322" width="112" height="160"/>
+      </g>
+      <image class="word" href="assets/v-word.png" x="246" y="858" width="768" height="84"/>
+    </svg>
+  </div>
+
+  <div class="m head" id="head"></div>
+  <div class="m head" id="sub"></div>
+  <div class="m head" id="count"></div>
+  <div class="m lines" id="lines"></div>
+  <div class="m full" id="vignette" style="visibility:visible;background:radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%)"></div>
+</div>
+
+<script>
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get('w') || 1920), H = +(Q.get('h') || 1080), PORT = H > W;
+const u = Math.min(W, H) / 1080; // one "unit" = 1 px at 1080p
+const DURATION = 18;
+const stage = document.getElementById('stage');
+stage.style.width = W + 'px'; stage.style.height = H + 'px'; stage.style.setProperty('--u', u);
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ramp = (t, a, b) => clamp((t - a) / (b - a));
+const oc = (x) => 1 - Math.pow(1 - x, 3), io = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), ob = (x) => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, x) => a + (b - a) * x;
+const IMG_A = { p1: 3198 / 2000, p2: 3198 / 2000, p3: 3198 / 2000, p4: 3198 / 2000, p5: 3198 / 2000, rec: 3198 / 2000, tm: 1086 / 870, nr: 792 / 444 };
+
+// ---------- managed elements: hidden every frame unless a scene shows them ----------
+const shown = new Set();
+function show(el, st) {
+  el = typeof el === 'string' ? $(el) : el; shown.add(el);
+  el.style.visibility = 'visible';
+  for (const k in st) el.style[k] = st[k];
+  return el;
+}
+function resetAll() { for (const el of shown) { el.style.visibility = 'hidden'; } shown.clear(); }
+const fx = (blur, extra = '') => (blur > .05 ? `blur(${(blur * u).toFixed(2)}px) ` : '') + extra;
+
+// ---------- text helpers ----------
+function setWords(el, text, cls) {
+  if (el.dataset.text === text) return el.children;
+  el.dataset.text = text; el.innerHTML = '';
+  for (const w of text.split(/(\s+)/)) { const s = document.createElement('span'); s.textContent = w; el.appendChild(s); }
+  return el.children;
+}
+// a headline: words light up one after another (grey -> white), the whole line rises in and fades out
+function headline(el, text, t, t0, t1, y, size, opt = {}) {
+  if (t < t0 - .15 || t > t1) return;
+  el = $(el);
+  const kids = setWords(el, text);
+  const inn = oc(ramp(t, t0 - .15, t0 + .3)), out = ramp(t, t1 - .25, t1);
+  show(el, { top: (y - size * .6 + (1 - inn) * 18 * u) + 'px', fontSize: size + 'px', opacity: (inn * (1 - out)).toFixed(3), filter: fx(out * 10 + (1 - inn) * 8), color: opt.color || '#f6f3f8' });
+  const per = opt.per || .085; let k = 0;
+  for (const s of kids) { if (!s.textContent.trim()) { continue; } const a = ramp(t, t0 + k * per, t0 + k * per + .22); s.style.opacity = (opt.dim ?? .28) + (1 - (opt.dim ?? .28)) * a; k++; }
+}
+
+// ---------- background: big moving words + a colour glow ----------
+function rows(text, color, t, o) {
+  const size = (PORT ? 230 : 210) * u, rep = (text + '   ').repeat(8);
+  for (const [id, y, dir] of [['row1', H / 2 - size * 1.05, -1], ['row2', H / 2 + size * .08, 1]]) {
+    const el = $(id); if (el.textContent !== rep) el.textContent = rep;
+    const x = -W * .5 + dir * (t * 260 * u) - (dir > 0 ? W * 1.2 : 0);
+    show(el, { fontSize: size + 'px', top: y + 'px', left: '0px', transform: `translate3d(${x}px,0,0)`, color, opacity: o, filter: fx(1.4) });
+  }
+}
+function glow(color, o, r = 55) { show('glow', { background: `radial-gradient(${r}% ${r * 1.1}% at 50% 50%, ${color}, transparent 70%)`, opacity: o }); }
+
+// ---------- a window shot floating in 3D; view = the part of the picture shown [x, y, w, h] in 0..1 ----------
+function card(name, p) {
+  const el = $('c-' + name), img = el.firstElementChild, A = IMG_A[name];
+  const v = p.view || [0, 0, 1, 1], w = p.w, iw = w / v[2], ih = iw / A, h = ih * v[3];
+  img.style.width = iw + 'px'; img.style.height = ih + 'px'; img.style.transform = `translate3d(${-v[0] * iw}px,${-v[1] * ih}px,0)`;
+  show(el, { width: w + 'px', height: h + 'px', left: (p.cx - w / 2) + 'px', top: (p.cy - h / 2) + 'px', opacity: p.o ?? 1,
+    transform: `perspective(${2200 * u}px) translate3d(0,${(p.ty || 0) * u}px,0) rotateX(${p.rx || 0}deg) rotateY(${p.ry || 0}deg) rotateZ(${p.rz || 0}deg) scale(${p.s || 1})`,
+    filter: fx(p.blur || 0) });
+  return { w, h };
+}
+function tint(name, o) { if (o > .003) show('tint-' + name, { opacity: o }); }
+
+// ---------- scene 3: flash + the liquid V ----------
+function logoAt(local, cx, cy, w, o, extra = {}) {
+  const svg = $('logoSvg'); svg.pauseAnimations(); svg.setCurrentTime(Math.max(0, local));
+  for (const a of svg.getAnimations({ subtree: true })) { a.pause(); a.currentTime = Math.max(0, local) * 1000; }
+  const h = w * 720 / 860;
+  show('logo', { width: w + 'px', height: h + 'px', left: (cx - w / 2) + 'px', top: (cy - h / 2) + 'px', opacity: o, transform: `scale(${extra.s || 1})`, filter: fx(extra.blur || 0, extra.f || '') });
+}
+const BASE = () => (PORT ? { cx: W / 2, cy: H / 2 + 150 * u, w: 1000 * u, view: [.04, .01, .56, .85] } : { cx: W / 2, cy: H / 2 + 75 * u, w: 1330 * u, view: [.03, 0, .94, .94] });
+const HEAD_Y = () => (PORT ? 380 * u : 112 * u), HEAD_S = () => (PORT ? 72 : 62) * u;
+
+// ===================== "One amp. Three looks." – scenes (built into themes.html by make_themes_page.py) =====================
+const SHOTS = ['t_glass', 't_dark', 't_gothic', 's1', 's2', 's3', 's4', 'g1', 'g2', 'g3', 'g4'];
+(function makeCards() {
+  const stage = $('stage'), before = $('sweep');
+  for (const n of SHOTS) {
+    const t = document.createElement('div'); t.className = 'm full tint'; t.id = 'tint-' + n; t.style.backgroundImage = `url(assets/themes/${n}_tint.png)`;
+    stage.insertBefore(t, $('row1'));
+    const c = document.createElement('div'); c.className = 'm card'; c.id = 'c-' + n; c.innerHTML = `<img src="assets/themes/${n}.jpg">`;
+    stage.insertBefore(c, before); IMG_A[n] = 3198 / 2000;
+  }
+  const pk = document.createElement('div'); pk.className = 'm'; pk.id = 'pick';
+  pk.innerHTML = '<span class="lbl">Look</span><span class="pill"><b id="pickTxt">Glass</b><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+  stage.insertBefore(pk, $('head'));
+})();
+const GOTH = 'Georgia, "Times New Roman", serif';
+
+// ---------- 1) hook: "One amp. Three looks." over the three names rolling behind ----------
+function hook(t) {
+  const out = ramp(t, 2.25, 2.5);
+  glow('#7a3cff40', .9 * (1 - out), 46);
+  rows('GLASS · DARK · GOTHIC METAL ·', '#ffffff14', t, 1 - out);
+  const fs = (PORT ? 128 : 112) * u;
+  headline('head', 'One amp.', t, .1, 2.5, H / 2 - fs * .62, fs, { per: .12, dim: .15 });
+  headline('sub', 'Three looks.', t, .75, 2.5, H / 2 + fs * .62, fs, { per: .12, dim: .15 });
+}
+// ---------- 2) Glass: the window, then the colour following the amp ----------
+const SEQ_GLASS = ['t_glass', 's1', 's2', 's3', 's4'];
+function glass(t) {
+  const lt = t - 2.5, inn = oc(ramp(lt, 0, .8)), out = ramp(t, 6.3, 6.5), b = BASE();
+  headline('head', 'Glass.', t, 2.6, 6.5, HEAD_Y(), HEAD_S() * 1.25, { per: .1 });
+  headline('count', 'The colour follows your amp.', t, 3.4, 6.5, HEAD_Y() + HEAD_S() * 1.05, HEAD_S() * .55, { per: .07, color: 'rgba(236,230,245,.75)', dim: .2 });
+  // switch every 0.5 s from 3.5 s on (beat grid), short crossfade
+  const step = clamp(Math.floor((lt - 1) / .5) + 1, 0, SEQ_GLASS.length - 1), sl = lt - 1 - (step - 1) * .5;
+  const cur = SEQ_GLASS[step], prev = SEQ_GLASS[Math.max(0, step - 1)], x = step ? oc(ramp(sl, 0, .14)) : 1;
+  const P = { ...b, ty: (1 - inn) * 240, rx: lerp(26, 5, inn) - lt * .5, s: lerp(.84, 1, inn) + lt * .01, o: oc(ramp(lt, 0, .3)) * (1 - out) };
+  if (x < 1) { card(prev, P); tint(prev, .6 * (1 - x)); }
+  card(cur, { ...P, o: x * P.o }); tint(cur, .6 * x * (1 - out * .6));
+}
+// ---------- 3) Dark: calm, flat ----------
+function dark(t) {
+  const lt = t - 6.5, inn = oc(ramp(lt, 0, .7)), out = ramp(t, 8.8, 9.0), b = BASE();
+  headline('head', 'Dark.', t, 6.6, 9.0, HEAD_Y(), HEAD_S() * 1.25, { per: .1 });
+  headline('count', 'Calm, flat, fast.', t, 7.2, 9.0, HEAD_Y() + HEAD_S() * 1.05, HEAD_S() * .55, { per: .07, color: 'rgba(236,230,245,.75)', dim: .2 });
+  card('t_dark', { ...b, ty: (1 - inn) * 200, rx: lerp(18, 0, inn), s: lerp(.9, 1, inn) + lt * .012, o: oc(ramp(lt, 0, .25)) * (1 - out) });
+}
+// ---------- 4) the Look setting, big: Glass -> Dark -> Gothic metal (the app's select, drawn large) ----------
+function pick(t) {
+  const lt = t - 9.0, inn = oc(ramp(lt, 0, .3)), out = ramp(t, 10.05, 10.2);
+  glow('#ffffff10', 1, 50);
+  headline('head', 'Settings → Look', t, 9.05, 10.2, HEAD_Y(), HEAD_S() * .75, { per: .08, color: 'rgba(236,230,245,.7)', dim: .25 });
+  const names = ['Glass', 'Dark', 'Gothic metal'], k = lt < .35 ? 0 : lt < .7 ? 1 : 2, el = $('pick');
+  if ($('pickTxt').textContent !== names[k]) $('pickTxt').textContent = names[k];
+  el.classList.toggle('goth', k === 2);
+  const fs = (PORT ? 64 : 58) * u, pop = k ? Math.exp(-(lt - (k === 1 ? .35 : .7)) * 10) : 0;
+  el.style.fontSize = fs + 'px';
+  const w = el.offsetWidth, h = el.offsetHeight;
+  show(el, { left: (W / 2 - w / 2) + 'px', top: (H / 2 - h / 2) + 'px', opacity: (inn * (1 - out)).toFixed(3),
+    transform: `translateY(${(1 - inn) * 40 * u}px) scale(${(1 + .06 * pop + .1 * out).toFixed(4)})`, filter: fx(out * 12 + pop * 3) });
+}
+// ---------- 5) Gothic metal: red flash, iron, the light following the amp ----------
+const SEQ_GOTH = ['t_gothic', 'g1', 'g2', 'g3', 'g4'];
+function gothic(t) {
+  const lt = t - 10.2, inn = oc(ramp(lt, 0, .7)), out = ramp(t, 15.3, 15.5), b = BASE();
+  const fl = lt < .06 ? ramp(lt, 0, .06) : 1 - oc(ramp(lt, .06, .8));
+  show('flash', { background: 'radial-gradient(70% 60% at 50% 45%, rgba(255,40,60,1), rgba(120,0,16,.7) 40%, transparent 78%)', opacity: (fl * .9).toFixed(3) });
+  glow('#b0102a55', (.9 + .1 * Math.sin(lt * 7)) * (1 - out), 52);
+  rows('GOTHIC METAL ·', 'rgba(200,20,45,.13)', t, (1 - out) * oc(ramp(lt, .1, .6)));
+  // engraved capitals: a different font and spacing than the clean looks
+  const hs = HEAD_S() * 1.12;
+  headline('head', 'GOTHIC METAL.', t, 10.3, 15.5, HEAD_Y(), hs, { per: .12, color: '#ece6da' });
+  $('head').style.fontFamily = GOTH; $('head').style.letterSpacing = '.12em'; $('head').style.textShadow = `0 0 ${24 * u}px rgba(220,20,50,.75)`;
+  headline('count', 'Black iron. Blood red.', t, 11.0, 15.5, HEAD_Y() + hs * 1.05, HEAD_S() * .55, { per: .08, color: 'rgba(236,230,218,.8)', dim: .2 });
+  const step = clamp(Math.floor((lt - 1.6) / .6) + 1, 0, SEQ_GOTH.length - 1), sl = lt - 1.6 - (step - 1) * .6;
+  const cur = SEQ_GOTH[step], prev = SEQ_GOTH[Math.max(0, step - 1)], x = step ? oc(ramp(sl, 0, .12)) : 1;
+  const hit = step ? Math.exp(-sl * 9) : Math.exp(-lt * 6); // a small kick on every change
+  const P = { ...b, ty: (1 - inn) * 260, rx: lerp(30, 6, inn) - lt * .4, s: lerp(.8, 1, inn) * (1 + .025 * hit) + lt * .008, o: oc(ramp(lt, 0, .2)) * (1 - out) };
+  if (x < 1) { card(prev, P); tint(prev, .45 * (1 - x)); }
+  card(cur, { ...P, o: x * P.o }); tint(cur, .45 * x * (1 - out * .6));
+}
+// ---------- 6) end card ----------
+function endCard(t) {
+  const lt = t - 15.5, inn = oc(ramp(lt, 0, .8));
+  glow('#6b2bd044', .9 * inn, 44);
+  const w = (PORT ? 760 : 620) * u, cy = H / 2 - (PORT ? 170 : 110) * u;
+  logoAt(3.2 + lt, W / 2, cy, w, inn.toFixed(3), { s: lerp(1.08, 1, inn), blur: (1 - inn) * 16 });
+  headline('sub', 'Free guitar amp for your PC', t, 15.9, 99, cy + w * .5 + 30 * u, (PORT ? 52 : 44) * u, { per: .07 });
+  headline('count', 'Coming soon · follow for the release', t, 16.4, 99, cy + w * .5 + (PORT ? 115 : 100) * u, (PORT ? 34 : 30) * u, { per: .06, color: 'rgba(236,230,245,.82)', dim: .2 });
+}
+
+function render(t) {
+  resetAll();
+  for (const id of ['head', 'sub', 'count']) { const e = $(id); e.style.fontFamily = ''; e.style.letterSpacing = ''; e.style.textShadow = ''; }
+  if (t < 2.5) hook(t);
+  else if (t < 6.5) glass(t);
+  else if (t < 9.0) dark(t);
+  else if (t < 10.2) pick(t);
+  else if (t < 15.5) gothic(t);
+  else endCard(t);
+  if (t > DURATION - .35) show('flash', { background: '#000', opacity: ramp(t, DURATION - .35, DURATION).toFixed(3) });
+}
+
+window.AD = { render, DURATION, ready: Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]) };
+if (Q.has('t')) AD.ready.then(() => render(+Q.get('t')));
+</script>
+</body>
+</html>

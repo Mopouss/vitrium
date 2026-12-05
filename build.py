@@ -34,14 +34,14 @@ def font_css():
     return "\n".join(out) + "\n"
 
 
-def splice(code, marker, part):
-    """Replace the whole line that holds marker with the text of src/part (kept in its own file so it can be
-    read and edited without opening the large app.js / i18n.js)."""
+def splice(code, marker, *parts):
+    """Replace the whole line that holds marker with the text of src/part(s) (kept in their own files so they can
+    be read and edited without opening the large app.js / i18n.js)."""
     lines = code.split("\n")
     hits = [i for i, line in enumerate(lines) if marker in line]
     if len(hits) != 1:
         sys.exit(f"build error: marker {marker} not found exactly once")
-    lines[hits[0]] = read(part).rstrip("\r\n")
+    lines[hits[0]] = "\n".join(read(p).rstrip("\r\n") for p in parts)
     return "\n".join(lines)
 
 
@@ -49,8 +49,11 @@ def read_app_file(name):
     code = read(name)
     if name == "i18n.js":
         code = splice(code, "//@PRESETS_EN@", "presets_en.js")
+        code = splice(code, "//@STUDIO_EN@", "studio_en.js")  # English texts of the studio and the tabs
     if name == "app.js":
         code = splice(code, "//@PRESETS@", "presets.js")
+        # the Studio and Tabs views share app.js's scope; studio.js comes last because it starts them
+        code = splice(code, "//@STUDIO@", "studio_dock.js", "studio_tabs.js", "studio.js")
         # the version shown in Settings = the desktop app's version (app/package.json)
         import json
         version = json.loads((ROOT / "app" / "package.json").read_text(encoding="utf-8"))["version"]

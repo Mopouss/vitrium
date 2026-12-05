@@ -95,6 +95,8 @@ try {
   await sleep(1200);
   await lBtn(1); const play = await waitMode(2);
   check('looper: records, then plays a ~1.2 s loop', rec.m === 1 && play.m === 2 && play.len > 0.8 && play.len < 2.5, `loop ${play.len.toFixed(2)} s`);
+  // the looper's buttons follow its state on the next animation frame
+  await page.waitForFunction(() => /Overdub/.test(document.querySelector('.looper .loopmain').textContent), null, { timeout: 2000 }).catch(() => {});
   const lTxt = await page.evaluate(() => ({ main: document.querySelector('.looper .loopmain').textContent, stat: document.querySelector('.looper .loopstat').textContent }));
   check('looper shows its state', /Overdub/.test(lTxt.main) && /^Playing/.test(lTxt.stat), `${lTxt.main} • ${lTxt.stat}`);
   await lBtn(1); const dub = await waitMode(3);

@@ -1,13 +1,14 @@
 // Updates without the installer, end to end in the Electron app from the repository (fake audio, own profile,
 // a throw-away signing key and a local stand-in for the GitHub API – nothing goes online):
 //   too-new package -> "needs the new installer"; bad signature -> refused, nothing saved;
+//   whole program: a wrong installer is refused, the right one is downloaded (with progress) and run silently;
 //   good package -> saved, used after a restart (version 9.9.9 shown); a changed file -> back to the installed version
 // run: node tests/test_update.mjs
 import { createRequire } from 'module';
 import crypto from 'crypto';
 import fs from 'fs'; import os from 'os'; import path from 'path'; import http from 'http';
 import { fileURLToPath } from 'url';
-import { UPDATE_FILES } from '../live/updater.mjs';
+import { UPDATE_FILES, MORE_FILES, MORE_SINCE, checkPackage, packageFiles, verCmp } from '../live/updater.mjs';
 
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -21,18 +22,38 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vitrium-upd-'));
 const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
 const pubFile = path.join(tmp, 'pub.pem'); fs.writeFileSync(pubFile, publicKey.export({ type: 'spki', format: 'pem' }));
 const shellVer = JSON.parse(fs.readFileSync(path.join(R, 'app', 'package.json'), 'utf8')).version;
-function makePkg(version, minShell) {
-  const files = {};
-  for (const n of UPDATE_FILES) {
+const setupBytes = crypto.randomBytes(3 << 20); // a stand-in for Vitrium-Setup.exe (never run: --fake-audio only records it)
+function makePkg(version, minShell, withSetup = false) {
+  const files = {}, more = {};
+  for (const n of [...UPDATE_FILES, ...MORE_FILES]) {
     let buf = fs.readFileSync(path.join(R, ...n.split('/')));
-    if (n === 'Vitrium.html') buf = Buffer.from(buf.toString('utf8').replace(`APP_VERSION = '${shellVer}'`, `APP_VERSION = '${version}'`).replace('</body>', '<i id="updMarker" hidden>from update</i></body>'));
-    files[n] = { sha256: crypto.createHash('sha256').update(buf).digest('hex'), data: buf.toString('base64') };
+    if (n === 'Vitrium.html') { // the marker goes before the page's own </body> (the last one: the tab PDF export has one in its code)
+      const s = buf.toString('utf8').replace(`APP_VERSION = '${shellVer}'`, `APP_VERSION = '${version}'`), i = s.lastIndexOf('</body>');
+      buf = Buffer.from(s.slice(0, i) + '<i id="updMarker" hidden>from update</i>' + s.slice(i));
+    }
+    (UPDATE_FILES.includes(n) ? files : more)[n] = { sha256: crypto.createHash('sha256').update(buf).digest('hex'), data: buf.toString('base64') };
   }
-  const raw = Buffer.from(JSON.stringify({ app: 'Vitrium', version, minShell, files }));
-  return { raw, sig: crypto.sign(null, raw, privateKey).toString('base64'), info: JSON.stringify({ version, minShell }) };
+  const setup = withSetup ? { name: 'Vitrium-Setup.exe', sha256: crypto.createHash('sha256').update(setupBytes).digest('hex'), size: setupBytes.length } : undefined;
+  const raw = Buffer.from(JSON.stringify({ app: 'Vitrium', version, minShell, files, more, ...(setup ? { setup } : {}) }));
+  return { raw, sig: crypto.sign(null, raw, privateKey).toString('base64'), info: JSON.stringify({ version, minShell, setup: withSetup }), withSetup };
 }
-const good = makePkg('9.9.9', '1.0.0'), tooNew = makePkg('9.9.9', '9.0.0');
-let serve = tooNew, badSig = false;
+const good = makePkg('9.9.9', MORE_SINCE), tooNew = makePkg('9.9.9', '9.0.0'), full = makePkg('9.9.9', '9.0.0', true);
+let serve = tooNew, badSig = false, badSetup = false;
+
+// ---- an app 1.0.x (its updater checked "files" only, exactly these 7) must still be able to take this package:
+// it passes the old check and, because minShell is MORE_SINCE, the old app goes for the whole installer
+const OLD_FILES = ['Vitrium.html', 'live/engine.mjs', 'live/dsp_host.mjs', 'live/wasapi.mjs', 'live/direct_worker.mjs', 'live/recorder.mjs', 'live/updater.mjs'];
+{
+  const b = JSON.parse(full.raw.toString('utf8')), names = Object.keys(b.files);
+  check('1.0.x apps still accept the package format', names.length === OLD_FILES.length && OLD_FILES.every((n) => names.includes(n)) && crypto.verify(null, full.raw, publicKey, Buffer.from(full.sig, 'base64')));
+  const fromOld = makePkg('9.9.9', MORE_SINCE, true), ob = JSON.parse(fromOld.raw.toString('utf8'));
+  check('1.0.x apps are sent to the installer, not the file update', verCmp('1.0.0', ob.minShell) < 0 && !!ob.setup);
+  check('the new engine files are in the package', MORE_FILES.every((n) => packageFiles(checkPackage(good.raw, good.sig, fs.readFileSync(pubFile, 'utf8')))[n]));
+  const noMore = JSON.parse(good.raw.toString('utf8')); delete noMore.more;
+  const r2 = Buffer.from(JSON.stringify(noMore));
+  let refused = false; try { checkPackage(r2, crypto.sign(null, r2, privateKey).toString('base64'), fs.readFileSync(pubFile, 'utf8')); } catch (e) { refused = e.message === 'format'; }
+  check('a package without the studio files is refused', refused);
+}
 
 // ---- the local "GitHub"
 const srv = http.createServer((req, res) => {
@@ -40,7 +61,14 @@ const srv = http.createServer((req, res) => {
   if (/^\/repos\/[^/]+\/[^/]+\/releases\/latest$/.test(req.url)) {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ tag_name: 'v9.9.9', name: 'Vitrium 9.9.9', html_url: base + '/release', body: 'Test release.',
-      assets: ['vitrium-update.json', 'vitrium-update.sig', 'vitrium-update-info.json'].map((n) => ({ name: n, browser_download_url: `${base}/dl/${n}` })) }));
+      assets: ['vitrium-update.json', 'vitrium-update.sig', 'vitrium-update-info.json'].concat(serve.withSetup ? ['Vitrium-Setup.exe'] : [])
+        .map((n) => ({ name: n, size: n === 'Vitrium-Setup.exe' ? setupBytes.length : 0, browser_download_url: `${base}/dl/${n}` })) }));
+    return;
+  }
+  if (req.url === '/dl/Vitrium-Setup.exe') { // sent slowly in pieces, so the progress bar has something to show
+    const data = badSetup ? Buffer.concat([setupBytes.subarray(0, 100), Buffer.from('x'), setupBytes.subarray(101)]) : setupBytes;
+    res.writeHead(200, { 'Content-Length': data.length });
+    let o = 0; const t = setInterval(() => { const n = Math.min(256 << 10, data.length - o); res.write(data.subarray(o, o + n)); o += n; if (o >= data.length) { clearInterval(t); res.end(); } }, 40);
     return;
   }
   const body = { '/dl/vitrium-update.json': serve.raw, '/dl/vitrium-update.sig': badSig ? good.sig.replace(/^../, 'AA') : serve.sig, '/dl/vitrium-update-info.json': serve.info }[req.url];
@@ -78,6 +106,31 @@ serve = tooNew;
 s = await checkNow(win);
 check('a package for a newer app offers only the installer', !s.install && s.get && /needs the new installer/.test(s.msg), s.msg);
 
+// 1b) the whole program: offered, a wrong installer refused, the right one downloaded with progress and run
+serve = full; badSetup = true;
+s = await checkNow(win);
+check('a new program version is offered for install (no installer wizard)', s.install && !s.get && /new version of the program/.test(s.msg), s.msg);
+const runInstall = async () => {
+  await win.evaluate(() => { window.__prog = 0; new MutationObserver(() => { if (!document.querySelector('#updProg').hidden) window.__prog++; }).observe(document.querySelector('#updProg'), { attributes: true, subtree: true, childList: true }); });
+  await win.click('#updInstall');
+  await win.waitForFunction(() => !/…$/.test(document.querySelector('#updMsg').textContent), null, { timeout: 30000 });
+  return { ...(await state(win)), prog: await win.evaluate(() => window.__prog), label: await win.evaluate(() => document.querySelector('#updRestart').textContent) };
+};
+s = await runInstall();
+const setupDir = path.join(updDir, 'setup');
+check('an installer with the wrong fingerprint is refused and deleted', /signature/.test(s.msg) && !s.restart && !(fs.existsSync(setupDir) && fs.readdirSync(setupDir).length), s.msg);
+badSetup = false;
+s = await checkNow(win);
+s = await runInstall();
+const got = fs.existsSync(path.join(setupDir, 'Vitrium-Setup-9.9.9.exe')) && fs.readFileSync(path.join(setupDir, 'Vitrium-Setup-9.9.9.exe')).equals(setupBytes);
+check('the right installer is downloaded with a progress bar and checked', /downloaded and checked/.test(s.msg) && s.restart && got && s.prog > 2 && /Restart and install/.test(s.label), `${s.msg} • progress updates ${s.prog}`);
+const closed = app.waitForEvent('close', { timeout: 20000 }).then(() => true).catch(() => false);
+await win.click('#updRestart');
+const ran = (await closed) && (() => { try { return JSON.parse(fs.readFileSync(path.join(ud, 'installer-run.json'), 'utf8')); } catch (e) { return null; } })();
+check('"Restart and install" closes Vitrium and runs the installer silently', !!ran && ran.file.endsWith('Vitrium-Setup-9.9.9.exe') && ran.args.join(' ') === '/S --updated --force-run', JSON.stringify(ran));
+({ app, win } = await launch());
+await openSet(win);
+
 // 2) bad signature: refused, nothing saved
 serve = good; badSig = true;
 s = await checkNow(win);
@@ -93,7 +146,7 @@ s = await checkNow(win);
 await win.click('#updInstall');
 await win.waitForFunction(() => !/…$/.test(document.querySelector('#updMsg').textContent), null, { timeout: 20000 });
 s = await state(win);
-const saved = fs.existsSync(path.join(updDir, 'current.json')) && UPDATE_FILES.every((n) => fs.existsSync(path.join(updDir, '9.9.9', ...n.split('/'))));
+const saved = fs.existsSync(path.join(updDir, 'current.json')) && [...UPDATE_FILES, ...MORE_FILES].every((n) => fs.existsSync(path.join(updDir, '9.9.9', ...n.split('/'))));
 check('a good package is saved and asks for a restart', /ready/.test(s.msg) && s.restart && !s.install && saved, s.msg);
 const restartOk = await win.evaluate(() => fetch('/api/restart', { method: 'GET' }).then((r) => r.status)); // GET must do nothing
 check('restart only answers the page\'s POST', restartOk !== 200, 'GET -> ' + restartOk);
