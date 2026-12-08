@@ -77,6 +77,7 @@ Fázy 2–7 sú hotové do 5. 12. 2026 (zatiaľ necommitnuté) – čo presne v 
 - **Taby:** samostatná záložka (`src/studio_tabs.js`, ukladanie `live/studio_tabs.mjs` do `Hudba\Vitrium\Taby`):
   6 strún, ladenia, capo, dĺžky nôt, techniky, akordy, takty; prehrávanie cez zosilňovač alebo akustickú gitaru
   s metronómom a spomalením; export TXT a PDF; „Z nahrávky v štúdiu“ zapíše jednotlivé tóny gitarovej nahrávky ako tab.
-- **Ešte nie je:** export do MP3 (zatiaľ iba WAV).
+- **Export:** WAV 24 bit, FLAC 24 bit (vlastný kóder `live/flac.mjs`), MP3 320 / 192 kb/s (LAME cez lamejs,
+  `live/lame_mp3.mjs`); formát v paneli Mix, kódovanie beží vo vlastnom vlákne (`tests/test_export.mjs`).
 - **Testy:** `node tests/test_studio.mjs` (engine, mix, zvuky, taby) a `node tests/test_studio_app.mjs` (Electron
   v angličtine: nahrávanie, strih, panel, menu, taby, tri vzhľady a kontrola, že v anglickom rozhraní nezostala slovenčina).

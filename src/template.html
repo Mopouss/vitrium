@@ -40,6 +40,7 @@
     <div class="actions">
       <button id="tunerBtn" class="small-btn" data-t>Ladička</button>
       <button id="muteBtn" class="small-btn" data-t>Stlmiť</button>
+      <button id="playerBtn" class="small-btn pl-hbtn" aria-controls="player" aria-expanded="false" title="Prehrávač: skladba na hranie – pomalšie bez zmeny ladenia, iná tónina, slučka"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 17.5V6.3l10.5-2.3v11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.3" cy="17.5" r="2.9" fill="currentColor"/><circle cx="16.8" cy="15.5" r="2.9" fill="currentColor"/></svg></button>
       <button id="setBtn" class="small-btn icon-btn" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h4l.4-2.6c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg><span data-t>Nastavenia</span></button>
     </div>
     <div class="recinfo" id="recInfo" hidden><span id="recMsg"></span><button id="recOpen" class="small-btn" data-t>Ukázať v priečinku</button><button id="recHide" class="small-btn">OK</button></div>
@@ -51,6 +52,75 @@
   <p id="dlgText"></p>
   <input id="dlgInput" maxlength="50" autocomplete="off" spellcheck="false">
   <div class="dlg-btns"><button id="dlgCancel" class="small-btn"></button><button id="dlgOk" class="small-btn on"></button></div>
+</dialog>
+<dialog class="dlg" id="midiDlg" aria-labelledby="midiDlgTitle">
+  <h3 id="midiDlgTitle" data-t>MIDI priradenie</h3>
+  <p class="midiname" id="midiDlgName"></p>
+  <p id="midiDlgText"></p>
+  <p class="midigot" id="midiDlgGot" aria-live="polite"></p>
+  <div class="dlg-btns"><button id="midiDlgDel" class="small-btn" data-t>Zrušiť priradenie</button><button id="midiDlgCancel" class="small-btn on" data-t>Zavrieť</button></div>
+</dialog>
+<dialog class="dlg tmdlg namdlg" id="namDlg" aria-labelledby="namTitle">
+  <h3 id="namTitle" data-t>Čo je NAM capture</h3>
+  <p data-th="namWhat">Ľudia nahrajú svoj <b>skutočný</b> zosilňovač programom Neural Amp Modeler (NAM) a vznikne malý súbor <b>.nam</b> – „capture“. Vitrium ho prehrá a ty hráš cez ten konkrétny zosilňovač. Na stránke TONE3000 sú ich státisíce, zadarmo.</p>
+  <table class="namcmp">
+    <thead><tr><th></th><th data-t>Zosilňovače Vitria</th><th data-t>NAM capture</th></tr></thead>
+    <tbody>
+      <tr><th data-t>Čo to je</th><td data-t>Zapojenie zosilňovača prepočítané v programe</td><td data-t>Nahrávka jedného konkrétneho kusa</td></tr>
+      <tr><th data-t>Gombíky</th><td data-t>Každý mení zvuk ako na skutočnom zosilňovači</td><td data-t>Gain a ekvalizér; ostatné nastavenie je „zapečené“ v nahrávke</td></tr>
+      <tr><th data-t>Výber</th><td data-t>Asi 20 zosilňovačov a stovky predvolieb</td><td data-t>Takmer akýkoľvek zosilňovač, ktorý niekto nahral</td></tr>
+      <tr><th data-t>Treba stiahnuť</th><td data-t>Nie, je to v aplikácii</td><td data-t>Áno, jeden súbor (raz)</td></tr>
+      <tr><th data-t>Pedále, box, efekty</th><td data-t>Áno</td><td data-t>Áno, rovnaké</td></tr>
+    </tbody>
+  </table>
+  <div class="tm-step"><b>1</b><div>
+    <h4 data-t>Nájdi zosilňovač</h4>
+    <p data-th="namStep1">Choď na <b>tone3000.com</b>, vyhľadaj zosilňovač (napr. „JCM800“, „5150“, „Dual Rectifier“) a vo filtri <b>Format</b> nechaj <b>NAM</b>. Najlepšie typ <b>Amp Head</b> – reprobox ti pridá Vitrium.</p>
+  </div></div>
+  <div class="tm-step"><b>2</b><div>
+    <h4 data-t>Stiahni model</h4>
+    <p data-th="namStep2">Na stránke tónu stiahni jeho model (súbor <b>.nam</b>; ak príde .zip, rozbaľ ho). Vitrium prehrá nový formát <b>A2</b> (hrá jeho plnú veľkosť A2-Full) aj starší <b>A1</b>. Ak nájdeš iba sťahovanie A1: choď dole na <b>Models</b>, vyber <b>A1 Legacy</b> a klikni <b>Download all A1</b>.</p>
+  </div></div>
+  <div class="tm-step"><b>3</b><div>
+    <h4 data-t>Načítaj ho do Vitria</h4>
+    <p data-th="namStep3">Klikni <b>Načítať .nam súbor…</b> a vyber stiahnutý súbor. Vitrium ho pridá do zoznamu tvojich modelov (môžeš ich mať viac a prepínať medzi nimi) a hlasitosť vyrovná samo. Tvoja uložená predvoľba si pamätá, s ktorým modelom hrala. Ak je to typ <b>Amp + Cab</b> (aj s reproboxom), v sekcii Reprobox daj režim <b>Vypnutý</b>.</p>
+  </div></div>
+  <div class="dlg-btns"><button id="namDlgClose" class="small-btn on" type="button" data-t>Rozumiem</button></div>
+</dialog>
+<dialog class="dlg tmdlg capdlg" id="capDlg" aria-labelledby="capTitle">
+  <h3 id="capTitle" data-t>Nahraj svoj zosilňovač</h3>
+  <p data-th="capWhat">Vitrium pošle do tvojho zosilňovača testovací signál (asi 2,5 minúty), nahrá, čo z neho vyjde, a naučí sa z toho model NAM – priamo v tvojom počítači, bez internetu. Výsledok je bežný súbor <b>.nam</b>, ktorý hrá aj v iných programoch s NAM.</p>
+  <p class="cap-warn" data-th="capSafe"><b>Pozor:</b> výstup na reproduktor (Speaker out) zosilňovača <b>nikdy</b> nepripájaj priamo do zvukovky – zničíš ju. Lampový zosilňovač zapínaj vždy so záťažou (reprobox alebo load box).</p>
+  <p class="cap-need err" id="capNeed" hidden></p>
+  <div class="tm-step"><b>1</b><div>
+    <h4 data-t>Zapojenie</h4>
+    <p data-th="capWire">Výstup zvukovky → (reamp box, ak ho máš) → vstup zosilňovača. Výstup zosilňovača cez <b>load box s linkovým výstupom</b>, <b>DI výstup</b> alebo <b>mikrofón pred reproboxom</b> → vstup zvukovky. Nastav zosilňovač tak, ako ho chceš mať, a gitaru odpoj. Rovnako nahráš aj pedál alebo predzosilňovač.</p>
+    <div class="tm-row">
+      <label><span data-t>Zosilňovač vracaj do</span> <select id="capIn"><option value="0" data-t>vstupu 1</option><option value="1" data-t>vstupu 2</option></select></label>
+      <label class="cap-name"><span data-t>Názov</span> <input id="capName" type="text" maxlength="60"></label>
+    </div>
+  </div></div>
+  <div class="tm-step"><b>2</b><div>
+    <h4 data-t>Úroveň</h4>
+    <p data-th="capLevelHelp">Stíš reproduktory a spusti test – zaznie hlasný tón. Nastav <b>Výstup</b> (a gain vstupu na zvukovke) tak, aby bol vstup medzi −18 a −3 dB a nikdy neprebudil.</p>
+    <div class="tm-row">
+      <button id="capCheck" class="small-btn" type="button" data-t>Test úrovne</button>
+      <label><span data-t>Výstup</span> <input id="capGain" type="range" min="-36" max="0" step="1" value="-6"> <output id="capGainV"></output></label>
+    </div>
+    <div class="cap-meter" aria-hidden="true"><i id="capMeter"></i><span id="capMeterV"></span></div>
+    <p class="tm-info" id="capLevelMsg" aria-live="polite"></p>
+  </div></div>
+  <div class="tm-step"><b>3</b><div>
+    <h4 data-t>Nahrávanie a učenie</h4>
+    <div class="tm-row">
+      <label><span data-t>Presnosť</span> <select id="capSize"><option value="standard" data-label="Najvernejší (standard)">Najvernejší (standard)</option><option value="lite" data-label="Vyvážený (lite)">Vyvážený (lite)</option><option value="feather" data-label="Rýchly (feather)">Rýchly (feather)</option></select></label>
+      <button id="capGo" class="small-btn on" type="button" data-t>Nahrať a naučiť</button>
+      <button id="capStop" class="small-btn" type="button" hidden>Zrušiť</button>
+    </div>
+    <div class="cap-bar" id="capBar" hidden><i></i></div>
+    <p class="tm-info" id="capMsg" aria-live="polite"></p>
+  </div></div>
+  <div class="dlg-btns"><button id="capSave" class="small-btn" type="button" hidden data-t>Uložiť .nam súbor</button><button id="capClose" class="small-btn" type="button" data-t>Zavrieť</button></div>
 </dialog>
 <dialog class="dlg tmdlg" id="tmDlg" aria-labelledby="tmTitle">
   <h3 id="tmTitle" data-t>Zladiť tón podľa nahrávky</h3>
@@ -99,6 +169,8 @@
       <label id="bufWrap" style="display:none" title="Menší buffer = menšie oneskorenie. Ak zvuk praská, zvoľ väčší.">Buffer <select id="bufSel"></select></label>
     </div>
     <p class="set-note" id="setAudioInfo"></p>
+    <label class="set-row chk"><span data-t>Delay a reverb doznejú aj po vypnutí (spillover)</span><input type="checkbox" id="spillChk"></label>
+    <p class="set-note" data-t>Ozveny a dozvuk dohrajú prirodzene aj pri vypnutí pedálu, prepnutí scény či predvoľby. Bez toho stíchnu hneď.</p>
   </section>
   <section>
     <h3 data-t>Gitara</h3>
@@ -114,10 +186,27 @@
     <label class="set-row chk"><span data-t>Strážiť úroveň mikrofónu vo Windows</span><input type="checkbox" id="lockMicChk"></label>
     <p class="set-note" data-t>Keď ju zmení iný program (napríklad Discord), Vitrium ju vráti späť.</p>
   </section>
+  <section id="midiSec">
+    <h3 data-t>MIDI ovládanie</h3>
+    <label class="set-row chk"><span data-t>Ovládať Vitrium MIDI pedalboardom alebo ovládačom</span><input type="checkbox" id="midiChk"></label>
+    <p class="set-note" id="midiDevs"></p>
+    <label class="set-row"><span data-t>MIDI kanál</span><select id="midiCh"></select></label>
+    <label class="set-row"><span data-t>Program Change vyberá</span>
+      <select id="midiPc"><option value="user" data-t>Moje predvoľby</option><option value="all" data-t>Všetky predvoľby (v poradí zoznamu)</option><option value="off" data-t>Nič</option></select></label>
+    <div class="midimaps" id="midiMaps"></div>
+    <div class="set-row midiadd"><select id="midiAddSel" aria-label="Čo ovládať"></select><button id="midiAddBtn" class="small-btn" data-t>Priradiť…</button></div>
+    <p class="set-note" data-t>Najrýchlejšie: klikni pravým tlačidlom na gombík, vypínač pedálu, šípky predvolieb alebo tlačidlo loopera a stlač tlačidlo alebo pohni pedálom na ovládači. Expression pedál priraď ako Wah alebo Volume pedál.</p>
+  </section>
   <section>
     <h3 data-t>Nahrávanie</h3>
     <p class="set-note" id="recDirNote"></p>
     <div class="set-row" id="recDirRow" hidden><button id="recDirBtn" class="small-btn" data-t>Otvoriť priečinok s nahrávkami</button></div>
+  </section>
+  <section id="vstSec" hidden>
+    <h3 data-t>VST3 plugin</h3>
+    <p class="set-note" data-th="vstWhat">Vitrium ako efekt v DAW (Reaper, Cubase, Studio One, Bitwig, Ableton…): plugin pošle zvuk stopy do Vitria a späť, bez oneskorenia. Hrá presne ako toto okno a nastavuješ ho tu – predvoľby, gombíky, reprobox aj NAM. Vitrium musí bežať; bez neho plugin pustí gitaru bez efektov.</p>
+    <div class="set-row"><span id="vstState"></span><button id="vstBtn" class="small-btn" data-t>Nainštalovať VST3 plugin</button></div>
+    <p class="set-note" id="vstMsg" hidden></p>
   </section>
   <section>
     <h3 data-t>Aplikácia</h3>
@@ -158,6 +247,7 @@
       <button class="p-step" id="pPrev" type="button" title="Predošlá predvoľba" aria-label="Predošlá predvoľba">‹</button>
       <label class="p-pick"><span class="p-cat" id="pCat"></span><select id="presetSel" title="Predvoľby"></select></label>
       <button class="p-step" id="pNext" type="button" title="Ďalšia predvoľba" aria-label="Ďalšia predvoľba">›</button>
+      <div class="p-group scenes" id="pScenes" role="group"><span class="scn-lbl" data-t>Scéna</span><button type="button">A</button><button type="button">B</button><button type="button">C</button><button type="button">D</button></div>
       <span class="dirty" id="pDirty"></span>
     </div>
     <div class="p-actions">
@@ -208,7 +298,7 @@
       <div class="st-proj">
         <select id="stProj" aria-label="Projekt" title="Projekt"></select>
         <button id="stProjMore" class="st-tg st-ic" type="button" title="Projekt: nový, premenovať, pridať zvukový súbor, priečinok" aria-label="Projekt" aria-haspopup="menu"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="10" r="1.5" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.5" fill="currentColor" stroke="none"/></svg></button>
-        <button id="stExport" class="st-tg st-export" type="button" title="Zmieša všetky stopy do jedného súboru WAV"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9.6"/><path d="M6.3 9 10 12.7 13.7 9"/><path d="M4 16h12"/></svg><span class="st-lbl" data-t>Export WAV</span></button>
+        <button id="stExport" class="st-tg st-export" type="button" title="Zmieša všetky stopy do jedného súboru – WAV, FLAC alebo MP3 (formát vyberieš v paneli Mix)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9.6"/><path d="M6.3 9 10 12.7 13.7 9"/><path d="M4 16h12"/></svg><span class="st-lbl">Export WAV</span></button>
         <input type="file" id="stImport" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a" hidden>
       </div>
     </div>
@@ -254,9 +344,29 @@
   <footer class="foot" data-th="foot">Vitrium beží celý v tvojom počítači – nič sa neposiela na internet. Názvy značiek slúžia len na popis štýlu; Vitrium s nimi nemá nič spoločné a nekopíruje ich produkty. Open source (GNU GPL v3).</footer>
 </div>
 
+<!-- practice player: a bar along the bottom of the window (src/player.js) -->
+<section class="player empty" id="player" hidden aria-label="Prehrávač">
+  <button id="plOpen" class="small-btn" title="MP3, WAV, FLAC, OGG, M4A…" data-t>Otvoriť skladbu…</button>
+  <input type="file" id="plFile" accept="audio/*,.mp3,.wav,.flac,.ogg,.oga,.opus,.m4a,.aac,.webm" hidden>
+  <button id="plPlay" class="pl-btn play" disabled></button>
+  <button id="plStop" class="pl-btn" title="Na začiatok" disabled><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect fill="currentColor" x="6" y="6" width="12" height="12" rx="1.5"/></svg></button>
+  <span class="pl-time" id="plTime">0:00 / 0:00</span>
+  <div class="pl-wave"><canvas id="plWave" title="Klik = skok, ťahanie = úsek A–B, ktorý sa opakuje, dvojklik = celá skladba"></canvas><span class="pl-name" id="plName"></span></div>
+  <button id="plLoop" class="small-btn" aria-pressed="false" title="Opakovať označený úsek (bez úseku celú skladbu)" disabled data-t>Slučka</button>
+  <div class="pl-step" title="Rýchlosť bez zmeny ladenia (dvojklik na číslo = 100 %)"><span class="pl-lbl" data-t>Rýchlosť</span><button data-pl="speed" data-d="-0.05" title="Pomalšie">−</button><output id="plSpeed">100 %</output><button data-pl="speed" data-d="0.05" title="Rýchlejšie">+</button></div>
+  <div class="pl-step" title="Tónina v poltónoch bez zmeny rýchlosti (dvojklik na číslo = 0)"><span class="pl-lbl" data-t>Tónina</span><button data-pl="pitch" data-d="-1" title="O poltón nižšie">−</button><output id="plPitch">0</output><button data-pl="pitch" data-d="1" title="O poltón vyššie">+</button></div>
+  <label class="pl-vol" title="Hlasitosť skladby"><span class="pl-lbl" data-t>Hlasitosť</span><input type="range" id="plVol" min="0" max="150" value="100"></label>
+  <button id="plClose" class="pl-btn" title="Zavrieť prehrávač (skladba ostane načítaná)">×</button>
+</section>
+
 <!-- ==================== AUDIO WORKLET (DSP) ==================== -->
 <script type="text/plain" id="worklet-src">
 //@WORKLET@
+</script>
+
+<!-- ==================== OWN AMP CAPTURE: NAM TRAINING (the page and its Web Workers) ==================== -->
+<script type="text/plain" id="namtrain-src">
+//@NAMTRAIN@
 </script>
 
 <!-- ==================== APP / UI ==================== -->

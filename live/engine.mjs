@@ -21,6 +21,7 @@ import { makeWasapi } from './wasapi.mjs';
 import { WavRecorder, makeRecRing, drainRecRing } from './recorder.mjs';
 import { latestRelease, installUpdate, downloadSetup } from './updater.mjs';
 import { createStudio } from './studio.mjs';
+import { startBridge, BRIDGE } from './plugin_bridge.mjs';
 
 export const VERSION = '1.2';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -73,7 +74,7 @@ class FakeRt {
     if (this.dead) return; // test: the sound card stopped (sleep / unplugged)
     const due = Math.floor((performance.now() - this.t0) / 1000 * this.rate / this.frames);
     while (this.n < due) { // like RtAudio: take queued output first, then deliver the input block
-      if (this.queue.length) { this.queue.shift(); this.onPlayed(); }
+      this.lastOut = this.queue.length ? this.queue.shift() : null; if (this.lastOut) this.onPlayed();
       this.onInput(this.makeInput());
       this.n++;
     }
@@ -81,6 +82,19 @@ class FakeRt {
   makeInput() { // Karplus-Strong A2 pluck every 1.5 s (tests can add noise and change the "Windows level")
     const c = this.ctl || {}, lv = Math.pow(10, (c.micDb || 0) / 20), nz = Number.isFinite(c.noiseDb) ? Math.pow(10, c.noiseDb / 20) * 1.732 : 0;
     const b = Buffer.alloc(this.frames * this.inCh * 4), f = new Float32Array(b.buffer, b.byteOffset, this.frames * this.inCh), ks = this.ks;
+    if (c.loop) { // tests: the output goes through a "real amp" (pre-emphasis, asymmetric clipping, a low-pass) back into the input
+      const lo = this.lastOut ? new Float32Array(this.lastOut.buffer, this.lastOut.byteOffset, this.frames * this.outCh) : null;
+      const A = this.lp || (this.lp = { ring: new Float32Array(16384), w: 0, px: 0, lp: 0 }), d = Math.max(0, Math.min(16000, c.loop.delay | 0));
+      for (let i = 0; i < this.frames; i++) {
+        A.ring[A.w & 16383] = lo ? lo[i * this.outCh] : 0;
+        const v = A.ring[(A.w - d) & 16383]; A.w++;
+        const e = v - 0.6 * A.px; A.px = v;
+        A.lp += 0.35 * (Math.tanh(4 * e + 0.3) - Math.tanh(0.3) - A.lp);
+        const s = 0.5 * A.lp + (nz ? nz * (Math.random() * 2 - 1) : 0);
+        for (let k = 0; k < this.inCh; k++) f[i * this.inCh + k] = s;
+      }
+      return b;
+    }
     for (let i = 0; i < this.frames; i++) {
       if (this.sinceHit++ > this.rate * 1.5) { this.sinceHit = 0; for (let k = 0; k < ks.length; k++) ks[k] = Math.random() * 2 - 1; }
       const j = this.ki, j2 = (j + 1) % ks.length;
@@ -126,7 +140,8 @@ export function startEngine(opts = {}) {
   const fakeCtl = { downUntil: 0, extra: false, silent: false }; // test sound card controls (--fake-audio only)
   // Vitrium Direct: our own WASAPI exclusive backend (needs the koffi FFI library; works without ASIO4ALL)
   let koffi = opts.koffi || null, koffiPath = opts.koffiPath || null, W = null;
-  if (!FAKE && !koffi) { try { const rq = createRequire(import.meta.url); koffiPath = rq.resolve('koffi'); koffi = rq(koffiPath); } catch (e) { koffi = null; } }
+  // koffi: Vitrium Direct and, also in test mode, the VST3 bridge
+  if (!koffi && process.platform === 'win32') { try { const rq = createRequire(import.meta.url); koffiPath = rq.resolve('koffi'); koffi = rq(koffiPath); } catch (e) { koffi = null; } }
   if (!FAKE && koffi && koffiPath) { try { W = makeWasapi(koffi); } catch (e) { log('Vitrium Direct is not available:', e.message); W = null; } }
   const rtObjects = {};
   const rtFor = (id) => rtObjects[id] || (rtObjects[id] = new audify.RtAudio(audify.RtAudioApi[API_DEFS.find((d) => d[0] === id)[1]]));
@@ -135,7 +150,7 @@ export function startEngine(opts = {}) {
     if (apiCache && !refresh) return apiCache;
     if (FAKE) {
       apiCache = [{ id: 'fake', name: 'Test (bez zvukovky)', defIn: 1, defOut: 1,
-        devices: [{ id: 1, name: 'Testovací vstup – umelá gitara', inputChannels: 2, outputChannels: 2, rates: [44100, 48000], preferredSampleRate: 48000 }] }];
+        devices: [{ id: 1, name: 'Testovací vstup – umelá gitara', inputChannels: 2, outputChannels: 2, rates: fakeCtl.rates || [44100, 48000], preferredSampleRate: 48000 }] }];
       if (fakeCtl.extra) apiCache[0].devices.push({ id: 2, name: 'Test USB', inputChannels: 2, outputChannels: 2, rates: [48000], preferredSampleRate: 48000 });
       return apiCache;
     }
@@ -182,6 +197,35 @@ export function startEngine(opts = {}) {
   const setWant = (cfg) => { want = cfg; syncAwake(); };
   let lastParams = null;      // last params from the page (applied to a new stream at once)
   const lastIR = { sim: null, user: null }; // { f: Float32Array, rate }
+  // practice player: the song (decoded by the page) and its controls in SharedArrayBuffers, read by the audio thread.
+  // Slots as PL in src/worklet.js: PLAY 0, POS 1, SPEED 2, PITCH 3, VOL 4, LOOP 5, A 6, B 7, LEN 8, SEEK 9, END 10, RATE 11
+  const PLC = { PLAY: 0, POS: 1, SPEED: 2, PITCH: 3, VOL: 4, LOOP: 5, A: 6, B: 7, LEN: 8, SEEK: 9, END: 10, RATE: 11 };
+  const playerCtl = new SharedArrayBuffer(8 * 16), pc = new Float64Array(playerCtl);
+  pc[PLC.SPEED] = 1; pc[PLC.VOL] = 1; pc[PLC.RATE] = 48000;
+  let playerSh = null; // { ctl, L, R, D } or null
+  const playerState = () => ({ loaded: !!playerSh, pos: pc[PLC.POS], play: pc[PLC.PLAY], len: pc[PLC.LEN], end: pc[PLC.END], rate: pc[PLC.RATE] });
+  // own amp capture (reamp): the capture signal, the recording and their controls, read by the audio thread (see LiveChain.reamp)
+  let reampSh = null; // { ctl, x, y, rate } or null
+  const reampView = () => ({ I: new Int32Array(reampSh.ctl, 0, 8), F: new Float32Array(reampSh.ctl, 32, 8) });
+  const reampState = () => {
+    if (!reampSh) return { loaded: false, state: 0 };
+    const { I, F } = reampView(), o = { loaded: true, state: I[0], pos: I[1], len: I[2], signal: I[7], peakIn: F[1], peakOut: F[2], clips: I[6], rate: reampSh.rate, running: !!S };
+    F[1] = 0; F[2] = 0; I[6] = 0; // peaks since the last look
+    return o;
+  };
+  let bridge = null; // the VST3 plugin bridge (plugin_bridge.mjs), Windows only
+  // the plugin bundle shipped with the app (resources/vst) or built here (vst/build.cmd), and where it goes for this user:
+  // %LOCALAPPDATA%\Programs\Common\VST3, a folder VST3 hosts scan (FOLDERID_UserProgramFilesCommon); no admin rights needed
+  const vstSrc = () => [process.resourcesPath && path.join(process.resourcesPath, 'vst', 'Vitrium.vst3'), path.resolve(here, '..', 'vst', 'Vitrium.vst3'),
+    path.resolve(here, '..', 'vst', 'build', 'VST3', 'Release', 'Vitrium.vst3')].find((p) => p && fs.existsSync(path.join(p, 'Contents', 'x86_64-win', 'Vitrium.vst3'))) || null;
+  const vstDir = () => (opts.vstDir || process.env.VITRIUM_VST_DIR || (process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Programs', 'Common', 'VST3') : null));
+  const vstState = () => {
+    const src = vstSrc(), dir = vstDir(), dst = dir && path.join(dir, 'Vitrium.vst3'), bin = (b) => path.join(b, 'Contents', 'x86_64-win', 'Vitrium.vst3');
+    let installed = false, current = false;
+    try { installed = !!dst && fs.existsSync(bin(dst)); current = installed && !!src && fs.readFileSync(bin(src)).equals(fs.readFileSync(bin(dst))); } catch (e) { /* unreadable */ }
+    return { available: !!src && process.platform === 'win32', installed, current, dir, plugins: bridge ? bridge.count() : 0, bridge: !!bridge };
+  };
+  let lastNam = null; // the NAM capture for amp 'nam': { architecture, config, weights: Float32Array, sampleRate, loudness, level }
   const meter = { amp: null, fx: null };
   // the recording studio (projects in Music\Vitrium\Studio); its mixer runs inside whichever audio path is on
   const studio = createStudio({ dir: path.join(recDir, 'Studio'), tabsDir: path.join(recDir, 'Taby'), log, emit: (t, d) => emit(t, d), stream: () => S, lang: () => uiLang,
@@ -189,6 +233,7 @@ export function startEngine(opts = {}) {
 
   function stopStream(reason, silent) {
     if (!S) return;
+    if (reampSh) { const { I } = reampView(); if (I[0] === 1) I[0] = 4; }
     studio.onStreamStop();
     if (rec) stopRecording();
     const s = S; S = null;
@@ -247,6 +292,8 @@ export function startEngine(opts = {}) {
       if (rec) rec.push(st.outF, st.frames, outCh);
       if (cap) cap.push(st.outF, st.frames, outCh);
       studio.mix.process(st.outF, st.frames, outCh, st.inF, inCh);
+      st.chain.mixPlayer(st.outF, st.frames, outCh); // practice player: after the recording, so takes hold only the guitar
+      st.chain.reamp(st.inF, inCh, st.outF, outCh, st.frames); // own amp capture: the capture signal replaces the output
       st.rt.write(st.outB);
       st.written++;
       // queue depth right after our write: normally 1 block (played in the next callback). Every
@@ -309,6 +356,9 @@ export function startEngine(opts = {}) {
       const ir = lastIR[kind];
       if (ir && ir.rate === rate) (kind === 'sim' ? st.chain.setSimIR(ir.f) : st.chain.setUserIR(ir.f));
     }
+    if (lastNam) st.chain.setNam(lastNam);
+    if (playerSh) st.chain.setPlayer(playerSh);
+    if (reampSh) st.chain.setReamp(reampSh);
     st.inF = new Float32Array(frames * inCh); st.inB = Buffer.from(st.inF.buffer);
     st.outF = new Float32Array(frames * outCh); st.outB = Buffer.from(st.outF.buffer);
     const lat = rt.getStreamLatency() || 0;
@@ -388,7 +438,7 @@ export function startEngine(opts = {}) {
     await directExit;
     const src = extractWorkletSource(fs.readFileSync(HTML_PATH, 'utf8'));
     return new Promise((resolve, reject) => {
-      const w = new Worker(new URL('./direct_worker.mjs', import.meta.url), { workerData: { koffiPath, inId: inDev.id, outId: outDev.id, frames: Number(cfg.frames) || 0, src, params: lastParams, recSab: ring.sab, studioCtl: studio.shared.ctlSab, studioTake: studio.shared.take.sab, studioMeter: studio.shared.meterSab } });
+      const w = new Worker(new URL('./direct_worker.mjs', import.meta.url), { workerData: { koffiPath, inId: inDev.id, outId: outDev.id, frames: Number(cfg.frames) || 0, src, params: lastParams, recSab: ring.sab, studioCtl: studio.shared.ctlSab, studioTake: studio.shared.take.sab, studioMeter: studio.shared.meterSab, player: playerSh, reamp: reampSh } });
       directPending = w;
       let done; directExit = new Promise((r) => { done = r; });
       const st = { cfg, attempt, api: 'direct', apiName: api.name, inDev, outDev, inCh: 2, outCh: 2, direct: w, inputs: 0, heard: false, warned: false,
@@ -398,6 +448,9 @@ export function startEngine(opts = {}) {
         setParams: (p) => w.postMessage({ type: 'params', params: p }),
         setSimIR: (f) => w.postMessage({ type: 'sim', f }),
         setUserIR: (f) => w.postMessage({ type: 'user', f }),
+        setNam: (model) => w.postMessage({ type: 'nam', model }),
+        setPlayer: (sh) => w.postMessage({ type: 'player', sh }),
+        setReamp: (sh) => w.postMessage({ type: 'reamp', sh }),
         tunerSamples: (out) => { out.set(st.tunerBuf); try { w.postMessage({ type: 'tuner' }); } catch (e) { /* ignore */ } return out; },
       };
       w.on('message', (m) => {
@@ -409,6 +462,7 @@ export function startEngine(opts = {}) {
           directPending = null;
           Object.assign(st, { ready: true, rate: m.info.rate, frames: m.info.inFrames, latencyMs: m.info.latencyMs, latencyExact: false });
           for (const kind of ['sim', 'user']) { const ir = lastIR[kind]; if (ir && ir.rate === st.rate) st.chain[kind === 'sim' ? 'setSimIR' : 'setUserIR'](ir.f); }
+          if (lastNam) st.chain.setNam(lastNam);
           S = st;
           studio.onStreamStart();
           const info = streamInfo();
@@ -596,6 +650,16 @@ export function startEngine(opts = {}) {
         res.end(p);
         return;
       }
+      if (u.pathname === '/api/player/state') { json(res, playerState()); return; }
+      if (u.pathname === '/api/reamp/state') { json(res, reampState()); return; }
+      if (u.pathname === '/api/vst') { json(res, vstState()); return; }
+      if (u.pathname === '/api/reamp/take') { // the recording of the amp (raw mono float32, same index as the signal)
+        if (!reampSh) { res.writeHead(404); res.end(); return; }
+        const { I } = reampView(), n = Math.min(I[1], I[2]);
+        res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store', 'x-rate': String(reampSh.rate) });
+        res.end(Buffer.from(reampSh.y, 0, 4 * n));
+        return;
+      }
       if (u.pathname === '/api/tuner') {
         if (!S) { res.writeHead(204); res.end(); return; }
         S.chain.tunerSamples(tunBuf);
@@ -607,7 +671,7 @@ export function startEngine(opts = {}) {
       // only the Vitrium page itself may send commands (custom header = no cross-site form posts)
       if (!originOk(req) || req.headers['x-vitrium'] !== '1') { res.writeHead(403); res.end(); return; }
       let body;
-      try { body = await readBody(req, u.pathname === '/api/studio/import' ? 512 << 20 : 16 << 20); } catch (e) { json(res, { ok: false, error: e.message }, 413); return; }
+      try { body = await readBody(req, u.pathname === '/api/studio/import' || u.pathname === '/api/player/load' || u.pathname === '/api/reamp/load' ? 512 << 20 : 16 << 20); } catch (e) { json(res, { ok: false, error: e.message }, 413); return; }
       try {
         if (u.pathname === '/api/start') {
           const cfg = JSON.parse(body.toString('utf8') || '{}');
@@ -620,9 +684,11 @@ export function startEngine(opts = {}) {
           const c = JSON.parse(body.toString('utf8') || '{}');
           if (c.down) { fakeCtl.downUntil = performance.now() + c.down; if (S) S.rt.dead = true; }
           if ('extra' in c) fakeCtl.extra = !!c.extra;
+          if ('rates' in c) { fakeCtl.rates = Array.isArray(c.rates) ? c.rates.map(Number) : null; apiCache = null; } // a card with only these rates
           if ('latest' in c) fakeCtl.latest = c.latest; // tests: the "newest GitHub release"
           if ('silent' in c) { fakeCtl.silent = !!c.silent; if (S && S.rt) S.rt.silent = fakeCtl.silent; }
           if ('noiseDb' in c) fakeCtl.noiseDb = c.noiseDb === null ? undefined : Number(c.noiseDb);
+          if ('loop' in c) fakeCtl.loop = c.loop || null; // { delay }: the output comes back through a fake amp
           if ('micDb' in c) fakeCtl.micDb = Number(c.micDb) || 0; // another program changes the "Windows level"
           json(res, { ok: true }); return;
         }
@@ -691,7 +757,12 @@ export function startEngine(opts = {}) {
         if (u.pathname === '/api/reveal') { const c = JSON.parse(body.toString('utf8') || '{}'); json(res, { ok: reveal(c.file) }); return; }
         if (u.pathname === '/api/prefs') { const c = JSON.parse(body.toString('utf8') || '{}'); if ('keepAwake' in c) prefs.keepAwake = !!c.keepAwake; syncAwake(); json(res, { ok: true, prefs }); return; }
         if (u.pathname === '/api/lang') { const l = JSON.parse(body.toString('utf8') || '{}').lang; uiLang = l === 'sk' ? 'sk' : 'en'; if (opts.onLang) { try { opts.onLang(uiLang); } catch (e) { /* ignore */ } } json(res, { ok: true, lang: uiLang }); return; }
-        if (u.pathname === '/api/studio') { json(res, { ok: true, ...studio.command(JSON.parse(body.toString('utf8') || '{}')) }); return; }
+        if (u.pathname === '/api/studio') {
+          const r = studio.command(JSON.parse(body.toString('utf8') || '{}'));
+          if (r && typeof r.then === 'function') r.then((v) => json(res, { ok: true, ...v }), (e) => json(res, { ok: false, error: e.message })); // an MP3 export
+          else json(res, { ok: true, ...r });
+          return;
+        }
         if (u.pathname === '/api/studio/import') { // audio decoded by the page: interleaved stereo float32
           const n = body.length >> 2, f = new Float32Array(n);
           Buffer.from(f.buffer).set(body.subarray(0, n * 4));
@@ -700,12 +771,105 @@ export function startEngine(opts = {}) {
           json(res, { ok: true, ...studio.command({ op: 'state' }) });
           return;
         }
+        if (u.pathname === '/api/player/load') { // practice player: interleaved stereo float32 decoded by the page; empty = no song
+          const n = (body.length >> 3), rate = Number(u.searchParams.get('rate')) || 48000;
+          pc[PLC.PLAY] = 0;
+          if (!n) playerSh = null;
+          else {
+            const sh = { ctl: playerCtl, L: new SharedArrayBuffer(4 * n), R: new SharedArrayBuffer(4 * n), D: new SharedArrayBuffer(4 * (n >> 2)) };
+            const f = new Float32Array(2 * n); Buffer.from(f.buffer).set(body.subarray(0, 8 * n));
+            const L = new Float32Array(sh.L), R = new Float32Array(sh.R), D = new Float32Array(sh.D);
+            for (let i = 0; i < n; i++) { const l = f[2 * i], r = f[2 * i + 1]; L[i] = Number.isFinite(l) ? l : 0; R[i] = Number.isFinite(r) ? r : 0; }
+            for (let j = 0, i = 0; j < D.length; j++, i += 4) D[j] = 0.125 * (L[i] + L[i + 1] + L[i + 2] + L[i + 3] + R[i] + R[i + 1] + R[i + 2] + R[i + 3]); // as PracticePlayer.decimate
+            pc[PLC.RATE] = rate; pc[PLC.POS] = 0; pc[PLC.LOOP] = 0; pc[PLC.A] = 0; pc[PLC.B] = 0; pc[PLC.SEEK]++;
+            playerSh = sh;
+          }
+          if (S && S.chain.setPlayer) S.chain.setPlayer(playerSh);
+          json(res, { ok: true, ...playerState() });
+          return;
+        }
+        if (u.pathname === '/api/vst/install') { // copies the plugin into the user's VST3 folder (the DAW must not have it loaded)
+          const src = vstSrc(), dir = vstDir();
+          if (!src || !dir) { json(res, { ok: false, error: 'missing', ...vstState() }); return; }
+          try {
+            const dst = path.join(dir, 'Vitrium.vst3');
+            fs.mkdirSync(dir, { recursive: true });
+            fs.cpSync(src, dst, { recursive: true, force: true });
+            log('VST3 plugin installed to ' + dst);
+            json(res, { ok: true, ...vstState() });
+          } catch (e) { json(res, { ok: false, error: e.code === 'EBUSY' || e.code === 'EPERM' ? 'busy' : e.message, ...vstState() }); }
+          return;
+        }
+        if (u.pathname === '/api/reamp/load') { // own amp capture: the signal (mono float32 at the engine's rate); empty = done with it
+          const n = body.length >> 2, rate = Number(u.searchParams.get('rate')) || 0, tail = Math.max(0, Math.min(10, Number(u.searchParams.get('tail')) || 1));
+          if (reampSh) { reampView().I[0] = 0; }
+          if (!n) { reampSh = null; if (S && S.chain.setReamp) S.chain.setReamp(null); json(res, { ok: true, ...reampState() }); return; }
+          if (!S) { json(res, { ok: false, error: M('recNoSound') }); return; }
+          if (rate !== S.rate) { json(res, { ok: false, error: 'rate', rate: S.rate }); return; }
+          const len = n + Math.round(tail * rate), sh = { ctl: new SharedArrayBuffer(64), x: new SharedArrayBuffer(4 * n), y: new SharedArrayBuffer(4 * len), rate };
+          const x = new Float32Array(sh.x); Buffer.from(sh.x).set(body.subarray(0, 4 * n));
+          for (let i = 0; i < n; i++) if (!Number.isFinite(x[i])) x[i] = 0; else if (x[i] > 1) x[i] = 1; else if (x[i] < -1) x[i] = -1;
+          const I = new Int32Array(sh.ctl, 0, 8), F = new Float32Array(sh.ctl, 32, 8);
+          I[2] = len; I[7] = n; F[0] = 0.5;
+          reampSh = sh;
+          S.chain.setReamp(sh);
+          log(`Amp capture: signal of ${(n / rate).toFixed(1)} s loaded`);
+          json(res, { ok: true, ...reampState() });
+          return;
+        }
+        if (u.pathname === '/api/reamp') { // { mode: 'check' | 'rec' | 'stop', ch, gain, a, b }
+          const c = JSON.parse(body.toString('utf8') || '{}'), fin = (v) => typeof v === 'number' && Number.isFinite(v);
+          if (!reampSh) { json(res, { ok: false, error: 'no signal' }); return; }
+          const { I, F } = reampView();
+          if (fin(c.gain)) F[0] = Math.max(0, Math.min(1, c.gain));
+          if (fin(c.ch)) I[3] = Math.max(0, Math.min(1, Math.round(c.ch)));
+          if (c.mode === 'check') {
+            const a = fin(c.a) ? Math.max(0, Math.min(I[7] - 1, Math.round(c.a))) : 0, b = fin(c.b) ? Math.max(a + 1, Math.min(I[7], Math.round(c.b))) : I[7];
+            I[0] = 0; I[4] = a; I[5] = b; I[1] = a; I[0] = 3;
+          } else if (c.mode === 'rec') {
+            if (!S) { json(res, { ok: false, error: M('recNoSound') }); return; }
+            I[0] = 0; new Float32Array(reampSh.y).fill(0); I[1] = 0; I[6] = 0; F[1] = 0; F[2] = 0; I[0] = 1;
+            log('Amp capture: recording');
+          } else if (c.mode === 'stop') I[0] = 0;
+          json(res, { ok: true, ...reampState() });
+          return;
+        }
+        if (u.pathname === '/api/player') { // { play, pos (jump), speed, pitch, vol, loop, a, b }
+          const c = JSON.parse(body.toString('utf8') || '{}'), fin = (v) => typeof v === 'number' && Number.isFinite(v);
+          if (fin(c.speed)) pc[PLC.SPEED] = Math.max(0.25, Math.min(2, c.speed));
+          if (fin(c.pitch)) pc[PLC.PITCH] = Math.max(-12, Math.min(12, c.pitch));
+          if (fin(c.vol)) pc[PLC.VOL] = Math.max(0, Math.min(2, c.vol));
+          if (fin(c.a)) pc[PLC.A] = Math.max(0, c.a);
+          if (fin(c.b)) pc[PLC.B] = Math.max(0, c.b);
+          if ('loop' in c) pc[PLC.LOOP] = c.loop ? 1 : 0;
+          if (fin(c.pos)) { pc[PLC.POS] = Math.max(0, Math.min(pc[PLC.LEN], c.pos)); pc[PLC.SEEK]++; }
+          if ('play' in c) pc[PLC.PLAY] = c.play && playerSh ? 1 : 0;
+          json(res, { ok: true, ...playerState() });
+          return;
+        }
         if (u.pathname === '/api/params') {
           const p = JSON.parse(body.toString('utf8'));
           if (!p || typeof p !== 'object') throw new Error(M('badParams'));
           lastParams = p;
           if (S) S.chain.setParams(p);
+          if (bridge) bridge.send({ type: 'params', params: p });
           json(res, { ok: true });
+          return;
+        }
+        if (u.pathname === '/api/nam') { // a NAM capture, already checked by the page (NAM.parse); {} = none
+          const j = JSON.parse(body.toString('utf8'));
+          if (!j || typeof j !== 'object') throw new Error(M('badParams'));
+          let model = null;
+          if (j.architecture) {
+            if (typeof j.architecture !== 'string' || !j.config || typeof j.config !== 'object' || !Array.isArray(j.weights)) throw new Error(M('badParams'));
+            const w = Float32Array.from(j.weights, (v) => (Number.isFinite(v) ? v : 0));
+            model = { architecture: j.architecture, config: j.config, weights: w, sampleRate: Number(j.sampleRate) || 48000,
+              loudness: Number.isFinite(j.loudness) ? j.loudness : null, level: Number.isFinite(j.level) ? j.level : null };
+          }
+          lastNam = model;
+          if (S) S.chain.setNam(model);
+          if (bridge) bridge.send({ type: 'nam', model });
+          json(res, { ok: true, weights: model ? model.weights.length : 0 });
           return;
         }
         if (u.pathname === '/api/ir') {
@@ -717,6 +881,7 @@ export function startEngine(opts = {}) {
           if (f) for (let i = 0; i < n; i++) if (!Number.isFinite(f[i])) f[i] = 0;
           lastIR[kind] = f ? { f, rate } : null;
           if (S && (!f || rate === S.rate)) (kind === 'user' ? S.chain.setUserIR(f) : S.chain.setSimIR(f));
+          if (bridge) bridge.send({ type: 'ir', kind, ir: lastIR[kind] });
           json(res, { ok: true, len: n });
           return;
         }
@@ -734,7 +899,7 @@ export function startEngine(opts = {}) {
 
   const port0 = opts.port === undefined ? 8737 : Number(opts.port);
   return new Promise((resolve, reject) => {
-    const close = () => { setWant(null); clearTimeout(retryT); if (rec) { const r = rec; rec = null; try { r.flush(); } catch (e) { /* ignore */ } r.close().catch(() => {}); } stopStream(); timers.forEach(clearInterval); for (const c of clients) { try { c.end(); } catch (e) { /* ignore */ } } server.close(); };
+    const close = () => { if (bridge) { try { bridge.close(); } catch (e) { /* ignore */ } bridge = null; } setWant(null); clearTimeout(retryT); if (rec) { const r = rec; rec = null; try { r.flush(); } catch (e) { /* ignore */ } r.close().catch(() => {}); } stopStream(); timers.forEach(clearInterval); for (const c of clients) { try { c.end(); } catch (e) { /* ignore */ } } server.close(); };
     const server = http.createServer((req, res) => { handle(req, res).catch((e) => { try { json(res, { ok: false, error: e.message }, 500); } catch (e2) { /* ignore */ } }); });
     let tries = port0 ? 10 : 0;
     server.on('error', async (e) => {
@@ -760,6 +925,13 @@ export function startEngine(opts = {}) {
       }
       // the DSP runs on this process's main thread: let Windows schedule it ahead of ordinary programs
       try { os.setPriority(process.pid, os.constants.priority.PRIORITY_HIGH); } catch (e) { /* not allowed: keep normal priority */ }
+      // the VST3 plugin (vst/) finds Vitrium through shared memory and gets its sound from here
+      if (koffi && koffiPath && opts.bridge !== false) {
+        try {
+          bridge = startBridge({ koffi, koffiPath, name: opts.bridgeName || (FAKE ? BRIDGE.NAME + 'Test' : BRIDGE.NAME), log,
+            src: extractWorkletSource(fs.readFileSync(HTML_PATH, 'utf8')), state: () => ({ params: lastParams, ir: lastIR, nam: lastNam }) });
+        } catch (e) { log('VST3 bridge is not available:', e.message); bridge = null; }
+      }
       resolve({ port, origin, url: `${origin}/?live`, close, recover });
     });
     server.__port = port0;

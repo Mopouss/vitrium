@@ -1,0 +1,241 @@
+// ---------------- practice player ----------------
+// A song to play along with: slower without a change of key (40-125 %), the key ±12 semitones, an A-B loop.
+// The sound is PracticePlayer in src/worklet.js: in the browser a 'gitamp-player' node next to the amp, in the app the
+// engine (/api/player*), which adds it after the recorder, so a take holds only the guitar.
+// Spliced into app.js at //@PLAYER@ (shares its scope).
+const K_PLAYER = 'gitamp.player.v1', PL_MAXB = 512 << 20, PL_PEAKS = 1600, PL_SP = [0.4, 1.25];
+const PLY = {
+  name: '', rate: 48000, len: 0, peaks: null, L: null, R: null, D: null, node: null,
+  pos: 0, at: 0, hold: 0, play: false, loop: false, a: 0, b: 0, end: 0, seek: 0,
+  speed: 1, pitch: 0, vol: 1, poll: 0, raf: 0, drag: null, msgT: 0, open: false,
+};
+try { const s = JSON.parse(LS.get(K_PLAYER) || '{}'); if (s.vol >= 0 && s.vol <= 1.5) PLY.vol = s.vol; } catch (e) { /* ignore */ }
+const PL_ICON = {
+  play: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect fill="currentColor" x="6.5" y="5" width="4" height="14" rx="1"/><rect fill="currentColor" x="13.5" y="5" width="4" height="14" rx="1"/></svg>',
+};
+
+const plFmt = (fr) => { const s = Math.max(0, Math.floor(fr / PLY.rate)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+// the song position now: the last report plus the time since (reports come ~30x a second in the browser, ~8x in the app)
+function plNow() {
+  if (!PLY.play || !PLY.len) return PLY.pos;
+  let p = PLY.pos + Math.min(400, performance.now() - PLY.at) / 1000 * PLY.rate * PLY.speed;
+  if (PLY.loop && PLY.b > PLY.a && p >= PLY.b) p = PLY.a + (p - PLY.b) % (PLY.b - PLY.a);
+  return Math.min(p, PLY.len);
+}
+// a position report from the player (the end counter says the song ran out by itself)
+function plReport(pos, end) {
+  if (end !== PLY.end) { PLY.end = end; PLY.play = false; PLY.pos = pos; plUi(); plKick(); return; }
+  if (performance.now() < PLY.hold) return; // just sent a jump / play: older reports are on their way
+  PLY.pos = pos; PLY.at = performance.now();
+}
+function plMsg(t, warn) {
+  const m = $('#plName'); clearTimeout(PLY.msgT);
+  m.textContent = t || PLY.name || tr('Pretiahni sem skladbu alebo klikni na Otvoriť skladbu…');
+  m.classList.toggle('warn', !!(t && warn)); m.classList.toggle('hint', !t && !PLY.name);
+  if (t && warn) PLY.msgT = setTimeout(() => plMsg(''), 4000);
+}
+
+// controls: in the browser straight to the node, in the app one request at a time with everything changed since
+const PL_KEYS = { play: 'PLAY', speed: 'SPEED', pitch: 'PITCH', vol: 'VOL', loop: 'LOOP', a: 'A', b: 'B' };
+const plPend = {};
+function plSend(c) {
+  if (!LIVE) {
+    if (!PLY.node) return;
+    const m = {};
+    for (const k of Object.keys(c)) if (PL_KEYS[k]) m[PL_KEYS[k]] = +c[k];
+    if ('pos' in c) { m.POS = c.pos; m.SEEK = ++PLY.seek; }
+    PLY.node.port.postMessage({ type: 'ctl', c: m });
+    return;
+  }
+  Object.assign(plPend, c);
+  liveSend('player', () => { const b = { ...plPend }; Object.keys(plPend).forEach((k) => delete plPend[k]); return livePost('/api/player', b); });
+}
+// browser: the decoded song goes to the node (copies, so it can be sent again after the sound is switched off and on)
+function plSendSong() {
+  const nd = PLY.node; if (!nd) return;
+  if (!PLY.L) { nd.port.postMessage({ type: 'song', L: null, R: null, D: null }); return; }
+  const L = PLY.L.slice(), R = PLY.R.slice(), D = PLY.D.slice();
+  nd.port.postMessage({ type: 'song', L: L.buffer, R: R.buffer, D: D.buffer }, [L.buffer, R.buffer, D.buffer]);
+  nd.port.postMessage({ type: 'ctl', c: { RATE: PLY.rate, SPEED: PLY.speed, PITCH: PLY.pitch, VOL: PLY.vol, LOOP: PLY.loop ? 1 : 0, A: PLY.a, B: PLY.b, PLAY: 0, POS: PLY.pos, SEEK: ++PLY.seek } });
+}
+function plDecimate(L, R) { // as PracticePlayer.decimate: 4x, mono (for the grain alignment search)
+  const n = L.length >> 2, D = new Float32Array(n);
+  for (let j = 0, i = 0; j < n; j++, i += 4) D[j] = 0.125 * (L[i] + L[i + 1] + L[i + 2] + L[i + 3] + R[i] + R[i + 1] + R[i + 2] + R[i + 3]);
+  return D;
+}
+
+// browser: called by buildGraph – the node goes straight to the output, not into the recorder
+function plGraph(n) {
+  try { n.player = new AudioWorkletNode(ctx, 'gitamp-player', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] }); } catch (e) { console.warn(e); return; }
+  n.player.connect(ctx.destination);
+  n.player.port.onmessage = (e) => { const d = e.data; if (d && d.type === 'pos') plReport(d.pos, d.end); };
+  PLY.node = n.player; PLY.play = false; PLY.end = 0;
+  if (PLY.len) plSendSong();
+  plUi(); plKick();
+}
+// the sound is switched off: the song pauses where it is
+function plPowerOff() {
+  if (PLY.play) { PLY.pos = plNow(); PLY.play = false; if (LIVE) plSend({ play: false }); }
+  PLY.node = null; plUi(); plKick();
+}
+
+async function plLoad(file) {
+  if (!file) return;
+  plMsg(tr('Načítavam {name}…', { name: file.name }));
+  try {
+    const rate = LIVE ? ((Live.info && Live.info.rate) || Live.rate || 48000) : (ctx ? ctx.sampleRate : 48000);
+    const ab = await new OfflineAudioContext(2, 1, rate).decodeAudioData(await file.arrayBuffer());
+    const n = ab.length, L = ab.getChannelData(0), R = ab.numberOfChannels > 1 ? ab.getChannelData(1) : L;
+    if (!n) throw new Error(tr('prázdny súbor'));
+    if (8 * n > PL_MAXB) throw new Error(tr('najviac {min} min', { min: Math.floor(PL_MAXB / 8 / ab.sampleRate / 60) }));
+    if (PLY.play) plPlay(false);
+    const pk = new Float32Array(PL_PEAKS), per = n / PL_PEAKS; let top = 1e-4;
+    for (let k = 0; k < PL_PEAKS; k++) {
+      let m = 0; const i1 = Math.min(n, Math.round((k + 1) * per));
+      for (let i = Math.round(k * per); i < i1; i++) { const v = Math.max(Math.abs(L[i]), Math.abs(R[i])); if (v > m) m = v; }
+      pk[k] = m; if (m > top) top = m;
+    }
+    for (let k = 0; k < PL_PEAKS; k++) pk[k] /= top;
+    if (LIVE) {
+      const f = new Float32Array(2 * n);
+      for (let i = 0; i < n; i++) { f[2 * i] = L[i]; f[2 * i + 1] = R[i]; }
+      const r = await livePost(`/api/player/load?rate=${ab.sampleRate}`, f, true);
+      if (!r.ok) throw new Error(r.error || tr('neznáma chyba'));
+      PLY.end = r.end;
+      PLY.L = PLY.R = PLY.D = null;
+    } else { PLY.L = L; PLY.R = R; PLY.D = plDecimate(L, R); }
+    Object.assign(PLY, { name: file.name, rate: ab.sampleRate, len: n, peaks: pk, pos: 0, at: performance.now(), play: false, loop: false, a: 0, b: 0 });
+    if (LIVE) plSend({ speed: PLY.speed, pitch: PLY.pitch, vol: PLY.vol, loop: false, a: 0, b: 0 });
+    else plSendSong();
+    plMsg(''); plUi(); plKick();
+  } catch (e) { plMsg(tr('Tento súbor neviem prečítať ({err}).', { err: e.message }), true); }
+}
+
+function plPlay(on) {
+  if (!PLY.len) return;
+  if (on && !running) { plMsg(tr('Prehrávač hrá cez zosilňovač – najprv zapni zvuk (Zapnúť).'), true); return; }
+  PLY.pos = plNow(); PLY.at = performance.now(); PLY.hold = PLY.at + 250; PLY.play = on;
+  plSend({ play: on });
+  plUi(); plKick();
+}
+function plSeek(fr) {
+  if (!PLY.len) return;
+  PLY.pos = Math.max(0, Math.min(PLY.len - 1, Math.round(fr))); PLY.at = performance.now(); PLY.hold = PLY.at + 250;
+  plSend({ pos: PLY.pos }); plKick();
+}
+function plSetLoop(on, a, b) {
+  if (on && !(b > a)) { a = 0; b = PLY.len; } // no section marked: the whole song over and over
+  PLY.loop = on; if (a !== undefined) { PLY.a = a; PLY.b = b; }
+  plSend({ loop: on, a: PLY.a, b: PLY.b }); plUi(); plKick();
+}
+function plStep(kind, d) {
+  PLY.pos = plNow(); PLY.at = performance.now();
+  if (kind === 'speed') PLY.speed = d === 0 ? 1 : Math.round(Math.max(PL_SP[0], Math.min(PL_SP[1], PLY.speed + d)) * 100) / 100;
+  else PLY.pitch = d === 0 ? 0 : Math.max(-12, Math.min(12, PLY.pitch + d));
+  if (kind === 'speed') plSend({ speed: PLY.speed }); else plSend({ pitch: PLY.pitch });
+  plUi();
+}
+function plShow(on) {
+  PLY.open = on; $('#player').hidden = !on; document.body.classList.toggle('pl-open', on);
+  $('#playerBtn').classList.toggle('on', on); $('#playerBtn').setAttribute('aria-expanded', on);
+  if (!on && PLY.play) plPlay(false);
+  plKick();
+}
+
+function plUi() {
+  const has = PLY.len > 0, pb = $('#plPlay');
+  pb.disabled = !has; $('#plStop').disabled = !has; $('#plLoop').disabled = !has;
+  pb.innerHTML = PLY.play ? PL_ICON.pause : PL_ICON.play; pb.classList.toggle('on', PLY.play);
+  pb.title = tr(PLY.play ? 'Pauza' : 'Hrať'); pb.setAttribute('aria-label', pb.title);
+  $('#plLoop').classList.toggle('on', PLY.loop); $('#plLoop').setAttribute('aria-pressed', String(PLY.loop));
+  $('#plSpeed').textContent = Math.round(PLY.speed * 100) + ' %';
+  $('#plPitch').textContent = (PLY.pitch > 0 ? '+' : '') + PLY.pitch;
+  $('#plVol').value = Math.round(PLY.vol * 100);
+  $('#player').classList.toggle('empty', !has);
+}
+// one frame of the waveform, the A-B section, the playhead and the time; runs on while the song plays or a drag is on
+function plKick() { if (!PLY.raf) PLY.raf = requestAnimationFrame(plFrame); }
+function plFrame() {
+  PLY.raf = 0;
+  if (!PLY.open) { plPoll(false); return; }
+  plDraw();
+  $('#plTime').textContent = plFmt(plNow()) + ' / ' + plFmt(PLY.len);
+  plPoll(LIVE && PLY.play);
+  if (PLY.play || PLY.drag) plKick();
+}
+function plPoll(on) { // the app: the engine's position while it plays
+  if (on && !PLY.poll) PLY.poll = setInterval(() => {
+    fetch('/api/player/state').then((r) => r.json()).then((s) => { if (s && Number.isFinite(s.pos)) plReport(s.pos, s.end); }).catch(() => {});
+  }, 120);
+  else if (!on && PLY.poll) { clearInterval(PLY.poll); PLY.poll = 0; }
+}
+function plDraw() {
+  const cv = $('#plWave'), r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const g = cv.getContext('2d'); g.clearRect(0, 0, w, h);
+  if (!PLY.peaks) return;
+  const X = (fr) => fr / PLY.len * w, d = PLY.drag;
+  const a = d && d.moved ? Math.min(d.f0, d.f1) : PLY.a, b = d && d.moved ? Math.max(d.f0, d.f1) : PLY.b;
+  const P = PLY.peaks, n = P.length, xp = X(plNow()), mid = h / 2;
+  for (let x = 0; x < w; x++) {
+    const i0 = Math.floor(x / w * n), i1 = Math.max(i0 + 1, Math.floor((x + 1) / w * n)); let m = 0;
+    for (let i = i0; i < i1 && i < n; i++) if (P[i] > m) m = P[i];
+    const y = Math.max(dpr * 0.5, m * mid * 0.92);
+    g.fillStyle = x < xp ? '#ffb547' : 'rgba(236, 237, 245, .38)';
+    g.fillRect(x, mid - y, 1, 2 * y);
+  }
+  if (b > a) { // the A-B section on top: a light band with its two edges
+    const on = PLY.loop || (d && d.moved), xa = Math.round(X(a)), xb = Math.round(X(b)), lw = Math.ceil(dpr * 1.5);
+    g.fillStyle = on ? 'rgba(255, 255, 255, .16)' : 'rgba(255, 255, 255, .07)'; g.fillRect(xa, 0, Math.max(1, xb - xa), h);
+    g.fillStyle = on ? '#ffd58f' : 'rgba(255, 213, 143, .45)'; g.fillRect(xa, 0, lw, h); g.fillRect(Math.max(xa, xb - lw), 0, lw, h);
+  }
+  g.fillStyle = '#fff'; g.fillRect(Math.min(w - Math.ceil(dpr), Math.round(xp)), 0, Math.ceil(dpr), h);
+}
+
+function plSetup() {
+  const cv = $('#plWave'), dock = $('#player'), file = $('#plFile');
+  $('#playerBtn').setAttribute('aria-label', tr('Prehrávač'));
+  $('#playerBtn').addEventListener('click', () => plShow(!PLY.open));
+  $('#plClose').addEventListener('click', () => plShow(false));
+  $('#plOpen').addEventListener('click', () => file.click());
+  file.addEventListener('change', () => { const f = file.files[0]; file.value = ''; plLoad(f); });
+  $('#plPlay').addEventListener('click', () => plPlay(!PLY.play));
+  $('#plStop').addEventListener('click', () => { if (PLY.play) plPlay(false); plSeek(PLY.loop && PLY.b > PLY.a ? PLY.a : 0); });
+  $('#plLoop').addEventListener('click', () => plSetLoop(!PLY.loop, PLY.a, PLY.b));
+  dock.querySelectorAll('[data-pl]').forEach((bt) => bt.addEventListener('click', () => plStep(bt.dataset.pl, Number(bt.dataset.d))));
+  $('#plSpeed').addEventListener('dblclick', () => plStep('speed', 0));
+  $('#plPitch').addEventListener('dblclick', () => plStep('pitch', 0));
+  $('#plVol').addEventListener('input', (e) => {
+    PLY.vol = Number(e.target.value) / 100; plSend({ vol: PLY.vol }); LS.set(K_PLAYER, JSON.stringify({ vol: PLY.vol }));
+  });
+  // the waveform: click = jump there, drag = mark an A-B section (it loops), double-click = no section
+  const frAt = (e) => { const r = cv.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * PLY.len; };
+  cv.addEventListener('pointerdown', (e) => {
+    if (!PLY.len || e.button !== 0) return;
+    cv.setPointerCapture(e.pointerId); PLY.drag = { x0: e.clientX, f0: frAt(e), f1: frAt(e), moved: false }; plKick();
+  });
+  cv.addEventListener('pointermove', (e) => {
+    const d = PLY.drag; if (!d) return;
+    d.f1 = frAt(e); if (Math.abs(e.clientX - d.x0) > 4) d.moved = true;
+  });
+  const up = () => {
+    const d = PLY.drag; if (!d) return;
+    PLY.drag = null;
+    if (!d.moved) { plSeek(d.f0); return; }
+    let a = Math.min(d.f0, d.f1), b = Math.max(d.f0, d.f1);
+    if (b - a < 0.2 * PLY.rate) b = Math.min(PLY.len, a + 0.2 * PLY.rate);
+    plSetLoop(true, Math.round(a), Math.round(b)); plSeek(a);
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { PLY.drag = null; plKick(); });
+  cv.addEventListener('dblclick', () => { if (PLY.len) plSetLoop(false, 0, 0); });
+  // a file dropped anywhere on the bar
+  dock.addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); dock.classList.add('drop'); } });
+  dock.addEventListener('dragleave', (e) => { if (!dock.contains(e.relatedTarget)) dock.classList.remove('drop'); });
+  dock.addEventListener('drop', (e) => { e.preventDefault(); dock.classList.remove('drop'); const f = e.dataTransfer.files[0]; if (f) { if (!PLY.open) plShow(true); plLoad(f); } });
+  window.addEventListener('resize', plKick);
+  plMsg(''); plUi();
+  // the app: a song the engine still holds from before this page was loaded has no name or waveform here – drop it
+  if (LIVE) livePost('/api/player/load', new Float32Array(0), true).catch(() => {});
+}

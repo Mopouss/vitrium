@@ -3,6 +3,176 @@
 // ---------------- pedals + amplifier (mono) ----------------
 // gate -> compressor -> wah/filter -> pitch -> [4x oversampled: drive -> preamp -> power amp] -> output EQ
 const DRIVE_MODES = { boost: 0, od: 1, dist: 2, fuzz: 3, klon: 4, metal: 5, muff: 6, octfuzz: 7 };
+// NAM capture level: the page measures each model on Vitrium's reference playing (NAM.measure) and the amp brings that
+// to NAM_REF, the median level of the circuit amps on the same playing at Gain 5 / Level 5 (tests/test_nam.mjs checks it).
+// A model without a measurement gets its file's loudness brought to -18 dB, like "normalize" in the NAM plugin.
+const NAM_REF = -16.8;
+// pedal order (state.order): ids -> codes; unknown ids are dropped, missing ones keep their standard place at the end
+const PRE_IDS = ['comp', 'wah', 'pitch', 'drive'], POST_IDS = ['eq', 'doubler', 'mod', 'delay', 'reverb'];
+function orderCodes(list, ids) {
+  const out = [];
+  if (Array.isArray(list)) for (const id of list) { const c = ids.indexOf(id); if (c >= 0 && !out.includes(c)) out.push(c); }
+  for (let c = 0; c < ids.length; c++) if (!out.includes(c)) out.push(c);
+  return out;
+}
+const preOrder = (l) => orderCodes(l, PRE_IDS), postOrder = (l) => orderCodes(l, POST_IDS);
+
+// dual amp: phase (deg) and level of each model at 110, 250, 500, 1000, 2000 Hz (gain 5, measured with a small sine; checked
+// by tests/test_amp.mjs). Two amps whose phases disagree cancel each other when mixed, like two real amps on an ABY box:
+// ampPol() flips B when the level-weighted sum of cos(phase difference) is negative. A NAM capture counts as 0 deg.
+const AMP_PH = {
+  usclean: [19, 61, 79, 106, -144, 4.63, 2.4, 1.41, 1.41, 2.12],
+  britcrunch: [-70, -30, 14, 89, -125, 1.73, 2.96, 4.35, 6.02, 7.54],
+  brit800: [135, -178, -140, -82, 48, 3.15, 3.39, 3.47, 3.96, 4.97],
+  calimark: [-34, 2, 44, 120, -95, 4.85, 5.1, 5.95, 6.79, 6.67],
+  calirecto: [-77, -42, 0, 63, -176, 7.14, 10.14, 11.24, 11.04, 11.1],
+  modern: [-74, -19, 33, 105, -121, 7.66, 9.18, 8.99, 8.45, 8.95],
+  tweed: [0, 32, 44, 73, -179, 2.82, 1.83, 1.51, 1.92, 3.69],
+  chime: [10, 71, 107, 157, -106, 10.64, 5.75, 3.18, 1.86, 1.42],
+  ods: [159, -155, -108, -41, 87, 4.25, 3.87, 3.46, 2.82, 2.74],
+  citrus: [-177, -132, -99, -48, 77, 16.73, 12.18, 9.77, 8.97, 9.68],
+  hotrod: [-78, -34, 4, 57, 179, 16.13, 13.59, 11.02, 10.29, 11.23],
+  slo: [-45, -7, 20, 66, 180, 17.21, 13.57, 11.07, 9.49, 9.21],
+  m51: [110, 160, -152, -80, 58, 12.25, 11.82, 9.28, 8.51, 9.19],
+  german: [-79, -45, -16, 45, 168, 11.14, 7.83, 6.83, 6.9, 7.71],
+  jc: [34, 73, 95, 132, -136, 8.26, 3.94, 2.3, 1.65, 1.65],
+  ssmetal: [-139, -39, 35, 111, -120, 12.99, 13.58, 10.76, 8.89, 9.19],
+  b15: [7, 36, 62, 117, -122, 2.08, 1.57, 1.39, 1.44, 1.5],
+  svt: [18, 41, 57, 109, -129, 3.1, 1.98, 1.78, 2.09, 2.37],
+  gkbass: [9, 31, 51, 103, -138, 2.74, 2.1, 2, 2.34, 2.68],
+  bassdi: [180, -145, -115, -54, 73, 2.51, 1.85, 1.62, 1.63, 1.61],
+  britbass: [11, 38, 66, 124, -99, 2.3, 1.87, 1.65, 1.76, 1.83]
+};
+function ampPol(a, b) {
+  const pa = AMP_PH[a], pb = AMP_PH[b]; let s = 0;
+  for (let k = 0; k < 5; k++) s += (pa ? pa[k + 5] : 1) * (pb ? pb[k + 5] : 1) * Math.cos(((pa ? pa[k] : 0) - (pb ? pb[k] : 0)) * Math.PI / 180);
+  return s < 0 ? -1 : 1;
+}
+
+// ---------------- one amp: model (circuit engine or NAM capture), power amp, tone filters, level ----------------
+// AmpProcessor has two: A, and B for the dual amp (the same pedals feed both; their outputs are mixed)
+class AmpCore {
+  constructor(fs, L, fo, all, post) {
+    this.fs = fs; this.L = L; this.fo = fo; this.post = post;
+    this.engines = {};
+    if (all) for (const id of Object.keys(AMPS)) this.engines[id] = new AmpEngine(id, fo); // A: built up front; B: when first used
+    this.eng = this.engine('brit800'); this.engId = 'brit800'; this.nextId = null; this.swGain = 1; this.swT = 1;
+    this.pa = new PowerAmp(fo);
+    this.swapNow = false;
+    this.osd = new Oversampler(L, 16 * L); this.ob = new Float64Array(L); // its own way back down to the base rate
+    // NAM capture (amp 'nam'): the model, the block it plays and the EQ after it
+    this.nam = null; this.namSpec = null; this.namNew = false; this.namIn = 1; this.namInT = 1; this.namOut = 1;
+    this.nBuf = new Float32Array(512); this.nGain = new Float32Array(512);
+    this.nBass = new Biquad(); this.nMid = new Biquad(); this.nTreb = new Biquad(); this.nPres = new Biquad();
+    this.dcOut = new OnePole(); this.dcOut.set(10, fs);
+    this.depth = new Biquad(); this.pres = new Biquad(); this.color = new Biquad(); this.otLP = new Biquad();
+    this.otLP.set('lp', fs, Math.min(17000, fs * 0.42), 0.6);
+    this.paIn = 0.3; this.paInT = 0.3; this.outG = 0; this.outGT = 0;
+  }
+  engine(id) { return this.engines[id] || (this.engines[id] = new AmpEngine(id, this.fo)); }
+  grow(n) { if (this.nBuf.length < n) { this.nBuf = new Float32Array(n); this.nGain = new Float32Array(n); } }
+  // a new NAM capture (or none): it is built while the amp is silent, so a playing NAM amp fades out first
+  setNam(spec) {
+    this.namSpec = spec; this.namNew = true;
+    if (this.engId === 'nam' || this.nextId === 'nam') { this.nextId = 'nam'; this.swT = 0; }
+  }
+
+  // the model changes at a block boundary after the fade-out, while the output is silent
+  swap() {
+    this.swapNow = false; this.engId = this.nextId; this.nextId = null;
+    if (this.engId !== 'nam') { this.eng = this.engine(this.engId); this.eng.reset(); this.pa.reset(); return; }
+    if (this.namNew) {
+      const s = this.namSpec;
+      this.namNew = false; this.nam = null;
+      if (s) {
+        try {
+          this.nam = NAM.create(s, 512, { rate: sampleRate }); // at another rate than its own it runs between resamplers
+          const num = (v) => typeof v === 'number' && isFinite(v);
+          this.namOut = db2g(Math.max(-40, Math.min(40, num(s.level) ? NAM_REF - s.level : num(s.loudness) ? -18 - s.loudness : 0)));
+          if (this.post) this.post({ type: 'nam', ok: true, kind: this.nam.kind });
+        } catch (e) { if (this.post) this.post({ type: 'nam', ok: false, code: e.code || 'bad' }); }
+      }
+    }
+    if (this.nam) { // settle the model on silence, like the NAM plugin's pre-warm
+      const z = this.nBuf, m = this.nam;
+      m.reset();
+      for (let s = 0; s < m.prewarm; s += z.length) { z.fill(0); m.process(z, z, Math.min(z.length, m.prewarm - s)); }
+    }
+    [this.nBass, this.nMid, this.nTreb, this.nPres].forEach((b) => b.reset());
+  }
+
+  set(a) { // the amp's own knobs (p.amp or p.amp2)
+    const fs = this.fs, fo = this.fo;
+    const id = a.model === 'nam' ? 'nam' : AMPS[a.model] ? a.model : 'brit800';
+    if (id !== this.engId && id !== this.nextId) { this.nextId = id; this.swT = 0; }
+    if (id === 'nam') {
+      // NAM capture: Gain drives the model (+-12 dB), Bass / Middle / Treble / Presence are an EQ after it, Level the
+      // output. The model itself is brought to the level of the circuit amps first (namOut in swap, see NAM_REF).
+      this.namInT = db2g(knob5(a.gain) * 12);
+      this.nBass.set('low', fs, 120, 0.7, knob5(a.bass) * 12);
+      this.nMid.set('peak', fs, 650, 0.7, knob5(a.mid) * 10);
+      this.nTreb.set('high', fs, 2400, 0.7, knob5(a.treble) * 12);
+      this.nPres.set('high', fs, 4500, 0.7, knob5(a.presence) * 7);
+      this.outGT = db2g(knob5(a.level) * 15);
+      return;
+    }
+    const r = AMPS[id], eng = this.engine(id);
+    eng.setKnobs(a);
+    const tube = PA_TUBES[a.pa] ? a.pa : r.pa;
+    if (tube !== this.paTube || r.sag !== this.paSag) { this.pa.setTube(tube, r.sag); this.paTube = tube; this.paSag = r.sag; }
+    const mDb = lerp(r.master[0], r.master[1], knob01(a.master));
+    const mMid = lerp(r.master[0], r.master[1], 0.5);
+    this.paInT = db2g(mDb);
+    this.depth.set('peak', fs, r.res[0], 1.1, r.res[1] + knob01(a.depth, r.depth0 * 1) * 8 - r.depth0 * 0.8);
+    this.pres.set('high', fs, r.presF, 0.7, knob5(a.presence) * 7);
+    const col = PA_TUBES[tube].col;
+    this.color.set('peak', fs, col[0], col[1], col[2]);
+    // level: Level knob, per-amp trim, partial loudness compensation of Gain and Master
+    this.outGT = db2g(knob5(a.level) * 15 + r.trim - 0.6 * (mDb - mMid)) * eng.gainComp() * 0.4;
+  }
+  // per sample: smoothing of its gains and the fade around a model change
+  tick(sm, swStep) {
+    this.paIn += sm * (this.paInT - this.paIn);
+    this.outG += sm * (this.outGT - this.outG);
+    if (this.nextId) {
+      this.swGain -= swStep;
+      if (this.swGain <= 0) { this.swGain = 0; this.swapNow = true; }
+    } else if (this.swGain < 1) this.swGain = Math.min(1, this.swGain + swStep);
+  }
+  // one sample: v = the oversampled signal after the pedals, g = the gate. A NAM capture only collects its input here
+  // (the model runs on the whole block in namPost)
+  run(v, i, g, sm) {
+    if (this.engId === 'nam') {
+      this.namIn += sm * (this.namInT - this.namIn);
+      this.nBuf[i] = this.osd.down(v) * this.namIn;
+      this.nGain[i] = this.outG * g * this.swGain;
+      return 0;
+    }
+    const eng = this.eng, pa = this.pa, paIn = this.paIn, ob = this.ob;
+    for (let k = 0; k < this.L; k++) ob[k] = pa.run(eng.run(v[k]) * paIn);
+    let y = this.osd.down(ob);
+    y = this.depth.run(y);
+    y = this.pres.run(y);
+    y = this.color.run(y);
+    y = this.otLP.run(y);
+    return this.dcOut.hp(y) * this.outG * g * this.swGain;
+  }
+  // after the NAM model: its loudness brought to -18 dB, EQ, then output level, gate and fades (saved per sample in nGain)
+  namPost(out, n) {
+    const nb = this.nBuf, ng = this.nGain, k = this.namOut;
+    if (this.nam) this.nam.process(nb, nb, n); else nb.fill(0, 0, n);
+    for (let i = 0; i < n; i++) {
+      const y = this.nPres.run(this.nTreb.run(this.nMid.run(this.nBass.run(nb[i] * k))));
+      out[i] = this.dcOut.hp(y) * ng[i];
+    }
+  }
+  reset() {
+    [this.depth, this.pres, this.color, this.otLP, this.nBass, this.nMid, this.nTreb, this.nPres].forEach((b) => b.reset());
+    if (this.nam) this.nam.reset();
+    this.dcOut.y = 0; this.osd.reset(); this.eng.reset(); this.pa.reset();
+  }
+}
+
 class AmpProcessor extends AudioWorkletProcessor {
   constructor(options) {
     super();
@@ -12,24 +182,25 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.fo = fs * this.L;
     this.os = new Oversampler(this.L, 16 * this.L);
     this.ob = new Float64Array(this.L);
+    // pedal order before the amp (gate stays first): codes 0 comp, 1 wah, 2 pitch, 3 drive. A drive that is not last
+    // gets its own oversampling (os2); the last one runs inside the amp's oversampled loop as before.
+    this.preOrd = [0, 1, 2, 3]; this.drvLast = true;
+    this.os2 = new Oversampler(this.L, 16 * this.L); this.ob2 = new Float64Array(this.L);
     this.sm = 1 - Math.exp(-1 / (0.015 * fs));
 
-    this.engines = {};
-    for (const id of Object.keys(AMPS)) this.engines[id] = new AmpEngine(id, this.fo);
-    this.eng = this.engines.brit800; this.engId = 'brit800'; this.nextId = null; this.swGain = 1; this.swT = 1;
-    this.pa = new PowerAmp(this.fo);
+    // the amps: A always, B for the dual amp (gA / gB = how much of each, smoothed)
+    this.A = new AmpCore(fs, this.L, this.fo, true, (m) => this.port.postMessage(m));
+    this.B = new AmpCore(fs, this.L, this.fo, false, null);
+    this.bOnT = 0; this.gA = 1; this.gAT = 1; this.gB = 0; this.gBT = 0;
+    this.oA = new Float32Array(512); this.oB = new Float32Array(512);
 
     this.dcIn = new OnePole(); this.dcIn.set(12, fs);
-    this.dcOut = new OnePole(); this.dcOut.set(10, fs);
     this.dHP = new OnePole(); this.dLP1 = new OnePole(); this.dLP2 = new OnePole(); this.dLP3 = new OnePole(); this.dHP2 = new OnePole();
     this.dGBW = new OnePole(); this.dDC = new OnePole(); this.dShelf = new Biquad(); this.dMid = new Biquad();
-    this.depth = new Biquad(); this.pres = new Biquad(); this.color = new Biquad(); this.otLP = new Biquad();
-    this.otLP.set('lp', fs, Math.min(17000, fs * 0.42), 0.6);
-
     this.gEnv = 0; this.gGain = 1; this.gHold = 0; this.gTarget = 1; this.gateOn = false;
     this.nr = new NoiseReducer(fs);
     this.cEnv = 0;
-    this.inG = 1; this.inGT = 1; this.paIn = 0.3; this.paInT = 0.3; this.outG = 0; this.outGT = 0;
+    this.inG = 1; this.inGT = 1;
     this.dG = 1; this.dGT = 1; this.dG2 = 1; this.dLv = 1; this.dLvT = 1; this.dMix = 0; this.dMixT = 0; this.dMode = 1; this.kBlend = 0.5;
     this.cMix = 0; this.cMixT = 0; this.cThr = -20; this.cSlope = 0.75; this.cMk = 0; this.cAtk = 0.1; this.cRel = 0.001;
     // wah / filter
@@ -46,8 +217,14 @@ class AmpProcessor extends AudioWorkletProcessor {
 
     this.p = null; this.dirty = false;
     if (options && options.processorOptions && options.processorOptions.params) { this.p = options.processorOptions.params; this.dirty = true; }
-    this.port.onmessage = (e) => { const d = e.data; if (d && d.type === 'params') { this.p = d.params; this.dirty = true; } };
+    this.port.onmessage = (e) => {
+      const d = e.data;
+      if (d && d.type === 'params') { this.p = d.params; this.dirty = true; }
+      else if (d && d.type === 'nam') this.setNam(d.model || null);
+    };
   }
+
+  setNam(spec) { this.A.setNam(spec); this.B.setNam(spec); } // the same capture for both amps
 
   update() {
     this.dirty = false;
@@ -63,6 +240,9 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.gHoldN = Math.round(0.04 * fs);
     this.gAtk = 1 - Math.exp(-1 / (0.0008 * fs));
     this.gRel = 1 - Math.exp(-1 / (Math.max(5, num(g.release, 80)) * 0.001 * fs));
+
+    this.preOrd = preOrder(p.order && p.order.pre);
+    this.drvLast = this.preOrd[3] === 3;
 
     const c = p.comp || {};
     this.cMixT = c.on ? 1 : 0;
@@ -148,24 +328,60 @@ class AmpProcessor extends AudioWorkletProcessor {
       this.dLvT = db2g((lv - 5) * 3 - 14);
     }
 
-    const a = p.amp || {};
-    const id = AMPS[a.model] ? a.model : 'brit800';
-    if (id !== this.engId && id !== this.nextId) { this.nextId = id; this.swT = 0; }
-    const r = AMPS[id], eng = this.engines[id];
-    eng.setKnobs(a);
-    const tube = PA_TUBES[a.pa] ? a.pa : r.pa;
-    if (tube !== this.paTube || r.sag !== this.paSag) { this.pa.setTube(tube, r.sag); this.paTube = tube; this.paSag = r.sag; }
-    const mDb = lerp(r.master[0], r.master[1], knob01(a.master));
-    const mMid = lerp(r.master[0], r.master[1], 0.5);
-    this.paInT = db2g(mDb);
-    this.depth.set('peak', fs, r.res[0], 1.1, r.res[1] + knob01(a.depth, r.depth0 * 1) * 8 - r.depth0 * 0.8);
-    this.pres.set('high', fs, r.presF, 0.7, knob5(a.presence) * 7);
-    const col = PA_TUBES[tube].col;
-    this.color.set('peak', fs, col[0], col[1], col[2]);
-    // level: Level knob, per-amp trim, partial loudness compensation of Gain and Master
-    this.outGT = db2g(knob5(a.level) * 15 + r.trim - 0.6 * (mDb - mMid)) * eng.gainComp() * 0.4;
+    this.A.set(p.amp || {});
+    const b = p.amp2 || {}; // dual amp: B gets the same pedals, Mix sets how much of each is heard
+    this.bOnT = b.on ? 1 : 0;
+    if (b.on) this.B.set(b);
+    const mx = b.on ? clamp(num(b.mix, 50), 0, 100) / 100 : 0;
+    this.gAT = 1 - mx; this.gBT = mx * ampPol((p.amp || {}).model, b.model) * (b.inv ? -1 : 1); // Ø flips the automatic choice
   }
 
+  compRun(x) { // compressor
+    const a = x < 0 ? -x : x;
+    this.cEnv += (a > this.cEnv ? this.cAtk : this.cRel) * (a - this.cEnv);
+    const over = 20 * Math.log10(this.cEnv + 1e-12) - this.cThr;
+    let gr = 0;
+    if (over > -3) gr = over < 3 ? this.cSlope * (over + 3) * (over + 3) / 12 : this.cSlope * over;
+    if (gr > this.grPk) this.grPk = gr;
+    x += this.cMix * (x * db2g(this.cMk - gr) - x);
+    return x;
+  }
+  wahRun(x) { // wah / auto-wah / auto filter: resonant band-pass sweeping ~350 Hz .. 2.2 kHz
+    const sm = this.sm, fs = this.fs;
+    this.wMix += sm * (this.wMixT - this.wMix);
+    let pos;
+    if (this.wMode === 0) { this.wPos += sm * (this.wPosT - this.wPos); pos = this.wPos; }
+    else if (this.wMode === 1) {
+      const a = x < 0 ? -x : x;
+      this.wEnv += (a > this.wEnv ? this.wEnvA : this.wEnvR) * (a - this.wEnv);
+      pos = clamp(this.wEnv * this.wSens * 4, 0, 1);
+    } else {
+      this.wLfo += this.wLfoInc; if (this.wLfo >= 1) this.wLfo -= 1;
+      pos = 0.5 + 0.5 * this.wDepth * Math.sin(TAU * this.wLfo);
+    }
+    if ((this.wCnt++ & 7) === 0) this.wSvf.set(350 * Math.pow(6.3, pos), fs, this.wQ);
+    const bp = this.wSvf.run(x);
+    x += this.wMix * (1.6 * bp + 0.25 * this.wSvf.lp - x);
+    return x;
+  }
+  pitchRun(x) { // pitch shifter / octaves
+    const sm = this.sm;
+    this.pMix += sm * (this.pMixT - this.pMix);
+    let w;
+    if (this.pSub) w = this.sub.run(x);
+    else {
+      w = this.psA.run(x);
+      if (this.pTwo) w = 0.6 * (w + this.psB.run(x));
+      if (this.pDown) w = this.pLp.lp(w);
+    }
+    x += this.pMix * (w - x);
+    return x;
+  }
+  driveRun(x) { // the drive pedal earlier in the chain than right before the amp: its own oversampling
+    const up = this.os2.up(x), ob = this.ob2;
+    for (let k = 0; k < this.L; k++) { const v = up[k], w = this.drive(v); ob[k] = v + this.dMix * (w - v); }
+    return this.os2.down(ob);
+  }
   drive(v) {
     const m = this.dMode;
     if (m === 0) {
@@ -209,30 +425,27 @@ class AmpProcessor extends AudioWorkletProcessor {
     if (!out) return true;
     if (this.dirty && this.p) this.update();
     if (!this.p) { out.fill(0); return true; }
+    const A = this.A, B = this.B, bRun = this.bOnT > 0 || this.gB > 1e-4; // amp B runs while it is on or fading out
+    if (A.swapNow) A.swap();
+    if (bRun && B.swapNow) B.swap();
     const inp = inputs[0] && inputs[0][0];
-    const n = out.length, L = this.L, sm = this.sm, pa = this.pa, fs = this.fs;
+    const n = out.length, L = this.L, sm = this.sm;
     const swStep = 1 / (0.008 * this.fs);
+    if (this.oA.length < n) { this.oA = new Float32Array(n); this.oB = new Float32Array(n); }
+    A.grow(n); if (bRun) B.grow(n);
+    const oA = this.oA, oB = this.oB, ob = this.ob, dl = this.drvLast;
     for (let i = 0; i < n; i++) {
       let x = inp ? inp[i] : 0;
       const ax = x < 0 ? -x : x;
       if (ax > this.inPk) this.inPk = ax;
 
       this.inG += sm * (this.inGT - this.inG);
-      this.paIn += sm * (this.paInT - this.paIn);
-      this.outG += sm * (this.outGT - this.outG);
+      A.tick(sm, swStep); // amp switching: fade out, swap the model at the next block (swap), fade in
+      if (bRun) B.tick(sm, swStep);
       this.dG += sm * (this.dGT - this.dG);
       this.dLv += sm * (this.dLvT - this.dLv);
       this.dMix += sm * (this.dMixT - this.dMix);
       this.cMix += sm * (this.cMixT - this.cMix);
-
-      // amp switching: fade out, swap model, fade in
-      if (this.nextId) {
-        this.swGain -= swStep;
-        if (this.swGain <= 0) {
-          this.swGain = 0; this.engId = this.nextId; this.nextId = null;
-          this.eng = this.engines[this.engId]; this.eng.reset(); this.pa.reset();
-        }
-      } else if (this.swGain < 1) this.swGain = Math.min(1, this.swGain + swStep);
 
       x = this.dcIn.hp(x * this.inG) + this.flip;
       this.flip = -this.flip;
@@ -246,65 +459,33 @@ class AmpProcessor extends AudioWorkletProcessor {
       if (this.nr.on) x = this.nr.run(x); // hiss and hum down band by band, before anything distorts them
       this.gGain += (this.gTarget > this.gGain ? this.gAtk : this.gRel) * (this.gTarget - this.gGain);
 
-      if (this.cMix > 1e-4) {
-        const a = x < 0 ? -x : x;
-        this.cEnv += (a > this.cEnv ? this.cAtk : this.cRel) * (a - this.cEnv);
-        const over = 20 * Math.log10(this.cEnv + 1e-12) - this.cThr;
-        let gr = 0;
-        if (over > -3) gr = over < 3 ? this.cSlope * (over + 3) * (over + 3) / 12 : this.cSlope * over;
-        if (gr > this.grPk) this.grPk = gr;
-        x += this.cMix * (x * db2g(this.cMk - gr) - x);
-      }
-
-      // wah / auto-wah / auto filter: resonant band-pass sweeping ~350 Hz .. 2.2 kHz
-      if (this.wMixT > 0 || this.wMix > 1e-4) {
-        this.wMix += sm * (this.wMixT - this.wMix);
-        let pos;
-        if (this.wMode === 0) { this.wPos += sm * (this.wPosT - this.wPos); pos = this.wPos; }
-        else if (this.wMode === 1) {
-          const a = x < 0 ? -x : x;
-          this.wEnv += (a > this.wEnv ? this.wEnvA : this.wEnvR) * (a - this.wEnv);
-          pos = clamp(this.wEnv * this.wSens * 4, 0, 1);
-        } else {
-          this.wLfo += this.wLfoInc; if (this.wLfo >= 1) this.wLfo -= 1;
-          pos = 0.5 + 0.5 * this.wDepth * Math.sin(TAU * this.wLfo);
-        }
-        if ((this.wCnt++ & 7) === 0) this.wSvf.set(350 * Math.pow(6.3, pos), fs, this.wQ);
-        const bp = this.wSvf.run(x);
-        x += this.wMix * (1.6 * bp + 0.25 * this.wSvf.lp - x);
-      }
-
-      // pitch shifter (before the drive, like a pitch pedal at the start of the board)
-      if (this.pMixT > 0 || this.pMix > 1e-4) {
-        this.pMix += sm * (this.pMixT - this.pMix);
-        let w;
-        if (this.pSub) w = this.sub.run(x);
-        else {
-          w = this.psA.run(x);
-          if (this.pTwo) w = 0.6 * (w + this.psB.run(x));
-          if (this.pDown) w = this.pLp.lp(w);
-        }
-        x += this.pMix * (w - x);
+      const po = this.preOrd;
+      for (let e = 0; e < 4; e++) {
+        const c = po[e];
+        if (c === 0) { if (this.cMix > 1e-4) x = this.compRun(x); }
+        else if (c === 1) { if (this.wMixT > 0 || this.wMix > 1e-4) x = this.wahRun(x); }
+        else if (c === 2) { if (this.pMixT > 0 || this.pMix > 1e-4) x = this.pitchRun(x); }
+        else if (!this.drvLast && this.dMix > 1e-4) x = this.driveRun(x);
       }
 
       const up = this.os.up(x);
-      const eng = this.eng, paIn = this.paIn;
-      for (let k = 0; k < L; k++) {
-        let v = up[k];
-        if (this.dMix > 1e-4) { const w = this.drive(v); v += this.dMix * (w - v); }
-        this.ob[k] = pa.run(eng.run(v) * paIn);
-      }
-      let y = this.os.down(this.ob);
-      y = this.depth.run(y);
-      y = this.pres.run(y);
-      y = this.color.run(y);
-      y = this.otLP.run(y);
-      y = this.dcOut.hp(y) * this.outG * this.gGain * this.swGain;
-      if (!(y === y)) { y = 0; this.resetAll(); }
+      for (let k = 0; k < L; k++) { let v = up[k]; if (dl && this.dMix > 1e-4) { const w = this.drive(v); v += this.dMix * (w - v); } ob[k] = v; }
+      oA[i] = A.run(ob, i, this.gGain, sm);
+      if (bRun) oB[i] = B.run(ob, i, this.gGain, sm);
+    }
+    if (A.engId === 'nam') A.namPost(oA, n);
+    if (bRun && B.engId === 'nam') B.namPost(oB, n);
+    let bad = false;
+    for (let i = 0; i < n; i++) {
+      let y = oA[i];
+      if (bRun) { this.gA += sm * (this.gAT - this.gA); this.gB += sm * (this.gBT - this.gB); y = y * this.gA + oB[i] * this.gB; }
+      if (!(y === y)) { y = 0; bad = true; }
       out[i] = y;
       const ay = y < 0 ? -y : y;
       if (ay > this.outPk) this.outPk = ay;
     }
+    if (!bRun) { this.gA = this.gAT; this.gB = 0; }
+    if (bad) this.resetAll();
     if (++this.meterN >= 8) {
       this.port.postMessage({ type: 'meter', inPk: this.inPk, outPk: this.outPk, gr: this.grPk, gate: this.gGain });
       this.meterN = 0; this.inPk = 0; this.outPk = 0; this.grPk = 0;
@@ -314,9 +495,10 @@ class AmpProcessor extends AudioWorkletProcessor {
 
   resetAll() {
     this.nr.reset();
-    [this.dShelf, this.dMid, this.depth, this.pres, this.color, this.otLP].forEach((b) => b.reset());
-    [this.dcIn, this.dcOut, this.dHP, this.dHP2, this.dLP1, this.dLP2, this.dLP3, this.dGBW, this.dDC, this.pLp].forEach((o) => { o.y = 0; });
-    this.os.reset(); this.eng.reset(); this.pa.reset(); this.wSvf.reset(); this.psA.reset(); this.psB.reset(); this.sub.reset();
+    [this.dShelf, this.dMid].forEach((b) => b.reset());
+    this.A.reset(); this.B.reset();
+    [this.dcIn, this.dHP, this.dHP2, this.dLP1, this.dLP2, this.dLP3, this.dGBW, this.dDC, this.pLp].forEach((o) => { o.y = 0; });
+    this.os.reset(); this.os2.reset(); this.wSvf.reset(); this.psA.reset(); this.psB.reset(); this.sub.reset();
     this.cEnv = 0; this.gEnv = 0; this.wEnv = 0;
   }
 }
@@ -339,13 +521,14 @@ class FxProcessor extends AudioWorkletProcessor {
     this.fs = fs;
     this.sm = 1 - Math.exp(-1 / (0.02 * fs));
     this.lowCut = new Biquad(); this.highCut = new Biquad();
-    this.eq = EQ_F.map(() => new Biquad());
+    this.eq = EQ_F.map(() => new Biquad()); this.eqR = EQ_F.map(() => new Biquad()); // right channel once the sound is stereo
     this.eqOn = 0; this.eqOnT = 0; this.eqLv = 1;
+    this.postOrd = [0, 1, 2, 3, 4];
 
     this.dbBuf = new Delay(Math.ceil(0.06 * fs)); this.dbLP = new OnePole(); this.dbLP.set(7000, fs);
     this.dbW = 0; this.dbWT = 0; this.dbT = 0.018 * fs; this.dbPh1 = 0; this.dbPh2 = 0.37;
 
-    this.mBuf = new Delay(Math.ceil(0.05 * fs));
+    this.mBuf = new Delay(Math.ceil(0.05 * fs)); this.mBufR = new Delay(Math.ceil(0.05 * fs));
     this.ph = 0; this.phInc = 0; this.modRate = 1; this.modMode = 0; this.modOn = 0; this.modOnT = 0; this.modDepth = 0.5; this.modMix = 0.5;
     this.stG = 1; this.stA = 1 - Math.exp(-1 / (0.0012 * fs)); // killswitch: gain and its ~1 ms edge (no clicks)
     this.apL = new Float64Array(4); this.apR = new Float64Array(4); this.phFbL = 0; this.phFbR = 0;
@@ -359,7 +542,7 @@ class FxProcessor extends AudioWorkletProcessor {
     this.dlTL = new OnePole(); this.dlTR = new OnePole(); this.dlHPL = new OnePole(); this.dlHPR = new OnePole();
     this.dlHPL.set(140, fs); this.dlHPR.set(140, fs);
     this.dlCur = 0.38 * fs; this.dlT = this.dlCur; this.dlSlew = 1 - Math.exp(-1 / (0.08 * fs));
-    this.dlFb = 0.3; this.dlWet = 0; this.dlWetT = 0; this.dlIn = 0; this.dlInT = 0; this.ping = false; this.dlMode = 0;
+    this.dlFb = 0.3; this.dlWet = 0; this.dlWetT = 0; this.dlIn = 0; this.dlInT = 0; this.ping = false; this.dlMode = 0; this.dlCut = false; this.rvCut = false; this.dlOff = false; this.rvOff = false;
     this.wow = 0; this.flut = 0; this.revPos = 0;
 
     this.pre = new Delay(Math.ceil(0.25 * fs)); this.preN = 0;
@@ -398,7 +581,8 @@ class FxProcessor extends AudioWorkletProcessor {
 
     const eq = p.eq || {}, bands = Array.isArray(eq.bands) ? eq.bands : [];
     this.eqOnT = eq.on ? 1 : 0;
-    for (let b = 0; b < EQ_F.length; b++) this.eq[b].set('peak', fs, EQ_F[b], 1.1, clamp(num(bands[b], 0), -15, 15));
+    for (let b = 0; b < EQ_F.length; b++) { this.eq[b].set('peak', fs, EQ_F[b], 1.1, clamp(num(bands[b], 0), -15, 15)); Object.assign(this.eqR[b], { b0: this.eq[b].b0, b1: this.eq[b].b1, b2: this.eq[b].b2, a1: this.eq[b].a1, a2: this.eq[b].a2 }); }
+    this.postOrd = postOrder(p.order && p.order.post);
     this.eqLv = db2g(clamp(num(eq.level, 0), -24, 24));
 
     const db = p.doubler || {};
@@ -422,7 +606,11 @@ class FxProcessor extends AudioWorkletProcessor {
     const maxT = this.dlMode === 4 ? fs : this.dlL.n - 4; // reverse needs room for 2x the time
     this.dlT = clamp(num(dl.time, 380) * 0.001 * fs, 1, maxT);
     this.dlFb = clamp(num(dl.feedback, 30), 0, 95) / 100;
-    this.dlWetT = clamp(num(dl.mix, 25), 0, 100) / 100;
+    // spillover (Settings, on by default): a pedal switched off stops taking sound but its echoes ring out;
+    // without it the echoes stop at once and the line is emptied so they never come back
+    const spill = p.spill !== false;
+    this.dlWetT = dl.on || spill ? clamp(num(dl.mix, 25), 0, 100) / 100 : 0;
+    const cutD = !dl.on && !spill; if (cutD && !this.dlOff) this.dlCut = true; this.dlOff = cutD; // empty the line once per switch-off
     const tone01 = clamp(num(dl.tone, 6), 0, 10) / 10;
     const dtone = this.dlMode === 2 ? expMap(1200, 4500, tone01) : this.dlMode === 3 ? expMap(1500, 7000, tone01) : expMap(1500, 12000, tone01);
     this.dlTL.set(dtone, fs); this.dlTR.set(dtone, fs);
@@ -441,7 +629,8 @@ class FxProcessor extends AudioWorkletProcessor {
     this.preN = Math.round(clamp(num(rv.predelay, 15), 0, 220) * 0.001 * fs);
     const damp = expMap(1500, 14000, clamp(num(rv.tone, 6), 0, 10) / 10) * (rmode === 0 ? 0.6 : rmode === 2 ? 1.4 : 1);
     this.rvDamp = 1 - Math.exp(-TAU * Math.min(damp, fs * 0.45) / fs);
-    this.rvWetT = clamp(num(rv.mix, 20), 0, 100) / 100 * 0.9 / Math.sqrt(1 + t60);
+    this.rvWetT = rv.on || spill ? clamp(num(rv.mix, 20), 0, 100) / 100 * 0.9 / Math.sqrt(1 + t60) : 0;
+    const cutR = !rv.on && !spill; if (cutR && !this.rvOff) this.rvCut = true; this.rvOff = cutR;
     this.springOn = rmode === 3;
     this.shimAmt = rmode === 4 ? 0.42 : 0;
 
@@ -457,7 +646,7 @@ class FxProcessor extends AudioWorkletProcessor {
     }
 
     const ms = p.master || {};
-    this.volT = ms.mute ? 0 : db2g(clamp(num(ms.volume, -6), -60, 12));
+    this.volT = ms.mute ? 0 : db2g(clamp(num(ms.volume, -6), -60, 12)) * clamp(num(ms.pedal, 1), 0, 1); // pedal = MIDI volume pedal
   }
 
   // looper: main button = record -> play -> overdub -> play ..., stop, clear
@@ -507,162 +696,94 @@ class FxProcessor extends AudioWorkletProcessor {
       this.vol += sm * (this.volT - this.vol);
 
       m = this.highCut.run(this.lowCut.run(m));
-      if (this.eqOn > 1e-4) {
-        let e = m;
-        for (let b = 0; b < 7; b++) e = this.eq[b].run(e);
-        m += this.eqOn * (e * this.eqLv - m);
-      }
-
-      // doubler: a second, slightly late and drifting "take" on the right side
-      this.dbBuf.write(m);
-      let dbl = 0;
-      if (this.dbW > 1e-4) {
-        this.dbPh1 += dbInc1; if (this.dbPh1 >= 1) this.dbPh1 -= 1;
-        this.dbPh2 += dbInc2; if (this.dbPh2 >= 1) this.dbPh2 -= 1;
-        const mod = 0.6 * Math.sin(TAU * this.dbPh1) + 0.4 * Math.sin(TAU * this.dbPh2);
-        dbl = this.dbLP.lp(this.dbBuf.read(this.dbT + dbMod * mod));
-      }
-
-      let L = m, R = m;
-      if (this.modOn > 1e-4) {
-        this.ph += this.phInc; if (this.ph >= 1) this.ph -= 1;
-        const s1 = Math.sin(TAU * this.ph), s2 = Math.cos(TAU * this.ph);
-        const k = this.modOn * this.modMix;
-        const mode = this.modMode;
-        if (mode === 0) { // chorus
-          this.mBuf.write(m);
-          const base = 0.007 * fs, dep = 0.005 * fs * this.modDepth;
-          const wl = this.mBuf.read(base + dep * (0.5 + 0.5 * s1)), wr = this.mBuf.read(base + dep * (0.5 + 0.5 * s2));
-          const nr = 1 / (1 + 0.5 * k);
-          L = (m + k * wl) * nr; R = (m + k * wr) * nr;
-        } else if (mode === 1) { // flanger
-          const base = 0.0005 * fs, dep = 0.004 * fs * this.modDepth;
-          const wl = this.mBuf.read(base + dep * (0.5 + 0.5 * s1)), wr = this.mBuf.read(base + dep * (0.5 + 0.5 * s2));
-          this.mBuf.write(m + 0.25 * (wl + wr));
-          const nr = 1 / (1 + 0.6 * k);
-          L = (m + k * wl) * nr; R = (m + k * wr) * nr;
-        } else if (mode === 2) { // phaser
-          const al = this.apc(250 * Math.pow(12, 0.5 + 0.5 * s1 * this.modDepth));
-          const ar = this.apc(250 * Math.pow(12, 0.5 + 0.5 * s2 * this.modDepth));
-          let yl = m + 0.4 * this.phFbL, yr = m + 0.4 * this.phFbR;
-          for (let s = 0; s < 4; s++) {
-            const ol = al * yl + this.apL[s]; this.apL[s] = yl - al * ol; yl = ol;
-            const or = ar * yr + this.apR[s]; this.apR[s] = yr - ar * or; yr = or;
+      // the pedals after the cab in the player's order; L / R are the same until a stereo effect has run (st)
+      let L = m, R = m, st = false;
+      const po = this.postOrd;
+      for (let e = 0; e < 5; e++) {
+        const c = po[e];
+        if (c === 0) { // EQ
+          if (this.eqOn > 1e-4) {
+            let e1 = L;
+            for (let b = 0; b < 7; b++) e1 = this.eq[b].run(e1);
+            L += this.eqOn * (e1 * this.eqLv - L);
+            if (st) { let e2 = R; for (let b = 0; b < 7; b++) e2 = this.eqR[b].run(e2); R += this.eqOn * (e2 * this.eqLv - R); } else R = L;
           }
-          this.phFbL = yl; this.phFbR = yr;
-          L = m * (1 - 0.5 * k) + 0.5 * k * yl; R = m * (1 - 0.5 * k) + 0.5 * k * yr;
-          this.mBuf.write(m);
-        } else if (mode === 3) { // tremolo
-          const dpt = this.modDepth * this.modOn;
-          const sR = Math.sin(TAU * (this.ph + 0.5 * this.modMix));
-          L = m * (1 - dpt * (0.5 + 0.5 * s1)); R = m * (1 - dpt * (0.5 + 0.5 * sR));
-          this.mBuf.write(m);
-        } else if (mode === 4) { // vibrato: pitch wobble only (Mix 100 % = no dry signal)
-          this.mBuf.write(m);
-          const w = this.mBuf.read(0.003 * fs + 0.0028 * fs * this.modDepth * (0.5 + 0.5 * s1));
-          L = R = m + k * (w - m);
-        } else if (mode === 5) { // vibe: four staggered all-pass stages swept by a "lamp" (skewed) LFO
-          this.mBuf.write(m);
-          if ((this.vibeCnt++ & 7) === 0) {
-            const lampL = (0.5 + 0.5 * s1) * (0.5 + 0.5 * s1), lampR = (0.5 + 0.5 * s2) * (0.5 + 0.5 * s2);
-            const fl = 160 * Math.pow(8, lampL * this.modDepth), fr = 160 * Math.pow(8, lampR * this.modDepth);
-            for (let s = 0; s < 4; s++) { this.vibeL[s].a = this.apc(fl * VIBE_F[s]); this.vibeR[s].a = this.apc(fr * VIBE_F[s]); }
+        } else if (c === 1) { // doubler: a second, slightly late and drifting "take" on the right side
+          this.dbBuf.write(st ? 0.5 * (L + R) : L);
+          if (this.dbW > 1e-4) {
+            this.dbPh1 += dbInc1; if (this.dbPh1 >= 1) this.dbPh1 -= 1;
+            this.dbPh2 += dbInc2; if (this.dbPh2 >= 1) this.dbPh2 -= 1;
+            const mod = 0.6 * Math.sin(TAU * this.dbPh1) + 0.4 * Math.sin(TAU * this.dbPh2);
+            R += this.dbW * (this.dbLP.lp(this.dbBuf.read(this.dbT + dbMod * mod)) - R); st = true;
           }
-          let yl = m, yr = m;
-          for (let s = 0; s < 4; s++) { yl = this.vibeL[s].run(yl); yr = this.vibeR[s].run(yr); }
-          L = (m + k * yl) / (1 + k); R = (m + k * yr) / (1 + k);
-        } else if (mode === 6) { // rotary speaker: horn (highs) and drum (lows) turn, Doppler + loudness, 2 mics
-          const ro = this.rot;
-          ro.hSpd += ro.hA * (this.modRate - ro.hSpd); ro.dSpd += ro.dA * (this.modRate * 0.88 - ro.dSpd);
-          ro.hPh += ro.hSpd / fs; if (ro.hPh >= 1) ro.hPh -= 1;
-          ro.dPh += ro.dSpd / fs; if (ro.dPh >= 1) ro.dPh -= 1;
-          const lo = ro.xo.lp(m), hi = m - lo;
-          ro.h.write(hi); ro.d.write(lo);
-          const sh = Math.sin(TAU * ro.hPh), ch = Math.cos(TAU * ro.hPh), sd = Math.sin(TAU * ro.dPh), cd = Math.cos(TAU * ro.dPh);
-          const dep = this.modDepth, hd = 0.0012 * fs, hm = 0.00035 * fs * dep, dd = 0.0008 * fs, dm = 0.0002 * fs * dep;
-          const amH = 0.4 * dep, amD = 0.2 * dep;
-          const wl = ro.h.read(hd + hm * sh) * (1 + amH * sh) + ro.d.read(dd + dm * sd) * (1 + amD * sd);
-          const wr = ro.h.read(hd + hm * ch) * (1 + amH * ch) + ro.d.read(dd + dm * cd) * (1 + amD * cd);
-          L = m + k * (wl - m); R = m + k * (wr - m);
-          this.mBuf.write(m);
-        } else if (mode === 7) { // auto-pan (equal power)
-          const a = 0.5 + 0.5 * this.modDepth * s1;
-          L = m + k * (m * Math.cos(a * 1.5707963) * 1.4142136 - m);
-          R = m + k * (m * Math.sin(a * 1.5707963) * 1.4142136 - m);
-          this.mBuf.write(m);
-        } else if (mode === 9) { // killswitch / stutter: the sound is cut in rhythm (Depth = how much, Mix = how long it stays open)
-          const open = this.ph < 0.15 + 0.7 * this.modMix;
-          this.stG += this.stA * ((open ? 1 : 1 - this.modDepth * this.modOn) - this.stG);
-          L = R = m * this.stG;
-          this.mBuf.write(m);
-        } else { // ring modulator
-          this.ringPh += this.ringInc; if (this.ringPh >= 1) this.ringPh -= 1;
-          L = R = m + k * (m * Math.sin(TAU * this.ringPh) - m);
-          this.mBuf.write(m);
-        }
-      } else this.mBuf.write(m);
-      if (this.dbW > 1e-4) R += this.dbW * (dbl - R);
-
-      if (this.dlIn > 1e-4 || this.dlWet > 1e-4) {
-        this.dlCur += this.dlSlew * (this.dlT - this.dlCur);
-        const mode = this.dlMode;
-        let yl, yr;
-        if (mode === 4) { // reverse: two grains read the last stretch backwards, sin^2 cross-fade
-          const T = Math.max(64, Math.round(this.dlCur));
-          this.revPos = this.revPos + 1 >= T ? 0 : this.revPos + 1;
-          const k1 = this.revPos, k2 = k1 + (T >> 1) >= T ? k1 + (T >> 1) - T : k1 + (T >> 1);
-          const w1 = Math.sin(Math.PI * k1 / T), w2 = Math.sin(Math.PI * k2 / T);
-          yl = this.dlL.readInt(2 * k1 + 1) * w1 * w1 + this.dlL.readInt(2 * k2 + 1) * w2 * w2;
-          yr = this.dlR.readInt(2 * k1 + 1) * w1 * w1 + this.dlR.readInt(2 * k2 + 1) * w2 * w2;
-        } else {
-          let d = this.dlCur;
-          if (mode === 2) { this.wow += 0.35 / fs; if (this.wow >= 1) this.wow -= 1; d += 0.0003 * fs * Math.sin(TAU * this.wow); }
-          else if (mode === 3) {
-            this.wow += 0.55 / fs; if (this.wow >= 1) this.wow -= 1;
-            this.flut += 6.5 / fs; if (this.flut >= 1) this.flut -= 1;
-            d += 0.0012 * fs * Math.sin(TAU * this.wow) + 0.00012 * fs * Math.sin(TAU * this.flut);
-          }
-          yl = this.dlL.read(d); yr = this.dlR.read(d);
-        }
-        let fl = this.dlTL.lp(yl) * this.dlFb, fr = this.dlTR.lp(yr) * this.dlFb;
-        if (mode === 2 || mode === 3) { // analog / tape: repeats saturate softly; tape also loses lows
-          fl = fastTanh(fl * 1.3) * 0.7692; fr = fastTanh(fr * 1.3) * 0.7692;
-          if (mode === 3) { fl = this.dlHPL.hp(fl); fr = this.dlHPR.hp(fr); }
-        }
-        const il = L * this.dlIn, ir = R * this.dlIn;
-        if (this.ping) { this.dlL.write((il + ir) * 0.5 + fr); this.dlR.write(fl); }
-        else { this.dlL.write(il + fl); this.dlR.write(ir + fr); }
-        L += yl * this.dlWet; R += yr * this.dlWet;
-      }
-
-      if (this.rvIn > 1e-4 || this.rvWet > 1e-4) {
-        let inp2 = this.rvHP.hp((L + R) * 0.5) * this.rvIn;
-        if (this.shimAmt > 0) inp2 += this.shimAmt * fastTanh(this.shim.run(this.rvLast)); // octave-up regeneration
-        this.pre.write(inp2);
-        let x = this.pre.readInt(this.preN);
-        if (this.springOn) for (let s = 0; s < 8; s++) x = this.spring[s].run(x); // dispersion: the spring "chirp"
-        const apg = this.apG;
-        for (let a = 0; a < 4; a++) {
-          const ap = aps[a], vd = ap.buf[ap.i], v = x + apg * vd;
-          ap.buf[ap.i] = v; if (++ap.i >= ap.buf.length) ap.i = 0;
-          x = vd - apg * v;
-        }
-        const damp = this.rvDamp;
-        for (let j = 0; j < 8; j++) { const ln = lines[j]; ln.lp += damp * (ln.buf[ln.i] - ln.lp); fv[j] = ln.lp * ln.g; }
-        let wl = fv[0] - fv[2] + fv[4] - fv[6], wr = fv[1] - fv[3] + fv[5] - fv[7];
-        for (let h = 1; h < 8; h <<= 1) {
-          for (let s = 0; s < 8; s += h << 1) {
-            for (let j = s; j < s + h; j++) { const a = fv[j], b = fv[j + h]; fv[j] = a + b; fv[j + h] = a - b; }
+        } else if (c === 2) { // modulation (each side through its own line, so a stereo sound stays stereo)
+          if (this.modOn > 1e-4) { this.modRun(L, R); L = this.oL; R = this.oR; st = true; } else { this.mBuf.write(L); this.mBufR.write(R); }
+        } else if (c === 3) { // delay
+          if (this.dlIn > 1e-4 || this.dlWet > 1e-4) {
+            this.dlCur += this.dlSlew * (this.dlT - this.dlCur);
+            const mode = this.dlMode;
+            let yl, yr;
+            if (mode === 4) { // reverse: two grains read the last stretch backwards, sin^2 cross-fade
+              const T = Math.max(64, Math.round(this.dlCur));
+              this.revPos = this.revPos + 1 >= T ? 0 : this.revPos + 1;
+              const k1 = this.revPos, k2 = k1 + (T >> 1) >= T ? k1 + (T >> 1) - T : k1 + (T >> 1);
+              const w1 = Math.sin(Math.PI * k1 / T), w2 = Math.sin(Math.PI * k2 / T);
+              yl = this.dlL.readInt(2 * k1 + 1) * w1 * w1 + this.dlL.readInt(2 * k2 + 1) * w2 * w2;
+              yr = this.dlR.readInt(2 * k1 + 1) * w1 * w1 + this.dlR.readInt(2 * k2 + 1) * w2 * w2;
+            } else {
+              let d = this.dlCur;
+              if (mode === 2) { this.wow += 0.35 / fs; if (this.wow >= 1) this.wow -= 1; d += 0.0003 * fs * Math.sin(TAU * this.wow); }
+              else if (mode === 3) {
+                this.wow += 0.55 / fs; if (this.wow >= 1) this.wow -= 1;
+                this.flut += 6.5 / fs; if (this.flut >= 1) this.flut -= 1;
+                d += 0.0012 * fs * Math.sin(TAU * this.wow) + 0.00012 * fs * Math.sin(TAU * this.flut);
+              }
+              yl = this.dlL.read(d); yr = this.dlR.read(d);
+            }
+            let fl = this.dlTL.lp(yl) * this.dlFb, fr = this.dlTR.lp(yr) * this.dlFb;
+            if (mode === 2 || mode === 3) { // analog / tape: repeats saturate softly; tape also loses lows
+              fl = fastTanh(fl * 1.3) * 0.7692; fr = fastTanh(fr * 1.3) * 0.7692;
+              if (mode === 3) { fl = this.dlHPL.hp(fl); fr = this.dlHPR.hp(fr); }
+            }
+            const il = L * this.dlIn, ir = R * this.dlIn;
+            if (this.ping) { this.dlL.write((il + ir) * 0.5 + fr); this.dlR.write(fl); }
+            else { this.dlL.write(il + fl); this.dlR.write(ir + fr); }
+            L += yl * this.dlWet; R += yr * this.dlWet; st = true;
+          } else if (this.dlCut) { this.dlL.buf.fill(0); this.dlR.buf.fill(0); this.dlTL.y = 0; this.dlTR.y = 0; this.dlCut = false; }
+        } else { // reverb
+          if (this.rvIn > 1e-4 || this.rvWet > 1e-4) {
+            let inp2 = this.rvHP.hp((L + R) * 0.5) * this.rvIn;
+            if (this.shimAmt > 0) inp2 += this.shimAmt * fastTanh(this.shim.run(this.rvLast)); // octave-up regeneration
+            this.pre.write(inp2);
+            let x = this.pre.readInt(this.preN);
+            if (this.springOn) for (let s = 0; s < 8; s++) x = this.spring[s].run(x); // dispersion: the spring "chirp"
+            const apg = this.apG;
+            for (let a = 0; a < 4; a++) {
+              const ap = aps[a], vd = ap.buf[ap.i], v = x + apg * vd;
+              ap.buf[ap.i] = v; if (++ap.i >= ap.buf.length) ap.i = 0;
+              x = vd - apg * v;
+            }
+            const damp = this.rvDamp;
+            for (let j = 0; j < 8; j++) { const ln = lines[j]; ln.lp += damp * (ln.buf[ln.i] - ln.lp); fv[j] = ln.lp * ln.g; }
+            let wl = fv[0] - fv[2] + fv[4] - fv[6], wr = fv[1] - fv[3] + fv[5] - fv[7];
+            for (let h = 1; h < 8; h <<= 1) {
+              for (let s = 0; s < 8; s += h << 1) {
+                for (let j = s; j < s + h; j++) { const a = fv[j], b = fv[j + h]; fv[j] = a + b; fv[j + h] = a - b; }
+              }
+            }
+            for (let j = 0; j < 8; j++) {
+              const ln = lines[j];
+              ln.buf[ln.i] = fv[j] * 0.35355339 + ((j & 1) ? -0.5 : 0.5) * x;
+              if (++ln.i >= ln.n) ln.i = 0;
+            }
+            if (this.springOn) { wl = this.spLPL.lp(this.spHPL.hp(wl)) * 1.6; wr = this.spLPR.lp(this.spHPR.hp(wr)) * 1.6; }
+            this.rvLast = 0.5 * (wl + wr);
+            L += wl * this.rvWet; R += wr * this.rvWet; st = true;
+          } else if (this.rvCut) {
+            this.lines.forEach((l) => { l.buf.fill(0); l.lp = 0; }); this.ap.forEach((ap) => ap.buf.fill(0)); this.pre.buf.fill(0);
+            this.shim.reset(); this.rvLast = 0; this.rvCut = false;
           }
         }
-        for (let j = 0; j < 8; j++) {
-          const ln = lines[j];
-          ln.buf[ln.i] = fv[j] * 0.35355339 + ((j & 1) ? -0.5 : 0.5) * x;
-          if (++ln.i >= ln.n) ln.i = 0;
-        }
-        if (this.springOn) { wl = this.spLPL.lp(this.spHPL.hp(wl)) * 1.6; wr = this.spLPR.lp(this.spHPR.hp(wr)) * 1.6; }
-        this.rvLast = 0.5 * (wl + wr);
-        L += wl * this.rvWet; R += wr * this.rvWet;
       }
 
       // looper (records everything above, plays it back under the live signal)
@@ -697,11 +818,95 @@ class FxProcessor extends AudioWorkletProcessor {
     return true;
   }
 
+  // modulation with a stereo input: each side runs through its own line / filters, so a mono input (inL = inR)
+  // gives exactly the same as a mono modulation pedal; the result goes to this.oL / this.oR
+  modRun(inL, inR) {
+    const fs = this.fs, bL = this.mBuf, bR = this.mBufR;
+    this.ph += this.phInc; if (this.ph >= 1) this.ph -= 1;
+    const s1 = Math.sin(TAU * this.ph), s2 = Math.cos(TAU * this.ph);
+    const k = this.modOn * this.modMix, mode = this.modMode;
+    let L, R;
+    if (mode === 0) { // chorus
+      bL.write(inL); bR.write(inR);
+      const base = 0.007 * fs, dep = 0.005 * fs * this.modDepth;
+      const wl = bL.read(base + dep * (0.5 + 0.5 * s1)), wr = bR.read(base + dep * (0.5 + 0.5 * s2));
+      const nr = 1 / (1 + 0.5 * k);
+      L = (inL + k * wl) * nr; R = (inR + k * wr) * nr;
+    } else if (mode === 1) { // flanger
+      const base = 0.0005 * fs, dep = 0.004 * fs * this.modDepth;
+      const wl = bL.read(base + dep * (0.5 + 0.5 * s1)), wr = bR.read(base + dep * (0.5 + 0.5 * s2));
+      const fb = 0.25 * (wl + wr);
+      bL.write(inL + fb); bR.write(inR + fb);
+      const nr = 1 / (1 + 0.6 * k);
+      L = (inL + k * wl) * nr; R = (inR + k * wr) * nr;
+    } else if (mode === 2) { // phaser
+      const al = this.apc(250 * Math.pow(12, 0.5 + 0.5 * s1 * this.modDepth));
+      const ar = this.apc(250 * Math.pow(12, 0.5 + 0.5 * s2 * this.modDepth));
+      let yl = inL + 0.4 * this.phFbL, yr = inR + 0.4 * this.phFbR;
+      for (let s = 0; s < 4; s++) {
+        const ol = al * yl + this.apL[s]; this.apL[s] = yl - al * ol; yl = ol;
+        const or = ar * yr + this.apR[s]; this.apR[s] = yr - ar * or; yr = or;
+      }
+      this.phFbL = yl; this.phFbR = yr;
+      L = inL * (1 - 0.5 * k) + 0.5 * k * yl; R = inR * (1 - 0.5 * k) + 0.5 * k * yr;
+      bL.write(inL); bR.write(inR);
+    } else if (mode === 3) { // tremolo
+      const dpt = this.modDepth * this.modOn;
+      const sR = Math.sin(TAU * (this.ph + 0.5 * this.modMix));
+      L = inL * (1 - dpt * (0.5 + 0.5 * s1)); R = inR * (1 - dpt * (0.5 + 0.5 * sR));
+      bL.write(inL); bR.write(inR);
+    } else if (mode === 4) { // vibrato: pitch wobble only (Mix 100 % = no dry signal)
+      bL.write(inL); bR.write(inR);
+      const d = 0.003 * fs + 0.0028 * fs * this.modDepth * (0.5 + 0.5 * s1);
+      L = inL + k * (bL.read(d) - inL); R = inR + k * (bR.read(d) - inR);
+    } else if (mode === 5) { // vibe: four staggered all-pass stages swept by a "lamp" (skewed) LFO
+      bL.write(inL); bR.write(inR);
+      if ((this.vibeCnt++ & 7) === 0) {
+        const lampL = (0.5 + 0.5 * s1) * (0.5 + 0.5 * s1), lampR = (0.5 + 0.5 * s2) * (0.5 + 0.5 * s2);
+        const fl = 160 * Math.pow(8, lampL * this.modDepth), fr = 160 * Math.pow(8, lampR * this.modDepth);
+        for (let s = 0; s < 4; s++) { this.vibeL[s].a = this.apc(fl * VIBE_F[s]); this.vibeR[s].a = this.apc(fr * VIBE_F[s]); }
+      }
+      let yl = inL, yr = inR;
+      for (let s = 0; s < 4; s++) { yl = this.vibeL[s].run(yl); yr = this.vibeR[s].run(yr); }
+      L = (inL + k * yl) / (1 + k); R = (inR + k * yr) / (1 + k);
+    } else if (mode === 6) { // rotary speaker: one speaker (mono in), horn and drum turn, Doppler + loudness, 2 mics
+      const ro = this.rot, m = 0.5 * (inL + inR);
+      ro.hSpd += ro.hA * (this.modRate - ro.hSpd); ro.dSpd += ro.dA * (this.modRate * 0.88 - ro.dSpd);
+      ro.hPh += ro.hSpd / fs; if (ro.hPh >= 1) ro.hPh -= 1;
+      ro.dPh += ro.dSpd / fs; if (ro.dPh >= 1) ro.dPh -= 1;
+      const lo = ro.xo.lp(m), hi = m - lo;
+      ro.h.write(hi); ro.d.write(lo);
+      const sh = Math.sin(TAU * ro.hPh), ch = Math.cos(TAU * ro.hPh), sd = Math.sin(TAU * ro.dPh), cd = Math.cos(TAU * ro.dPh);
+      const dep = this.modDepth, hd = 0.0012 * fs, hm = 0.00035 * fs * dep, dd = 0.0008 * fs, dm = 0.0002 * fs * dep;
+      const amH = 0.4 * dep, amD = 0.2 * dep;
+      const wl = ro.h.read(hd + hm * sh) * (1 + amH * sh) + ro.d.read(dd + dm * sd) * (1 + amD * sd);
+      const wr = ro.h.read(hd + hm * ch) * (1 + amH * ch) + ro.d.read(dd + dm * cd) * (1 + amD * cd);
+      L = inL + k * (wl - inL); R = inR + k * (wr - inR);
+      bL.write(inL); bR.write(inR);
+    } else if (mode === 7) { // auto-pan (equal power)
+      const a = 0.5 + 0.5 * this.modDepth * s1;
+      L = inL + k * (inL * Math.cos(a * 1.5707963) * 1.4142136 - inL);
+      R = inR + k * (inR * Math.sin(a * 1.5707963) * 1.4142136 - inR);
+      bL.write(inL); bR.write(inR);
+    } else if (mode === 9) { // killswitch / stutter: the sound is cut in rhythm (Depth = how much, Mix = how long it stays open)
+      const open = this.ph < 0.15 + 0.7 * this.modMix;
+      this.stG += this.stA * ((open ? 1 : 1 - this.modDepth * this.modOn) - this.stG);
+      L = inL * this.stG; R = inR * this.stG;
+      bL.write(inL); bR.write(inR);
+    } else { // ring modulator
+      this.ringPh += this.ringInc; if (this.ringPh >= 1) this.ringPh -= 1;
+      const c = Math.sin(TAU * this.ringPh);
+      L = inL + k * (inL * c - inL); R = inR + k * (inR * c - inR);
+      bL.write(inL); bR.write(inR);
+    }
+    this.oL = L; this.oR = R;
+  }
+
   apc(f) { const t = Math.tan(Math.PI * f / this.fs); return (t - 1) / (t + 1); }
 
   resetAll() {
     this.lowCut.reset(); this.highCut.reset();
-    this.eq.forEach((b) => b.reset());
+    this.eq.forEach((b) => b.reset()); this.eqR.forEach((b) => b.reset()); this.mBufR.buf.fill(0);
     this.dbBuf.buf.fill(0); this.dbLP.y = 0;
     this.mBuf.buf.fill(0); this.dlL.buf.fill(0); this.dlR.buf.fill(0); this.pre.buf.fill(0);
     this.apL.fill(0); this.apR.fill(0); this.phFbL = 0; this.phFbR = 0; this.dlTL.y = 0; this.dlTR.y = 0; this.rvHP.y = 0;
@@ -743,6 +948,125 @@ class RecProcessor extends AudioWorkletProcessor {
   }
 }
 
+// ---------------- practice player: a song at another speed and key, with an A-B loop ----------------
+// WSOLA time stretch. Grains of N samples (sin^2 window, a new one every H = N/2 output samples) are read from the song
+// at step 'pitch' (2^(semitones/12), that sets the key); the song advances by H * speed per grain. Each grain starts
+// where the song continues most like the previous grain does (searched within +-S on a 4x decimated mono copy D,
+// then refined sample by sample), so the waveform stays continuous. Speed 1 and key 0 give the song unchanged.
+// Used in the browser (PlayerProcessor) and in the app's engine (live/dsp_host.mjs; ctl, L, R and D can live in
+// SharedArrayBuffers written by another thread). ctl: the slots of PL; the page or the engine writes PLAY, SPEED,
+// PITCH, VOL, LOOP, A, B, RATE; POS + a SEEK bump to jump; the player writes POS while it plays and bumps END at the end.
+const PL = { PLAY: 0, POS: 1, SPEED: 2, PITCH: 3, VOL: 4, LOOP: 5, A: 6, B: 7, LEN: 8, SEEK: 9, END: 10, RATE: 11 };
+class PracticePlayer {
+  constructor(fs) {
+    this.fs = fs;
+    let N = 512; while (N < 0.04 * fs) N *= 2; // 2048 at 44.1 / 48 kHz (43 ms)
+    this.N = N; this.H = N >> 1; this.S = Math.round(0.015 * fs); // search reaches one period of low E
+    this.w = new Float64Array(N); for (let k = 0; k < N; k++) { const s = Math.sin(Math.PI * k / N); this.w[k] = s * s; }
+    this.aL = new Float64Array(N); this.aR = new Float64Array(N); // overlap-add accumulator
+    this.qL = new Float32Array(this.H); this.qR = new Float32Array(this.H); this.qi = this.H; // finished samples
+    this.c = new Float64Array(16); this.c[PL.SPEED] = 1; this.c[PL.VOL] = 1; this.c[PL.RATE] = fs;
+    this.L = null; this.R = null; this.D = null; this.len = 0;
+    this.g = 0; this.vol = 1; this.seek = 0; this.running = false;
+    this.nom = 0; this.pos = 0; this.jump = true;
+  }
+  // song: two Float32Arrays at ctl RATE, D = decimated mono (PracticePlayer.decimate), ctl optional (shared)
+  setSong(L, R, D, ctl) {
+    if (ctl) this.c = ctl;
+    this.L = L; this.R = R || L; this.D = D; this.len = L ? L.length : 0;
+    this.c[PL.LEN] = this.len; this.seek = this.c[PL.SEEK]; this.nom = this.c[PL.POS] || 0; this.stop();
+  }
+  static decimate(L, R) { // 4x: mean of 4 mono samples
+    const n = L.length >> 2, D = new Float32Array(n);
+    for (let j = 0, i = 0; j < n; j++, i += 4) D[j] = 0.125 * (L[i] + L[i + 1] + L[i + 2] + L[i + 3] + R[i] + R[i + 1] + R[i + 2] + R[i + 3]);
+    return D;
+  }
+  stop() { this.aL.fill(0); this.aR.fill(0); this.qi = this.H; this.running = false; this.jump = true; }
+  rd(X, x) { // song sample at a fractional frame (0 outside)
+    if (x < 0) return 0;
+    const i = x | 0; if (i + 1 >= this.len) return i < this.len ? X[i] : 0;
+    const f = x - i; return X[i] + f * (X[i + 1] - X[i]);
+  }
+  rdD(x) { const D = this.D, i = x | 0; if (x < 0 || i + 1 >= D.length) return 0; const f = x - i; return D[i] + f * (D[i + 1] - D[i]); }
+  // the start of the next grain: near nom, where the song is most like the natural continuation of the last grain
+  place(nom, p) {
+    if (this.jump || !this.D || (p === 1 && this.c[PL.SPEED] === 1 && Math.abs(nom - this.pos - this.H) < 1e-6)) return nom;
+    const H = this.H, M = H >> 2, S4 = Math.round(this.S / 4), t0 = (this.pos + H * p) / 4, T = this.tgt || (this.tgt = new Float64Array(M));
+    for (let j = 0; j < M; j++) T[j] = this.rdD(t0 + j * p);
+    let best = 0, bs = -Infinity;
+    for (let m = -S4; m <= S4; m++) {
+      const c0 = nom / 4 + m; let xy = 0, yy = 1e-12;
+      for (let j = 0; j < M; j++) { const y = this.rdD(c0 + j * p); xy += T[j] * y; yy += y * y; }
+      const s = xy / Math.sqrt(yy) - 1e-4 * Math.abs(m) / S4;
+      if (s > bs) { bs = s; best = m; }
+    }
+    // refine at the full rate: +-3 samples around the best decimated offset, on the overlap (H samples)
+    let fb = nom + 4 * best, fs = -Infinity; const tp = this.pos + H * p;
+    for (let d = -3; d <= 3; d++) {
+      const c0 = nom + 4 * best + d; let xy = 0, yy = 1e-12;
+      for (let k = 0; k < H; k += 2) { const tl = this.rd(this.L, tp + k * p) + this.rd(this.R, tp + k * p), y = this.rd(this.L, c0 + k * p) + this.rd(this.R, c0 + k * p); xy += tl * y; yy += y * y; }
+      const s = xy / Math.sqrt(yy); if (s > fs) { fs = s; fb = c0; }
+    }
+    return fb;
+  }
+  grain() {
+    const c = this.c, N = this.N, H = this.H, w = this.w, aL = this.aL, aR = this.aR, L = this.L, R = this.R;
+    const rr = (c[PL.RATE] || this.fs) / this.fs; // song rate vs output rate
+    const p = Math.pow(2, Math.max(-12, Math.min(12, c[PL.PITCH] || 0)) / 12) * rr;
+    const sp = Math.max(0.25, Math.min(2, c[PL.SPEED] || 1)) * rr;
+    // the loop: past B, the song goes on from A (the grain overlap cross-fades the seam)
+    const A = c[PL.A], B = c[PL.B];
+    if (c[PL.LOOP] > 0 && B > A + N && this.nom >= B) { this.nom = A + (this.nom - B) % (B - A); this.jump = true; }
+    if (this.nom >= this.len) { // the end: stop, back to the start (or A); only the last grain's tail fades out
+      c[PL.PLAY] = 0; c[PL.END] = (c[PL.END] || 0) + 1; this.nom = this.pos = c[PL.LOOP] > 0 && B > A ? A : 0; c[PL.POS] = this.nom; this.jump = true;
+      for (let k = 0; k < H; k++) { this.qL[k] = aL[k]; this.qR[k] = aR[k]; aL[k] = aL[k + H]; aR[k] = aR[k + H]; aL[k + H] = 0; aR[k + H] = 0; }
+      this.qi = 0; return;
+    }
+    const at = this.place(this.nom, p); this.pos = at; this.jump = false;
+    for (let k = 0; k < N; k++) { const x = at + k * p; aL[k] += w[k] * this.rd(L, x); aR[k] += w[k] * this.rd(R, x); }
+    for (let k = 0; k < H; k++) { this.qL[k] = aL[k]; this.qR[k] = aR[k]; aL[k] = aL[k + H]; aR[k] = aR[k + H]; aL[k + H] = 0; aR[k + H] = 0; }
+    this.qi = 0;
+    this.nom += H * sp; c[PL.POS] = this.nom;
+  }
+  // adds n samples of the song to oL / oR (the player's own volume, fades at play / pause / seek)
+  mix(oL, oR, n) {
+    const c = this.c;
+    if (!this.len || !this.L) return;
+    if (c[PL.SEEK] !== this.seek) { this.seek = c[PL.SEEK]; this.nom = Math.max(0, Math.min(this.len, c[PL.POS] || 0)); this.stop(); this.g = 0; }
+    let on = c[PL.PLAY] > 0;
+    if (!on && !this.running) return;
+    if (on && !this.running) { this.running = true; this.g = 0; }
+    const k = 1 - Math.exp(-1 / (0.004 * this.fs)), vT = Math.max(0, Math.min(2, c[PL.VOL]));
+    for (let i = 0; i < n; i++) {
+      this.g += k * ((on ? 1 : 0) - this.g); this.vol += k * (vT - this.vol);
+      if (this.qi >= this.H) { this.grain(); on = c[PL.PLAY] > 0; } // the song may have just ended
+      const a = this.g * this.vol;
+      oL[i] += this.qL[this.qi] * a; oR[i] += this.qR[this.qi] * a; this.qi++;
+    }
+    if (!on && this.g < 1e-4) { this.nom = this.pos; c[PL.POS] = this.nom; this.stop(); } // paused: resume where it was heard
+  }
+}
+// the browser's player node: the song arrives once (transferred), settings as small messages; it reports the position
+class PlayerProcessor extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.pl = new PracticePlayer(sampleRate); this.n = 0;
+    this.port.onmessage = (e) => {
+      const d = e.data;
+      if (d.type === 'song') this.pl.setSong(d.L ? new Float32Array(d.L) : null, d.R ? new Float32Array(d.R) : null, d.D ? new Float32Array(d.D) : null);
+      else if (d.type === 'ctl') for (const k of Object.keys(d.c)) if (k in PL) this.pl.c[PL[k]] = +d.c[k];
+    };
+  }
+  process(inputs, outputs) {
+    const o = outputs[0], L = o[0], R = o[1] || o[0], n = L.length;
+    L.fill(0); if (R !== L) R.fill(0);
+    this.pl.mix(L, R, n);
+    if (++this.n >= 12) { this.n = 0; const c = this.pl.c; this.port.postMessage({ type: 'pos', pos: c[PL.POS], play: c[PL.PLAY], end: c[PL.END] }); }
+    return true;
+  }
+}
+
 registerProcessor('gitamp-amp', AmpProcessor);
 registerProcessor('gitamp-rec', RecProcessor);
 registerProcessor('gitamp-fx', FxProcessor);
+registerProcessor('gitamp-player', PlayerProcessor);

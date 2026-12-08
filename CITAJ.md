@@ -73,6 +73,15 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
   a Brit Bass.
   Farba pozadia sa mení podľa zvoleného zosilňovača. Koncové elektrónky sa dajú prepnúť
   (EL34 / 6L6 / EL84 / 6V6 / KT88 / 6550).
+- **NAM capture:** načítaš vlastný súbor Neural Amp Modeler (.nam, napr. z TONE3000) ako zosilňovač – pedále, box
+  a efekty Vitria zostávajú okolo neho. Nový formát A2 (NAM 0.7, na TONE3000 predvolený od júna 2026; Vitrium hrá jeho
+  plnú veľkosť A2-Full), WaveNet A1 (standard, lite, feather, nano, aj „gated“), LSTM a lineárne modely hrajú vo vlastnom
+  engine Vitria (WebAssembly SIMD: A2-Full zaberie asi 3,5 % jedného jadra, A1 standard asi 5 %), bez internetu.
+  Tlačidlo „Čo je NAM a kde ho zohnať?“ vysvetlí, kde capture nájdeš. Načítané modely zostávajú v knižnici (najviac 30):
+  vyberieš ich zo zoznamu, nepotrebné odstrániš a tvoja uložená predvoľba (aj stopa v štúdiu) si pamätá, s ktorým hrala.
+  Gain riadi, koľko signálu ide do modelu, Bass / Middle / Treble / Presence sú ekvalizér za ním. Vitrium každý
+  model pri načítaní raz premeria, takže čistý capture hrá rovnako nahlas ako skreslený aj ako ostatné zosilňovače.
+  Vitrium si pamätá posledný načítaný model.
 - **Reprobox s mikrofónmi:** 8 boxov (4 gitarové; 8x10, 4x10, 1x15 a 4x15 pre basu), 8 typov reproduktorov,
   4 typy mikrofónov, **mikrofón ťaháš myšou po reproduktore**, vzdialenosť, náklon, spredu/zozadu, druhý mikrofón B,
   „Room“ mikrofón, zarovnanie fázy, graf frekvenčnej odozvy, Low cut / High cut. Alebo vlastný IR súbor (.wav).
@@ -94,7 +103,8 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
   rytmov a prechodov (rock, metal, punk, funk, pop, disco, blues, reggae, hip-hop, jazz) s 5 súpravami; klávesy v
   piano rolle, z klávesnice PC alebo MIDI klávesov s 11 zvukmi; hlas s EQ, kompresorom, chorusom, dozvukom, delayom a
   autotune (počuješ ho aj naživo pri nahrávaní); 12 jednorazových efektov (riser, crash, whoosh…); mix; export
-  pesničky do WAV. Projekty sú priečinky v Hudba\Vitrium\Studio a všetky zvuky bicích, kláves a efektov si Vitrium
+  pesničky do WAV alebo FLAC (24 bit; FLAC je bezstratový a asi o tretinu menší) alebo MP3 (320 alebo 192 kb/s,
+  kóduje LAME). Projekty sú priečinky v Hudba\Vitrium\Studio a všetky zvuky bicích, kláves a efektov si Vitrium
   vyrába samo.
 - **Taby** (v aplikácii pre Windows): editor gitarových tabov, ktorý píšeš z klávesnice – pražce, dĺžky nôt, techniky
   (bend, slide, hammer-on, palm mute…), akordy, ladenia, capo – prehrávanie cez zosilňovač alebo akustickú gitaru s
@@ -109,15 +119,55 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
   program (Discord, Teams…). Bez nastavenia vstupu ho nastaví podľa tvojho hrania.
 - **Zladenie tónu podľa nahrávky:** načítaj skladbu, zahraj ten istý úsek 10 sekúnd a Vitrium nastaví 7-pásmový EQ
   tak, aby tvoj zvuk sedel na nahrávku (tlačidlo v paneli EQ alebo Nastavenia → Gitara). Súbor sa nikam neposiela.
+- **Scény:** až štyri verzie jednej predvoľby (A–D, ako „snapshoty“ hardvérových procesorov) – napríklad rytmika, sólo
+  a čistý zvuk. Každá si pamätá zapnuté pedále, všetky gombíky a či hrá zosilňovač B; modely zosilňovačov, NAM capture a
+  reprobox ostávajú. Prepnutie
+  je bez výpadku a delay s reverbom pritom dozneje (spillover – aj pri vypnutí pedálu či zmene predvoľby; dá sa vypnúť
+  v Nastavenia → Zvuk). Dvojklik na scénu ju premenuje; uložená predvoľba si scény pamätá.
+- **MIDI ovládanie:** MIDI pedalboard, footswitch alebo ovládač (cez USB) ovláda Vitrium. Klikni pravým tlačidlom na
+  gombík, vypínač pedálu, šípky predvolieb alebo tlačidlo loopera a stlač tlačidlo alebo pohni pedálom na ovládači.
+  Ide zapínanie pedálov, každý gombík (CC prejde celý jeho rozsah), expression pedál ako volume pedál alebo ako wah,
+  ktorý sa sám zapne (a pri päte vypne), ďalšia/predošlá predvoľba, Program Change (tvoje predvoľby alebo celý zoznam),
+  looper, ladička, stlmenie, tap tempo a nahrávanie. Tlačidlo od prepínača Vitrium rozozná samo a jedno tlačidlo môže
+  ovládať viac vecí naraz. Zoznam priradení je v Nastavenia → MIDI ovládanie.
+- **Vlastné poradie pedálov:** chyť pedál za názov a presuň ho (alebo Alt + ← / →) – fuzz pred wah, drive pred
+  kompresor, reverb pred delay, modulácia za echo. Noise gate ostáva prvý a poradie sa uloží s predvoľbou.
+- **Dva zosilňovače:** „Dva zosilňovače“ pod gombíkmi pridá zosilňovač B popri A, ako dve hlavy za ABY boxom. Oba
+  dostanú tie isté pedále a idú cez ten istý reprobox; A | B vyberá, ktorý upravuješ, Mix A–B ich mieša (aj expression
+  pedálom cez MIDI). Fázu B Vitrium zladí s A sám, aby sa zvuky navzájom nevyrušili; Ø ju otočí. B môže hrať v jednej
+  scéne a v inej nie.
+- **Prehrávač na cvičenie:** tlačidlo s notou v hlavičke otvorí lištu pri spodnom okraji okna. Otvor alebo pretiahni
+  skladbu (MP3, WAV, FLAC, OGG, M4A…) a hraj s ňou: rýchlosť 40–125 % bez zmeny ladenia, tónina ±12 poltónov bez zmeny
+  rýchlosti, slučka A–B ťahaním po vlne (klik = skok, dvojklik = celá skladba). Skladba hrá do toho istého výstupu ako
+  gitara, ale do nahrávky gitary sa nedostane. Hrať / pauza ide dať aj na MIDI pedál.
+- **Nahraj svoj zosilňovač (aplikácia):** pri zosilňovači NAM tlačidlo „Nahrať môj zosilňovač…“ nahrá tvoj skutočný
+  zosilňovač, pedál alebo predzosilňovač cez zvukovku a naučí sa z neho model NAM priamo v tvojom počítači – bez
+  internetu a bez účtu. Vitrium pustí do zosilňovača vlastný 2,5-minútový testovací signál (synchronizačné chirpy,
+  sweepy, šum, brnkanie strún), nahrá odpoveď na tú istú vzorku, z dvoch chirpov nájde oneskorenie a prípadný rozbeh
+  hodín a natrénuje WaveNet vo veľkostiach NAM (standard, lite, feather) na všetkých jadrách (vlastný WebAssembly SIMD;
+  standard asi 13 min na 6 jadrách). Výsledok je bežný súbor .nam: pribudne do knižnice NAM, hneď hrá a dá sa uložiť
+  aj pre iné programy s NAM. Test úrovne pomôže nastaviť výstup a vstup; výstup na reproduktor nikdy nepripájaj do
+  zvukovky (load box, DI výstup alebo mikrofón). Najstabilnejšie časovanie nahrávky dá ASIO.
+- **VST3 plugin (aplikácia, Windows):** Vitrium ako efekt na stope v DAW (Reaper, Cubase, Studio One, Bitwig,
+  Ableton…). Nastavenia → „VST3 plugin“ ho nainštalujú pre tvojho používateľa (bez práv správcu). Plugin je tenký most:
+  priamo v zvukovom volaní DAW pošle každý blok do bežiaceho Vitria, ktoré ho prehrá cez ten istý reťazec ako jeho okno,
+  a vráti ho – znie presne ako Vitrium a nastavuješ ho v okne Vitria (predvoľby, gombíky, box, NAM). Žiadne pridané
+  oneskorenie, funguje aj offline export, každá inštancia má vlastný reťazec na vzorkovačke DAW. Keď Vitrium nebeží,
+  gitara prejde bez zmeny; parameter „Vitrium“ ukazuje, či je plugin pripojený.
 - Ladička, vlastné predvoľby (export/import), ochranný limiter.
 
 ## Ovládanie gombíkov
 Ťahaj myšou hore/dole (so Shiftom jemnejšie), koliesko myši, **dvojklik = pôvodná hodnota**.
-Gombík pod pedálom ho zapne/vypne. V aplikácii F11 = celá obrazovka.
+Gombík pod pedálom ho zapne/vypne. **Pravý klik = priradiť MIDI ovládač.** V aplikácii F11 = celá obrazovka.
 
 ## Obmedzenia (úprimne)
 - Zosilňovače a reprobox sú **počítané modely** (fyzika obvodov a reproduktora), nie nahrávky skutočných
-  aparátov. Hodnoty súčiastok sú typické/odhadnuté, nie z konkrétnych schém.
+  aparátov. Hodnoty súčiastok sú typické/odhadnuté, nie z konkrétnych schém. Nahrávkou („capture“) je len NAM súbor,
+  ktorý si načítaš sám.
+- NAM: nový formát A2 ide (hrá jeho plnú veľkosť A2-Full). Zatiaľ nejdú voľby nad rámec štandardného A2 (FiLM, bottleneck,
+  head1x1, skupinové či „slimmable“ vrstvy) a starý ConvNet (Vitrium to povie, nezahrá ich zle). Model nahraný pri inej
+  vzorkovacej frekvencii, než na akej beží zvukovka (napr. 48 kHz model a zvukovka na 44,1 kHz), Vitrium prevzorkuje:
+  znie rovnako, pribudne asi 0,8 ms oneskorenia a trochu práce pre procesor.
 - Názvy značiek a kapiel len popisujú štýl; Vitrium s nimi nemá nič spoločné a nekopíruje ich produkty.
 
 ## Pre vývojára
@@ -127,8 +177,21 @@ Gombík pod pedálom ho zapne/vypne. V aplikácii F11 = celá obrazovka.
   s ovládaním v prehliadači; `node live/engine.mjs --fake-audio` = testovací režim bez zvukovky.
 - Aplikácia (Electron): `app/main.mjs`. Zostavenie: `python build.py`, potom v priečinku `app`: `npm install` a
   `npm run dist` → `app/dist/Vitrium.exe` (jeden súbor). Ikona: `python make_icon.py`.
-- Testy: `node tests/test_amp.mjs`, `node tests/test_cab.mjs`, `node tests/test_live.mjs`,
+- VST3 plugin (`vst/`): pred `npm run dist` spusti `vst\build.cmd` (potrebuje Visual Studio 2022 Build Tools s C++,
+  CMake 3.25+ a VST3 SDK od Steinbergu, licencia MIT; cesty cez `VST3_SDK` / `CMAKE`). Plugin príde len s inštalátorom,
+  aktualizácia v aplikácii ho neprinesie.
+- Testy: `node tests/test_amp.mjs`, `node tests/test_cab.mjs`, `node tests/test_live.mjs`, `node tests/test_nam.mjs`, `node tests/test_midi.mjs`, `node tests/test_scenes.mjs`, `node tests/test_chain.mjs`, `node tests/test_player.mjs`,
+  `node tests/test_player_page.mjs <priečinok>`, `node tests/test_nam_train.mjs`, `node tests/test_reamp.mjs`, `node tests/test_capture_app.mjs <priečinok>`,
+  `node tests/test_bridge.mjs`, `node tests/test_vst.mjs [priečinok]`, `node tests/test_export.mjs`,
   `node tests/test_dsp.mjs <priečinok>`, `node tests/test_live_page.mjs <priečinok>`, `node tests/test_app.mjs <priečinok>`.
 - Licencia: [GNU GPL v3](LICENSE) alebo novšia. Vitrium môže ktokoľvek používať, upravovať a šíriť (aj za peniaze),
   ale každá kópia a každá upravená verzia musí ostať pod GPL aj so zdrojovým kódom – nikto z neho nespraví
   uzavretý program. Meno **Vitrium** a logo V do licencie nepatria: upravené verzie musia mať iné meno a logo.
+  Podpora NAM (`src/dsp_nam.js`) je vlastný kód Vitria napísaný podľa NeuralAmpModelerCore od Stevena Atkinsona
+  (licencia MIT; rovnaké poradie váh aj výpočty). Export do MP3 používa LAME (https://lame.sourceforge.net) cez
+  lamejs 1.2.1 od Alexa Zhukova (https://github.com/zhuker/lamejs), licencia GNU LGPL 3.0, nezmenený v
+  `live/lame_mp3.mjs`. Kóder FLAC (`live/flac.mjs`) je vlastný kód Vitria.
+- Mac a Linux: aplikácia (engine s nízkym oneskorením, štúdio, taby, nahrávanie zosilňovača, VST3) je zatiaľ len pre
+  Windows – engine používa zvuk Windows (WASAPI, ASIO) a systémové volania Windows a na Macu nebol nikdy zostavený ani
+  otestovaný. Na Macu beží len samotná stránka `Vitrium.html` v aktuálnom Chrome alebo Edge (s dlhším oneskorením
+  prehliadača).

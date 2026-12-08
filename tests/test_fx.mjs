@@ -3,7 +3,7 @@
 // the reverse delay plays backwards, shimmer adds the octave, the looper records and plays, nothing produces NaN.
 import { loadDsp } from './node_dsp.mjs';
 
-const D = loadDsp(['dsp_common.js', 'dsp_tube.js', 'dsp_tonestack.js', 'dsp_amp.js', 'worklet.js'], { Function }, ['AMPS', 'DRIVE_MODES', 'MOD_MODES', 'DELAY_MODES', 'REVERB_MODES']);
+const D = loadDsp(['dsp_common.js', 'dsp_tube.js', 'dsp_tonestack.js', 'dsp_amp.js', 'dsp_nam.js', 'worklet.js'], { Function }, ['AMPS', 'DRIVE_MODES', 'MOD_MODES', 'DELAY_MODES', 'REVERB_MODES']);
 const AmpP = D.registry['gitamp-amp'], FxP = D.registry['gitamp-fx'];
 const FS = 48000;
 let fails = 0;
@@ -159,6 +159,60 @@ const db = (v) => (20 * Math.log10(v + 1e-12)).toFixed(1);
     delay: { on: true, mode: 'tape', time: 1500, feedback: 95, mix: 100, tone: 10 }, reverb: { on: true, mode: 'shimmer', decay: 10, predelay: 200, tone: 10, mix: 100 }, master: { volume: 12 } }), a);
   let pk = 0; for (let i = 0; i < L.length; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
   check('everything maxed: no NaN, the limiter holds', finite(a, L, R) && pk <= 1.0001, `peak ${pk.toFixed(3)}`);
+}
+// ---- pedal order (state.order) ----
+{
+  const g = guitar(FS * 2);
+  const corr = (a, b, from = 4800, lag = 0) => { let ab = 0, aa = 0, bb = 0; for (let i = from; i < a.length - lag; i++) { ab += a[i] * b[i + lag]; aa += a[i] * a[i]; bb += b[i + lag] * b[i + lag]; } return ab / Math.sqrt(aa * bb + 1e-30); };
+  const bestLag = (a, b) => { let best = { c: -2, lag: 0 }; for (let lag = 0; lag <= 64; lag++) { const c = corr(a, b, 4800, lag); if (c > best.c) best = { c, lag }; } return best; };
+  // before the amp: a drive moved to the front (nothing else on) still sounds like the drive (own oversampling)
+  const drv = { drive: { on: true, mode: 'od', drive: 6, tone: 5, level: 5 } };
+  const last = runAmp(ampParams(drv), g), first = runAmp(ampParams({ ...drv, order: { pre: ['drive', 'comp', 'wah', 'pitch'] } }), g);
+  const bl = bestLag(last, first);
+  check('order: a drive moved to the front alone sounds the same (only its own oversampling delay)', bl.c > 0.99 && bl.lag <= 24 && finite(first), `correlation ${bl.c.toFixed(4)} at ${bl.lag} samples`);
+  // wah before / after a fuzz: both work, and they really differ
+  const wf = { wah: { on: true, mode: 'autowah', pedal: 7, q: 7, mix: 100 }, drive: { on: true, mode: 'fuzz', drive: 7, tone: 5, level: 5 } };
+  const wahFirst = runAmp(ampParams({ ...wf, order: { pre: ['wah', 'drive', 'comp', 'pitch'] } }), g);
+  const fuzzFirst = runAmp(ampParams({ ...wf, order: { pre: ['drive', 'wah', 'comp', 'pitch'] } }), g);
+  const c1 = corr(wahFirst, fuzzFirst);
+  check('order: wah -> fuzz and fuzz -> wah sound different', finite(wahFirst, fuzzFirst) && c1 < 0.95, `correlation ${c1.toFixed(3)}`);
+  // unknown / incomplete orders fall back to the standard places
+  const junk = runAmp(ampParams({ ...wf, order: { pre: ['bogus', 'wah', 'wah'] } }), g), std = runAmp(ampParams({ ...wf, order: { pre: ['wah', 'comp', 'pitch', 'drive'] } }), g);
+  check('order: a broken list is cleaned up (duplicates, unknown ids)', corr(junk, std) > 0.99999, `correlation ${corr(junk, std).toFixed(6)}`);
+  // after the cab: delay and reverb alone are linear, so their order matters little; a killswitch after the reverb
+  // chops its tail too, before the reverb the tail stays smooth
+  const burst = new Float32Array(FS * 2); for (let i = FS * 0.3; i < FS * 0.6; i++) burst[i] = 0.2 * rnd();
+  const ks = { mod: { on: true, mode: 'stutter', rate: 6, depth: 10, mix: 5 }, reverb: { on: true, mode: 'hall', decay: 3, predelay: 0, tone: 6, mix: 80 } };
+  const env = (x) => { const w = 240, v = []; for (let i = FS * 0.7; i + w < FS * 1.3; i += w) v.push(rms(x, i, i + w)); return Math.min(...v) / Math.max(...v); };
+  const ksFirst = runFx(fxParams({ ...ks, order: { post: ['eq', 'doubler', 'mod', 'delay', 'reverb'] } }), burst);
+  const ksLast = runFx(fxParams({ ...ks, order: { post: ['eq', 'doubler', 'delay', 'reverb', 'mod'] } }), burst);
+  check('order: killswitch after the reverb chops the tail, before it does not', env(ksLast.L) < 0.01 && env(ksFirst.L) > 0.05, `tail min/max ${env(ksLast.L).toFixed(3)} vs ${env(ksFirst.L).toFixed(3)}`);
+  // modulation after a ping-pong delay keeps the stereo picture (left and right stay different)
+  const pp = { delay: { on: true, mode: 'pingpong', time: 200, feedback: 50, mix: 50, tone: 8 }, mod: { on: true, mode: 'chorus', rate: 1, depth: 5, mix: 5 } };
+  const mAfter = runFx(fxParams({ ...pp, order: { post: ['eq', 'doubler', 'delay', 'mod', 'reverb'] } }), g);
+  const lr = corr(mAfter.L, mAfter.R);
+  check('order: chorus after a ping-pong delay stays stereo', finite(mAfter.L, mAfter.R) && lr < 0.9, `L/R correlation ${lr.toFixed(3)}`);
+  // EQ after the doubler works on both sides (the right channel gets its own filters)
+  const bands = [12, 0, 0, 0, 0, 0, 0], lowTone = sine(FS, 100, 0.05);
+  const eqAfter = runFx(fxParams({ eq: { on: true, bands, level: 0 }, doubler: { on: true, width: 100, time: 18 }, order: { post: ['doubler', 'eq', 'mod', 'delay', 'reverb'] } }), lowTone);
+  const eqOff = runFx(fxParams({ eq: { on: false, bands, level: 0 }, doubler: { on: true, width: 100, time: 18 }, order: { post: ['doubler', 'eq', 'mod', 'delay', 'reverb'] } }), lowTone);
+  const boostR = rms(eqAfter.R, 9600) / rms(eqOff.R, 9600), boostL = rms(eqAfter.L, 9600) / rms(eqOff.L, 9600);
+  check('order: EQ after the doubler boosts both sides', boostL > 3 && boostR > 3, `L x${boostL.toFixed(2)}, R x${boostR.toFixed(2)}`);
+}
+// ---- spillover: a switched-off delay / reverb rings out (default) or stops at once and never comes back ----
+for (const kind of ['delay', 'reverb']) {
+  for (const spill of [true, false]) {
+    const on = kind === 'delay' ? { delay: { on: true, mode: 'stereo', time: 250, feedback: 50, mix: 50, tone: 6 } } : { reverb: { on: true, mode: 'hall', decay: 3, predelay: 15, tone: 6, mix: 50 } };
+    const off = { [kind]: { ...on[kind], on: false } };
+    const pr = new FxP({ processorOptions: { params: fxParams({ ...on, spill }) } });
+    runFx(null, noise(FS * 0.3, 0.2), pr);
+    pr.port.onmessage({ data: { type: 'params', params: fxParams({ ...off, spill }) } });
+    const t = runFx(null, new Float32Array(FS), pr), tail = rms(t.L, FS * 0.1, FS * 0.6);
+    pr.port.onmessage({ data: { type: 'params', params: fxParams({ ...on, spill }) } });
+    const back = runFx(null, new Float32Array(FS / 2), pr), ghost = rms(back.L);
+    if (spill) check(`spillover: ${kind} switched off rings out`, tail > 0.005 && finite(t.L, t.R), `tail ${db(tail)} dB`);
+    else check(`no spillover: ${kind} stops at once and its old tail never comes back`, tail < 1e-4 && ghost < 1e-6, `tail ${db(tail)} dB, after switching on again ${db(ghost)} dB`);
+  }
 }
 // ---- speed with all effects on ----
 {

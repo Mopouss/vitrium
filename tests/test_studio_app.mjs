@@ -167,6 +167,18 @@ try {
     if (d === 'lib') { await win.click('.dk-subtabs button:nth-child(2)'); await sleep(300); await scan('dock: sound effects'); await win.click('.dk-subtabs button:nth-child(1)'); await sleep(300); }
   }
   check('every dock tab shows its panel', dockBad.length === 0, dockBad.join(', '));
+  // the Mix panel picks the export format: MP3 now, the toolbar says so, the file is an MP3; then back to WAV
+  await win.selectOption('#dkExportFmt select', 'mp3');
+  const lbl = await win.evaluate(() => document.querySelector('#stExport .st-lbl').textContent);
+  await win.evaluate(() => document.querySelector('#dkExportFmt').scrollIntoView({ block: 'center' }));
+  await win.screenshot({ path: path.join(outDir, 'studio_4b_export_format.png') });
+  await win.evaluate(() => { VitriumStudio.S.lastExport = ''; document.querySelector('#stMsg').textContent = ''; });
+  await win.click('#stExport');
+  await win.waitForFunction(() => /Uložené|Saved/.test(document.querySelector('#stMsg').textContent), null, { timeout: 15000 }).catch(() => {});
+  const mp3 = await win.evaluate(() => VitriumStudio.S.lastExport || '');
+  const head = mp3 && fs.existsSync(mp3) ? fs.readFileSync(mp3).subarray(0, 3).toString() : '';
+  check('export format MP3 from the Mix panel: the toolbar says "Export MP3" and the file is an MP3', lbl === 'Export MP3' && mp3.endsWith('.mp3') && head === 'ID3' && fs.statSync(mp3).size > 20000, `${lbl}; ${mp3}`);
+  await win.selectOption('#dkExportFmt select', 'wav');
   await win.click('#stDockToggle');
   await sleep(200);
   const folded = await win.evaluate(() => document.querySelector('#stDockToggle').getAttribute('aria-expanded') === 'false' && !VitriumStudio.Dock.open);

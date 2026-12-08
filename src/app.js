@@ -11,7 +11,7 @@ const LS = {
   set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
   del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
 };
-const K_STATE = 'gitamp.state.v2', K_STATE_V1 = 'gitamp.state.v1', K_PRESETS = 'gitamp.presets.v1', K_IR = 'gitamp.ir.v1';
+const K_STATE = 'gitamp.state.v2', K_STATE_V1 = 'gitamp.state.v1', K_PRESETS = 'gitamp.presets.v1', K_IR = 'gitamp.ir.v1', K_NAM = 'gitamp.nam.v1';
 
 function mergeDeep(base, over) {
   if (!over || typeof over !== 'object') return base;
@@ -53,6 +53,8 @@ const AMP_LIST = [
   ['svt', 'Bass 300', 'Veľká celoelektrónková basová hlava (v štýle Ampeg SVT: 300 W, šesť koncových 6550): mohutný rockový zvuk, ktorý sa pri vyššom zisku zahryzne.', 'bass'],
   ['bassdi', 'Bass DI', 'Basový predzosilňovač a DI box s emuláciou elektrónkového zosilňovača (v štýle Tech 21 SansAmp Bass Driver DI): od hlbokého čistého zvuku po hranatý crunch – znie dobre aj priamo, bez boxu.', 'bass'],
   ['britbass', 'Brit Bass', 'Britská basová hlava 70. rokov (v štýle Marshall Super Bass, 100 W, EL34): stredový zvuk, ktorý sa pri vytočení chlpato skreslí.', 'bass'],
+  // your own capture: a Neural Amp Modeler file (src/dsp_nam.js plays it), its own group
+  ['nam', 'NAM capture', 'Tvoj vlastný „capture“ zosilňovača zo súboru Neural Amp Modeler (.nam, napr. z TONE3000). Pedále, box a efekty Vitria zostávajú okolo neho.', 'nam'],
 ];
 // amps with the 5-band graphic EQ, and the cab each bass amp brings along when you switch from a guitar amp
 const AMP_GEQ = new Set(['calimark', 'gkbass']);
@@ -65,18 +67,21 @@ const AMP_TINT = {
   hotrod: ['#e0204f', '#4b1fa0'], slo: ['#c2620e', '#1f3d93'], calimark: ['#7c46ea', '#c92e5d'], calirecto: ['#a3163c', '#3e2290'],
   ssmetal: ['#8a8f99', '#b3121f'], modern: ['#0f9486', '#2448b8'], m51: ['#d42020', '#2a1a4a'], german: ['#2a6ed8', '#24384f'],
   b15: ['#3b78c9', '#1c2b55'], gkbass: ['#cfa63a', '#2d2b33'], svt: ['#5577b8', '#6b1d2c'], bassdi: ['#9aa7b3', '#1e5f4b'], britbass: ['#c08a2c', '#4b1010'],
+  nam: ['#17b890', '#40307f'],
 };
 
 // ---------------- default settings ----------------
 const MIC_DEF = { on: true, type: 'd57', x: 0.25, y: 0.08, dist: 0.01, tilt: 0, back: false, spk: 0, level: 0, invert: false };
 const DEFAULT = {
-  io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveInName: '', liveOutName: '', liveFrames: 0, directSeen: false, setupShown: false, keepAwake: true },
+  io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveInName: '', liveOutName: '', liveFrames: 0, directSeen: false, setupShown: false, keepAwake: true, spill: true },
   ui: { glow: true, scale: 100, theme: 'glass' },
   input: { gain: 0, nr: 5 },
   gate: { on: true, thresh: -62, release: 80 },
   comp: { on: false, sustain: 4, attack: 10, level: 0 },
   drive: { on: false, mode: 'od', drive: 3, tone: 5, level: 6 },
-  amp: { model: 'brit800', gain: 5, bass: 5, mid: 5, treble: 5, presence: 5, depth: 4, master: 5, level: 5, pa: 'auto', geq: [0, 0, 0, 0, 0] },
+  amp: { model: 'brit800', gain: 5, bass: 5, mid: 5, treble: 5, presence: 5, depth: 4, master: 5, level: 5, pa: 'auto', geq: [0, 0, 0, 0, 0], nam: '' }, // nam: id of the NAM model
+  // dual amp: B gets the same pedals; mix = how much of B is heard (0 = only A), inv flips B's polarity against the automatic choice
+  amp2: { on: false, model: 'usclean', gain: 5, bass: 5, mid: 5, treble: 5, presence: 5, depth: 4, master: 5, level: 5, pa: 'auto', geq: [0, 0, 0, 0, 0], mix: 50, inv: false },
   cab: {
     mode: 'sim', cab: '4x12', speaker: 'v30', align: true, lowCut: 40, highCut: 12000, irLevel: 0,
     micA: { ...MIC_DEF },
@@ -92,8 +97,10 @@ const DEFAULT = {
   reverb: { on: true, mode: 'hall', decay: 1.8, predelay: 15, tone: 6, mix: 15 },
   looper: { level: 100 },
   master: { volume: -8 },
+  scenes: { cur: 0, list: [], names: [] }, // scenes of the preset (see sceneGo)
+  order: { pre: ['comp', 'wah', 'pitch', 'drive'], post: ['eq', 'doubler', 'mod', 'delay', 'reverb'] }, // pedal order (see movePedal)
 };
-const PRESET_KEYS = ['gate', 'comp', 'wah', 'pitch', 'drive', 'amp', 'cab', 'eq', 'doubler', 'mod', 'delay', 'reverb'];
+const PRESET_KEYS = ['gate', 'comp', 'wah', 'pitch', 'drive', 'amp', 'amp2', 'cab', 'eq', 'doubler', 'mod', 'delay', 'reverb', 'order'];
 
 //@PRESETS@ (factory presets live in src/presets.js; build.py puts them here)
 
@@ -102,7 +109,24 @@ function migrate(obj) {
   if (obj && obj.amp && !AMP_LIST.some(([id]) => id === obj.amp.model)) obj.amp.model = 'brit800';
   return obj;
 }
-function presetParams(src) { const o = {}; PRESET_KEYS.forEach((k) => { o[k] = clone(src[k]); }); return o; }
+// scenes: up to 4 versions of one preset (like the snapshots of a hardware modeler). Each keeps the pedals on/off
+// and every knob; the amp model, NAM capture, cab and the gate threshold (it follows the input) stay for the whole
+// preset. The sound on screen is always the current scene; switching only changes parameters, so it has no gap and
+// delay / reverb tails ring on (spillover).
+const SCENE_N = 4, SCENE_L = ['A', 'B', 'C', 'D'], SCENE_KEYS = ['gate', 'comp', 'wah', 'pitch', 'drive', 'amp', 'amp2', 'eq', 'doubler', 'mod', 'delay', 'reverb'];
+function sceneSnap(src) {
+  const o = {}; SCENE_KEYS.forEach((k) => { o[k] = clone(src[k]); });
+  delete o.amp.model; delete o.amp.nam; delete o.amp2.model; delete o.gate.thresh;
+  return o;
+}
+function presetParams(src) {
+  const o = {}; PRESET_KEYS.forEach((k) => { o[k] = clone(src[k]); });
+  const S = src.scenes;
+  if (S && Array.isArray(S.list) && S.list.some((x, i) => x && i !== S.cur)) {
+    o.scenes = { cur: S.cur, names: (S.names || []).slice(0, SCENE_N), list: S.list.slice(0, SCENE_N).map((x, i) => (i === S.cur ? sceneSnap(src) : x ? clone(x) : null)) };
+  }
+  return o;
+}
 function factoryState(i) {
   const s = clone(DEFAULT);
   mergeDeep(s, clone(FACTORY[i].p));
@@ -140,7 +164,7 @@ function arcPath(a0, a1, r = 25) {
   const [x0, y0] = pt(a0), [x1, y1] = pt(a1);
   return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
 }
-function makeKnob(d, get, set, size) {
+function makeKnob(d, get, set, size, mid) { // mid = { id, group }: the knob can be driven by MIDI (midi.js)
   const w = el('div', 'knob ' + (size || ''));
   w.tabIndex = 0; w.setAttribute('role', 'slider'); w.setAttribute('aria-label', tr(d.label));
   if (d.title) w.title = tr(d.title);
@@ -165,6 +189,7 @@ function makeKnob(d, get, set, size) {
     w.setAttribute('aria-valuenow', String(v));
   };
   const apply = (v) => { set(v); render(); };
+  if (mid) midiKnob(w, mid, d.label, fromN, apply, render);
   let drag = null;
   w.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
@@ -230,10 +255,72 @@ const POST = [
       { k: 'predelay', label: 'Predelay', min: 0, max: 200, def: 15, dec: 0, unit: ' ms' },
       K10('tone', 'Tone', 6), { k: 'mix', label: 'Mix', min: 0, max: 100, def: 15, dec: 0, unit: ' %' }] },
 ];
+const PEDAL_TITLE = Object.fromEntries([...PRE, ...POST].map((d) => [d.id, d.title]));
 const EQ_LABELS = ['100', '200', '400', '800', '1.6k', '3.2k', '6.4k'];
 // plain names of the 7 EQ bands (shown on the EQ pedal and in tone match)
 const TM_BANDS = ['Spodok', 'Hutnosť', 'Nízke stredy', 'Stredy', 'Horné stredy', 'Ostrosť', 'Výšky'];
 const pedalInfo = {};
+// ---------------- pedal order ----------------
+// The pedals before the amp (all but the gate, which listens to the input) and after the cab go in any order: drag
+// a pedal by its name, or focus the name and press Alt + left / right. The order belongs to the preset (state.order);
+// the sound engine follows it (preOrder / postOrder in worklet.js).
+const ORDER_IDS = { pre: ['comp', 'wah', 'pitch', 'drive'], post: ['eq', 'doubler', 'mod', 'delay', 'reverb'] };
+const pedalEls = {};
+let pedalDrag = null;
+function orderOf(row) {
+  const ids = ORDER_IDS[row], l = (state.order && Array.isArray(state.order[row])) ? state.order[row] : [];
+  const out = l.filter((id, i) => ids.includes(id) && l.indexOf(id) === i);
+  ids.forEach((id) => { if (!out.includes(id)) out.push(id); });
+  return out;
+}
+function movePedal(row, id, to) {
+  const l = orderOf(row).filter((x) => x !== id);
+  l.splice(Math.max(0, Math.min(l.length, to)), 0, id);
+  if (l.join() === orderOf(row).join()) return;
+  state.order = { ...state.order, [row]: l }; changed(true); placePedals();
+  status(tr('Poradie: {list}', { list: l.map((x) => tr(PEDAL_TITLE[x])).join(' → ') }));
+}
+function placePedals() { // the pedals on screen in the order of the preset
+  let ref = pedalEls.gate;
+  orderOf('pre').forEach((id) => { const p = pedalEls[id]; if (ref.nextElementSibling !== p) ref.after(p); ref = p; });
+  ref = null;
+  orderOf('post').forEach((id) => { const p = pedalEls[id]; if (ref ? ref.nextElementSibling !== p : $('#rowPost').firstElementChild !== p) { if (ref) ref.after(p); else $('#rowPost').prepend(p); } ref = p; });
+}
+function orderHandle(p, t, row, d) {
+  const id = d.id, clear = () => document.querySelectorAll('.pedal.drop-before, .pedal.drop-after').forEach((x) => x.classList.remove('drop-before', 'drop-after'));
+  t.draggable = true; t.tabIndex = 0; t.classList.add('handle');
+  t.title = tr('Potiahni za názov a presuň pedál inam v reťazci (alebo Alt + ← / →)');
+  t.setAttribute('aria-label', tr(d.title) + ' – ' + tr('presunúť: Alt + ← / →'));
+  t.addEventListener('dragstart', (e) => { pedalDrag = { row, id }; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', id); p.classList.add('dragging'); });
+  t.addEventListener('dragend', () => { pedalDrag = null; p.classList.remove('dragging'); clear(); });
+  const side = (e) => { const r = p.getBoundingClientRect(); return e.clientX > r.left + r.width / 2; };
+  p.addEventListener('dragover', (e) => {
+    if (!pedalDrag || pedalDrag.row !== row || pedalDrag.id === id) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+    const after = side(e); clear(); p.classList.add(after ? 'drop-after' : 'drop-before');
+  });
+  p.addEventListener('dragleave', (e) => { if (!p.contains(e.relatedTarget)) p.classList.remove('drop-before', 'drop-after'); });
+  p.addEventListener('drop', (e) => {
+    if (!pedalDrag || pedalDrag.row !== row) return;
+    e.preventDefault();
+    const l = orderOf(row).filter((x) => x !== pedalDrag.id);
+    movePedal(row, pedalDrag.id, l.indexOf(id) + (side(e) ? 1 : 0));
+    clear();
+  });
+  t.addEventListener('keydown', (e) => {
+    if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault();
+    movePedal(row, id, orderOf(row).indexOf(id) + (e.key === 'ArrowLeft' ? -1 : 1));
+    t.focus();
+  });
+}
+let taps = [];
+function tapDelay() { // the Tap button and a MIDI switch: the delay time follows the last taps
+  const now = performance.now();
+  if (taps.length && now - taps[taps.length - 1] > 2000) taps = [];
+  taps.push(now); if (taps.length > 4) taps.shift();
+  if (taps.length >= 2) { setParam('delay', 'time', Math.round(Math.min(1500, Math.max(20, (taps[taps.length - 1] - taps[0]) / (taps.length - 1))))); refreshAll(); }
+}
 function vslider(label, get, set, min, max, name) {
   const c = el('div', 'eqb');
   const r = el('input'); r.type = 'range'; r.min = min; r.max = max; r.step = 0.5;
@@ -288,7 +375,8 @@ function buildPedal(d) {
   }
   const kb = el('div', 'knobs');
   d.knobs.forEach((k) => {
-    const kn = makeKnob(k, () => state[d.id][k.k], (v) => setParam(d.id, k.k, v), 's');
+    const kn = makeKnob(k, () => state[d.id][k.k], (v) => setParam(d.id, k.k, v), 's', { id: 'k:' + d.id + '.' + k.k, group: d.title,
+      qset: d.id === 'wah' && k.k === 'pedal' ? (v) => { state.wah.pedal = v; changed(false); } : null }); // a pedal moved by foot is no edit
     if (k.byMode || k.onlyIn) refreshers.push(() => { // label follows the mode; knobs that do nothing in this mode fade out
       const mode = state[d.id].mode;
       if (k.byMode) { const lab = tr((k.byMode[mode]) || k.label); kn.querySelector('.k-lbl').textContent = lab; kn.setAttribute('aria-label', lab); }
@@ -299,26 +387,34 @@ function buildPedal(d) {
   p.append(kb);
   if (d.tap) {
     const t = el('button', 'tap', 'Tap'); t.title = tr('Ťukni do rytmu – nastaví čas delayu');
-    let taps = [];
-    t.addEventListener('click', () => {
-      const now = performance.now();
-      if (taps.length && now - taps[taps.length - 1] > 2000) taps = [];
-      taps.push(now); if (taps.length > 4) taps.shift();
-      if (taps.length >= 2) { setParam('delay', 'time', Math.round(Math.min(1500, Math.max(20, (taps[taps.length - 1] - taps[0]) / (taps.length - 1))))); refreshAll(); }
-    });
+    t.addEventListener('click', tapDelay); midiLearnOn(t, 'a:tap');
     p.append(t);
   }
   const info = el('div', 'pinfo'); p.append(info); pedalInfo[d.id] = info;
+  pedalEls[d.id] = p;
+  const row = ORDER_IDS.pre.includes(d.id) ? 'pre' : ORDER_IDS.post.includes(d.id) ? 'post' : '';
+  if (row) orderHandle(p, p.querySelector('.ptitle'), row, d);
   const fsw = el('button', 'fs'); fsw.title = tr('Zapnúť / vypnúť'); fsw.setAttribute('aria-label', tr(d.title) + ': ' + tr('Zapnúť / vypnúť'));
   fsw.addEventListener('click', () => { state[d.id].on = !state[d.id].on; changed(true); refreshAll(); });
   p.append(fsw);
+  midiTarget('sw:' + d.id, { kind: 'sw', group: d.title, label: 'Zapnúť / vypnúť',
+    run: () => { fsw.click(); return tr(d.title) + ' ' + tr(state[d.id].on ? 'zap.' : 'vyp.'); } });
+  midiLearnOn(fsw, 'sw:' + d.id); midiLearnOn(p.querySelector('.ptitle'), 'sw:' + d.id);
   refreshers.push(() => { const on = !!state[d.id].on; led.classList.toggle('on', on); p.classList.toggle('off', !on); });
   return p;
 }
 
 // ---------------- amp head ----------------
+// dual amp: the head shows A or B (the A | B tabs); AS() is the state key the knobs, models and options work on
+let ampEdit = 'amp';
+const AS = () => (ampEdit === 'amp2' && state.amp2.on ? 'amp2' : 'amp');
 // switching between a guitar and a bass amp also swaps a cab of the other kind, so the sound is right at once
 function pickAmp(v) {
+  if (AS() === 'amp2') { // amp B shares the cab of A: only its model changes
+    state.amp2.model = v; changed(true); refreshAll();
+    if (v === 'nam') status(tr(namModel ? 'Zosilňovač B hrá ten istý NAM capture ako A.' : 'NAM capture: načítaj súbor .nam tlačidlom pod gombíkmi – dovtedy je zosilňovač tichý.'));
+    return;
+  }
   const wasBass = !!AMP_BASS_CAB[state.amp.model], isBass = !!AMP_BASS_CAB[v], C = CabSim.CABINETS;
   state.amp.model = v;
   const cabBass = !!(C[state.cab.cab] || {}).bass;
@@ -334,47 +430,291 @@ function pickAmp(v) {
     cabChanged();
   } else changed(true);
   refreshAll();
+  if (v === 'nam' && !namModel) status(tr('NAM capture: načítaj súbor .nam tlačidlom pod gombíkmi – dovtedy je zosilňovač tichý.'));
 }
+const NAM_TIPS = {
+  gain: 'NAM capture: koľko signálu ide do modelu (±12 dB)', bass: 'NAM capture: ekvalizér za modelom', mid: 'NAM capture: ekvalizér za modelom',
+  treble: 'NAM capture: ekvalizér za modelom', presence: 'NAM capture: ekvalizér za modelom',
+  depth: 'S NAM capture nič nerobí – model má vlastný koncový stupeň', master: 'S NAM capture nič nerobí – model má vlastný koncový stupeň',
+};
 function buildAmp() {
   const a = el('div', 'amp'), f = el('div', 'face'), head = el('div', 'head');
   head.append(el('div', 'logo', 'Vitrium'));
   const models = el('div', 'models');
-  let bassGroup = null;
+  const groups = {}; // bass amps and your own NAM capture get a labelled group each
   AMP_LIST.forEach(([v, t, desc, kind]) => {
     const b = el('button', null, t); b.title = tr(desc);
     b.addEventListener('click', () => pickAmp(v));
-    refreshers.push(() => b.classList.toggle('sel', state.amp.model === v));
-    if (kind !== 'bass') { models.append(b); return; }
-    if (!bassGroup) { bassGroup = el('span', 'mgroup'); bassGroup.append(el('span', 'mlabel', 'Basa')); models.append(bassGroup); }
-    bassGroup.append(b);
+    refreshers.push(() => b.classList.toggle('sel', state[AS()].model === v));
+    if (!kind) { models.append(b); return; }
+    if (!groups[kind]) { groups[kind] = el('span', 'mgroup'); groups[kind].append(el('span', 'mlabel', kind === 'bass' ? 'Basa' : 'Vlastný')); models.append(groups[kind]); }
+    groups[kind].append(b);
   });
   head.append(models); f.append(head);
   const desc = el('div', 'ampdesc');
   refreshers.push(() => {
-    const m = AMP_LIST.find(([id]) => id === state.amp.model); desc.textContent = m ? tr(m[2]) : '';
+    const m = AMP_LIST.find(([id]) => id === state[AS()].model); desc.textContent = m ? tr(m[2]) : '';
+    a.classList.toggle('editB', AS() === 'amp2');
     // the background glow takes the colours of the selected amp
     const c = AMP_TINT[state.amp.model] || AMP_TINT.brit800, rs = document.documentElement.style;
     rs.setProperty('--tintA', c[0]); rs.setProperty('--tintB', c[1]);
   });
   f.append(desc);
   const kb = el('div', 'knobs');
-  kb.append(makeKnob({ k: 'gain', label: 'Vstup', min: -12, max: 24, def: 0, unit: ' dB', title: 'Citlivosť vstupu – silnejší vstup = viac skreslenia' }, () => state.input.gain, (v) => setParam('input', 'gain', v), 's'));
+  kb.append(makeKnob({ k: 'gain', label: 'Vstup', min: -12, max: 24, def: 0, unit: ' dB', title: 'Citlivosť vstupu – silnejší vstup = viac skreslenia' }, () => state.input.gain, (v) => setParam('input', 'gain', v), 's', { id: 'k:input.gain', group: 'Zosilňovač' }));
   [['gain', 'Gain'], ['bass', 'Bass'], ['mid', 'Middle'], ['treble', 'Treble'], ['presence', 'Presence'], ['depth', 'Depth'], ['master', 'Master'], ['level', 'Level']]
-    .forEach(([k, lab]) => kb.append(makeKnob(K10(k, lab, k === 'depth' ? 4 : 5), () => state.amp[k], (v) => setParam('amp', k, v), 'l')));
+    .forEach(([k, lab]) => {
+      const kn = makeKnob(K10(k, lab, k === 'depth' ? 4 : 5), () => state[AS()][k], (v) => setParam(AS(), k, v), 'l', { id: 'k:amp.' + k, group: 'Zosilňovač' });
+      // with a NAM capture: Depth and Master do nothing (the model has its own power amp), the others explain themselves
+      refreshers.push(() => {
+        const nam = state[AS()].model === 'nam', tip = nam ? NAM_TIPS[k] : '';
+        if (k === 'depth' || k === 'master') kn.classList.toggle('dim', nam);
+        kn.title = tip ? tr(tip) : '';
+      });
+      kb.append(kn);
+    });
   f.append(kb);
   const opts = el('div', 'ampopts');
   const paL = el('label', null, 'Koncové elektrónky ');
   const pa = options(el('select'), [['auto', 'podľa zosilňovača'], ['EL34', 'EL34 (britské)'], ['6L6', '6L6 (americké)'], ['EL84', 'EL84 (malé britské kombá)'],
     ['6V6', '6V6 (malé americké kombá)'], ['KT88', 'KT88 (veľká rezerva)'], ['6550', '6550 (veľká rezerva)']]);
-  bindSelect(pa, () => state.amp.pa, (v) => { state.amp.pa = v; changed(true); });
+  bindSelect(pa, () => state[AS()].pa, (v) => { state[AS()].pa = v; changed(true); });
   paL.append(pa); opts.append(paL);
+  refreshers.push(() => { paL.hidden = state[AS()].model === 'nam'; });
+  opts.append(buildDual(), buildNam());
   const geq = el('div', 'geq'); geq.append(el('span', 'ttl', '5-pásmový EQ'));
-  ['80', '240', '750', '2.2k', '6.6k'].forEach((lab, i) => geq.append(vslider(lab, () => state.amp.geq[i], (v) => { state.amp.geq[i] = v; changed(true); }, -12, 12)));
-  refreshers.push(() => { geq.hidden = !AMP_GEQ.has(state.amp.model); });
+  ['80', '240', '750', '2.2k', '6.6k'].forEach((lab, i) => geq.append(vslider(lab, () => state[AS()].geq[i], (v) => { state[AS()].geq[i] = v; changed(true); }, -12, 12)));
+  refreshers.push(() => { geq.hidden = !AMP_GEQ.has(state[AS()].model); });
   opts.append(geq);
   f.append(opts);
   a.append(f);
   return a;
+}
+
+// dual amp: on / off, which one the head edits, Mix A-B and the polarity of B. Both amps get the same pedals and go
+// through the same cab; B's polarity is matched to A automatically (AMP_PH in the worklet), Ø flips that choice.
+function buildDual() {
+  const d = el('div', 'dual'), on = el('button', 'dual-on', 'Dva zosilňovače');
+  on.title = tr('Druhý zosilňovač B hrá popri A – ako dve hlavy za ABY boxom');
+  on.addEventListener('click', () => {
+    state.amp2.on = !state.amp2.on; ampEdit = state.amp2.on ? 'amp2' : 'amp'; changed(true); refreshAll();
+    if (state.amp2.on) status(tr('Dva zosilňovače: teraz upravuješ B. Prepínaj A | B, Mix určuje, koľko B počuť.'));
+  });
+  midiLearnOn(on, 'sw:amp2');
+  const seg = el('span', 'dual-ab');
+  const tab = (key, L) => { const b = el('button', null, L); b.title = tr('Upravovať zosilňovač {x}', { x: L }); b.addEventListener('click', () => { ampEdit = key; refreshAll(); }); refreshers.push(() => b.classList.toggle('sel', AS() === key)); return b; };
+  seg.append(tab('amp', 'A'), tab('amp2', 'B'));
+  const mixL = el('label', 'dual-mix'), mix = el('input'), mv = el('span', 'dual-v');
+  mix.type = 'range'; mix.min = 0; mix.max = 100; mix.step = 1; mix.setAttribute('aria-label', tr('Mix A–B'));
+  mix.title = tr('Mix A–B: vľavo len A, vpravo len B');
+  mix.addEventListener('input', () => { state.amp2.mix = +mix.value; changed(true); mv.textContent = ampMixText(); });
+  mixL.append(el('span', null, 'A'), mix, el('span', null, 'B'), mv);
+  midiLearnOn(mixL, 'v:ampmix');
+  const inv = el('button', 'dual-inv', 'Ø'); inv.title = tr('Otočiť fázu B – ak dva zosilňovače spolu znejú tenko');
+  inv.addEventListener('click', () => { state.amp2.inv = !state.amp2.inv; changed(true); refreshAll(); });
+  d.append(on, seg, mixL, inv);
+  refreshers.push(() => {
+    const o = !!state.amp2.on; on.classList.toggle('sel', o); on.setAttribute('aria-pressed', String(o));
+    seg.hidden = mixL.hidden = inv.hidden = !o; mix.value = state.amp2.mix; mv.textContent = ampMixText();
+    inv.classList.toggle('sel', !!state.amp2.inv); inv.setAttribute('aria-pressed', String(!!state.amp2.inv));
+  });
+  return d;
+}
+const ampMixText = () => { const m = Math.round(state.amp2.mix); return m <= 0 ? 'A' : m >= 100 ? 'B' : (100 - m) + ' / ' + m; };
+
+// ---------------- NAM capture (amp 'nam') ----------------
+// A small library of models, remembered in localStorage: the list (K_NAMLIB: file, info, spec without the weights) and
+// each model's weights as float32 bytes under a key of their own. state.amp.nam is the id of the model that plays, so a
+// saved preset (or a studio track) brings its capture back. The page checks a file (NAM.parse) and measures once how
+// loud it plays (NAM.measure, the amp evens that out); the audio side plays it: the worklet in the browser, the engine
+// in the app (/api/nam).
+const K_NAMLIB = 'gitamp.namlib.v1', K_NAMW = 'gitamp.namw.', NAM_MAX = 30;
+let namLib = []; // [{ id, file, info, spec: { architecture, config, sampleRate, loudness, inputDbu, level } }]
+let namModel = null; // the one that plays: { id, file, info, spec: { ...the same, weights: Float32Array } }
+let namLabel = null, namSel = null, namDel = null, namSelKey = '';
+const namName = (m) => (m.info && m.info.name) || String(m.file || 'model.nam').replace(/\.(nam|json)$/i, '');
+const namTitle = () => (namModel ? namName(namModel) : '');
+const f32bytes = (w) => new Uint8Array(w.buffer, w.byteOffset, w.byteLength);
+function namId(spec) { // the same model loaded twice is one entry (FNV-1a of the weights + their size)
+  const u8 = f32bytes(spec.weights); let h = 0x811c9dc5;
+  for (let i = 0; i < u8.length; i++) { h ^= u8[i]; h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16).padStart(8, '0') + '-' + u8.length.toString(16);
+}
+function toB64(u8) { let b = ''; for (let i = 0; i < u8.length; i += 0x8000) b += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(b); }
+function fromB64(s) { const bin = atob(s), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new Float32Array(u8.buffer); }
+const specMeta = (s) => ({ architecture: s.architecture, config: s.config, sampleRate: s.sampleRate, loudness: s.loudness, inputDbu: s.inputDbu, level: s.level });
+const saveNamLib = () => LS.set(K_NAMLIB, JSON.stringify(namLib));
+function storeNamModel(m) { // into the library; false when it does not fit (it plays now but is not remembered)
+  const i = namLib.findIndex((e) => e.id === m.id);
+  if (!LS.set(K_NAMW + m.id, toB64(f32bytes(m.spec.weights)))) return false;
+  const e = { id: m.id, file: m.file, info: m.info, spec: specMeta(m.spec) };
+  if (i >= 0) namLib[i] = e; else namLib.push(e);
+  if (saveNamLib()) return true;
+  if (i < 0) { namLib.pop(); LS.del(K_NAMW + m.id); }
+  return false;
+}
+function namFromLib(id) { // the model with its weights, or null when it is missing or broken
+  const e = namLib.find((x) => x.id === id);
+  if (!e) return null;
+  try {
+    const raw = LS.get(K_NAMW + id); if (!raw) return null;
+    const spec = Object.assign({}, e.spec, { weights: fromB64(raw) });
+    NAM.plan(spec); // still a model this version can play
+    if (typeof spec.level !== 'number') { spec.level = namLevel(spec); e.spec.level = spec.level; saveNamLib(); } // remembered before it was measured
+    return { id, file: e.file, info: e.info, spec };
+  } catch (err) { return null; }
+}
+function useNam(m) { namModel = m; state.amp.nam = m ? m.id : ''; sendNam(); }
+function buildNam() {
+  const box = el('div', 'nambox');
+  namSel = el('select', 'namsel');
+  namSel.addEventListener('change', () => selectNam(namSel.value));
+  const btn = el('button', 'small-btn', 'Načítať .nam súbor…');
+  const fi = el('input'); fi.type = 'file'; fi.accept = '.nam,.json,application/json'; fi.hidden = true;
+  btn.addEventListener('click', () => fi.click());
+  fi.addEventListener('change', () => {
+    const file = fi.files && fi.files[0]; fi.value = '';
+    if (file) loadNamFile(file);
+  });
+  namDel = el('button', 'small-btn', 'Odstrániť');
+  namDel.title = tr('Odstrániť tento model z knižnice Vitria (súbor v počítači zostane)');
+  namDel.addEventListener('click', removeNam);
+  const capBtn = el('button', 'small-btn', 'Nahrať môj zosilňovač…');
+  capBtn.title = tr('Vitrium nahrá tvoj skutočný zosilňovač cez zvukovku a naučí sa z neho model NAM (bez internetu)');
+  capBtn.addEventListener('click', capOpen);
+  const help = el('button', 'small-btn', 'Čo je NAM a kde ho zohnať?');
+  help.addEventListener('click', () => $('#namDlg').showModal());
+  $('#namDlgClose').addEventListener('click', () => $('#namDlg').close());
+  namLabel = el('div', 'namname');
+  box.append(namSel, btn, namDel, capBtn, help, fi, namLabel);
+  refreshers.push(() => { box.hidden = state[AS()].model !== 'nam'; updateNamUI(); });
+  return box;
+}
+function updateNamUI() {
+  if (namSel) { // the list is rebuilt only when it changes (not on every knob move)
+    const kept = namModel && namLib.some((e) => e.id === namModel.id);
+    const key = namLib.map((e) => e.id + namName(e)).join('|') + '#' + (namModel ? namModel.id : '') + kept + I18N.lang;
+    if (key !== namSelKey) {
+      namSelKey = key; namSel.innerHTML = '';
+      for (const e of namLib) namSel.append(textOpt(namName(e), e.id));
+      if (namModel && !kept) namSel.append(textOpt(namTitle() + ' ' + tr('(nezapamätaný)'), namModel.id));
+      namSel.value = namModel ? namModel.id : '';
+      namSel.hidden = !namSel.options.length;
+      namSel.title = tr('Tvoje NAM modely ({n}) – vyber, ktorý hrá', { n: namLib.length });
+      namSel.setAttribute('aria-label', namSel.title);
+    }
+  }
+  if (namDel) namDel.hidden = !namModel;
+  updateNamLabel();
+}
+async function loadNamFile(file) {
+  try {
+    if (file.size > 20 * 1024 * 1024) throw Object.assign(new Error('NAM big'), { code: 'big' });
+    const { spec, info } = NAM.parse(await file.text());
+    const id = namId(spec);
+    if (!namLib.some((e) => e.id === id) && namLib.length >= NAM_MAX) throw Object.assign(new Error('NAM full'), { code: 'full' });
+    spec.level = namLevel(spec);
+    const m = { id, file: file.name, info, spec }, kept = storeNamModel(m);
+    useNam(m);
+    if (state[AS()].model !== 'nam') pickAmp('nam'); else { changed(true); refreshAll(); }
+    status(tr('NAM model „{name}“ načítaný.', { name: namTitle() }) + namWarn() +
+      (kept ? '' : ' ' + tr('Je príliš veľký na zapamätanie – po reštarte ho načítaj znova.')));
+  } catch (e) { status(tr('NAM súbor sa nepodarilo načítať: {err}', { err: namErr(e) }), true); }
+}
+function selectNam(id) { // picked from the list
+  if (namModel && namModel.id === id) return;
+  const m = namFromLib(id);
+  if (!m) { status(tr('Tento NAM model sa nepodarilo načítať z pamäte – načítaj jeho súbor znova.'), true); namSelKey = ''; refreshAll(); return; }
+  useNam(m); changed(true); refreshAll();
+  status(tr('Hrá NAM model „{name}“.', { name: namTitle() }) + namWarn());
+}
+async function removeNam() {
+  if (!namModel) return;
+  const t = namTitle(), id = namModel.id;
+  if (!(await ask({ title: tr('Odstrániť NAM model?'), text: tr('„{name}“ zmizne z knižnice Vitria. Súbor .nam v počítači zostane, kedykoľvek ho môžeš načítať znova.', { name: t }), ok: tr('Odstrániť'), danger: true }))) return;
+  namLib = namLib.filter((e) => e.id !== id); saveNamLib(); LS.del(K_NAMW + id);
+  let next = null; // the last one added of the others, or none (the amp is silent then)
+  for (let i = namLib.length - 1; i >= 0 && !next; i--) next = namFromLib(namLib[i].id);
+  useNam(next); changed(true); refreshAll();
+  status(tr('NAM model „{name}“ je odstránený z knižnice.', { name: t }) + (next ? ' ' + tr('Hrá NAM model „{name}“.', { name: namTitle() }) : ''));
+}
+// a preset (or studio track) saved with a NAM model brings it back; the others keep the model that plays
+function namFollowPreset(cur) {
+  const want = state.amp.nam;
+  state.amp.nam = cur;
+  if (!want || want === cur) return;
+  const m = namFromLib(want);
+  if (m) useNam(m);
+  else if (state.amp.model === 'nam' || (state.amp2.on && state.amp2.model === 'nam')) status(tr('Táto predvoľba bola uložená s NAM modelom, ktorý už nie je v knižnici – hrá ten, ktorý je vybraný.'), true);
+}
+function namLevel(spec) { // dB: how loud the model plays Vitrium's reference guitar (null if it cannot be measured)
+  try { return NAM.measure(spec); } catch (e) { return null; }
+}
+function namErr(e) {
+  switch (e && e.code) {
+    case 'json': return tr('to nie je súbor Neural Amp Modeler (.nam)');
+    case 'arch': return tr('typ modelu „{a}“ Vitrium zatiaľ nevie prehrať', { a: e.a });
+    case 'a2': return tr('model používa voľbu formátu A2, ktorú Vitrium zatiaľ nevie prehrať ({d}) – skús iný model alebo jeho verziu A1', { d: e.a });
+    case 'big': return tr('súbor je príliš veľký');
+    case 'full': return tr('knižnica je plná ({n} modelov) – najprv nejaký odstráň', { n: NAM_MAX });
+    default: return tr('súbor je poškodený alebo neúplný ({d})', { d: e && e.message ? String(e.message).replace(/^NAM /, '') : '?' });
+  }
+}
+const namRate = () => (LIVE ? (running ? Live.rate : 0) : ctx ? ctx.sampleRate : 0);
+function namWarn() { // things worth knowing about the loaded model, as one or two sentences (or '')
+  if (!namModel) return '';
+  const i = namModel.info;
+  let s = '';
+  if (/cab/i.test(i.gearType)) s += ' ' + tr('Tento capture obsahuje aj reprobox – v sekcii Reprobox daj režim Vypnutý.');
+  return s;
+}
+function updateNamLabel() { // the name is in the list; here the rest
+  if (!namLabel) return;
+  namLabel.classList.toggle('warn', !namModel);
+  if (!namModel) { namLabel.textContent = tr('Žiadny model – načítaj súbor .nam (zosilňovač je zatiaľ tichý).'); return; }
+  const i = namModel.info, gear = [i.make, i.model].filter(Boolean).join(' '), t = namTitle();
+  const parts = [];
+  if (gear && gear !== t) parts.push(gear);
+  if (i.author) parts.push(tr('autor: {a}', { a: i.author }));
+  const r = namRate(); // at another rate the amp resamples to the model's own (src/dsp_nam.js, AtRate)
+  parts.push(`${i.arch}, ${tr('{n} parametrov', { n: i.weights })}, ${i.rate} Hz` + (r && Math.abs(r - i.rate) > 1 ? ' ' + tr('(zvuk beží pri {r} Hz – Vitrium ho prevzorkuje)', { r }) : ''));
+  namLabel.textContent = parts.join(' • ');
+  const w = namWarn();
+  if (w) { const d = el('div', 'warn'); d.textContent = w.trim(); namLabel.append(d); }
+}
+function restoreNam() {
+  try { const l = JSON.parse(LS.get(K_NAMLIB) || '[]'); namLib = Array.isArray(l) ? l.filter((e) => e && typeof e.id === 'string' && e.spec && e.info) : []; } catch (e) { namLib = []; }
+  // the single model that earlier versions remembered joins the library
+  let legacy = null;
+  const old = LS.get(K_NAM);
+  if (old) {
+    try {
+      const o = JSON.parse(old), spec = Object.assign({}, o.spec, { weights: fromB64(o.w) });
+      NAM.plan(spec);
+      if (typeof spec.level !== 'number') spec.level = namLevel(spec);
+      legacy = { id: namId(spec), file: o.file || 'model.nam', info: o.info, spec };
+    } catch (e) { legacy = null; }
+    LS.del(K_NAM); // (frees its room first; if the library has none, it still plays this time)
+    if (legacy) { storeNamModel(legacy); if (!state.amp.nam) state.amp.nam = legacy.id; }
+  }
+  namModel = (state.amp.nam && namFromLib(state.amp.nam)) || (legacy && legacy.id === state.amp.nam ? legacy : null);
+  if (!namModel && namLib.length) namModel = namFromLib(namLib[namLib.length - 1].id);
+  state.amp.nam = namModel ? namModel.id : '';
+}
+// to the audio side; also whenever the sound starts
+function sendNam() {
+  const s = namModel ? namModel.spec : null;
+  updateNamLabel(); // the sound's rate may be new (the label says when the model is resampled)
+  if (LIVE) {
+    if (!running) return;
+    liveSend('nam', () => livePost('/api/nam', s ? { architecture: s.architecture, config: s.config, weights: Array.from(s.weights), sampleRate: s.sampleRate, loudness: s.loudness, level: s.level } : {}));
+    return;
+  }
+  if (nodes) nodes.amp.port.postMessage({ type: 'nam', model: s });
+}
+function onNamAck(d) { // the worklet built (or could not build) the model
+  if (!d.ok) status(tr('NAM model sa nepodarilo spustiť ({c}).', { c: d.code }), true);
+  else if (d.kind === 'js') status(tr('Tento prehliadač nevie WebAssembly SIMD – NAM model beží v pomalšom režime a viac zaťaží procesor.'), true);
 }
 
 // ---------------- cabinet & microphones ----------------
@@ -641,8 +981,9 @@ function buildLooper() {
   const stop = el('button', 'small-btn', 'Stop'); stop.addEventListener('click', () => loopSend('stop'));
   const clr = el('button', 'small-btn', 'Vymazať'); clr.addEventListener('click', () => loopSend('clear'));
   btns.append(main, stop, clr);
+  midiLearnOn(main, 'a:loop'); midiLearnOn(stop, 'a:loopstop'); midiLearnOn(clr, 'a:loopclr');
   const kb = el('div', 'knobs');
-  kb.append(makeKnob({ k: 'level', label: 'Level', min: 0, max: 150, def: 100, dec: 0, unit: ' %' }, () => state.looper.level, (v) => setParam('looper', 'level', v), 's'));
+  kb.append(makeKnob({ k: 'level', label: 'Level', min: 0, max: 150, def: 100, dec: 0, unit: ' %' }, () => state.looper.level, (v) => setParam('looper', 'level', v), 's', { id: 'k:looper.level', group: 'Looper' }));
   p.append(btns, prog, kb);
   const MAIN = ['● Nahrávať', '▶ Prehrávať', '● Dohrávať', '▶ Prehrávať', '▶ Prehrávať'];
   const setText = (e, t) => { if (e.textContent !== t) e.textContent = t; };
@@ -668,7 +1009,7 @@ function buildLooper() {
 function buildMaster() {
   const m = el('div', 'master');
   m.append(el('div', 'ptitle', 'Hlasitosť'));
-  m.append(makeKnob({ k: 'volume', label: 'Master', min: -40, max: 6, def: -8, unit: ' dB' }, () => state.master.volume, (v) => setParam('master', 'volume', v), 'l'));
+  m.append(makeKnob({ k: 'volume', label: 'Master', min: -40, max: 6, def: -8, unit: ' dB' }, () => state.master.volume, (v) => setParam('master', 'volume', v), 'l', { id: 'k:master.volume', group: 'Hlasitosť' }));
   const lim = el('div', 'limit', 'Limit'); lim.id = 'limLed'; lim.title = tr('Svieti, keď ochranný limiter stláča príliš hlasný zvuk');
   m.append(lim);
   return m;
@@ -682,6 +1023,7 @@ function buildUI() {
   rowCab.append(buildCab());
   POST.forEach((d) => rowPost.append(buildPedal(d)));
   rowPost.append(buildLooper(), buildMaster());
+  refreshers.push(placePedals);
   $('#chSel').addEventListener('change', (e) => { state.io.channel = e.target.value; changed(false); applyChannel(); });
   refreshers.push(() => { $('#chSel').value = state.io.channel; });
   refreshAll(); drawCab(); updateIrLabel();
@@ -693,6 +1035,8 @@ function dragging(on) { dragCount = Math.max(0, dragCount + (on ? 1 : -1)); }
 function workletParams() {
   const p = clone(state);
   p.master.mute = muted || (tunerOn && $('#tMute').checked);
+  p.master.pedal = Midi.vol; // MIDI volume pedal (1 = open)
+  p.spill = state.io.spill !== false; delete p.scenes; // the DSP needs none of the scene copies
   p.looper = { level: state.looper.level, cmd: loopN, hist: loopHist };
   return p;
 }
@@ -813,9 +1157,11 @@ function buildGraph() {
   n.recSink = ctx.createGain(); n.recSink.gain.value = 0; // keeps the recorder running, adds nothing to the sound
   n.fx.connect(n.rec); n.rec.connect(n.recSink); n.recSink.connect(ctx.destination);
   n.rec.port.onmessage = onRecPort;
-  n.amp.port.onmessage = (e) => onMeter('amp', e.data);
+  n.amp.port.onmessage = (e) => { const d = e.data; if (d && d.type === 'nam') onNamAck(d); else onMeter('amp', d); };
   n.fx.port.onmessage = (e) => onMeter('fx', e.data);
   nodes = n;
+  plGraph(n);
+  sendNam();
   applyChannel();
 }
 function applyChannel() {
@@ -885,6 +1231,7 @@ async function powerOn() {
 }
 function setPowerBtn(on) { const b = $('#powerBtn'); b.textContent = tr(on ? 'Vypnúť' : 'Zapnúť'); b.classList.toggle('on', on); setTimeout(recView, 0); }
 async function powerOff(keepStatus) {
+  plPowerOff();
   if (LIVE) return livePowerOff(keepStatus);
   if (Rec.on) browserRec(false);
   running = false; loopReset(); stopTuner();
@@ -1400,6 +1747,31 @@ function openUpdatePage() {
   if (LIVE) livePost('/api/open', { url: updUrl }).catch(() => {});
   else window.open(updUrl, '_blank', 'noopener');
 }
+// ---------------- VST3 plugin (vst/, live/plugin_bridge.mjs): install it for this user, show how many DAW tracks use it ----------------
+async function vstRefresh() {
+  let s = null;
+  try { s = await (await fetch('/api/vst')).json(); } catch (e) { return; }
+  $('#vstSec').hidden = !s.available;
+  if (!s.available) return;
+  $('#vstState').textContent = !s.installed ? tr('Nie je nainštalovaný') : s.plugins ? tr('Nainštalovaný – v DAW hrá {n}×', { n: s.plugins }) : tr('Nainštalovaný');
+  $('#vstBtn').textContent = tr(!s.installed ? 'Nainštalovať VST3 plugin' : s.current ? 'Nainštalovať znova' : 'Aktualizovať plugin');
+  $('#vstBtn').dataset.dir = s.dir || '';
+}
+async function vstInstall() {
+  const m = $('#vstMsg'); m.hidden = false; m.classList.remove('err');
+  try {
+    const r = await livePost('/api/vst/install', {});
+    if (r.ok) m.textContent = tr('Plugin je v priečinku {dir}. V DAW obnov zoznam pluginov (ak ho tvoj DAW nenájde, pridaj tento priečinok do jeho ciest k VST3) a daj Vitrium na stopu s gitarou.', { dir: r.dir });
+    else { m.textContent = r.error === 'busy' ? tr('Plugin sa nedá prepísať – zavri DAW, ktorý ho používa, a skús znova.') : tr('Inštalácia sa nepodarila: {err}', { err: r.error }); m.classList.add('err'); }
+  } catch (e) { m.textContent = tr('Inštalácia sa nepodarila: {err}', { err: e.message }); m.classList.add('err'); }
+  vstRefresh();
+}
+function setupVst() {
+  if (!LIVE_APP) return;
+  $('#vstBtn').addEventListener('click', vstInstall);
+  vstRefresh();
+  setInterval(() => { if (!$('#settings').hidden) vstRefresh(); }, 2000);
+}
 function setupUpdates() {
   $('#verTxt').textContent = APP_VERSION;
   $('#updBtn').addEventListener('click', checkUpdates);
@@ -1439,10 +1811,12 @@ function openSettings(open) {
   }
 }
 async function refreshSettings() {
+  midiDevs();
   $('#recDirRow').hidden = !LIVE;
   $('#recDirNote').textContent = LIVE ? tr('Nahrávky (WAV, 24 bit) sa ukladajú do: {dir}', { dir: Rec.dir || '…' }) : tr('V prehliadači sa nahrávka po zastavení stiahne ako súbor WAV.');
   $('#awakeWrap').hidden = !LIVE;
   $('#awakeChk').checked = state.io.keepAwake !== false;
+  $('#spillChk').checked = state.io.spill !== false;
   $('#autoInChk').checked = state.io.autoInput !== false; $('#lockMicChk').checked = state.io.lockMic !== false;
   $('#nrLvl').value = String(state.input.nr ?? 5); $('#nrVal').textContent = nrText(state.input.nr ?? 5);
   $('#glowChk').checked = state.ui.glow !== false;
@@ -1473,6 +1847,7 @@ function setupSettings() {
   $('#scrim').addEventListener('click', () => openSettings(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && setOpen) openSettings(false); });
   $('#awakeChk').addEventListener('change', (e) => { state.io.keepAwake = e.target.checked; changed(false); sendPrefs(); });
+  $('#spillChk').addEventListener('change', (e) => { state.io.spill = e.target.checked; changed(false); });
   $('#nrLvl').addEventListener('input', (e) => { state.input.nr = +e.target.value; $('#nrVal').textContent = nrText(state.input.nr); changed(false); });
   $('#autoInChk').addEventListener('change', (e) => { state.io.autoInput = e.target.checked; if (e.target.checked) { gateUser = false; adaptGate(); } changed(false); });
   $('#lockMicChk').addEventListener('change', (e) => { state.io.lockMic = e.target.checked; micTarget = null; changed(false); });
@@ -1553,6 +1928,7 @@ function liveAttach(info) {
     liveSendParams();
     requestIR(true);
     if (irRaw) decodeIR().catch((e) => status(tr('IR súbor sa nepodarilo načítať: {err}', { err: e.message }), true));
+    sendNam();
   }
   const excl = info.api === 'direct' ? tr(' Zvukovky má teraz Vitrium len pre seba – iné programy ich počas hrania nepočujú.') : '';
   status(tr('{name} • {api} • {dev} • {rate} Hz • buffer {frames} ({ms} ms). Brnkni a sleduj pruh Vstup.', {
@@ -1803,11 +2179,55 @@ function stepPreset(d) { // the arrows go through the list in its order and wrap
   if (opts.length) selectPreset(opts[(i + d + opts.length) % opts.length].value);
 }
 function applyPresetParams(params) {
+  const nam0 = namModel ? namModel.id : '';
   PRESET_KEYS.forEach((k) => { state[k] = clone(DEFAULT[k]); });
+  state.scenes = clone(DEFAULT.scenes);
   mergeDeep(state, migrate(clone(params)));
+  namFollowPreset(nam0);
   gateBase = state.gate.thresh; gateUser = false; adaptGate();
   dirty = false; $('#pDirty').textContent = '';
   refreshAll(); drawCab(); applyCabRouting(); requestIR(true); changed(false);
+}
+// ---------------- scenes ----------------
+function sceneLoad(snap) {
+  SCENE_KEYS.forEach((k) => {
+    if (!snap[k]) return;
+    const keep = k === 'amp' ? { model: state.amp.model, nam: state.amp.nam } : k === 'amp2' ? { model: state.amp2.model } : k === 'gate' ? { thresh: state.gate.thresh } : {};
+    state[k] = Object.assign(mergeDeep(clone(DEFAULT[k]), clone(snap[k])), keep);
+  });
+}
+const sceneLabel = (i) => SCENE_L[i] + (state.scenes.names[i] ? ' – ' + state.scenes.names[i] : '');
+function sceneGo(j) {
+  const S = state.scenes;
+  if (j === S.cur || !(j >= 0 && j < SCENE_N)) return;
+  S.list[S.cur] = sceneSnap(state);
+  const fresh = !S.list[j];
+  if (fresh) S.list[j] = sceneSnap(state);
+  sceneLoad(S.list[j]); S.cur = j;
+  for (let i = 0; i < SCENE_N; i++) if (S.list[i] === undefined) S.list[i] = null;
+  refreshAll(); changed(fresh); // a new scene is a change of the preset, switching is not
+  status(tr(fresh ? 'Scéna {s}: zatiaľ kópia zvuku – zmeň v nej, čo chceš, a ulož predvoľbu.' : 'Scéna {s}', { s: sceneLabel(j) }));
+}
+function setupScenes() {
+  const box = $('#pScenes'), btns = [...box.querySelectorAll('button')];
+  box.setAttribute('aria-label', tr('Scény'));
+  btns.forEach((b, i) => {
+    b.addEventListener('click', () => sceneGo(i));
+    b.addEventListener('dblclick', async () => {
+      const name = await ask({ title: tr('Názov scény {s}', { s: SCENE_L[i] }), text: tr('Napríklad Rytmika, Sólo alebo Refrén.'), value: state.scenes.names[i] || '', ok: tr('Premenovať') });
+      if (!name) return;
+      state.scenes.names[i] = name.slice(0, 24); changed(true); refreshAll();
+    });
+    midiLearnOn(b, 'a:scene' + i);
+  });
+  refreshers.push(() => {
+    const S = state.scenes;
+    btns.forEach((b, i) => {
+      const cur = i === S.cur, has = cur || !!S.list[i];
+      b.classList.toggle('pri', cur); b.classList.toggle('empty', !has); b.setAttribute('aria-pressed', String(cur));
+      b.title = tr(has ? 'Scéna {s} – klik prepne, dvojklik premenuje, pravý klik priradí MIDI' : 'Scéna {s} – prázdna: klik ju vytvorí ako kópiu terajšieho zvuku', { s: sceneLabel(i) });
+    });
+  });
 }
 function selectPreset(v) {
   presetSel = v; LS.set('gitamp.presetSel', v);
@@ -1878,6 +2298,9 @@ function setupPresets() {
 }
 
 // ---------------- wire up ----------------
+//@MIDI@
+//@PLAYER@
+//@CAPTURE@
 function init() {
   I18N.translateDom(document); // static texts of the page
   document.title = tr('Vitrium – gitarový zosilňovač a efekty');
@@ -1888,8 +2311,11 @@ function init() {
   });
   if (LIVE_APP) document.body.classList.add('app'); // own window: custom title bar
   restoreIR();
+  restoreNam();
   buildUI();
   setupPresets();
+  setupScenes();
+  midiSetup();
   requestIR(true);
   $('#powerBtn').addEventListener('click', () => (running || Live.retrying ? powerOff() : powerOn()));
   if (LIVE) {
@@ -1920,6 +2346,9 @@ function init() {
   setupSupport();
   setupToneMatch();
   setupUpdates();
+  plSetup();
+  capSetup();
+  setupVst();
   $('#tunerBtn').addEventListener('click', () => {
     tunerOn = !tunerOn; $('#tuner').hidden = !tunerOn; $('#tunerBtn').classList.toggle('on', tunerOn);
     if (tunerOn) startTuner(); else stopTuner();
@@ -1939,6 +2368,8 @@ window.Vitrium = {
   DEFAULT, FACTORY, PRESET_KEYS, AMP_LIST, factoryState, workletParams, mergeDeep, clone, yin, loadWorklet,
   workletSource: () => $('#worklet-src').textContent,
   getState: () => state, isRunning: () => running, meters: () => ({ ...mtr }),
+  capture: () => ({ busy: CAP.busy, json: CAP.json, msg: $('#capMsg').textContent, level: $('#capLevelMsg').textContent }), captureTest: (o) => { CAP.test = o; CAP.sig = null; CAP.loaded = false; },
+  player: () => ({ ...PLY, now: plNow(), L: undefined, R: undefined, D: undefined, peaks: undefined }), playerNode: () => PLY.node,
   buildIR: (cab, fs) => CabSim.build(cab, fs), cabActive: () => (nodes ? nodes.cabActive : null), irLoads: () => irLoads,
   selectPreset, setActiveMic: (m) => { activeMic = m; refreshAll(); drawCab(); },
   looper: (act) => loopSend(act), looperInfo: () => ({ ...loopInfo }), recInfo: () => ({ on: Rec.on, seconds: Rec.seconds, last: Rec.last, dir: Rec.dir }), tr: (s, v) => tr(s, v),
@@ -1946,5 +2377,7 @@ window.Vitrium = {
   captureOutput, toneMatch: () => ({ ref: !!TMS.ref, mine: !!TMS.mine, result: TMS.result }),
   toneMatchMine: (x, fs) => { TMS.mine = ToneMatch.averageSpectrum(Float32Array.from(x), fs); TMS.mineEq = state.eq.on ? state.eq.bands.slice() : [0, 0, 0, 0, 0, 0, 0]; tmUpdate(); },
   isLive: () => LIVE, isApp: () => LIVE_APP, liveInfo: () => Live.info, liveStats: () => Live.stats,
+  sceneGo, scenes: () => clone(state.scenes), presetParams: () => presetParams(state),
+  midiIn: (...bytes) => midiMsg(bytes), midiCfg: () => clone(Midi.cfg), midiVol: () => Midi.vol, midiLearn, midiTargets: () => [...MIDI_T.keys()],
 };
 })();

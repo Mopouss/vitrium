@@ -139,6 +139,77 @@ try {
   const st2 = await page.evaluate(() => window.Vitrium.liveStats());
   check('page reload re-attaches to the running engine', st2 && st2.outPk > 0.01);
 
+  // NAM capture: a .nam file loaded in the amp head plays in the engine, is remembered, and a broken file is refused
+  {
+    const nfs = await import('fs');
+    const namFile = path.join(recDir, 'Test Saturator.nam'), badFile = path.join(recDir, 'broken.nam');
+    nfs.writeFileSync(namFile, JSON.stringify({ version: '0.5.4', architecture: 'WaveNet', sample_rate: 48000,
+      metadata: { name: 'Test Saturator', modeled_by: 'Vitrium test', gear_type: 'amp', loudness: -10 },
+      config: { layers: [{ input_size: 1, condition_size: 1, head_size: 1, channels: 1, kernel_size: 1, dilations: [1], activation: 'Tanh', gated: false, head_bias: false }], head: null, head_scale: 1 },
+      weights: [1, 10, 0, 0, 0, 0, 1, 1] })); // y = tanh(10 x)
+    nfs.writeFileSync(badFile, '{"architecture":"WaveNet","config":{"layers":[]},"weights":[]}');
+    await page.click('.models button:has-text("NAM capture")');
+    const empty = await page.evaluate(() => ({ lbl: document.querySelector('.namname').textContent, st: document.querySelector('#status').textContent }));
+    check('NAM capture without a model says so', /^No model/.test(empty.lbl) && /load a \.nam file/.test(empty.st), `${empty.lbl} • ${empty.st}`);
+    await page.setInputFiles('.nambox input[type=file]', namFile);
+    await page.waitForFunction(() => /NAM model “Test Saturator” loaded/.test(document.querySelector('#status').textContent), null, { timeout: 5000 });
+    await sleep(1500);
+    const nm = await page.evaluate(() => ({ lbl: (document.querySelector('.namsel').selectedOptions[0] || {}).textContent + ' • ' + document.querySelector('.namname').textContent, stats: window.Vitrium.liveStats(), model: window.Vitrium.getState().amp.model,
+      dim: [...document.querySelectorAll('.amp .knobs .knob.dim .k-lbl')].map((e) => e.textContent), tubes: document.querySelector('.ampopts label').hidden }));
+    check('NAM capture: the .nam file loads in the amp head and plays in the engine', nm.model === 'nam' && /Test Saturator • by Vitrium test • WaveNet, 8 parameters, 48000 Hz/.test(nm.lbl) && nm.stats && nm.stats.outPk > 0.01,
+      `${nm.lbl} • out peak ${nm.stats && nm.stats.outPk.toFixed(3)}`);
+    check('NAM capture: Depth and Master dimmed, power tubes hidden', nm.dim.join(',') === 'Depth,Master' && nm.tubes, nm.dim.join(','));
+    await page.setInputFiles('.nambox input[type=file]', badFile);
+    await sleep(300);
+    const bad = await page.evaluate(() => ({ st: document.querySelector('#status').textContent, err: document.querySelector('#status').classList.contains('err'), lbl: document.querySelector('.namsel').value && document.querySelector('.namsel').selectedOptions[0].textContent }));
+    check('NAM capture: a broken file is refused, the model stays', bad.err && /^Could not load the NAM file: the file is damaged/.test(bad.st) && /Test Saturator/.test(bad.lbl), bad.st);
+    // (before the reload below: a preset sets the gate base, the reload clears it as the calibration check expects)
+    // the library: a second model joins the list and plays; the list switches back; a preset saved with a model brings it
+    // back; Remove takes a model out of the library and the other one plays
+    const cleanFile = path.join(recDir, 'Test Clean.nam');
+    nfs.writeFileSync(cleanFile, JSON.stringify({ version: '0.5.4', architecture: 'WaveNet', sample_rate: 48000, metadata: { name: 'Test Clean', loudness: -20 },
+      config: { layers: [{ input_size: 1, condition_size: 1, head_size: 1, channels: 1, kernel_size: 1, dilations: [1], activation: 'Tanh', gated: false, head_bias: false }], head: null, head_scale: 1 },
+      weights: [1, 1, 0, 0, 0, 0, 1, 0.5] })); // y = 0.5 tanh(x)
+    const lib = () => page.evaluate(() => ({ opts: [...document.querySelectorAll('.namsel option')].map((o) => o.textContent), sel: (document.querySelector('.namsel').selectedOptions[0] || {}).textContent,
+      id: window.Vitrium.getState().amp.nam, stats: window.Vitrium.liveStats(), st: document.querySelector('#status').textContent }));
+    await page.setInputFiles('.nambox input[type=file]', cleanFile);
+    await page.waitForFunction(() => /NAM model “Test Clean” loaded/.test(document.querySelector('#status').textContent), null, { timeout: 5000 });
+    await sleep(1200);
+    const l2 = await lib();
+    check('NAM library: a second model joins the list and plays', l2.opts.join('/') === 'Test Saturator/Test Clean' && l2.sel === 'Test Clean' && l2.stats.outPk > 0.01, `${l2.opts.join('/')} • ${l2.sel}`);
+    await page.setInputFiles('.nambox input[type=file]', cleanFile); // the same file again: no second entry
+    await sleep(600);
+    check('NAM library: the same file again is not added twice', (await lib()).opts.length === 2);
+    const idClean = l2.id;
+    await page.click('#pSaveAs'); await page.waitForFunction(() => document.querySelector('#dlg').open);
+    await page.fill('#dlgInput', 'NAM clean test'); await page.click('#dlgOk'); await page.waitForFunction(() => !document.querySelector('#dlg').open);
+    const preset = await page.evaluate(() => document.querySelector('#presetSel').value);
+    await page.selectOption('.namsel', { label: 'Test Saturator' });
+    await sleep(1200);
+    const l3 = await lib();
+    check('NAM library: picking a model in the list plays it', l3.sel === 'Test Saturator' && l3.id !== idClean && /Playing NAM model “Test Saturator”/.test(l3.st) && l3.stats.outPk > 0.01, `${l3.sel} • ${l3.st}`);
+    await page.evaluate((v) => window.Vitrium.selectPreset(v), preset);
+    await sleep(1200);
+    const l4 = await lib();
+    check('NAM library: a preset saved with a model brings it back', l4.sel === 'Test Clean' && l4.id === idClean && l4.stats.outPk > 0.01, `${preset} → ${l4.sel}`);
+    await page.click('#pDel'); await page.waitForFunction(() => document.querySelector('#dlg').open); await page.click('#dlgOk'); await page.waitForFunction(() => !document.querySelector('#dlg').open);
+    await page.click('.nambox button:has-text("Remove")'); await page.waitForFunction(() => document.querySelector('#dlg').open); await page.click('#dlgOk');
+    await page.waitForFunction(() => !document.querySelector('#dlg').open);
+    await sleep(1200);
+    const l5 = await lib();
+    check('NAM library: Remove takes the model out, the other one plays', l5.opts.join('/') === 'Test Saturator' && l5.sel === 'Test Saturator' && l5.stats.outPk > 0.01 && /removed from the library/.test(l5.st), `${l5.opts.join('/')} • ${l5.st}`);
+    await page.reload();
+    await page.waitForFunction(() => window.Vitrium && window.Vitrium.isRunning(), null, { timeout: 10000 });
+    await sleep(1500);
+    const again = await page.evaluate(() => ({ lbl: document.querySelector('.namsel').selectedOptions[0].textContent, stats: window.Vitrium.liveStats() }));
+    check('NAM capture: remembered after a reload and sent to the engine again', /Test Saturator/.test(again.lbl) && again.stats && again.stats.outPk > 0.01, again.lbl);
+    // back to the circuit amp of the preset (only the model changes, the gate and the rest stay as the later checks expect)
+    await page.click('.models button:has-text("Brit 800")');
+    await sleep(1200);
+    const back = await page.evaluate(() => ({ model: window.Vitrium.getState().amp.model, stats: window.Vitrium.liveStats() }));
+    check('NAM capture: back on a circuit amp it plays', back.model === 'brit800' && back.stats && back.stats.outPk > 0.01, back.model);
+  }
+
   check('POST without the Vitrium header is refused', (await rawReq({ method: 'POST', path: '/api/stop', headers: { Origin: `http://127.0.0.1:${port}` } })) === 403);
   check('request with a foreign Host header is refused (DNS rebinding)', (await rawReq({ path: '/api/devices', headers: { Host: 'evil.example:80' } })) === 403);
   check('POST from a foreign Origin is refused', (await rawReq({ method: 'POST', path: '/api/stop', headers: { Origin: 'http://evil.example', 'X-Vitrium': '1' } })) === 403);

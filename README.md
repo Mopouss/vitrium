@@ -12,6 +12,11 @@ drums, keys and vocals on one timeline) and a guitar tab editor. The interface i
 ![Vitrium](docs/screenshot.png)
 
 ## Download and install (Windows 10 / 11)
+**Mac / Linux:** the app (low-latency engine, studio, tabs, amp capture, VST3 plugin) is Windows-only for now. Its
+engine talks to Windows audio (WASAPI, ASIO) and Windows system calls, and it has never been built or tested on a
+Mac. On a Mac the page `Vitrium.html` alone runs in a current Chrome or Edge (amp, pedals, cab, presets, NAM), with
+the browser's longer latency.
+
 1. Download **`Vitrium-Setup.exe`** from the [Releases](../../releases) page.
 2. Run it. Windows may say *“Windows protected your PC”* because the app is not code-signed yet:
    click **More info → Run anyway**.
@@ -37,6 +42,54 @@ more of latency – use the app there.
   (with 5-band EQ), Cali Recto, Solid Metal (solid-state), Modern, Modern 51, German HG; for bass Flip Top, Bass 300,
   Bass Punch (with 5-band EQ), Bass DI and Brit Bass. Switchable power tubes (EL34 / 6L6 / EL84 / 6V6 / KT88 / 6550).
   The background glow takes the colours of the selected amp.
+- **NAM captures:** load your own Neural Amp Modeler file (.nam, for example from TONE3000) as the amp – the pedals, cab
+  and effects of Vitrium stay around it. The newer A2 files (NAM 0.7, TONE3000's default since June 2026; Vitrium
+  plays their full size, A2-Full), WaveNet A1 (standard, lite, feather, nano, gated or not), LSTM and linear models run
+  in Vitrium's own engine (WebAssembly SIMD: an A2-Full capture takes about 3.5 % of one CPU core, an A1 standard
+  about 5 %), offline. Gain sets
+  how much signal goes into the model, Bass / Middle / Treble / Presence are an EQ after it. Vitrium measures each model
+  once when it is loaded, so a clean capture plays as loud as a high-gain one and as the other amps. Not supported yet:
+  A2 options beyond the standard A2 design (FiLM, bottleneck, head1x1, grouped or slimmable layers) and the old ConvNet;
+  Vitrium says so instead of playing them wrong. A "What is NAM" button explains where to get captures. Loaded models
+  stay in a small library (up to 30): pick one from the list, remove the ones you do not need; a saved preset (or a
+  studio track) remembers which capture it played with. A model trained at another rate than the sound card's (a 48 kHz
+  capture on a 44.1 kHz interface) runs between two resamplers, like in the NAM plugin: it sounds the same, at about
+  0.8 ms of extra delay.
+- **Scenes:** up to four versions of a preset (A-D, like the snapshots of a hardware modeler) – for example rhythm,
+  solo and clean. Each keeps the pedals on/off, every knob and whether amp B plays; the amp models, NAM capture and cab stay. Switching has no gap,
+  and delay and reverb ring out over it (spillover; also when a pedal or the preset changes – it can be switched off in
+  Settings → Sound). Double-click a scene to name it; saved presets carry their scenes.
+- **MIDI control:** a MIDI footswitch, pedalboard or controller (USB) drives Vitrium. Right-click a knob, a pedal
+  switch, the preset arrows or a looper button and press a button or move a pedal on the controller ("MIDI learn").
+  Pedals on/off, every knob (CC sweeps its whole range), an expression pedal as a volume pedal or as a wah that switches
+  itself on (and off at the heel), next/previous preset, Program Change (your presets or the whole list), looper, tuner,
+  mute, tap tempo, recording. Momentary buttons and latching switches are told apart by themselves; one switch can
+  drive several things. Settings → MIDI control lists and removes the assignments and shows the last message received.
+- **Free pedal order:** drag a pedal by its name (or focus it and press Alt + ← / →) to move it in its row – a fuzz
+  before the wah, the drive before the compressor, reverb before the delay, modulation after the echo. The noise gate
+  stays first, and the order is saved with the preset.
+- **Two amps:** "Two amps" under the knobs adds amp B next to A, like two heads behind an ABY box. Both get the same
+  pedals and go through the same cab; A | B picks which one the head edits, Mix A–B blends them (also from an
+  expression pedal over MIDI). Vitrium matches the polarity of B to A by itself, so the two do not thin each other out;
+  Ø flips it. B can play in one scene and be off in another.
+- **Practice player:** the note button in the header opens a bar along the bottom of the window. Open or drop a song
+  (MP3, WAV, FLAC, OGG, M4A…) and play along: speed 40–125 % without a change of key, the key ±12 semitones without a
+  change of speed, an A–B loop dragged on the waveform (click = jump, double-click = the whole song). The song plays
+  through the same output as your guitar but is not recorded with it. Play / pause can go on a MIDI pedal.
+- **Capture your own amp (app):** with the NAM amp picked, "Capture my amp…" records your real amp, pedal or preamp
+  through the audio interface and learns a NAM model of it on your own computer – no internet, no account. Vitrium
+  plays its own 2.5-minute test signal (sync chirps, sweeps, noise, plucked-string playing) into the amp, records the
+  answer at the same sample, finds the round trip and any clock drift from the two chirps, and trains a WaveNet of
+  NAM's sizes (standard, lite, feather) on all CPU cores (own WebAssembly SIMD; standard about 13 min on 6 cores). The
+  result is an ordinary .nam file: it goes into your NAM library, plays at once and can be saved for other NAM
+  players. A level test helps set the output and input; never connect a speaker output to the interface (load box,
+  DI out or a mic). ASIO gives the steadiest timing for the recording.
+- **VST3 plugin (app, Windows):** put Vitrium on a track in your DAW (Reaper, Cubase, Studio One, Bitwig, Ableton…).
+  Settings → "VST3 plugin" installs it for your user (no admin rights). The plugin is a thin bridge: inside the DAW's
+  own audio callback it hands each block to the running Vitrium app, which plays it through the same chain as its
+  window and hands it back, so it sounds exactly like Vitrium and you set it in Vitrium's window (presets, knobs, cab,
+  NAM). No added latency; offline rendering (export) works too; each instance gets its own chain at the DAW's sample
+  rate. Without Vitrium running the guitar passes through dry; a read-only "Vitrium" parameter shows the link.
 - **Cabinet simulator:** 8 cabinets (4 for guitar; 8x10, 4x10, 1x15 and 4x15 for bass), 8 speaker types,
   4 microphones; drag the mic across the speaker, distance, tilt, front/back, a second mic, a room mic, phase alignment,
   frequency response graph, low/high cut – or load your own IR (.wav). Picking a bass amp switches to a bass cab and
@@ -60,7 +113,8 @@ more of latency – use the app there.
   split, duplicate, repeat, reverse and undo. Drums from a step sequencer or a library of beats and fills (rock,
   metal, punk, funk, pop, disco, blues, reggae, hip-hop, jazz) with 5 kits; keys from a piano roll, the PC keyboard or
   a MIDI keyboard with 11 sounds; vocals with EQ, compressor, chorus, reverb, delay and autotune (heard live while you
-  record too); 12 one-shot effects (riser, crash, whoosh…); a mixer; export of the song to WAV. Projects are folders
+  record too); 12 one-shot effects (riser, crash, whoosh…); a mixer; export of the song to WAV or FLAC (24 bit, FLAC lossless and about a third smaller) or MP3 (320 or
+  192 kb/s, encoded with LAME). Projects are folders
   in Music\Vitrium\Studio, and every drum, key and effect sound is synthesized by Vitrium itself.
 - **Tabs** (Windows app): a guitar tab editor you type from the keyboard – frets, note lengths, techniques (bend,
   slide, hammer-on, palm mute…), chords, tunings, capo – played back through the amp or an acoustic guitar with a
@@ -121,6 +175,14 @@ cd app && npm install && npm run dist    # -> app/dist/Vitrium-Setup.exe (npm ru
 ```
 Without Electron, `Vitrium Live.cmd` starts the engine with Node.js and opens the page in your browser.
 
+The VST3 plugin (`vst/`) is built before `npm run dist`, which packs it into the installer:
+```
+vst\build.cmd                            # -> vst/build/VST3/Release/Vitrium.vst3 (+ a test host); the SDK validator runs on it
+```
+It needs Visual Studio 2022 Build Tools (C++), CMake 3.25+ and the Steinberg VST3 SDK (MIT,
+https://github.com/steinbergmedia/vst3sdk); set `VST3_SDK` / `CMAKE` if they are not in `%USERPROFILE%\Tools`.
+The plugin ships with the installer only: an in-app update does not bring it (Settings hides the section then).
+
 ### Releasing an update players can install without the installer
 The page (`Vitrium.html`) and the engine (`live/*.mjs`) can be updated from inside the app. Bump `app/package.json`'s
 version, then:
@@ -144,18 +206,31 @@ node tests/test_cab.mjs                  # speaker and microphone physics
 node tests/test_fx.mjs                   # every effect type and the looper
 node tests/test_live.mjs                 # convolver = direct convolution, same sound for every buffer size, speed
 node tests/test_tonematch.mjs            # tone match finds a known EQ again
+node tests/test_nam.mjs                  # NAM captures: engine vs a reference, WebAssembly = JavaScript, speed, the amp in the chain
+node tests/test_scenes.mjs               # scenes A-D: own sound, saved with the preset, spillover setting (Chromium)
+node tests/test_midi.mjs                 # MIDI control: learn, buttons, switches, knobs, expression pedal, Program Change (Chromium)
+node tests/test_chain.mjs                # pedal order and two amps: UI, presets, scenes, MIDI (Chromium)
+node tests/test_player.mjs               # practice player DSP: speed without a change of key, key, A-B loop, end, engine
+node tests/test_player_page.mjs out      # practice player bar in Chromium and in the app (engine plays the song)
+node tests/test_nam_train.mjs [--speed]  # own NAM training: exact gradient, export = engine, WebAssembly = JavaScript, it learns, alignment, workers
+node tests/test_reamp.mjs                # amp capture in the engine: signal out, amp recorded sample-locked, level test, abort
+node tests/test_capture_app.mjs out      # amp capture dialog in the app: level, record, learn, the model in the NAM library
+node tests/test_bridge.mjs               # VST3 bridge in the engine with a JS stand-in for the plugin: exact sound, IR at 44.1 kHz, speed
+node tests/test_vst.mjs [out]            # the built Vitrium.vst3 in a test host: exact sound, no latency, bypass, offline, two instances, Settings
 node tests/test_noise.mjs                # noise reduction: less hiss, same notes
 node tests/test_dsp.mjs out              # the whole chain in Chromium (needs Playwright)
 node tests/test_live_page.mjs out        # page + engine with a test sound card, both languages
 node tests/test_app.mjs out              # the desktop app
 node tests/test_update.mjs               # in-app updates: signature, install, restart, fall back (local stand-in for GitHub)
 node tests/test_studio.mjs               # studio engine: takes, latency, mix, drums, notes, effects, tabs, export
+node tests/test_export.mjs               # FLAC (Chromium decodes the exact samples, MD5) and MP3 (sounds like the source), studio export
 node tests/test_studio_app.mjs out       # the studio and tabs in the desktop app (in English, no Slovak left)
 ```
 
 ## Notes
 Brand and band names only describe a style; Vitrium is not affiliated with them and does not copy their products.
-The amps and the cabinet are computed models with typical component values, not captures of real units.
+The amps and the cabinet are computed models with typical component values, not captures of real units (only a NAM
+file you load yourself is a capture, and it is the work of whoever made it).
 
 ## License
 Vitrium © 2026 Mopouss, free software under the [GNU General Public License v3](LICENSE) or (at your option) any later
@@ -163,4 +238,7 @@ version. You may use, study, change and share it, also commercially – but ever
 pass on must stay under the GPL, with its source code, so nobody can turn Vitrium into a closed program.
 
 The name **Vitrium** and the V logo are not part of that license: changed versions must carry another name and logo.
-Fonts: Instrument Serif and Instrument Sans (SIL Open Font License, `src/fonts`). A Slovak guide is in [CITAJ.md](CITAJ.md).
+Fonts: Instrument Serif and Instrument Sans (SIL Open Font License, `src/fonts`). NAM support (`src/dsp_nam.js`) is
+Vitrium's own code written after the MIT-licensed NeuralAmpModelerCore by Steven Atkinson (same weight order and maths).
+MP3 export uses LAME (https://lame.sourceforge.net) through lamejs 1.2.1 by Alex Zhukov (https://github.com/zhuker/lamejs),
+GNU LGPL 3.0, kept unchanged in `live/lame_mp3.mjs`. The FLAC encoder (`live/flac.mjs`) is Vitrium's own code. A Slovak guide is in [CITAJ.md](CITAJ.md).

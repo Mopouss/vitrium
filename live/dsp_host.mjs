@@ -278,6 +278,8 @@ export class LiveChain {
     const reg = loadProcessors(src, fs);
     this.amp = new reg['gitamp-amp']({ processorOptions: {} });
     this.fx = new reg['gitamp-fx']({ processorOptions: {} });
+    this.player = reg['gitamp-player'] ? new reg['gitamp-player']({ processorOptions: {} }).pl : null; // practice player (song after the amp)
+    this.pL = new Float32Array(0); this.pR = new Float32Array(0);
     this.onMeter = null;
     this.amp.port.postMessage = (m) => { if (this.onMeter) this.onMeter('amp', m); };
     this.fx.port.postMessage = (m) => { if (this.onMeter) this.onMeter('fx', m); };
@@ -327,6 +329,41 @@ export class LiveChain {
   }
   setSimIR(h, onReady) { this.sim.setIR(h, () => { this.route(); if (onReady) onReady(); }); }
   setUserIR(h, onReady) { this.hasUser = !!(h && h.length); this.user.setIR(h, () => { this.route(); if (onReady) onReady(); }); }
+  // the practice player's song and controls, shared with the engine's main thread: { ctl, L, R, D } (SharedArrayBuffers) or null
+  setPlayer(sh) { if (this.player) this.player.setSong(sh ? new Float32Array(sh.L) : null, sh ? new Float32Array(sh.R) : null, sh ? new Float32Array(sh.D) : null, sh ? new Float64Array(sh.ctl) : null); }
+  mixPlayer(out, n, outCh) { // adds the song to the interleaved output (first two channels)
+    const p = this.player; if (!p || !p.len) return;
+    if (this.pL.length < n) { this.pL = new Float32Array(n); this.pR = new Float32Array(n); }
+    const L = this.pL, R = this.pR; L.fill(0, 0, n); R.fill(0, 0, n);
+    p.mix(L, R, n);
+    if (!p.running) return;
+    for (let i = 0; i < n; i++) { out[i * outCh] += L[i]; if (outCh > 1) out[i * outCh + 1] += R[i]; }
+  }
+  // own amp capture (reamp): the capture signal goes out of the sound card into the user's amp and the amp's answer is
+  // recorded at the same sample index, so the two line up with a fixed delay (the round trip). sh = { ctl, x, y }
+  // SharedArrayBuffers or null. ctl: Int32 [0 state, 1 pos, 2 len (recording, signal + tail), 3 input channel, 4 loop a,
+  // 5 loop b, 6 clipped samples, 7 signal length], Float32 from byte 32 [0 gain, 1 input peak, 2 output peak].
+  // state 0 = off (normal sound), 1 = recording, 2 = done, 3 = level check (loops a..b, records nothing), 4 = aborted.
+  setReamp(sh) { this.rp = sh ? { I: new Int32Array(sh.ctl, 0, 8), F: new Float32Array(sh.ctl, 32, 8), x: new Float32Array(sh.x), y: new Float32Array(sh.y) } : null; }
+  reamp(input, inCh, out, outCh, n) { // last thing in the audio callback: replaces the whole output while a capture is on
+    const r = this.rp; if (!r) return;
+    const I = r.I, st = I[0]; if (st === 0) return;
+    const x = r.x, y = r.y, g = r.F[0], sel = Math.max(0, Math.min(I[3], inCh - 1)), xl = Math.min(I[7], x.length), len = Math.min(I[2], y.length);
+    let pos = I[1], pk = r.F[1], po = r.F[2], clip = I[6];
+    for (let k = 0; k < n; k++) {
+      let s = 0;
+      if (st === 1) { if (pos < len) { s = pos < xl ? g * x[pos] : 0; y[pos] = inCh > 0 ? input[k * inCh + sel] : 0; } pos++; }
+      else if (st === 3) { if (pos < I[4] || pos >= I[5] || pos >= xl) pos = I[4]; s = g * x[pos++]; }
+      if (st === 1 || st === 3) {
+        const v = inCh > 0 ? input[k * inCh + sel] : 0, a = v < 0 ? -v : v; if (a > pk) pk = a; if (a >= 0.999) clip++;
+        const ao = s < 0 ? -s : s; if (ao > po) po = ao;
+      }
+      const o = k * outCh; out[o] = s; if (outCh > 1) out[o + 1] = s; for (let c = 2; c < outCh; c++) out[o + c] = 0; // muted when done / aborted
+    }
+    I[1] = pos; r.F[1] = pk; r.F[2] = po; I[6] = clip;
+    if (st === 1 && pos >= len) I[0] = 2;
+  }
+  setNam(model) { this.amp.port.onmessage({ data: { type: 'nam', model: model || null } }); } // a NAM capture for amp 'nam'
   tunerSamples(out) { // newest 4096 input samples, oldest first
     const N = this.tun.length;
     for (let i = 0; i < N; i++) out[i] = this.tun[(this.tp + i) & (N - 1)];

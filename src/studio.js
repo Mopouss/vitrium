@@ -1081,9 +1081,15 @@ async function stImport(file, trackId, at) {
     stMsg(tr('Pridané: {name}', { name: file.name }));
   } catch (e) { stMsg(tr('Tento súbor neviem prečítať ({err}).', { err: e.message }), true); }
 }
+// export formats: WAV and FLAC in full quality (24 bit), MP3 for sending and the web (LAME, in the engine)
+const ST_FMTS = [['wav', 'WAV (24 bit)', 'WAV'], ['flac', 'FLAC (bezstratový, 24 bit)', 'FLAC'], ['mp3', 'MP3 320 kb/s', 'MP3'], ['mp3-192', 'MP3 192 kb/s (menší)', 'MP3']];
+function stFmt() { const f = localStorage.getItem('gitamp.exportFmt'); return ST_FMTS.some(([v]) => v === f) ? f : 'wav'; }
+function stFmtShow() { const f = ST_FMTS.find(([v]) => v === stFmt()), l = $('#stExport .st-lbl'); if (l) l.textContent = 'Export ' + f[2]; }
+function stSetFmt(v) { localStorage.setItem('gitamp.exportFmt', v); stFmtShow(); }
 async function stExport() {
-  stMsg('Exportujem…');
-  const r = await stCmd('export');
+  const fmt = stFmt();
+  stMsg(tr('Exportujem {fmt}…', { fmt: tr(ST_FMTS.find(([v]) => v === fmt)[1]) }));
+  const r = await stCmd('export', { fmt });
   if (r && r.exported) {
     Studio.lastExport = r.exported.file;
     stMsg(tr('Uložené: {name}', { name: r.exported.name }) + (r.exported.quieter ? ' ' + tr('(stíšené, aby neskreslilo)') : ''));
@@ -1252,6 +1258,7 @@ function stInit() {
   $('#stRedo').onclick = () => stCmd('redo');
   $('#stSplit').onclick = stSplit;
   $('#stExport').onclick = stExport;
+  stFmtShow();
   $('#stImport').onchange = (e) => { const tid = Studio.importTrack || 0; Studio.importTrack = 0; stImport(e.target.files[0], tid); e.target.value = ''; };
   $('#stProj').onchange = () => stCmd('open', { name: $('#stProj').value });
   $('#stProjMore').onclick = (e) => stProjMenu(e.currentTarget);

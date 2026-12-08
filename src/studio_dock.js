@@ -1052,8 +1052,10 @@ function dkMixPanel() {
   wrap.append(dkCard(tr('Metronóm a nahrávanie'), null,
     dkRange({ label: tr('Metronóm'), min: 0, max: 100, step: 1, def: 50, get: () => Math.round(P().metroVol * 100), fmt: dkPct, set: (v, ph) => { P().metroVol = v / 100; dkSend('mvol', 'set', { metroVol: v / 100 }, ph); } }),
     lat, latInfo));
-  const ex = dkCard(tr('Hotová pesnička'), null, dkNote(tr('Export zmieša všetky stopy aj s dozvukmi do jedného súboru WAV (24 bit) v priečinku projektu.')), dkEl('div', 'dk-row'));
-  ex.lastChild.append(dkBtn(tr('Exportovať WAV'), () => stExport(), 'on'), dkBtn(tr('Priečinok projektu'), () => stCmd('reveal')));
+  const fmt = dkSelect({ label: tr('Formát'), opts: ST_FMTS.map(([v, t]) => [v, tr(t)]), get: stFmt, set: stSetFmt });
+  fmt.id = 'dkExportFmt';
+  const ex = dkCard(tr('Hotová pesnička'), null, dkNote(tr('Export zmieša všetky stopy aj s dozvukmi do jedného súboru v priečinku projektu. WAV a FLAC majú plnú kvalitu (24 bit; FLAC je bezstratový a asi o tretinu menší), MP3 je na posielanie a web.')), fmt, dkEl('div', 'dk-row'));
+  ex.lastChild.append(dkBtn(tr('Exportovať'), () => stExport(), 'on'), dkBtn(tr('Priečinok projektu'), () => stCmd('reveal')));
   wrap.append(ex);
   return wrap;
 }

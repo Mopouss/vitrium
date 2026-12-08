@@ -1,7 +1,7 @@
 // Fast Node checks of the amp DSP (run: node tests/test_amp.mjs)
 import { loadDsp } from './node_dsp.mjs';
-const D = loadDsp(['dsp_common.js', 'dsp_tube.js', 'dsp_tonestack.js', 'dsp_amp.js', 'worklet.js'], { Function },
-  ['TubeStage', 'tmbAnalog', 'tmbEvalMag', 'bilinear', 'AMPS', 'AmpEngine', 'OctaveDivider']);
+const D = loadDsp(['dsp_common.js', 'dsp_tube.js', 'dsp_tonestack.js', 'dsp_amp.js', 'dsp_nam.js', 'worklet.js'], { Function },
+  ['TubeStage', 'tmbAnalog', 'tmbEvalMag', 'bilinear', 'AMPS', 'AmpEngine', 'OctaveDivider', 'AMP_PH', 'ampPol']);
 let fails = 0;
 const check = (name, ok, info) => { console.log((ok ? 'OK  ' : 'FAIL') + ' ' + name + (info ? '  (' + info + ')' : '')); if (!ok) fails++; };
 const fo = 192000;
@@ -78,6 +78,39 @@ check('gkbass (solid-state bass) keeps its headroom at gain 6 (THD < 2 %)', thd(
     for (let b = 0; b < 200; b++) { const inp = new Float32Array(128).map((_, i) => Math.sin((b * 128 + i) * 0.05)), o = new Float32Array(128); a.process([[inp]], [[o]]); for (const v of o) if (!(v === v) || Math.abs(v) > 10) nan++; }
   }
   check('amp processor: no NaN / runaway with everything maxed', nan === 0, nan + ' bad samples');
+}
+// 8) dual amp: B off changes nothing, A + B do not cancel, the polarity table still fits the models, two amps keep up
+{
+  const Amp = D.registry['gitamp-amp'], FS = 48000, N = FS;
+  const amp = (model) => ({ model, gain: 5, bass: 5, mid: 5, treble: 5, presence: 5, depth: 4, master: 5, level: 5, pa: 'auto', geq: [0, 0, 0, 0, 0] });
+  const run = (p, x) => { const a = new Amp({ processorOptions: { params: p } }), o = new Float32Array(x.length); for (let i = 0; i < x.length; i += 128) a.process([[x.subarray(i, i + 128)]], [[o.subarray(i, i + 128)]]); return o; };
+  const P = (a, b) => ({ input: { gain: 0 }, gate: { on: false }, amp: amp(a), amp2: b ? Object.assign(amp(b.model), b) : undefined });
+  const rms = (y) => { let s = 0; for (let i = 4800; i < y.length; i++) s += y[i] * y[i]; return Math.sqrt(s / (y.length - 4800)); };
+  const pluck = new Float32Array(N); // a plucked chord, E2 B2 E3 (Karplus-Strong)
+  for (const f of [82.4, 123.5, 164.8]) { const L = Math.round(FS / f), buf = new Float32Array(L); let s = 7; for (let i = 0; i < L; i++) { s = (s * 16807) % 2147483647; buf[i] = s / 2147483647 - 0.5; }
+    for (let i = 0; i < N; i++) { const j = i % L, k = (i + 1) % L, v = buf[j]; buf[j] = 0.996 * 0.5 * (buf[j] + buf[k]); pluck[i] += 0.12 * v; } }
+  const one = run(P('brit800'), pluck), off = run(P('brit800', { on: false, model: 'm51', mix: 50 }), pluck);
+  let d = 0; for (let i = 0; i < N; i++) d = Math.max(d, Math.abs(one[i] - off[i]));
+  check('dual amp: B off = the single amp, bit for bit', d === 0, d.toExponential(1));
+  let worst = 9, txt = [];
+  for (const [a, b] of [['brit800', 'usclean'], ['brit800', 'modern'], ['m51', 'calimark'], ['b15', 'britbass'], ['chime', 'ods']]) {
+    const ra = rms(run(P(a, { on: true, model: b, mix: 0 }), pluck)), rb = rms(run(P(b, { on: true, model: a, mix: 0 }), pluck)); // each alone through the dual path
+    const r = rms(run(P(a, { on: true, model: b, mix: 50 }), pluck)) / (0.5 * Math.hypot(ra, rb)); // 1 = like two unrelated signals
+    worst = Math.min(worst, r); txt.push(a + '+' + b + ' ' + r.toFixed(2));
+  }
+  check('dual amp: A + B at Mix 50 add up instead of cancelling (>= 0.9)', worst >= 0.9, txt.join(', '));
+  let drift = 0; const dtx = [];
+  for (const id of ['usclean', 'brit800', 'ssmetal', 'm51']) { // phase at 500 Hz against the table (AMP_PH[id][2])
+    const x = new Float32Array(FS / 2); for (let i = 0; i < x.length; i++) x[i] = 0.02 * Math.sin(2 * Math.PI * 500 * i / FS) * Math.min(1, i / 2400);
+    const y = run(P(id), x); let re = 0, im = 0, rx = 0, ix = 0;
+    for (let i = 12000; i < y.length; i++) { const c = Math.cos(2 * Math.PI * 500 * i / FS), s = Math.sin(2 * Math.PI * 500 * i / FS); re += y[i] * c; im += y[i] * s; rx += x[i] * c; ix += x[i] * s; }
+    const ph = ((Math.atan2(im, re) - Math.atan2(ix, rx)) * 180 / Math.PI), e = Math.abs((((ph - D.AMP_PH[id][2]) % 360) + 540) % 360 - 180);
+    drift = Math.max(drift, e); dtx.push(id + ' ' + e.toFixed(0));
+  }
+  check('dual amp: the polarity table AMP_PH still fits the models (500 Hz, within 20 deg; re-measure if the DSP changed)', drift < 20, dtx.join(', ') + ' deg');
+  check('dual amp: polarity follows the table', D.ampPol('brit800', 'usclean') === -1 && D.ampPol('usclean', 'tweed') === 1 && D.ampPol('nam', 'nam') === 1);
+  const t0 = performance.now(); run(P('brit800', { on: true, model: 'm51', mix: 50 }), pluck); const ms = performance.now() - t0;
+  check('dual amp: two amps run well inside real time', ms < 1000, (ms / 10).toFixed(0) + ' % of real time');
 }
 console.log(fails ? `${fails} check(s) failed` : 'all amp checks passed');
 process.exit(fails ? 1 : 0);

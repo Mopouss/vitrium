@@ -267,7 +267,7 @@ const AMPS = {
   ssmetal: { // solid-state metal head (Randall RG100ES style): op-amp gain stages into hard diode clipping,
     // tight low end cut before the clippers, aggressive upper mids and fizz, no tube sag or compression
     name: 'Solid Metal', pa: 'SS', sag: 0, inRs: 34e3,
-    master: [-24, 0], gc: 0.12, trim: 12, res: [90, 2.5], depth0: 5, presF: 5500,
+    master: [-24, 0], gc: 0.12, trim: 4, res: [90, 2.5], depth0: 5, presF: 5500, // trim: at every Gain within ~0.5 dB of the other amps' median (12 put it 8 dB above)
     chain: [
       { t: 'ss', gain: 14, rail: 13, hp: 90 },
       { t: 'pot', R: 50e3, Cb: 0, range: 46, Cm: 0 },

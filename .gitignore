@@ -8,3 +8,5 @@ marketing/ad/out/
 # signed update packages (make_update.mjs) – attached to GitHub releases, not committed
 dist-update/
 marketing/ad/shots/
+# VST3 plugin build (vst/build.cmd)
+vst/build/

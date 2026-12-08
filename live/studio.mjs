@@ -10,6 +10,8 @@ import { drainRecRing } from './recorder.mjs';
 import { makeKit, makePiano, makeFx, FX_LIST, KIT_NAMES } from './studio_sounds.mjs';
 import { INSTRUMENTS, SCALES, DRUM_LANES, Drums } from './studio_dsp.mjs';
 import { tabStore, tabEvents, tabText, transcribe, cleanTab, blankTab, safeTabName } from './studio_tabs.mjs';
+import { encodeFlacAsync } from './flac.mjs';
+import { encodeMp3Async } from './lame_mp3.mjs';
 
 const PROJ_FILE = 'projekt.json';
 const PEAKS_PER_SEC = 200;
@@ -560,8 +562,13 @@ export function createStudio(opts) {
   function peaks(file) { ensure(); const b = loadBuf(file); return b ? Buffer.from(b.peaks.buffer, b.peaks.byteOffset, b.peaks.length) : null; }
 
   // ---------------- exporting the mix ----------------
-  function exportMix() {
+  // fmt: 'wav' (24 bit), 'flac' (24 bit, lossless), 'mp3' (320 kb/s) or 'mp3-192'. FLAC and MP3 are encoded on their
+  // own thread: then this returns a promise
+  let exporting = false;
+  function exportMix(fmt = 'wav') {
     ensure();
+    if (exporting) throw new Error(T('Export už beží – počkaj, kým sa dokončí.', 'An export is already running – wait for it to finish.'));
+    if (!['wav', 'flac', 'mp3', 'mp3-192'].includes(fmt)) fmt = 'wav';
     if (!proj.clips.length) throw new Error(T('Projekt je prázdny – nie je čo exportovať.', 'The project is empty – nothing to export.'));
     const rate = rateNow(), song = buildSong(proj, rate), end = songEnd();
     const kits = {}; let piano = null;
@@ -576,11 +583,16 @@ export function createStudio(opts) {
     const fade = Math.min(last, Math.round(0.05 * rate)); for (let i = 0; i < fade; i++) { const g = i / fade, k = last - 1 - i; out[2 * k] *= g; out[2 * k + 1] *= g; }
     let pk = 0; for (let i = 0; i < out.length; i++) { const v = out[i] < 0 ? -out[i] : out[i]; if (v > pk) pk = v; }
     if (pk > 0.966) { const g = 0.966 / pk; for (let i = 0; i < out.length; i++) out[i] *= g; } // never clip: -0.3 dBFS at most
-    let file = path.join(projDir(), `${proj.name} – mix.wav`);
-    for (let i = 2; fs.existsSync(file); i++) file = path.join(projDir(), `${proj.name} – mix (${i}).wav`);
-    writeWav(file, out, rate);
-    log('Studio: exported', file);
-    return { file, name: path.basename(file), seconds: last / rate, quieter: pk > 0.966 };
+    const ext = fmt.split('-')[0];
+    let file = path.join(projDir(), `${proj.name} – mix.${ext}`);
+    for (let i = 2; fs.existsSync(file); i++) file = path.join(projDir(), `${proj.name} – mix (${i}).${ext}`);
+    const done = () => { log('Studio: exported', file); return { file, name: path.basename(file), seconds: last / rate, quieter: pk > 0.966, fmt }; };
+    if (fmt === 'wav') { writeWav(file, out, rate); return done(); }
+    exporting = true;
+    const job = fmt === 'flac' ? encodeFlacAsync(out, rate, { title: proj.name })
+      : encodeMp3Async(out, rate, { kbps: fmt === 'mp3-192' ? 192 : 320, title: proj.name }).then((r) => r.buf);
+    return job.then((buf) => { fs.writeFileSync(file, buf); return done(); })
+      .finally(() => { exporting = false; });
   }
 
   // ---------------- importing audio (decoded by the page) ----------------
@@ -950,7 +962,7 @@ export function createStudio(opts) {
       case 'pat-preview': previewPattern(m.pat, m.kit); quiet = true; break;
       case 'undo': restore(hist.undo, hist.redo); break;
       case 'redo': restore(hist.redo, hist.undo); break;
-      case 'export': extra.exported = exportMix(); break;
+      case 'export': { const r = exportMix(String(m.fmt || 'wav')); if (r && r.then) return r.then((x) => ({ ...state(), exported: x })); extra.exported = r; break; }
       case 'reveal': extra.ok = opts.reveal(m.file || projDir()); quiet = true; break;
       // tabs
       case 'tab-open': extra.doc = tabs.load(m.name); quiet = true; break;

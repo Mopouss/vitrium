@@ -45,6 +45,8 @@ chain.onMeter = null; // set after the warm-up
 if (wd.params) chain.setParams(wd.params);
 if (wd.sim) chain.setSimIR(new Float32Array(wd.sim));
 if (wd.user) chain.setUserIR(new Float32Array(wd.user));
+if (wd.player) chain.setPlayer(wd.player);
+if (wd.reamp) chain.setReamp(wd.reamp);
 
 const inF = new Float32Array(inN * 8 * inCh);
 const proc = new Float32Array(inN * 8 * 2);
@@ -98,6 +100,8 @@ function onInput(ab, n, silent) {
   chain.process(inF, inCh, proc, 2, n);
   if (recCtl) writeRecRing(recCtl, recData, proc, n);
   if (studio) studio.process(proc, n, 2, inF, inCh);
+  chain.mixPlayer(proc, n, 2); // practice player: after the recording, so takes hold only the guitar
+  chain.reamp(inF, inCh, proc, 2, n); // own amp capture: the capture signal replaces the output
   let pk = st.outPk;
   for (let i = 0; i < n; i++) {
     const l = proc[2 * i], r = proc[2 * i + 1];
@@ -134,6 +138,9 @@ function handleMessages() {
     if (d.type === 'params') chain.setParams(d.params);
     else if (d.type === 'sim') chain.setSimIR(d.f ? new Float32Array(d.f) : null);
     else if (d.type === 'user') chain.setUserIR(d.f ? new Float32Array(d.f) : null);
+    else if (d.type === 'nam') chain.setNam(d.model || null);
+    else if (d.type === 'player') chain.setPlayer(d.sh || null);
+    else if (d.type === 'reamp') chain.setReamp(d.sh || null);
     else if (d.type === 'studio') { if (studio) studio.setSong(d.song); }
     else if (d.type === 'studio-sounds') { if (studio) studio.setSounds(d.sounds); }
     else if (d.type === 'studio-live') { if (studio) studio.live(d.track, d.e, d.a, d.b); }

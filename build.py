@@ -5,8 +5,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / "src"
-WORKLET = ["dsp_common.js", "dsp_tube.js", "dsp_tonestack.js", "dsp_amp.js", "worklet.js"]
-APP = ["i18n.js", "cabsim.js", "tonematch.js", "app.js"]
+WORKLET = ["dsp_common.js", "dsp_tube.js", "dsp_tonestack.js", "dsp_amp.js", "dsp_nam.js", "worklet.js"]
+APP = ["i18n.js", "cabsim.js", "tonematch.js", "dsp_nam.js", "app.js"]
 
 
 def read(name):
@@ -54,6 +54,9 @@ def read_app_file(name):
         code = splice(code, "//@PRESETS@", "presets.js")
         # the Studio and Tabs views share app.js's scope; studio.js comes last because it starts them
         code = splice(code, "//@STUDIO@", "studio_dock.js", "studio_tabs.js", "studio.js")
+        code = splice(code, "//@MIDI@", "midi.js")  # MIDI footswitch / controller
+        code = splice(code, "//@PLAYER@", "player.js")  # practice player (backing track)
+        code = splice(code, "//@CAPTURE@", "capture.js")  # own amp capture (recording + NAM training)
         # the version shown in Settings = the desktop app's version (app/package.json)
         import json
         version = json.loads((ROOT / "app" / "package.json").read_text(encoding="utf-8"))["version"]
@@ -66,7 +69,8 @@ def read_app_file(name):
 def main():
     worklet = "\n".join(read(f) for f in WORKLET)
     app = "\n".join(read_app_file(f) for f in APP)
-    for name, code in (("worklet", worklet), ("app", app)):
+    namtrain = read("nam_train.js")  # NAM training: run by the page and, from the same text, by its Web Workers
+    for name, code in (("worklet", worklet), ("app", app), ("namtrain", namtrain)):
         low = code.lower()
         if "</script" in low or "<!--" in code:
             sys.exit(f"build error: {name} code contains a sequence that would break the inline <script>")
@@ -75,7 +79,7 @@ def main():
     logo = "data:image/png;base64," + base64.b64encode((SRC / "img" / "mark.png").read_bytes()).decode("ascii")
     html = html.replace("@LOGO_URL@", logo)
     css = font_css() + f":root {{ --logo: url({logo}); }}\n" + read("style.css")
-    for marker, code in (("/*@CSS@*/", css), ("//@WORKLET@", worklet), ("//@APP@", app)):
+    for marker, code in (("/*@CSS@*/", css), ("//@WORKLET@", worklet), ("//@NAMTRAIN@", namtrain), ("//@APP@", app)):
         if html.count(marker) != 1:
             sys.exit(f"build error: marker {marker} not found exactly once")
         html = html.replace(marker, code)

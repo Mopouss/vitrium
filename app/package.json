@@ -58,12 +58,20 @@
           "studio_mix.mjs",
           "studio_dsp.mjs",
           "studio_sounds.mjs",
-          "studio_tabs.mjs"
+          "studio_tabs.mjs",
+          "plugin_bridge.mjs",
+          "plugin_worker.mjs",
+          "flac.mjs",
+          "lame_mp3.mjs"
         ]
       },
       {
         "from": "../Vitrium.html",
         "to": "Vitrium.html"
+      },
+      {
+        "from": "../vst/build/VST3/Release/Vitrium.vst3",
+        "to": "vst/Vitrium.vst3"
       }
     ],
     "asarUnpack": [

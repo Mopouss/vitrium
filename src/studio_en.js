@@ -9,7 +9,7 @@
     'Späť (Ctrl+Z)': 'Undo (Ctrl+Z)', 'Znova (Ctrl+Y)': 'Redo (Ctrl+Y)', 'Strihne vybraný klip na mieste prehrávania (S)': 'Splits the selected clip at the playhead (S)',
     'Pridá značku časti (Refrén, Sloha…) na miesto prehrávania': 'Adds a section marker (Chorus, Verse…) at the playhead',
     'Projekt: nový, premenovať, pridať zvukový súbor, priečinok': 'Project: new, rename, add an audio file, folder',
-    'Zmieša všetky stopy do jedného súboru WAV': 'Mixes all tracks into one WAV file', 'Priblíženie (Ctrl + koliesko myši)': 'Zoom (Ctrl + mouse wheel)',
+    'Zmieša všetky stopy do jedného súboru – WAV, FLAC alebo MP3 (formát vyberieš v paneli Mix)': 'Mixes all tracks into one file – WAV, FLAC or MP3 (pick the format in the Mix panel)', 'Priblíženie (Ctrl + koliesko myši)': 'Zoom (Ctrl + mouse wheel)',
     'Skryť panel': 'Hide the panel', 'Ukázať panel': 'Show the panel',
     // project menu
     'Projekt': 'Project', 'Nový projekt…': 'New project…', 'prázdna pesnička s vlastným priečinkom': 'an empty song with its own folder', 'Nový projekt': 'New project',
@@ -57,7 +57,7 @@
     'Zvuk je vypnutý – zapni ho hore tlačidlom Zapnúť, štúdio hrá cez zvukovku.': 'The sound is off – turn it on with the On button at the top, the studio plays through the sound card.',
     'Vlastný zvuk': 'Custom sound', 'Nahrané: {name}': 'Recorded: {name}', '(ďalší take – vyberieš ho v karte Klip)': '(another take – choose it in the Clip tab)',
     'Slučka: 4 takty od prehrávania. Okraje posunieš ťahaním v páse Slučka nad taktami.': 'Loop: 4 bars from the playhead. Drag its edges in the Loop strip above the bars.',
-    'Načítavam {name}…': 'Loading {name}…', 'Pridané: {name}': 'Added: {name}', 'Tento súbor neviem prečítať ({err}).': 'Cannot read this file ({err}).', 'Exportujem…': 'Exporting…',
+    'Načítavam {name}…': 'Loading {name}…', 'Pridané: {name}': 'Added: {name}', 'Tento súbor neviem prečítať ({err}).': 'Cannot read this file ({err}).', 'Exportujem…': 'Exporting…', 'Exportujem {fmt}…': 'Exporting {fmt}…',
     '(stíšené, aby neskreslilo)': '(turned down so it does not clip)',
     'Vyber klip (klikni naň) a daj prehrávanie na miesto strihu.': 'Select a clip (click it) and put the playhead where you want to split it.',
     'Prehrávanie nie je v tomto klipe – klikni do klipu tam, kde ho chceš strihnúť.': 'The playhead is not inside this clip – click the clip where you want to split it.',
@@ -163,8 +163,8 @@
     'Ak nahrávky sedia mimo dobu, posuň ich: kladné číslo = skôr, záporné = neskôr. Oneskorenie zvukovky Vitrium vyrovnáva samo.': 'If takes sit off the beat, shift them: a positive number = earlier, negative = later. Vitrium already makes up for the sound card latency itself.',
     'Oneskorenie zvukovky: {ms} ms – nahrávky sa posúvajú samy.': 'Sound card latency: {ms} ms – takes are shifted automatically.',
     'Oneskorenie zvukovky sa vyrovná samo, keď je zvuk zapnutý.': 'The sound card latency is made up for automatically when the sound is on.', 'Metronóm a nahrávanie': 'Metronome and recording',
-    'Hotová pesnička': 'Finished song', 'Export zmieša všetky stopy aj s dozvukmi do jedného súboru WAV (24 bit) v priečinku projektu.': 'Export mixes all tracks, reverb and delay included, into one WAV file (24-bit) in the project folder.',
-    'Exportovať WAV': 'Export WAV', 'Priečinok projektu': 'Project folder',
+    'Hotová pesnička': 'Finished song', 'Export zmieša všetky stopy aj s dozvukmi do jedného súboru v priečinku projektu. WAV a FLAC majú plnú kvalitu (24 bit; FLAC je bezstratový a asi o tretinu menší), MP3 je na posielanie a web.': 'Export mixes all tracks, reverb and delay included, into one file in the project folder. WAV and FLAC are full quality (24 bit; FLAC is lossless and about a third smaller), MP3 is for sending and the web.', 'Formát': 'Format', 'Exportovať': 'Export', 'WAV (24 bit)': 'WAV (24 bit)', 'FLAC (bezstratový, 24 bit)': 'FLAC (lossless, 24 bit)', 'MP3 320 kb/s': 'MP3 320 kb/s', 'MP3 192 kb/s (menší)': 'MP3 192 kb/s (smaller)',
+    'Priečinok projektu': 'Project folder',
     // tabs: toolbar, palette, sheet
     'Otvorený tab': 'Current tab', '+ Nový tab': '+ New tab', 'Ďalšie: z nahrávky, premenovať, takty, zmazať': 'More: from a recording, rename, bars, delete', 'Ďalšie': 'More',
     'Metronóm počas hrania': 'Metronome while playing', 'Pred hraním odráta jeden takt': 'Counts one bar in before playing',
