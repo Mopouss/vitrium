@@ -3,10 +3,7 @@ tests/out/
 Vitrium.exe
 Vitrium-Setup.exe
 
-# rendered ad videos (re-render with marketing/ad/render.mjs)
-marketing/ad/out/
 # signed update packages (make_update.mjs) – attached to GitHub releases, not committed
 dist-update/
-marketing/ad/shots/
 # VST3 plugin build (vst/build.cmd)
 vst/build/
