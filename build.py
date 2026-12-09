@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Assembles src/* into the single self-contained file Vitrium.html (open it in Chrome or Edge)."""
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -45,18 +46,36 @@ def splice(code, marker, *parts):
     return "\n".join(lines)
 
 
+def lang_data():
+    """src/lang/<code>.tsv ("id<TAB>text", see tools/i18n.mjs) as one JSON object { code: { id: text } }."""
+    import json
+    out = {}
+    for f in sorted((SRC / "lang").glob("*.tsv")):
+        m = {}
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if "\t" in line:
+                k, v = line.split("\t", 1)
+                m[k] = re.sub(r"\\(.)", lambda g: {"n": "\n", "t": "\t"}.get(g.group(1), g.group(1)), v)
+        out[f.stem] = m
+    return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+
+
 def read_app_file(name):
     code = read(name)
     if name == "i18n.js":
         code = splice(code, "//@PRESETS_EN@", "presets_en.js")
         code = splice(code, "//@STUDIO_EN@", "studio_en.js")  # English texts of the studio and the tabs
+        code = code.replace("  //@LANGS@", "  const LANG_DATA = " + lang_data() + ";", 1)  # cs, de, es, pl, pt (src/lang/*.tsv)
     if name == "app.js":
         code = splice(code, "//@PRESETS@", "presets.js")
         # the Studio and Tabs views share app.js's scope; studio.js comes last because it starts them
-        code = splice(code, "//@STUDIO@", "studio_dock.js", "studio_tabs.js", "studio.js")
+        code = splice(code, "//@STUDIO@", "studio_dock.js", "studio_tabs.js", "studio_band.js", "studio.js")
         code = splice(code, "//@MIDI@", "midi.js")  # MIDI footswitch / controller
-        code = splice(code, "//@PLAYER@", "player.js")  # practice player (backing track)
+        code = splice(code, "//@PLAYER@", "chords.js", "player.js")  # practice player (backing track)
         code = splice(code, "//@CAPTURE@", "capture.js")  # own amp capture (recording + NAM training)
+        code = splice(code, "//@SETLIST@", "setlist.js")  # setlists and gig mode
+        code = splice(code, "//@TUNER@", "tuner.js")  # tuner modes: strobe, all strings at once
+        code = splice(code, "//@BROWSE@", "browse.js")  # preset browser, favourites, undo / redo, compare
         # the version shown in Settings = the desktop app's version (app/package.json)
         import json
         version = json.loads((ROOT / "app" / "package.json").read_text(encoding="utf-8"))["version"]

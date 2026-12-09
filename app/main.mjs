@@ -29,7 +29,7 @@ let win = null, engine = null, awakeId = -1;
 const ICON = path.join(here, process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 const LANG_FILE = () => path.join(app.getPath('userData'), 'language.txt');
 // the language the user chose last time (English until they switch to Slovak)
-const savedLang = () => { try { return fs.readFileSync(LANG_FILE(), 'utf8').trim() === 'sk' ? 'sk' : 'en'; } catch (e) { return 'en'; } };
+const savedLang = () => { try { const l = fs.readFileSync(LANG_FILE(), 'utf8').trim(); return ['sk', 'en', 'cs', 'de', 'es', 'pl', 'pt'].includes(l) ? l : 'en'; } catch (e) { return 'en'; } };
 // while you play, Windows must not go to sleep or turn the screen off (sleep stops the sound card)
 function keepAwake(on) {
   if (on && awakeId < 0) awakeId = powerSaveBlocker.start('prevent-display-sleep');
@@ -46,7 +46,7 @@ function showSplash() {
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false } });
   splash.once('ready-to-show', () => splash && splash.show());
   splash.on('closed', () => { splash = null; });
-  splash.loadFile(path.join(here, 'splash.html'), { query: { lang: savedLang() } }).catch(() => {});
+  splash.loadFile(path.join(here, 'splash.html'), { query: { lang: savedLang() === 'sk' ? 'sk' : 'en' } }).catch(() => {});
 }
 // the main window fades in over the splash (after the intro has played), then the splash goes away
 function revealMain() {

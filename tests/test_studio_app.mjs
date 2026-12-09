@@ -179,6 +179,32 @@ try {
   const head = mp3 && fs.existsSync(mp3) ? fs.readFileSync(mp3).subarray(0, 3).toString() : '';
   check('export format MP3 from the Mix panel: the toolbar says "Export MP3" and the file is an MP3', lbl === 'Export MP3' && mp3.endsWith('.mp3') && head === 'ID3' && fs.statSync(mp3).size > 20000, `${lbl}; ${mp3}`);
   await win.selectOption('#dkExportFmt select', 'wav');
+  // re-amp: the guitar take kept its clean input; the Track panel offers to hear it through the amp and to use the sound
+  {
+    const k0 = await win.evaluate(() => { const S = VitriumStudio.S, k = S.st.proj.clips.find((x) => x.type === 'audio' && S.st.proj.di[x.file]); return k ? { id: k.id, track: k.track, file: k.file, takes: (k.takes || []).length } : null; });
+    check('the recorded guitar take kept its clean input (DI)', !!k0, JSON.stringify(k0));
+    if (k0) {
+      await win.evaluate((t) => { VitriumStudio.S.selTrack = t; }, k0.track);
+      await win.click('#stDock .st-dtabs button[data-d="track"]');
+      await sleep(300);
+      const sec = await win.evaluate(() => { const s = document.querySelector('#dkReamp'); return s ? { text: s.textContent, live: !s.querySelector('.dk-reamp-live').disabled, use: !s.querySelector('.dk-reamp-use').disabled } : null; });
+      check('Track panel: "Change the sound after recording" with listening and "Use this sound"', sec && sec.live && sec.use && /clean input/.test(sec.text), sec && sec.text.slice(0, 120));
+      await win.click('#dkReamp .dk-reamp-live');
+      await sleep(400);
+      const on = await win.evaluate((t) => VitriumStudio.S.st.proj.tracks.find((x) => x.id === t).reamp && document.querySelector('#dkReamp .dk-reamp-live').classList.contains('on'), k0.track);
+      check('listening through the amp switches on', on);
+      await win.evaluate(() => document.querySelector('#dkReamp').scrollIntoView({ block: 'center' }));
+      await win.screenshot({ path: path.join(outDir, 'studio_4c_reamp.png') });
+      await win.evaluate(() => { document.querySelector('#stMsg').textContent = ''; });
+      await win.click('#dkReamp .dk-reamp-use');
+      await win.waitForFunction(() => /Done|Hotovo/.test(document.querySelector('#stMsg').textContent), null, { timeout: 20000 }).catch(() => {});
+      const k1 = await win.evaluate((id) => { const S = VitriumStudio.S, k = S.st.proj.clips.find((x) => x.id === id), t = S.st.proj.tracks.find((x) => x.id === k.track); return { file: k.file, takes: (k.takes || []).length, name: k.name, live: t.reamp, msg: document.querySelector('#stMsg').textContent }; }, k0.id);
+      check('"Use this sound": a new take with the amp\'s sound, the old one a choice, listening off', k1.file !== k0.file && k1.takes === Math.max(2, k0.takes + 1) && !k1.live, `${k1.name}; ${k1.msg}`);
+      await win.evaluate(() => { document.querySelector('#stMsg').textContent = ''; });
+      await win.keyboard.press('Control+z');
+      await sleep(400);
+    }
+  }
   await win.click('#stDockToggle');
   await sleep(200);
   const folded = await win.evaluate(() => document.querySelector('#stDockToggle').getAttribute('aria-expanded') === 'false' && !VitriumStudio.Dock.open);

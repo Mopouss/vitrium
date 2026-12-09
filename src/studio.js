@@ -1086,6 +1086,14 @@ const ST_FMTS = [['wav', 'WAV (24 bit)', 'WAV'], ['flac', 'FLAC (bezstratový, 2
 function stFmt() { const f = localStorage.getItem('gitamp.exportFmt'); return ST_FMTS.some(([v]) => v === f) ? f : 'wav'; }
 function stFmtShow() { const f = ST_FMTS.find(([v]) => v === stFmt()), l = $('#stExport .st-lbl'); if (l) l.textContent = 'Export ' + f[2]; }
 function stSetFmt(v) { localStorage.setItem('gitamp.exportFmt', v); stFmtShow(); }
+// re-amping: new takes from the clean input (DI) with the amp as it is set now; o: { track } or { clip }
+async function stReamp(o) {
+  const p = stAmpPreset();
+  stMsg(tr('Nahrávam s aktuálnym zvukom…'));
+  const r = await stCmd('reamp', { ...o, preset: p ? { name: p.name } : null });
+  if (r && r.reamped) stMsg(tr('Hotovo: {n}× nový take so zvukom „{name}“. Pôvodné nahrávky ostali na výber v klipe.', { n: r.reamped.clips, name: r.reamped.tone }));
+}
+const stHasDi = (k) => !!(k && Studio.st && Studio.st.proj.di && Studio.st.proj.di[k.file]);
 async function stExport() {
   const fmt = stFmt();
   stMsg(tr('Exportujem {fmt}…', { fmt: tr(ST_FMTS.find(([v]) => v === fmt)[1]) }));
@@ -1329,4 +1337,4 @@ function stSplit() {
   stCmd('clip-split', { id: k.id, t });
 }
 stInit();
-window.VitriumStudio = { S: Studio, now: stNow, Dock, Tabs: typeof Tabs !== 'undefined' ? Tabs : null, geo: { ST_RULER, ST_LANE, ST_MK, ST_LPB, ST_ADD } }; // for tests
+window.VitriumStudio = { S: Studio, now: stNow, Dock, Band, BAND, Tabs: typeof Tabs !== 'undefined' ? Tabs : null, geo: { ST_RULER, ST_LANE, ST_MK, ST_LPB, ST_ADD } }; // for tests

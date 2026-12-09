@@ -113,7 +113,7 @@
   <div class="tm-step"><b>3</b><div>
     <h4 data-t>Nahrávanie a učenie</h4>
     <div class="tm-row">
-      <label><span data-t>Presnosť</span> <select id="capSize"><option value="standard" data-label="Najvernejší (standard)">Najvernejší (standard)</option><option value="lite" data-label="Vyvážený (lite)">Vyvážený (lite)</option><option value="feather" data-label="Rýchly (feather)">Rýchly (feather)</option></select></label>
+      <label><span data-t>Presnosť</span> <select id="capSize"><option value="standard" data-label="Najvernejší (standard)" data-t>Najvernejší (standard)</option><option value="lite" data-label="Vyvážený (lite)" data-t>Vyvážený (lite)</option><option value="feather" data-label="Rýchly (feather)" data-t>Rýchly (feather)</option></select></label>
       <button id="capGo" class="small-btn on" type="button" data-t>Nahrať a naučiť</button>
       <button id="capStop" class="small-btn" type="button" hidden>Zrušiť</button>
     </div>
@@ -210,7 +210,7 @@
   </section>
   <section>
     <h3 data-t>Aplikácia</h3>
-    <div class="set-row"><span data-t>Jazyk</span><div class="seg lang" id="langSw" role="group" title="Jazyk"><button data-l="sk">SK</button><button data-l="en">EN</button></div></div>
+    <div class="set-row"><span data-t>Jazyk</span><div class="seg lang" id="langSw" role="group" title="Jazyk"><button data-l="sk" title="Slovenčina" lang="sk">SK</button><button data-l="en" title="English" lang="en">EN</button><button data-l="cs" title="Čeština" lang="cs">CS</button><button data-l="de" title="Deutsch" lang="de">DE</button><button data-l="es" title="Español" lang="es">ES</button><button data-l="pl" title="Polski" lang="pl">PL</button><button data-l="pt" title="Português" lang="pt">PT</button></div></div>
     <label class="set-row"><span data-t>Vzhľad</span>
       <select id="themeSel"><option value="glass" data-t>Sklo</option><option value="dark" data-t>Tmavý</option><option value="gothic" data-t>Gotický metal</option></select></label>
     <label class="set-row chk" id="awakeWrap" hidden><span data-t>Počas hrania nenechať počítač zaspať</span><input type="checkbox" id="awakeChk"></label>
@@ -233,10 +233,15 @@
   <div class="tuner" id="tuner" hidden>
     <div class="tnote" id="tNote">–</div>
     <div>
-      <div class="tbar"><div class="mid"></div><div class="needle" id="tNeedle"></div></div>
+      <div class="tview">
+        <div class="tbar" id="tBar"><div class="mid"></div><div class="needle" id="tNeedle"></div></div>
+        <canvas class="tcanvas" id="tCanvas" hidden></canvas>
+      </div>
       <div class="tinfo">
+        <span class="tmodes" id="tModes" role="group" aria-label="Režim ladičky"><button type="button" data-tm="needle" data-t>Ručička</button><button type="button" data-tm="strobe" data-t title="Pásy stoja = naladené; čím rýchlejšie bežia, tým viac je tón mimo (doprava = vysoko)">Strobo</button><button type="button" data-tm="poly" data-t title="Brnkni všetky prázdne struny naraz. Odhad: alikvóty hrubších strún padnú presne na strunu B (H) a vysoké E (v Drop D aj na D). Takú hodnotu označí ≈ – môže trochu ťahať, dolaď tie struny po jednej.">Všetky struny</button></span>
+        <select id="tTune" aria-label="Ladenie" title="Ladenie"></select>
+        <span class="ta4"><button type="button" data-a4="-1" aria-label="A4 nižšie">−</button><output id="tA4" title="Referenčné A4 (dvojklik = 440 Hz)">A4 = 440 Hz</output><button type="button" data-a4="1" aria-label="A4 vyššie">+</button></span>
         <span id="tHz">— Hz</span><span id="tCents" data-t>— centov</span>
-        <span data-t>Štandardné ladenie: E2 A2 D3 G3 B3 E4</span>
         <label><input type="checkbox" id="tMute" checked> <span data-t>stlmiť zvuk počas ladenia</span></label>
       </div>
     </div>
@@ -245,10 +250,10 @@
   <section class="presets" aria-label="Predvoľby">
     <div class="p-main">
       <button class="p-step" id="pPrev" type="button" title="Predošlá predvoľba" aria-label="Predošlá predvoľba">‹</button>
-      <label class="p-pick"><span class="p-cat" id="pCat"></span><select id="presetSel" title="Predvoľby"></select></label>
+      <label class="p-pick"><span class="p-line"><span class="p-cat" id="pCat"></span><span class="dirty" id="pDirty"></span></span><select id="presetSel" title="Predvoľby"></select></label>
       <button class="p-step" id="pNext" type="button" title="Ďalšia predvoľba" aria-label="Ďalšia predvoľba">›</button>
+      <div class="p-group p-tools" role="group"><button id="pFav" type="button">☆</button><button id="pFind" type="button"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.3 10.3 14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button id="pUndo" type="button">↶</button><button id="pRedo" type="button">↷</button><button id="pCmp" type="button">A/B</button></div>
       <div class="p-group scenes" id="pScenes" role="group"><span class="scn-lbl" data-t>Scéna</span><button type="button">A</button><button type="button">B</button><button type="button">C</button><button type="button">D</button></div>
-      <span class="dirty" id="pDirty"></span>
     </div>
     <div class="p-actions">
       <div class="p-group">
@@ -260,6 +265,10 @@
       <div class="p-group">
         <button id="pExport">Export</button>
         <button id="pImport">Import</button>
+      </div>
+      <div class="p-group">
+        <button id="pSetlist" type="button">Setlist</button>
+        <button id="pGig" type="button" data-t>Na pódium</button>
       </div>
       <input type="file" id="pImportFile" accept=".json,application/json" hidden>
     </div>
@@ -351,6 +360,7 @@
   <button id="plPlay" class="pl-btn play" disabled></button>
   <button id="plStop" class="pl-btn" title="Na začiatok" disabled><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect fill="currentColor" x="6" y="6" width="12" height="12" rx="1.5"/></svg></button>
   <span class="pl-time" id="plTime">0:00 / 0:00</span>
+  <button id="plChords" class="pl-chord" type="button" aria-pressed="false" disabled><b id="plChNow">Akordy</b><small id="plChNext"></small></button>
   <div class="pl-wave"><canvas id="plWave" title="Klik = skok, ťahanie = úsek A–B, ktorý sa opakuje, dvojklik = celá skladba"></canvas><span class="pl-name" id="plName"></span></div>
   <button id="plLoop" class="small-btn" aria-pressed="false" title="Opakovať označený úsek (bez úseku celú skladbu)" disabled data-t>Slučka</button>
   <div class="pl-step" title="Rýchlosť bez zmeny ladenia (dvojklik na číslo = 100 %)"><span class="pl-lbl" data-t>Rýchlosť</span><button data-pl="speed" data-d="-0.05" title="Pomalšie">−</button><output id="plSpeed">100 %</output><button data-pl="speed" data-d="0.05" title="Rýchlejšie">+</button></div>

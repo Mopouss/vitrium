@@ -62,7 +62,8 @@
           "plugin_bridge.mjs",
           "plugin_worker.mjs",
           "flac.mjs",
-          "lame_mp3.mjs"
+          "lame_mp3.mjs",
+          "studio_reamp.mjs"
         ]
       },
       {

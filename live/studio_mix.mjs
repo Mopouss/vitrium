@@ -38,17 +38,21 @@ export function makeStudioShared() {
   const ctlSab = new SharedArrayBuffer(8 * CTL_SLOTS);
   const c = new Float64Array(ctlSab);
   c[C.BPM] = 120; c[C.BEATS] = 4; c[C.RATE] = 48000; c[C.METRO_VOL] = 0.5; c[C.TAKE_START] = NaN; c[C.CI_END] = -Infinity; c[C.MASTER] = 1;
-  return { ctlSab, take: makeRecRing(), meterSab: new SharedArrayBuffer(4 * METER_SLOTS) };
+  // di: the clean input (DI) recorded next to an amp take, frame for frame, so the take can be re-amped later
+  return { ctlSab, take: makeRecRing(), di: makeRecRing(), meterSab: new SharedArrayBuffer(4 * METER_SLOTS) };
 }
 
 const smooth = (x) => x * x * (3 - 2 * x); // fade curve
 function lowerBound(ev, n, frame) { let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (ev[m * 5] < frame) lo = m + 1; else hi = m; } return lo; }
 
 export class StudioMix {
-  constructor(ctlSab, takeSab, meterSab) {
+  constructor(ctlSab, takeSab, meterSab, diSab) {
     this.c = new Float64Array(ctlSab);
     this.tc = takeSab ? new Int32Array(takeSab, 0, 4) : null;
     this.td = takeSab ? new Float32Array(takeSab, 16, 2 * REC_RING) : null;
+    this.dc = diSab ? new Int32Array(diSab, 0, 4) : null;
+    this.dd = diSab ? new Float32Array(diSab, 16, 2 * REC_RING) : null;
+    this.tmpDi = new Float32Array(2 * MAX_BLOCK);
     this.m = meterSab ? new Float32Array(meterSab) : new Float32Array(METER_SLOTS);
     this.tmp = new Float32Array(2 * MAX_BLOCK);
     this.mono = new Float32Array(MAX_BLOCK);
@@ -165,6 +169,10 @@ export class StudioMix {
       for (const t of this.ampTracks) {
         this.runTrack(t, pos, m, playing, 0);
         const L = t.L, R = t.R, g = t.desc.gl;
+        if (t.desc.di) { // a recorded clean input (DI) goes back into the amp channel by channel, as it came in
+          if (g) for (let i = 0; i < m; i++) { const k = (done + i) * inCh; inBuf[k] += L[i]; if (inCh > 1) inBuf[k + 1] += R[i]; }
+          continue;
+        }
         for (let i = 0; i < m; i++) { const v = 0.5 * (L[i] + R[i]) * g, k = (done + i) * inCh; for (let q = 0; q < inCh; q++) inBuf[k + q] += v; }
       }
       done += m;
@@ -195,6 +203,12 @@ export class StudioMix {
         if (recSrc === 1 && haveIn) for (let i = 0; i < m; i++) { const v = this.mono[i0 + i]; t[2 * i] = v; t[2 * i + 1] = v; }
         else for (let i = 0; i < m; i++) { const k = (i0 + i) * ch; t[2 * i] = buf[k]; t[2 * i + 1] = ch > 1 ? buf[k + 1] : buf[k]; }
         writeRecRing(this.tc, this.td, t, m);
+        if (recSrc === 0 && this.dc && Atomics.load(this.dc, 2)) { // the amp's clean input of the same frames (first two channels)
+          const di = this.tmpDi;
+          if (inBuf && inCh > 0) for (let i = 0; i < m; i++) { const k = (i0 + i) * inCh; di[2 * i] = inBuf[k]; di[2 * i + 1] = inCh > 1 ? inBuf[k + 1] : inBuf[k]; }
+          else di.fill(0, 0, 2 * m);
+          writeRecRing(this.dc, this.dd, di, m);
+        }
       }
     }
     if (c[C.AMP_MUTE]) buf.fill(0, 0, n * ch);

@@ -297,6 +297,58 @@ class PitchShifter {
   }
 }
 
+// Harmonizer: a real-time monophonic pitch tracker – YIN on a copy decimated to about 12 kHz, a new estimate every
+// 6 ms over a 32 ms window – and the interval in a key. The harmony voice follows the played note along the scale
+// (a third above C in C major is E, above D it is F), so it stays in key instead of moving by a fixed number of
+// semitones. Notes outside the scale keep their offset from the scale note below them. Chords confuse it (one note).
+const HARM_SCALES = [[0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 8, 10]]; // major, natural minor
+const HARM_STEPS = [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6, 7]; // the Interval knob (semitones) -> steps along the scale
+const harmSteps = (iv) => { iv = Math.round(clamp(iv, -12, 12)); return (iv < 0 ? -1 : 1) * HARM_STEPS[Math.abs(iv)]; };
+function harmonySemis(note, key, steps) { // key 0-11 = C-B major, 12-23 = C-B minor; the semitones to the harmony note
+  const root = key % 12, sc = HARM_SCALES[key >= 12 ? 1 : 0], pc = (((Math.round(note) - root) % 12) + 12) % 12;
+  let deg = 6; while (deg > 0 && sc[deg] > pc) deg--;
+  const t = deg + steps, oct = Math.floor(t / 7);
+  return sc[t - oct * 7] + 12 * oct - sc[deg];
+}
+class PitchTrack {
+  constructor(fs) {
+    this.D = Math.max(1, Math.round(fs / 12000)); const fd = this.fd = fs / this.D;
+    const fc = Math.min(2500, fd * 0.4);
+    this.l1 = new Biquad(); this.l2 = new Biquad(); this.l1.set('lp', fs, fc, 0.5412); this.l2.set('lp', fs, fc, 1.3066);
+    this.W = Math.round(0.032 * fd); this.tMax = Math.floor(fd / 62); this.tMin = Math.max(2, Math.floor(fd / 1400));
+    this.N = nextPow2(this.W + this.tMax + 2); this.buf = new Float32Array(this.N); this.lin = new Float32Array(this.W + this.tMax + 2);
+    this.d = new Float32Array(this.tMax + 2); this.hop = Math.round(0.006 * fd);
+    this.reset();
+  }
+  reset() { this.l1.reset(); this.l2.reset(); this.buf.fill(0); this.w = 0; this.c = 0; this.h = 0; this.f = 0; }
+  run(x) { // feed one sample at the full rate; this.f = the latest estimate in Hz (0 = no clear note)
+    const y = this.l2.run(this.l1.run(x));
+    if (++this.c < this.D) return this.f;
+    this.c = 0; this.buf[this.w] = y; this.w = (this.w + 1) & (this.N - 1);
+    if (++this.h >= this.hop) { this.h = 0; this.f = this.estimate(); }
+    return this.f;
+  }
+  estimate() {
+    const W = this.W, tMax = this.tMax, L = W + tMax + 1, b = this.lin, d = this.d, m = this.N - 1;
+    let e = 0;
+    for (let i = 0; i < L; i++) { const v = this.buf[(this.w - L + i) & m]; b[i] = v; if (i < W) e += v * v; }
+    if (e / W < 1e-6) return 0; // about -60 dBFS: silence
+    let run = 0;
+    for (let t = 1; t <= tMax + 1; t++) {
+      let s = 0; for (let j = 0; j < W; j++) { const q = b[j] - b[j + t]; s += q * q; }
+      run += s; d[t] = run > 0 ? s * t / run : 1;
+    }
+    for (let t = this.tMin; t <= tMax; t++) {
+      if (d[t] < 0.2) {
+        while (t < tMax && d[t + 1] < d[t]) t++;
+        const a = d[t - 1], c = d[t + 1], den = a + c - 2 * d[t], sh = Math.abs(den) > 1e-9 ? clamp(0.5 * (a - c) / den, -1, 1) : 0;
+        return this.fd / (t + sh);
+      }
+    }
+    return 0;
+  }
+}
+
 // "bass from guitar": an analog-style octave divider (like the classic octave pedals). Monophonic and with no
 // added latency, so single-note bass lines stay tight. A steep low-pass isolates the note's fundamental, a
 // comparator with hysteresis drives a flip-flop, and the flip-flop turns that filtered note upside down on every

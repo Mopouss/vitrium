@@ -12,6 +12,7 @@ import { INSTRUMENTS, SCALES, DRUM_LANES, Drums } from './studio_dsp.mjs';
 import { tabStore, tabEvents, tabText, transcribe, cleanTab, blankTab, safeTabName } from './studio_tabs.mjs';
 import { encodeFlacAsync } from './flac.mjs';
 import { encodeMp3Async } from './lame_mp3.mjs';
+import { renderReamp } from './studio_reamp.mjs';
 
 const PROJ_FILE = 'projekt.json';
 const PEAKS_PER_SEC = 200;
@@ -107,6 +108,7 @@ export function trackFx(kind) {
     dly: 0,
   };
 }
+const AMP_KINDS = ['guitar', 'bass', 'audio']; // tracks whose takes are recorded through the amp (with their DI)
 function fixTrack(t) { // fills in what an older project or a sloppy command left out
   if (!KINDS.includes(t.kind)) t.kind = 'guitar';
   const d = trackFx(t.kind);
@@ -117,6 +119,7 @@ function fixTrack(t) { // fills in what an older project or a sloppy command lef
   if (t.kind === 'drums' && !KIT_NAMES.includes(t.kit)) t.kit = 'rock';
   if (t.kind === 'voice') { t.inCh = [0, 1, 2].includes(t.inCh) ? t.inCh : 2; t.mon = t.mon !== false; }
   t.vol = num(t.vol, -60, 6, 0); t.pan = num(t.pan, -1, 1, 0); t.mute = !!t.mute; t.solo = !!t.solo;
+  t.reamp = !!t.reamp && AMP_KINDS.includes(t.kind); // its takes' clean input (DI) plays through the amp as it is set now
   return t;
 }
 function fixClip(k) {
@@ -151,7 +154,7 @@ export function createStudio(opts) {
   const tabs = tabStore(opts.tabsDir || path.join(path.dirname(root), 'Taby'));
   const sh = makeStudioShared();
   const c = new Float64Array(sh.ctlSab), meters = new Float32Array(sh.meterSab);
-  const mix = new StudioMix(sh.ctlSab, sh.take.sab, sh.meterSab); // used by the RtAudio path (main thread)
+  const mix = new StudioMix(sh.ctlSab, sh.take.sab, sh.meterSab, sh.di.sab); // used by the RtAudio path (main thread)
   const bufs = new Map(); // file name -> { src: {rate, d}, rate, d (shared, at the stream's rate), peaks }
   const evCache = new Map(); // track id -> { key, ev }
   let proj = null, dirName = '';
@@ -178,6 +181,7 @@ export function createStudio(opts) {
     p.marks = Array.isArray(p.marks) ? p.marks.filter((m) => m && Number.isFinite(m.t)) : [];
     p.tracks = (p.tracks || []).map(fixTrack);
     p.clips = (p.clips || []).map(fixClip);
+    p.di = p.di && typeof p.di === 'object' && !Array.isArray(p.di) ? p.di : {}; // take file -> { di: its clean input file, tone: the preset it was played with }
     return p;
   }
   function listProjects() {
@@ -214,7 +218,7 @@ export function createStudio(opts) {
     const file = path.join(root, name, PROJ_FILE);
     if (create) {
       if (fs.existsSync(file)) throw new Error(T('Projekt s týmto názvom už existuje.', 'A project with this name already exists.'));
-      proj = blank(name);
+      proj = migrate(blank(name));
     } else {
       proj = migrate({ ...blank(name), ...JSON.parse(fs.readFileSync(file, 'utf8')), name });
     }
@@ -300,29 +304,34 @@ export function createStudio(opts) {
     evCache.set(t.id, { key, ev });
     return ev;
   }
-  function buildSong(p, rate) {
+  // o.noReamp: tracks set to re-amp play their takes as recorded (o.subst: file -> { d } re-amped buffers, for the export)
+  function buildSong(p, rate, o = {}) {
     const anySolo = p.tracks.some((t) => t.solo), beat = 60 / p.bpm;
-    const tracks = p.tracks.map((t, idx) => {
+    const tracks = p.tracks.flatMap((t, idx) => {
       const g = t.mute || (anySolo && !t.solo) ? 0 : dbToLin(t.vol), a = (Math.max(-1, Math.min(1, t.pan)) + 1) * Math.PI / 4;
       const kind = ENGINE_KIND[t.kind] || 'audio', fx = t.fx;
       const d = { id: t.id, kind, idx, gl: g * Math.cos(a) * Math.SQRT2, gr: g * Math.sin(a) * Math.SQRT2, sr: fx.rev, sd: fx.dly,
         fx: { eq: fx.eq, comp: fx.comp, chorus: fx.chorus }, tune: t.kind === 'voice' || t.kind === 'audio' ? fx.tune : null,
         inst: t.inst, kit: t.kit, clips: [], ev: null };
       const own = p.clips.filter((k) => k.track === t.id);
+      // re-amping live: the takes' clean input (DI) goes into the amp's input, so the amp as it is set now plays them
+      const live = t.reamp && !o.noReamp && kind === 'audio' ? { id: -1000 - t.id, kind: 'audio', idx, toAmp: true, di: true, gl: g > 0 ? 1 : 0, gr: g > 0 ? 1 : 0,
+        sr: 0, sd: 0, fx: {}, tune: null, clips: [], ev: null } : null;
       if (kind === 'audio') {
         for (const k of own) {
           if (k.type !== 'audio') continue;
-          const b = loadBuf(k.file);
+          const viaAmp = live && p.di && p.di[k.file];
+          const b = viaAmp ? loadBuf(viaAmp.di) : o.subst && o.subst.has(k.file) ? o.subst.get(k.file) : loadBuf(k.file);
           if (!b) continue;
           const off = Math.max(0, Math.round(k.off * rate)), total = b.d.length >> 1;
           const seg = Math.min(Math.round(k.len * rate), total - off);
           if (seg <= 0) continue;
           const len = k.loop ? Math.round(k.loop * rate) : seg;
-          d.clips.push({ d: b.d, start: Math.round(k.start * rate), len, seg, off, g: dbToLin(k.gain || 0),
+          (viaAmp ? live : d).clips.push({ d: b.d, start: Math.round(k.start * rate), len, seg, off, g: viaAmp ? 1 : dbToLin(k.gain || 0),
             fi: Math.round((k.fadeIn || 0) * rate), fo: Math.round((k.fadeOut || 0) * rate), rev: !!k.rev });
         }
       } else d.ev = eventsFor(t, own.filter((k) => k.type === (kind === 'drums' ? 'drums' : 'notes')).map((k) => ({ type: k.type, start: k.start, off: k.off, len: k.len, loop: k.loop, pat: k.pat, notes: k.notes })), rate, p.bpm);
-      return d;
+      return live && live.clips.length ? [d, live] : [d];
     });
     return { rate, master: dbToLin(p.master), rev: p.rev, dly: { sec: (DLY_DIV[p.dly.div] || 0.75) * beat, fb: p.dly.fb }, tracks };
   }
@@ -374,8 +383,11 @@ export function createStudio(opts) {
       c[C.REC_SRC] = src;
       const tc = sh.take.ctl;
       Atomics.store(tc, 0, 0); Atomics.store(tc, 1, 0); Atomics.store(tc, 3, 0); Atomics.store(tc, 2, src === 2 ? 0 : 1);
+      const dc = sh.di.ctl; // an amp take records its clean input too
+      Atomics.store(dc, 0, 0); Atomics.store(dc, 1, 0); Atomics.store(dc, 3, 0); Atomics.store(dc, 2, src === 0 ? 1 : 0);
       const loop = c[C.LOOP] && from < c[C.LOOP_B] ? { a: c[C.LOOP_A], b: c[C.LOOP_B] } : null;
-      take = { chunks: [], frames: 0, track: a.id, kind, src, rate, from, loop, latency: (S.latencyMs || 0) / 1000, notes: [], open: new Map() };
+      take = { chunks: [], frames: 0, track: a.id, kind, src, rate, from, loop, latency: (S.latencyMs || 0) / 1000, notes: [], open: new Map(),
+        di: src === 0 ? { chunks: [], frames: 0 } : null, tone: a.preset && a.preset.name ? a.preset.name : '' };
       c[C.REC] = 1;
     }
     c[C.POS] = countIn ? from - bar : from;
@@ -388,6 +400,12 @@ export function createStudio(opts) {
     drainRecRing(sh.take, (buf, n) => { take.chunks.push(buf); take.frames += n; });
     const lost = Atomics.load(sh.take.ctl, 3);
     if (lost) { Atomics.sub(sh.take.ctl, 3, lost); take.chunks.push(new Float32Array(2 * lost)); take.frames += lost; } // keep the timing
+    if (take.di) {
+      const di = take.di;
+      drainRecRing(sh.di, (buf, n) => { di.chunks.push(buf); di.frames += n; });
+      const lostDi = Atomics.load(sh.di.ctl, 3);
+      if (lostDi) { Atomics.sub(sh.di.ctl, 3, lostDi); di.chunks.push(new Float32Array(2 * lostDi)); di.frames += lostDi; }
+    }
   }
   function pause() {
     if (!c[C.PLAY]) return null;
@@ -397,7 +415,7 @@ export function createStudio(opts) {
     let made = null;
     if (take) {
       c[C.REC] = 0;
-      Atomics.store(sh.take.ctl, 2, 0);
+      Atomics.store(sh.take.ctl, 2, 0); Atomics.store(sh.di.ctl, 2, 0);
       drainTake();
       const t = take; take = null;
       if (t.src === 2) made = commitNotes(t);
@@ -407,12 +425,17 @@ export function createStudio(opts) {
     emitPos();
     return made;
   }
-  function writeTakeFile(d, rate, prefix = 'take') {
+  function writeTakeFile(d, rate, prefix = 'take', di = null, tone = '') {
     fs.mkdirSync(path.join(projDir(), 'takes'), { recursive: true });
     let n = 1; while (fs.existsSync(path.join(projDir(), 'takes', `${prefix} ${n}.wav`))) n++;
     const file = `${prefix} ${n}.wav`;
     writeWav(path.join(projDir(), 'takes', file), d, rate);
     bufs.set(file, { src: { rate, d }, rate, d: shared(d), peaks: peaksOf(d, rate) });
+    if (di) { // the clean input of the same frames: the take can be re-amped later
+      const diFile = `${prefix} ${n} (DI).wav`;
+      writeWav(path.join(projDir(), 'takes', diFile), di, rate);
+      proj.di[file] = { di: diFile, tone: String(tone || '').slice(0, 80) };
+    }
     return { file, n };
   }
   // what was on the armed track in [a, b) becomes a choice of takes of the new clip
@@ -428,6 +451,8 @@ export function createStudio(opts) {
   function commitTake(t) {
     const d = new Float32Array(t.frames * 2);
     let o = 0; for (const ch of t.chunks) { d.set(ch, o); o += ch.length; }
+    let di = null; // the clean input, frame for frame with the take (cut to the same length)
+    if (t.di && t.di.frames) { di = new Float32Array(t.frames * 2); let q = 0; for (const ch of t.di.chunks) { if (q >= di.length) break; di.set(ch.subarray(0, Math.min(ch.length, di.length - q)), q); q += ch.length; } }
     const rate = t.rate, lat = Math.round((t.latency + (proj.latComp || 0) / 1000) * rate);
     const prefix = t.kind === 'voice' ? T('hlas', 'vocal') : 'take';
     if (!proj.tracks.some((x) => x.id === t.track)) proj.tracks.push(fixTrack({ id: t.track, name: kindName(t.kind), kind: t.kind }));
@@ -438,7 +463,7 @@ export function createStudio(opts) {
         if (u < 0 || u >= t.frames) return;
         const n = Math.min(len, t.frames - u);
         if (n < Math.max(rate, len * 0.25)) return;
-        const w = writeTakeFile(d.subarray(2 * u, 2 * (u + n)), rate, prefix);
+        const w = writeTakeFile(d.subarray(2 * u, 2 * (u + n)), rate, prefix, di && di.subarray(2 * u, 2 * (u + n)), t.tone);
         passes.push({ file: w.file, name: T('Take', 'Take') + ' ' + w.n, at: at / rate, len: n / rate });
       };
       if (from > A && B - from > Lc / 2) cut(lat, B - from, from); // started inside the loop: the first, shorter pass
@@ -462,7 +487,7 @@ export function createStudio(opts) {
       log(`Studio: loop recording, ${passes.length} take(s)`);
       return clip;
     }
-    const w = writeTakeFile(d, rate, prefix);
+    const w = writeTakeFile(d, rate, prefix, di, t.tone);
     // what the player heard at frame x reached the input `latency` later: shift the take back by that much
     let start = c[C.TAKE_START] / rate - lat / rate, off = 0;
     if (start < 0) { off = -start; start = 0; }
@@ -570,7 +595,19 @@ export function createStudio(opts) {
     if (exporting) throw new Error(T('Export už beží – počkaj, kým sa dokončí.', 'An export is already running – wait for it to finish.'));
     if (!['wav', 'flac', 'mp3', 'mp3-192'].includes(fmt)) fmt = 'wav';
     if (!proj.clips.length) throw new Error(T('Projekt je prázdny – nie je čo exportovať.', 'The project is empty – nothing to export.'));
-    const rate = rateNow(), song = buildSong(proj, rate), end = songEnd();
+    // tracks heard through the amp live (re-amping): their takes are re-amped first, as they sound now
+    const files = reampingFiles();
+    if (!files.length) return mixAndWrite(fmt, null);
+    exporting = true;
+    const rate = rateNow();
+    return (async () => {
+      const subst = new Map();
+      for (const f of files) { const r = await renderDi(f); subst.set(f, { d: resample(r.d, r.rate, rate) }); }
+      return subst;
+    })().then((subst) => { exporting = false; return mixAndWrite(fmt, subst); }, (e) => { exporting = false; throw e; });
+  }
+  function mixAndWrite(fmt, subst) {
+    const rate = rateNow(), song = buildSong(proj, rate, { noReamp: true, subst }), end = songEnd();
     const kits = {}; let piano = null;
     for (const t of song.tracks) { if (t.kind === 'drums') kits[t.kit] = makeKit(t.kit, rate); if (t.kind === 'keys' && t.inst === 'piano') piano = makePiano(rate); }
     const tail = 6, frames = Math.ceil((end + tail) * rate);
@@ -593,6 +630,54 @@ export function createStudio(opts) {
       : encodeMp3Async(out, rate, { kbps: fmt === 'mp3-192' ? 192 : 320, title: proj.name }).then((r) => r.buf);
     return job.then((buf) => { fs.writeFileSync(file, buf); return done(); })
       .finally(() => { exporting = false; });
+  }
+
+  // ---------------- re-amping: a take's clean input (DI) through the amp as it is set now ----------------
+  const reampingFiles = () => [...new Set(proj.clips.filter((k) => k.type === 'audio' && proj.di[k.file] && proj.tracks.some((t) => t.id === k.track && t.reamp)).map((k) => k.file))];
+  function renderDi(file) { // -> Promise<{ d, rate }>
+    const info = proj.di[file], b = info && (bufs.get(info.di) || loadBuf(info.di));
+    if (!b) return Promise.reject(new Error(T('Čistý signál (DI) tejto nahrávky chýba.', 'The clean input (DI) of this take is missing.')));
+    const st = opts.chainState ? opts.chainState() : null;
+    if (!st || !st.params) return Promise.reject(new Error(T('Zvuk zosilňovača ešte neprišiel – otvor Vitrium a skús znova.', 'The amp sound has not arrived yet – open Vitrium and try again.')));
+    return renderReamp({ src: st.src, params: st.params, ir: st.ir, nam: st.nam, rate: b.src.rate, d: b.src.d }).then((d) => ({ d, rate: b.src.rate }));
+  }
+  // m: { track } (every take on the track) or { clip }; m.preset: { name } of the sound. The new takes keep the old as choices.
+  let baking = false;
+  async function bake(m) {
+    ensure();
+    if (baking || exporting) throw new Error(T('Už to beží – počkaj, kým sa dokončí.', 'It is already running – wait for it to finish.'));
+    const p0 = proj, one = m.clip ? proj.clips.find((k) => k.id === m.clip) : null, trackId = one ? one.track : m.track;
+    const targets = proj.clips.filter((k) => k.type === 'audio' && proj.di[k.file] && (one ? k === one : k.track === trackId));
+    if (!targets.length) throw new Error(T('Tu nie je nahrávka s čistým signálom (DI). Ten sa ukladá pri každej novej nahrávke cez zosilňovač.', 'There is no take with a clean input (DI) here. It is saved with every new take through the amp.'));
+    const tone = String((m.preset && m.preset.name) || T('nový zvuk', 'new sound')).slice(0, 80);
+    baking = true;
+    try {
+      const made = new Map(); // old file -> { file, n }
+      for (const k of targets) {
+        if (made.has(k.file)) continue;
+        const r = await renderDi(k.file);
+        if (proj !== p0) throw new Error(T('Projekt sa medzitým zmenil.', 'The project changed meanwhile.'));
+        const w = writeTakeFile(r.d, r.rate, 'take');
+        proj.di[w.file] = { di: proj.di[k.file].di, tone };
+        made.set(k.file, w);
+      }
+      remember();
+      const ids = new Set(targets.map((k) => k.id));
+      let n = 0;
+      for (const k of proj.clips) { // found again by id: the clips may have been edited while it rendered
+        const w = ids.has(k.id) && made.get(k.file);
+        if (!w) continue;
+        const name = `${T('Take', 'Take')} ${w.n} · ${tone}`, at = k.start - k.off;
+        if (!k.takes) k.takes = [{ file: k.file, name: k.name, at }];
+        k.takes.push({ file: w.file, name, at }); k.ti = k.takes.length - 1;
+        k.file = w.file; k.name = name; n++;
+      }
+      const t = proj.tracks.find((x) => x.id === trackId);
+      if (t && !one) t.reamp = false; // the track plays its new takes now
+      sync(); save(true);
+      log(`Studio: re-amped ${n} clip(s) with "${tone}"`);
+      return { clips: n, tone };
+    } finally { baking = false; }
   }
 
   // ---------------- importing audio (decoded by the page) ----------------
@@ -825,6 +910,7 @@ export function createStudio(opts) {
         if ('kit' in m && KIT_NAMES.includes(m.kit)) t.kit = m.kit;
         if ('inCh' in m) t.inCh = [0, 1, 2].includes(m.inCh) ? m.inCh : t.inCh;
         if ('mon' in m) t.mon = !!m.mon;
+        if ('reamp' in m) t.reamp = !!m.reamp && AMP_KINDS.includes(t.kind);
         if ('preset' in m) t.preset = m.preset ? { name: String(m.preset.name || '').slice(0, 80), params: m.preset.params } : undefined;
         if (m.fx) {
           const f = m.fx, x = t.fx;
@@ -869,6 +955,27 @@ export function createStudio(opts) {
         proj.clips.push(fixClip(k));
         extra.id = k.id;
         sync(); save();
+        break;
+      }
+      case 'band': { // the backing band (src/studio_band.js): new drums / keys tracks with their clips, one undo step
+        const list = (Array.isArray(m.tracks) ? m.tracks : []).filter((x) => x && Array.isArray(x.clips)).slice(0, 3);
+        if (!list.length) break;
+        if (proj.tracks.length + list.length > MAX_TRACKS) throw new Error(T('Na kapelu treba {n} voľné stopy (najviac 16 stôp).', 'The band needs {n} free tracks (16 tracks at most).').replace('{n}', list.length));
+        remember();
+        extra.ids = [];
+        for (const x of list) {
+          const kind = x.kind === 'drums' ? 'drums' : 'keys', t = addTrack(kind, x.name);
+          if (kind === 'keys' && INSTRUMENTS[x.inst]) t.inst = x.inst;
+          if (kind === 'drums' && KIT_NAMES.includes(x.kit)) t.kit = x.kit;
+          if ('vol' in x) t.vol = num(x.vol, -60, 6, t.vol);
+          for (const c of x.clips.slice(0, 400)) {
+            const k = { id: proj.nextId++, track: t.id, type: kind === 'drums' ? 'drums' : 'notes', name: String(c.name || kindName(kind)).slice(0, 40), start: num(c.start, 0, 36000, 0), off: 0, len: num(c.len, 0.05, 36000, 1), loop: 0 };
+            if (k.type === 'drums') k.pat = cleanPattern(c.pat); else k.notes = cleanNotes(c.notes);
+            proj.clips.push(fixClip(k));
+          }
+          extra.ids.push(t.id);
+        }
+        applyCtl(); sync(); save();
         break;
       }
       case 'clip-set': {
@@ -963,6 +1070,7 @@ export function createStudio(opts) {
       case 'undo': restore(hist.undo, hist.redo); break;
       case 'redo': restore(hist.redo, hist.undo); break;
       case 'export': { const r = exportMix(String(m.fmt || 'wav')); if (r && r.then) return r.then((x) => ({ ...state(), exported: x })); extra.exported = r; break; }
+      case 'reamp': return bake(m).then((x) => { const s = state(); emit('studioState', s); return { ...s, reamped: x }; });
       case 'reveal': extra.ok = opts.reveal(m.file || projDir()); quiet = true; break;
       // tabs
       case 'tab-open': extra.doc = tabs.load(m.name); quiet = true; break;

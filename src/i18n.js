@@ -1,7 +1,7 @@
-// ===================== Vitrium – language (Slovak / English) =====================
+// ===================== Vitrium – language (Slovak / English / more) =====================
 // The UI is written in Slovak; EN maps every Slovak text to English. tr(text, vars) returns the text
-// in the current language and fills {placeholders}. Language: the saved choice, otherwise English (Slovak is one
-// click away in Settings).
+// in the current language and fills {placeholders}. Language: the saved choice, otherwise English (the others are
+// one click away in Settings). Czech, German, Spanish, Polish and Portuguese translate the English texts (see below).
 const I18N = (() => {
   const EN = {
     // ---- window, top bar, presets, tuner
@@ -19,6 +19,11 @@ const I18N = (() => {
     'Nasaď si slúchadlá, potom klikni na Zapnúť a povoľ prístup k vstupu (mikrofónu).': 'Put on headphones, then click Power on and allow access to the input (microphone).',
     '— centov': '— cents', '{c} centov': '{c} cents',
     'Štandardné ladenie: E2 A2 D3 G3 B3 E4': 'Standard tuning: E2 A2 D3 G3 B3 E4', 'stlmiť zvuk počas ladenia': 'mute while tuning',
+    'Ručička': 'Needle', 'Strobo': 'Strobe', 'Všetky struny': 'All strings', 'Režim ladičky': 'Tuner mode', 'A4 nižšie': 'A4 lower', 'A4 vyššie': 'A4 higher',
+    'Pásy stoja = naladené; čím rýchlejšie bežia, tým viac je tón mimo (doprava = vysoko)': 'Bands standing still = in tune; the faster they run, the further off the note is (to the right = sharp)',
+    'Brnkni všetky prázdne struny naraz. Odhad: alikvóty hrubších strún padnú presne na strunu B (H) a vysoké E (v Drop D aj na D). Takú hodnotu označí ≈ – môže trochu ťahať, dolaď tie struny po jednej.': 'Strum all the open strings at once. An estimate: the overtones of the lower strings fall right on the B and the high E string (in Drop D also on the D). Such a reading is marked ≈ – it can be pulled a little, so finish those strings one at a time.',
+    'Referenčné A4 (dvojklik = 440 Hz)': 'Reference A4 (double-click = 440 Hz)', 'Zahraj všetky prázdne struny': 'Strum all the open strings', '{k} z {n} strún naladených': '{k} of {n} strings in tune',
+    'Štandardné E A D G B E': 'Standard E A D G B E', 'O pol tónu nižšie (Eb)': 'Half step down (Eb)', 'O celý tón nižšie (D)': 'Whole step down (D)', 'Basa E A D G': 'Bass E A D G', 'Basa 5 strún B E A D G': '5-string bass B E A D G',
     'Predvoľby': 'Presets', 'Prepísať vybranú vlastnú predvoľbu': 'Overwrite the selected preset of yours',
     'Uložiť': 'Save', 'Uložiť ako…': 'Save as…', 'Zmazať': 'Delete', '● zmenené': '● modified',
     'Metal – štýly kapiel (priblíženia)': 'Metal – band styles (approximations)', 'Ostatné': 'Other', 'Moje': 'Mine',
@@ -36,6 +41,8 @@ const I18N = (() => {
     'Wah (pedál)': 'Wah (pedal)', 'Pedál': 'Pedal', 'Citliv.': 'Sens', 'Rezon.': 'Reso',
     'Pitch / oktáva': 'Pitch / octave', 'Oktáva dole': 'Octave down', 'Oktáva hore': 'Octave up', 'Obe oktávy': 'Both octaves',
     'Kvinta +7': 'Fifth +7', 'Vlastný posun': 'Custom shift', 'Detune (zdvojenie)': 'Detune (doubling)', 'Basa z gitary': 'Bass from guitar', ' pt': ' st',
+    'Harmónia v tónine': 'Harmony in key', '{n} dur': '{n} major', '{n} mol': '{n} minor', 'prima': 'unison', 'sekunda': '2nd', 'tercia': '3rd',
+    'kvarta': '4th', 'kvinta': '5th', 'sexta': '6th', 'septima': '7th', 'oktáva': 'octave',
     'Rotačný reproduktor': 'Rotary speaker', 'Nosná': 'Carrier', 'Rýchlosť': 'Speed', 'Killswitch (sekanie)': 'Killswitch (stutter)', 'Otvorené': 'Open',
     'Digitálny': 'Digital', 'Analógový': 'Analog', 'Páskový': 'Tape', 'Reverzný': 'Reverse',
     'Izba': 'Room', 'Sála': 'Hall', 'Pružinový': 'Spring',
@@ -163,6 +170,41 @@ const I18N = (() => {
     'prázdny súbor': 'empty file', 'najviac {min} min': 'at most {min} min',
     'Prehrávač hrá cez zosilňovač – najprv zapni zvuk (Zapnúť).': 'The player plays through the amp – switch the sound on first (Power on).',
     'Prehrávač: hrať / pauza': 'Player: play / pause', 'Prehrávač: žiadna skladba': 'Player: no song', 'Prehrávač hrá': 'Player playing', 'Prehrávač stojí': 'Player paused',
+    // chords in the practice player (src/chords.js)
+    'Akordy skladby – len odhad: s čistou gitarou alebo klavírom a basou väčšinou sedia, v hustom mixe so skreslenými gitarami sa často pomýli dur a mol. Rozoznáva durové a molové akordy.':
+      'The song’s chords – an estimate only: with clean guitar or piano and bass they are mostly right; in a dense mix with distorted guitars major and minor often get mixed up. It knows major and minor chords.',
+    'Tónina (odhad): {k}': 'Key (estimate): {k}', 'mol': 'minor', 'dur': 'major', 'naladenie {c} centov': 'tuning {c} cents', 'Akordy (odhad)': 'Chords (estimate)',
+    // preset browser, favourites, undo / redo, compare (src/browse.js)
+    'Prehliadač predvolieb': 'Preset browser', 'Hľadať predvoľbu': 'Search presets', 'Hľadať predvoľbu (Ctrl+F)': 'Search presets (Ctrl+F)',
+    'Hľadať: kapela, štýl, zosilňovač…': 'Search: band, style, amp…', '★ Obľúbené': '★ Favourites', 'Naposledy použité': 'Recently used',
+    'Pridať medzi obľúbené': 'Add to favourites', 'Odobrať z obľúbených': 'Remove from favourites', 'Predvolieb: {n}': 'Presets: {n}',
+    'Nič sa nenašlo.': 'Nothing found.', 'Zatiaľ žiadne.': 'None yet.', 'Zatiaľ nemáš obľúbené – klikni na ☆ pri predvoľbe.': 'No favourites yet – click the ☆ next to a preset.',
+    'Späť: krok {i} z {n}': 'Undo: step {i} of {n}', 'Znova: krok {i} z {n}': 'Redo: step {i} of {n}', 'Porovnať úpravy s uloženou predvoľbou': 'Compare your edits with the saved preset', '◐ počúvaš uloženú': '◐ hearing the saved one',
+    // setlists and gig mode (src/setlist.js)
+    'Setlist': 'Setlist', 'Setlisty': 'Setlists', 'Na pódium': 'On stage', 'Na pódium ▶': 'On stage ▶', 'Nový': 'New', 'Pesnička': 'Song', 'Predvoľba': 'Preset', 'Delay': 'Delay',
+    'Pesničky v poradí, v akom ich hráš. Každá si pamätá predvoľbu, scénu, tempo delayu a poznámky. Na pódiu prepínaš šípkami, PageUp / PageDown, medzerníkom alebo nožným spínačom cez MIDI.':
+      'Songs in the order you play them. Each one remembers a preset, a scene, a delay tempo and notes. On stage you switch with the arrow keys, PageUp / PageDown, the space bar or a MIDI foot switch.',
+    '+ Pridať pesničku s terajším zvukom': '+ Add a song with the current sound', 'Nový setlist': 'New setlist', 'Napríklad názov koncertu alebo kapely.': 'For example the name of the gig or the band.',
+    'Setlist {n}': 'Setlist {n}', 'Môj setlist': 'My setlist', 'Vytvoriť': 'Create', 'Premenovať setlist': 'Rename setlist', 'Zmazať setlist?': 'Delete the setlist?',
+    '„{name}“ sa natrvalo zmaže. Predvoľby ostanú.': '“{name}” will be deleted for good. The presets stay.',
+    'Zatiaľ nemáš žiadny setlist. Pridaj pesničku – setlist sa vytvorí sám.': 'You have no setlist yet. Add a song – a setlist is made for it.',
+    'Setlist je prázdny. Nastav zvuk a pridaj pesničku.': 'The setlist is empty. Set up a sound and add a song.',
+    'Názov pesničky': 'Song title', 'Názov pesničky {n}': 'Title of song {n}', 'chýba: {name}': 'missing: {name}', '– bez predvoľby –': '– no preset –', 'bez predvoľby': 'no preset',
+    'ako uložená': 'as saved', 'Scéna, ktorou pesnička začne (ak ju predvoľba má)': 'The scene the song starts in (if the preset has it)',
+    'Tempo (BPM)': 'Tempo (BPM)', 'Tempo pesničky – nastaví čas delayu. Prázdne = čas z predvoľby.': 'The song’s tempo – it sets the delay time. Empty = the preset’s time.',
+    'Delay na dobu': 'Delay per beat', 'Delay: štvrťová, bodkovaná osminová, osminová alebo trioly': 'Delay: quarter, dotted eighth, eighth or triplets',
+    'Zahrať túto pesničku': 'Play this song', 'Posunúť vyššie': 'Move up', 'Posunúť nižšie': 'Move down', 'Odstrániť zo setlistu': 'Remove from the setlist',
+    'Poznámky': 'Notes', 'Poznámky na pódium: tónina, capo, kto začína…': 'Notes for the stage: key, capo, who starts…',
+    'Setlist sa nepodarilo uložiť (prehliadač nepovolil úložisko).': 'The setlist could not be saved (the browser did not allow storage).',
+    'Predvoľba „{name}“ chýba – zvuk ostáva taký, aký je.': 'The preset “{name}” is missing – the sound stays as it is.',
+    'Setlist je prázdny': 'The setlist is empty', 'Setlist je prázdny – pridaj doň pesničky.': 'The setlist is empty – add songs to it.',
+    'v súbore nie je setlist': 'the file holds no setlist', 'Importovaný setlist „{name}“: {n} pesničiek, nové predvoľby: {p}.': 'Imported setlist “{name}”: {n} songs, new presets: {p}.',
+    'Predošlá': 'Previous', 'Ďalšia': 'Next', 'Ďalšia pesnička': 'Next song', 'Predošlá pesnička': 'Previous song', 'Pesnička {n}': 'Song {n}', 'Posledná pesnička': 'Last song',
+    'Ďalej: {t}': 'Next: {t}', 'scéna {s}': 'scene {s}', '{bpm} BPM, delay {d} = {ms} ms': '{bpm} BPM, delay {d} = {ms} ms', '{i} / {n}': '{i} / {n}',
+    'Celá obrazovka': 'Full screen', 'Okno': 'Window', 'Koniec (Esc)': 'Exit (Esc)',
+    '→ / PageDown / medzera: ďalšia   ← / PageUp: predošlá   1–4: scéna A–D   T: ladička   M: stlmiť   Esc: koniec': '→ / PageDown / space: next   ← / PageUp: previous   1–4: scene A–D   T: tuner   M: mute   Esc: exit',
+    'Setlisty: pesničky v poradí s predvoľbami, tempom a poznámkami': 'Setlists: songs in order with presets, tempo and notes',
+    'Na pódium: veľké písmo, ďalšia pesnička šípkou, PageDown alebo nožným spínačom': 'On stage: big letters, the next song with an arrow key, PageDown or a foot switch',
     // scenes and spillover
     'Scény': 'Scenes',
     // dual amp
@@ -377,11 +419,25 @@ const I18N = (() => {
     help10: '<b>Your own IR:</b> in CABINET choose “Your own IR file” and load a .wav (e.g. a free IR pack).',
     foot: 'Vitrium runs entirely on your computer – nothing is sent to the internet. Brand names only describe a style; Vitrium is not affiliated with them and does not copy their products. Open source (GNU GPL v3).',
   };
+  // other languages translate the English texts; build.py puts src/lang/<code>.tsv here as { id: text }, the id being
+  // a hash of the English text (tools/i18n.mjs exports, imports and checks them). Anything not translated shows in English.
+  //@LANGS@
+  const LANGS = [['sk', 'Slovenčina'], ['en', 'English'], ['cs', 'Čeština'], ['de', 'Deutsch'], ['es', 'Español'], ['pl', 'Polski'], ['pt', 'Português']];
   const KEY = 'vitrium.lang';
   let lang = 'en';
-  try { const s = localStorage.getItem(KEY); lang = s === 'sk' ? 'sk' : 'en'; } catch (e) { lang = 'en'; }
+  try { const s = localStorage.getItem(KEY); lang = LANGS.some((l) => l[0] === s) ? s : 'en'; } catch (e) { lang = 'en'; }
+  const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
+  const XL = new Map(); // English text -> the chosen language
+  if (typeof LANG_DATA !== 'undefined' && LANG_DATA[lang]) {
+    const T = LANG_DATA[lang];
+    for (const v of Object.values(EN)) if (typeof v === 'string' && !XL.has(v)) { const t = T[fnv(v)]; if (t !== undefined) XL.set(v, t); }
+  }
   function tr(s, vars) {
-    let r = lang === 'en' && typeof s === 'string' && Object.prototype.hasOwnProperty.call(EN, s) ? EN[s] : s;
+    let r = s;
+    if (lang !== 'sk' && typeof s === 'string') {
+      if (Object.prototype.hasOwnProperty.call(EN, s)) r = EN[s];
+      if (XL.size) { const t = XL.get(r); if (t !== undefined) r = t; }
+    }
     if (vars && typeof r === 'string') r = r.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m));
     return r;
   }
@@ -390,10 +446,10 @@ const I18N = (() => {
     document.documentElement.lang = lang;
     if (lang === 'sk') return;
     root.querySelectorAll('[data-t]').forEach((e) => { e.textContent = tr(e.textContent.trim()); });
-    root.querySelectorAll('[data-th]').forEach((e) => { const h = EN[e.getAttribute('data-th')]; if (h) e.innerHTML = h; });
+    root.querySelectorAll('[data-th]').forEach((e) => { const h = EN[e.getAttribute('data-th')]; if (h) e.innerHTML = XL.get(h) || h; });
     root.querySelectorAll('[title]').forEach((e) => { e.title = tr(e.title); });
     root.querySelectorAll('[aria-label]').forEach((e) => { e.setAttribute('aria-label', tr(e.getAttribute('aria-label'))); });
   }
   function setLang(l) { try { localStorage.setItem(KEY, l); } catch (e) { /* ignore */ } location.reload(); }
-  return { get lang() { return lang; }, tr, translateDom, setLang, EN };
+  return { get lang() { return lang; }, tr, translateDom, setLang, EN, LANGS, translated: () => XL.size };
 })();

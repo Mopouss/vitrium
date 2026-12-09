@@ -117,7 +117,7 @@ try {
     const add = (t) => { if (t && re.test(t)) out.add(t.trim().slice(0, 90)); };
     document.body.innerText.split('\n').forEach(add);
     document.querySelectorAll('option').forEach((o) => add(o.textContent));
-    document.querySelectorAll('[title]').forEach((e) => add(e.title));
+    document.querySelectorAll('[title]').forEach((e) => { if (!e.closest('#langSw')) add(e.title); }); // the language buttons name each language in itself
     document.querySelectorAll('[aria-label]').forEach((e) => add(e.getAttribute('aria-label')));
     document.querySelectorAll('details.help li').forEach((e) => add(e.textContent));
     V.AMP_LIST.forEach((a) => { add(V.tr(a[1])); add(V.tr(a[2])); });

@@ -290,7 +290,7 @@ export class LiveChain {
     this.gS = 0; this.gU = 0; this.gD = 0; this.gST = 0; this.gUT = 0; this.gDT = 0;
     this.simOn = false; this.userOn = false;
     this.p = null; this.hasUser = false;
-    this.tun = new Float32Array(4096); this.tp = 0;
+    this.tun = new Float32Array(32768); this.tp = 0; // the tuner's input history (all strings at once needs ~0.7 s)
     this.n = 0;
   }
   ensure(n) {
@@ -364,9 +364,9 @@ export class LiveChain {
     if (st === 1 && pos >= len) I[0] = 2;
   }
   setNam(model) { this.amp.port.onmessage({ data: { type: 'nam', model: model || null } }); } // a NAM capture for amp 'nam'
-  tunerSamples(out) { // newest 4096 input samples, oldest first
-    const N = this.tun.length;
-    for (let i = 0; i < N; i++) out[i] = this.tun[(this.tp + i) & (N - 1)];
+  tunerSamples(out) { // the newest out.length (≤ 32768) input samples, oldest first
+    const N = this.tun.length, n = Math.min(out.length, N), s = this.tp + N - n;
+    for (let i = 0; i < n; i++) out[i] = this.tun[(s + i) & (N - 1)];
     return out;
   }
   // input: interleaved Float32Array (n * inCh), output: interleaved Float32Array (n * outCh)

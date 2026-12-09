@@ -1,0 +1,1308 @@
+7901y	Vitrium – kytarový zesilovač a efekty
+1ufvwt9	kytarový zesilovač a efekty
+1jzniy3	Zapnout
+11lawxb	Vypnout
+1pug281	Zapnout/vypnout zvuk
+1n5adbz	Ovladač
+189z5sr	Vstup
+1u5xhd0	Výstup
+s4ids4	Kanál
+1gnte6r	Zařízení
+16us7mj	Jazyk
+g97juz	ASIO má nejnižší latenci (např. ovladač ASIO4ALL)
+illhez	(výchozí)
+ilgh10	1 (levý)
+1d64c4k	2 (pravý)
+1wyc669	Menší buffer = nižší latence. Pokud zvuk praská, zvol větší.
+1sti5nf	Vstup ▸
+158eg2r	Vstup je příliš silný (zvuková karta se přebudí)
+4t1x8n	Odhad prohlížeče – skutečná latence může být vyšší
+13h1m8j	Ladička
+hl254k	Ztlumit
+1n4mlgw	Ztlumeno
+tifl4a	Nasaď si sluchátka, klikni na Zapnout a povol přístup ke vstupu (mikrofonu).
+1imtgm0	— centů
+9gja3x	{c} centů
+1906tde	Standardní ladění: E2 A2 D3 G3 B3 E4
+u9fml2	ztlumit zvuk při ladění
+1m23wf6	Ručička
+39t4so	Strobo
+1irl8d6	Všechny struny
+124n412	Režim ladičky
+143q8nh	A4 níž
+1u3ujfn	A4 výš
+yfs7rk	Pruhy stojí = naladěno; čím rychleji běží, tím víc je tón mimo (doprava = vysoko)
+16uw1po	Brnkni všechny prázdné struny najednou. Odhad: alikvóty silnějších strun padnou přesně na strunu H a vysoké E (v Drop D i na D). Taková hodnota je označena ≈ – může trochu táhnout, tyto struny dolaď po jedné.
+1adswm1	Referenční A4 (dvojklik = 440 Hz)
+174c298	Brnkni všechny prázdné struny
+1co9y4i	{k} z {n} strun naladěno
+1c8dcao	Standardní E A D G H E
+1q1wqrg	O půl tónu níž (Eb)
+14zooah	O celý tón níž (D)
+14fzg3	Basa E A D G
+16n1am	Pětistrunná basa H E A D G
+1sgjqd3	Předvolby
+xfdhky	Přepsat vybranou vlastní předvolbu
+lewgh4	Uložit
+k2jye2	Uložit jako…
+oay2cq	Smazat
+bdhgxt	● změněno
+1z0bdux	Metal – styly kapel (přiblížení)
+ukzedx	Ostatní
+1rnj8ie	Moje
+1bikfhu	Nápověda a tipy
+czbvr0	Kompresor
+ai6d8b	Modulace
+wg9oz3	Hlasitost
+1qtqa47	Práh
+u9yqe6	Uvolnění
+gfxz9b	Šířka
+126arje	Posun
+cycex3	Tempo
+1lu11u2	Hloubka
+1q4eyv8	Čas
+detaua	Zpětná vazba
+1kpdcfp	Délka
+1eys011	Ťukej do rytmu – nastaví čas delaye
+ww5dj8	Zap / vyp
+fzugdf	Citlivost vstupu – silnější vstup = víc zkreslení
+182yi6j	Koncové elektronky 
+1v8th9o	podle zesilovače
+fgnmxx	EL34 (britské)
+dsy79k	6L6 (americké)
+1ms44pg	KT88 (velká rezerva)
+1nwbmaq	5pásmový EQ
+z8s1t4	Rozsvítí se, když ochranný limiter krotí příliš silný signál
+1mnbg09	otevřeno
+1tgnc1x	zavřeno
+gzqe9m	tlumí −{x} dB
+1mpay3c	Wah (pedál)
+w3j877	Pedál
+1q10v6u	Citl.
+w5tfc2	Rezon.
+19k0ie4	Pitch / oktáva
+1ybizkj	Oktáva dolů
+1ijedrm	Oktáva nahoru
+1vj1c63	Obě oktávy
+13lz8gs	Kvinta +7
+1y7boqa	Vlastní posun
+dr7f3t	Detune (zdvojení)
+1hdtbe8	Basa z kytary
+1hdyrao	 pt
+1v96n6n	Harmonie v tónině
+1ijbzem	{n} dur
+197764i	{n} moll
+h39ycn	prima
+pdxfbz	sekunda
+3imjoc	tercie
+1x99l5z	kvarta
+toyfws	kvinta
+1fel3wd	sexta
+k0eoga	septima
+rjgdh9	oktáva
+1ytap2t	Rotační reproduktor
+7f8eqf	Nosná
+2w2xwg	Rychlost
+1aegpnh	Killswitch (sekání)
+n6hn1l	Otevřít
+1gyhuhn	Digitální
+19c74mp	Analogový
+u879lx	Páska
+mqvh5x	Reverse
+1f3jkpm	Místnost
+mg9ob6	Sál
+1ng89l8	Pružina
+r7ystm	EL84 (malá britská komba)
+1rd1k7g	6V6 (malá americká komba)
+kmf0hd	6550 (velká rezerva)
+1aeugy	Vymazat
+tjjbin	● Nahrát
+k3zjc1	▶ Přehrát
+12ge29v	● Přehrát a dohrát
+51cs0p	Zapni zvuk a nahraj frázi.
+10qayxg	Prázdné – až {max} s
+ktpbw1	Nahrávám… {t} s
+b8eghg	Přehrávám {t} / {len} s
+1d9xj71	Dohrávám {t} / {len} s
+wu5a9n	Zastaveno ({len} s)
+gpqkuk	Tranzistorový čistý zvuk s obrovskou rezervou (ve stylu Roland JC-120) – ideální s chorusem, naplno ostře ořezává.
+19ga0it	Malé americké kombo z 50. let (ve stylu Fender Tweed Deluxe): vstupní elektronka 12AY7, koncové 6V6, brzy se láme a krásně „dýchá“.
+1r892uz	Britské kombo 2x12 s obvodem „top boost“ (ve stylu Vox AC30): zvonivé výšky, koncové EL84, které se probouzejí brzy.
+1ks006c	Butikový „overdrive special“ (ve stylu Dumble ODS): tónový obvod před zkreslením, hladký, zpěvný a dynamický overdrive, 6L6.
+1l41qdp	Britský „oranžový“ zvuk (ve stylu Orange Rockerverb): husté středy, chlupaté zkreslení EL34.
+ro92gn	Upravený britský lead (ve stylu Friedman BE-100 / „hot-rodded“ Marshall): stupeň zesílení navíc, pevnější basy, EL34.
+13g1v65	Americký „super lead“ (ve stylu Soldano SLO-100): hladký, zpěvný kaskádový předzesilovač, 6L6.
+1c0qdqp	Moderní americký high-gain (ve stylu Peavey 5150): pět kaskádových stupňů, velmi pevné basy, 6L6.
+1crzrxu	Tranzistorová metalová hlava (ve stylu Randall RG100ES): tvrdé diodové ořezání, pevné basy, agresivní horní středy, bez elektronkové komprese.
+1w232gv	Německý high-gain (ve stylu Engl / Diezel): pevný a soustředěný na středy, s mohutným koncovým stupněm 6550.
+1hsj2te	Čistý americký zvuk s velkou rezervou (ve stylu Fender Blackface), koncové elektronky 6L6.
+17vpp8t	Britský crunch 60. a 70. let (ve stylu Marshall Plexi), koncové elektronky EL34.
+1sn5vac	Klasický rock a thrash 80. let (ve stylu Marshall JCM800 se „studeným“ stupněm), koncové elektronky EL34.
+eql22p	Kalifornský lead: tónový obvod před zkreslením + 5pásmový EQ (ve stylu Mesa/Boogie Mark IIC+), 6L6.
+1ys4p7s	Hutný moderní zvuk, volnější basy a „sag“ napájení (ve stylu Mesa/Boogie Dual Rectifier), 6L6.
+1itcn61	Velmi vysoký gain a pevné basy (ve stylu moderních high-gain hlav), 6L6.
+n6522m	Vintage basové kombo s odklápěcím zesilovačem (ve stylu Ampeg B-15 Portaflex z roku 1960, 25 W): kulatý, teplý zvuk šedesátek, při vytočení měkce zkresluje.
+lq8t68	Tranzistorová basová hlava (ve stylu Gallien-Krueger 800RB): čistá, průrazná a jasná s obrovskou rezervou, 5pásmový EQ.
+109p7sg	Velká celoelektronková basová hlava (ve stylu Ampeg SVT: 300 W, šest koncových 6550): obrovský rockový zvuk, který při vyšším gainu začne vrčet.
+tiukph	Basový předzesilovač a DI box s emulací elektronkového zesilovače (ve stylu Tech 21 SansAmp Bass Driver DI): od hlubokého čistého zvuku po ostrý crunch – zní dobře rovnou do pultu, bez boxu.
+xj0q9f	Britská basová hlava 70. let (ve stylu Marshall Super Bass, 100 W, EL34): středový zvuk, který při vytočení zhrubne.
+t7qv0a	Basový zesilovač – box přepnut na {cab}, mikrofon na basové nastavení.
+o1ntmo	Kytarový zesilovač – box přepnut na {cab}, mikrofon na kytarové nastavení.
+rzvymr	Reprobox
+n44ilu	Režim
+bdinmf	Simulace s mikrofony
+1qzc0i4	Vlastní IR soubor (.wav)
+1onz21w	Vypnuto (přímý signál)
+nb4a4j	Reproduktory
+bdpyij	Klikni na reproduktor, na který má vybraný mikrofon mířit.
+ndd7go	Poloha mikrofonu
+kzdxno	Střed
+1rpmqm0	Okraj kalotky
+px6ruy	Membrána
+1go8gv0	Okraj
+1jzut0f	Mimo reproduktor
+kfz2pf	Mikrofon A
+kpyoee	Mikrofon B
+qyxx3k	zap
+1bicsne	vyp
+i5n2wj	Typ mikrofonu
+uhugl4	Zepředu
+1hzmxtu	Zezadu
+1ms3o1u	Vzdálenost
+g3rjoo	Vzdálenost od mřížky
+1qy8eue	Náklon
+r8fz0y	Náklon ke středu reproduktoru
+i4lhtp	Úroveň
+mq1sda	otočit fázi
+195uvm4	malá
+ew9h86	střední
+l19yus	velká
+15poufj	Velikost místnosti
+su292e	Mikrofon v místnosti přidá prostor a „vzduch“.
+5yveyd	srovnat fázi mikrofonů A a B
+10hr5i8	Frekvenční průběh
+y8cu0t	Odstraní hluboké basy (metal: 80–100 Hz)
+w5ln8t	Odstraní ostré výšky (metal: 8–10 kHz)
+6ihd78	Úroveň IR
+ki4pce	Úroveň vlastního IR souboru
+1mxzyi4	Načíst IR soubor…
+15ak4kz	IR „{name}“ načten.
+7m7o9q	IR se nepodařilo načíst: {err}
+10p7r4f	IR soubor: {name}
+9fcdmw	Nejdřív načti IR soubor (.wav)
+dgciwi	Není načten žádný IR soubor
+1ft8zh6	Basa
+jexqmu	Vlastní
+19sanc1	NAM capture
+1tsc6y2	Vlastní „capture“ zesilovače ze souboru Neural Amp Modeler (.nam, např. z TONE3000). Pedály, box a efekty Vitria zůstávají kolem něj.
+1b2xc1v	NAM capture: kolik signálu jde do modelu (±12 dB)
+1v1nvgq	NAM capture: EQ za modelem
+13wr9lw	S NAM capture nedělá nic – model má vlastní koncový stupeň
+5xtno6	NAM capture: načti soubor .nam tlačítkem pod knoflíky – do té doby zesilovač mlčí.
+1az2fwh	Načíst soubor .nam…
+1b1edwr	Model NAM „{name}“ načten.
+1vxp7ro	Je příliš velký na zapamatování – po restartu ho načti znovu.
+1bkwkol	Soubor NAM se nepodařilo načíst: {err}
+11h7hn	toto není soubor Neural Amp Modeler (.nam)
+myk98m	Typ modelu „{a}“ Vitrium zatím neumí přehrát
+1iee8rv	model používá volbu A2, kterou Vitrium zatím neumí ({d}) – zkus jiný model nebo jeho verzi A1
+5cdjy2	soubor je příliš velký
+1xvx8s3	soubor je poškozený nebo neúplný ({d})
+c2olqh	(zvuk běží na {r} Hz – Vitrium ho převzorkuje)
+68zg1	Tento capture obsahuje i box – přepni režim sekce Reprobox na Vypnuto.
+3j064m	Co je NAM a kde ho sehnat?
+n8i1us	Co je NAM capture
+su90je	Plugin VST3
+89fokc	Vitrium jako efekt ve tvé DAW (Reaper, Cubase, Studio One, Bitwig, Ableton…): plugin pošle zvuk stopy do Vitria a zpět, bez přidané latence. Hraje přesně jako toto okno a nastavuješ ho tady – předvolby, knoflíky, box i NAM. Vitrium musí běžet; bez něj plugin pustí kytaru čistou.
+12iaan2	Nainstalovat plugin VST3
+1v7rtsc	Nainstalovat znovu
+17gzgle	Aktualizovat plugin
+n6jpnw	Nenainstalováno
+t1cw1t	Nainstalováno
+z21enf	Nainstalováno – hraje v DAW {n}×
+ydlej6	Plugin je v {dir}. Ve své DAW znovu prohledej pluginy (pokud ho nenajde, přidej tuto složku do jejích cest VST3) a dej Vitrium na kytarovou stopu.
+10lal7h	Plugin nelze nahradit – zavři DAW, která ho používá, a zkus to znovu.
+1a4xkhq	Instalace selhala: {err}
+6r4xbr	Nahrát můj zesilovač…
+1gdgupa	Nahraj svůj zesilovač
+1pkumco	Vitrium nahraje tvůj skutečný zesilovač přes zvukovou kartu a naučí se z něj model NAM (bez internetu)
+16pn2yl	Vitrium pošle do zesilovače testovací signál (asi 2,5 minuty), nahraje, co vyjde ven, a naučí se z toho model NAM – přímo v tvém počítači, bez internetu. Výsledkem je obyčejný soubor <b>.nam</b>, který hraje i v jiných programech s NAM.
+t3muo0	<b>Pozor:</b> výstup zesilovače na reproduktor <b>nikdy</b> nepřipojuj přímo do zvukové karty – zničí ji. Elektronkový zesilovač zapínej vždy se zátěží (box nebo load box).
+1tbx96j	Výstup karty → (reamp box, pokud ho máš) → vstup zesilovače. Výstup zesilovače přes <b>load box s linkovým výstupem</b>, <b>DI výstup</b> nebo <b>mikrofon před boxem</b> → vstup karty. Nastav zesilovač, jak ho chceš, a odpoj kytaru. Pedál nebo předzesilovač se nahrává stejně.
+2thb9o	Ztlum reproduktory a spusť test – zazní hlasitý tón. Nastav <b>Výstup</b> (a zisk vstupu na kartě) tak, aby byl vstup mezi −18 a −3 dB a nikdy se nepřebudil.
+k2hc2b	Zapojení
+1nvx1x7	Zesilovač se vrací do
+cwzuc0	vstup 1
+dqynex	vstup 2
+4el6o6	Název
+1ashxxp	Můj zesilovač
+17y4pxv	Test úrovně
+yvb3sm	Zastavit test
+nicltp	Nahrávání a učení
+u7ru84	Přesnost
+2n38fv	Nahrát a naučit
+lp0z8z	Nejvěrnější (standard)
+o3l6d4	Vyvážený (lite)
+gbhu1p	Rychlý (feather)
+uekue6	asi {n} min
+8fwktw	Zastavit a použít
+1h2n5ms	Uložit soubor .nam
+1nnw3vi	Nahrávání zesilovače potřebuje aplikaci Vitrium (zvuk přes zvukovou kartu, ne přes prohlížeč).
+p12eg9	Nejdřív zapni zvuk (Zapnout).
+qc9tj4	Příliš silné – vstup karty se přebudil. Sniž Výstup nebo zisk vstupu na kartě.
+aa3b26	Nic se nevrací – zkontroluj zapojení, vstup ({n}) a že je zesilovač zapnutý.
+5wlonb	Slabé – zvyš Výstup nebo zisk vstupu na kartě (cíl je −18 až −3 dB).
+csz95f	Úroveň je dobrá.
+17zqicq	Připravuji signál…
+1jrcvrc	Nepodařilo se spustit: {err}
+ukb6i0	Nahrávám zesilovač… zbývá {s} s
+1s7c2mt	nahrávání se přerušilo (zvuk se vypnul nebo se karta restartovala)
+1baqoro	signál se nevrátil – zkontroluj zapojení a vstup (nalezeno {q} %)
+1jnc5c3	Nahrávání zrušeno.
+1q3z0px	Nahrávání selhalo: {err}
+1dmgxxx	Pozor: vstup se přebudil {n}×, model bude méně věrný – zvaž nižší úroveň a nové nahrání.
+lh7nce	Nahráno (zpoždění tam a zpět {ms} ms). Učím se zesilovač…
+1pcuho0	Učím se zesilovač: epocha {e} z {n}, přesnost (ESR) {esr}, zbývá asi {m} min
+8rocvt	výborná
+1xgxm1k	dobrá
+139szih	použitelná
+fo2vzv	slabá – zkontroluj zapojení a úroveň a nahraj znovu
+ho0skz	Hotovo za {m} min: model „{name}“ hraje a je v tvé knihovně NAM. Přesnost {q} (ESR {esr}).
+6yihlt	Učení selhalo: {err}
+1g6fuud	Zrušit nahrávání zesilovače?
+18chn7s	Probíhající nahrávání nebo učení se ztratí.
+rnzz7q	Lidé nahrávají svůj <b>skutečný</b> zesilovač pomocí Neural Amp Modeler (NAM) a získají malý soubor <b>.nam</b> – „capture“. Vitrium ho přehraje a ty hraješ přes ten samý zesilovač. TONE3000 jich má stovky tisíc, zdarma.
+7zp88m	Zesilovače Vitria
+1ri6cg	Co to je
+1dr0efd	Obvod zesilovače spočítaný v softwaru
+1ki4tdx	Nahrávka jednoho konkrétního zesilovače
+iz3q2e	Knoflíky
+kdeuh8	Každý mění zvuk jako na skutečném zesilovači
+1ggbv24	Gain a EQ; zbytek nastavení je „zapečený“ v nahrávce
+1gwynhy	Výběr
+a8surs	Asi 20 zesilovačů a stovky předvoleb
+1rda3b9	Skoro jakýkoli zesilovač, který někdo nahrál
+11zprz2	Nutné stahování
+1r6iy3k	Ne, je v aplikaci
+1qfk4pi	Ano, jeden soubor (jednou)
+1dz40q8	Pedály, box, efekty
+1dudzcg	Ano
+pkw0wz	Ano, stejné
+1vvixvf	Najdi zesilovač
+xe4x1z	Stáhni model
+1wxpi9o	Načti ho do Vitria
+l8hqi2	Rozumím
+19igr9y	Jdi na <b>tone3000.com</b>, vyhledej zesilovač (např. „JCM800“, „5150“, „Dual Rectifier“) a ve filtru <b>Format</b> nech <b>NAM</b>. Nejlepší je typ <b>Amp Head</b> – box přidá Vitrium.
+g3nt19	Na stránce zvuku stáhni jeho model (soubor <b>.nam</b>; pokud dostaneš .zip, rozbal ho). Vitrium přehraje nový formát <b>A2</b> (hraje plnou verzi A2-Full ze souboru) i starší <b>A1</b>. Pokud najdeš jen stažení A1: sjeď dolů na <b>Models</b>, vyber <b>A1 Legacy</b> a klikni na <b>Download all A1</b>.
+1csjeak	Odebrat tento model z knihovny Vitria (soubor v počítači zůstane)
+179ilb5	Pořadí: {list}
+1lnel52	Přetáhni název a přesuň pedál jinam v řetězci (nebo Alt + ← / →)
+1x7efqb	přesun: Alt + ← / →
+7w3c4g	Přehrávač
+shfbxh	Přehrávač: skladba na hraní – pomaleji beze změny tóniny, jiná tónina, smyčka
+o9j47j	Otevřít skladbu…
+bk85tv	Přehrát
+j4z771	Pauza
+1w3dr22	Klik = skok, tažení = úsek A–B, který se opakuje, dvojklik = celá skladba
+136y6uq	Opakovat označený úsek (bez úseku: celou skladbu)
+50jkgn	Rychlost beze změny tóniny (dvojklik na číslo = 100 %)
+phvq27	Pomaleji
+16po5ms	Rychleji
+1s5ib9j	Tónina v půltónech beze změny rychlosti (dvojklik na číslo = 0)
+ykiedq	O půltón níž
+wpr53v	O půltón výš
+g9u5oe	Hlasitost skladby
+t02h6r	Zavřít přehrávač (skladba zůstane načtená)
+14vtagz	Pusť sem skladbu nebo klikni na Otevřít skladbu…
+11zd26k	prázdný soubor
+1qxt83h	nejvýš {min} min
+1au5g4t	Přehrávač hraje přes zesilovač – nejdřív zapni zvuk (Zapnout).
+1l3vd0j	Přehrávač: přehrát / pauza
+ate3ki	Přehrávač: žádná skladba
+1np4voe	Přehrávač hraje
+1aofls2	Přehrávač pozastaven
+z0wj42	Akordy skladby – jen odhad: s čistou kytarou nebo klavírem a basou většinou sedí; v hustém mixu se zkreslenými kytarami se dur a moll často spletou. Zná durové a mollové akordy.
+1seo130	Tónina (odhad): {k}
+1yt0fce	moll
+jrnco2	dur
+1lpnvuu	ladění {c} centů
+p9affb	Akordy (odhad)
+199uwny	Prohlížeč předvoleb
+1hp27jh	Hledat předvolby
+19bgwdc	Hledat předvolby (Ctrl+F)
+1m6g9bt	Hledat: kapela, styl, zesilovač…
+u70xeo	★ Oblíbené
+5tb8xq	Naposledy použité
+lan2y3	Přidat do oblíbených
+1fzr9qp	Odebrat z oblíbených
+1y2r58j	Předvolby: {n}
+1qf5mws	Nic nenalezeno.
+xeun3p	Zatím nic.
+mp8u7u	Zatím žádné oblíbené – klikni na ☆ vedle předvolby.
+1g1xbmp	Zpět: krok {i} z {n}
+1b4g5v7	Znovu: krok {i} z {n}
+52i8mh	Porovnat tvoje úpravy s uloženou předvolbou
+yxykpf	◐ slyšíš uloženou
+dc55ez	Setlist
+10io554	Setlisty
+4zf9se	Na pódiu
+y7ldp0	Na pódiu ▶
+12ludo1	Nový
+14dsv1w	Skladba
+1jsxhz2	Předvolba
+93m73s	Delay
+6ckwa4	Skladby v pořadí, v jakém je hraješ. Každá si pamatuje předvolbu, scénu, tempo delaye a poznámky. Na pódiu přepínáš šipkami, PageUp / PageDown, mezerníkem nebo nožním přepínačem MIDI.
+cm7etk	+ Přidat skladbu s aktuálním zvukem
+rx4fxp	Nový setlist
+1tq7stk	Například název koncertu nebo kapely.
+f7cqxj	Setlist {n}
+2kbpfr	Můj setlist
+16gte2l	Vytvořit
+lnf613	Přejmenovat setlist
+2po2ey	Smazat setlist?
+1krmgt	„{name}“ bude smazán natrvalo. Předvolby zůstanou.
+1n2b289	Zatím nemáš žádný setlist. Přidej skladbu – setlist se pro ni vytvoří.
+rqxc6	Setlist je prázdný. Nastav zvuk a přidej skladbu.
+dr53ru	Název skladby
+jn8jfz	Název skladby {n}
+19w1blg	chybí: {name}
+mc2pup	– žádná předvolba –
+1wyyi8t	bez předvolby
+o6xwk2	jak je uložena
+1j3pirf	Scéna, ve které skladba začíná (pokud ji předvolba má)
+j9ni8s	Tempo (BPM)
+138djet	Tempo skladby – nastaví čas delaye. Prázdné = čas z předvolby.
+jd9dal	Delay na dobu
+1y06h0w	Delay: čtvrťová, tečkovaná osminová, osminová nebo trioly
+1t56ura	Hrát tuto skladbu
+1rvkqip	Posunout nahoru
+c2tjmw	Posunout dolů
+1toqq0o	Odebrat ze setlistu
+4f76ga	Poznámky
+1hb82f5	Poznámky na pódium: tónina, kapodastr, kdo začíná…
+xu8kjy	Setlist se nepodařilo uložit (prohlížeč nepovolil úložiště).
+1f68nkb	Předvolba „{name}“ chybí – zvuk zůstane, jak je.
+v958hp	Setlist je prázdný
+1uzhuvz	Setlist je prázdný – přidej do něj skladby.
+rzcn13	soubor neobsahuje žádný setlist
+qgkopn	Importován setlist „{name}“: {n} skladeb, nové předvolby: {p}.
+1t5jxvs	Předchozí
+1padbm0	Další
+os2g4h	Další skladba
+zz4zxd	Předchozí skladba
+10y3nj8	Skladba {n}
+1hc4toy	Poslední skladba
+b1bjgg	Další: {t}
+t302ti	scéna {s}
+1g581z7	{bpm} BPM, delay {d} = {ms} ms
+xueeb1	{i} / {n}
+lvozxc	Celá obrazovka
+1s8mpdp	Okno
+xt6yx1	Konec (Esc)
+1k6dju4	→ / PageDown / mezerník: další   ← / PageUp: předchozí   1–4: scéna A–D   T: ladička   M: ztlumit   Esc: konec
+wgp7y4	Setlisty: skladby v pořadí s předvolbami, tempem a poznámkami
+s397vo	Na pódiu: velké písmo, další skladba šipkou, PageDown nebo nožním přepínačem
+12xy1q8	Scény
+1fe3sig	Dva zesilovače
+rutp2j	Druhý zesilovač B hraje vedle A – jako dvě hlavy za ABY boxem
+1k2fbw1	Dva zesilovače: teď upravuješ B. Přepni A | B; Mix určuje, kolik B slyšíš.
+1ch1bx1	Upravit zesilovač {x}
+1gdgatj	Mix A–B
+s3fiqv	Mix A–B: vlevo jen A, vpravo jen B
+1lr550u	Otočit polaritu B – pokud dva zesilovače spolu zní tence
+1nhf1dt	Mix zesilovačů A–B
+ahxbzm	Zesilovač B hraje stejný NAM capture jako A.
+1jnstrn	Scéna
+iiz4l4	Scéna A
+jcxxo1	Scéna B
+j2ybz2	Scéna C
+jwx51z	Scéna D
+ck2grk	Další scéna
+12gmqcm	Scéna {s}
+kjefnx	Scéna {s}: zatím kopie zvuku – změň v ní, co chceš, a ulož předvolbu.
+19r6q0i	Název scény {s}
+3kkjvy	Například Rytmika, Sólo nebo Refrén.
+75js0g	Scéna {s} – klik přepne, dvojklik přejmenuje, pravý klik přiřadí MIDI
+1f6qiel	Scéna {s} – prázdná: klik ji vytvoří jako kopii aktuálního zvuku
+iktawr	Delay a dozvuk po vypnutí doznějí (spillover)
+wl5wdx	Ozvěny a dozvuk přirozeně doznějí, když pedál vypneš nebo změníš scénu či předvolbu. Bez toho přestanou hned.
+r4f9yp	Ovládání MIDI
+1gjkbc9	Ovládej Vitrium MIDI pedalboardem nebo kontrolérem
+wyi967	Kanál MIDI
+1bttts	Program Change vybírá
+1oo4vyz	Moje předvolby
+1e8pd6s	Všechny předvolby (v pořadí seznamu)
+cgn86i	Nic
+lx78qm	Přiřadit…
+1k4uiex	Co ovládat
+1ek94p5	Nejrychleji: pravým klikem klikni na knoflík, přepínač pedálu, šipky předvoleb nebo tlačítko looperu a pak stiskni tlačítko nebo pohni pedálem na kontroléru. Expression pedál přiřaď jako Wah nebo Pedál hlasitosti.
+5405qt	Přiřazení MIDI
+5i0x9a	Odebrat přiřazení
+wnjk2s	Vše
+zfiqih	Zesilovač
+cnmp61	Nota {n}
+198kayt	Zvuk zapnut
+kfalzt	Nahrát / přehrát
+ivcrp9	Nahrávání zap / vyp
+3gqfwf	Expression pedál
+10yloxn	Pedál hlasitosti
+f00l76	Wah (sám se zapne)
+1mgpfq0	MIDI není povoleno – povol ho v prohlížeči vedle adresy stránky.
+142vfsd	MIDI: předvolba č. {n} neexistuje.
+1gp4ugg	Pohni knoflíkem nebo expression pedálem na MIDI kontroléru.
+bshtg5	Stiskni tlačítko na MIDI pedalboardu nebo kontroléru.
+y64bdr	Teď: {src}
+ukihyb	CC {n} – zjišťuji, jestli je to tlačítko, nebo přepínač…
+1brigt2	Toto je tlačítko – pro plynulé ovládání pohni knoflíkem nebo pedálem (CC).
+1w5l36e	MIDI: {src} ovládá „{name}“.
+1rjzkwd	Tento prohlížeč nemá MIDI.
+1mg4a7w	Ovládání MIDI je vypnuté.
+13eb5ja	Připojuji MIDI…
+12o11bn	MIDI se připojí, až něco přiřadíš.
+1tahjpu	Připojeno: {list}
+1p72q9c	Žádné MIDI zařízení – připoj pedalboard nebo kontrolér přes USB.
+15mnzel	Poslední zpráva: {what} (kanál {ch})
+1tvraqy	Zatím není nic přiřazeno.
+eaqh01	Tlačítko
+x7utoj	Přepínač
+jqxfbv	Typ spínače
+17643c1	Tlačítko pošle zprávu při stisknutí i uvolnění; přepínač zůstane, kde je
+fkjsl5	Pedály zap / vyp
+4mi50w	Předvolby, looper a další
+9c35st	Odebrat
+1kqvk5h	(nepamatuje se)
+e8krqa	Tvoje modely NAM ({n}) – vyber, který hraje
+1okipdp	Tento model NAM se nepodařilo načíst z úložiště – načti jeho soubor znovu.
+13rpuae	Hraje model NAM „{name}“.
+1tniuzo	Odebrat model NAM?
+1xj6j8i	„{name}“ bude odebrán z knihovny Vitria. Soubor .nam v počítači zůstane, můžeš ho kdykoli načíst znovu.
+ximxhg	Model NAM „{name}“ je odebrán z knihovny.
+pnnfh0	Tato předvolba byla uložena s modelem NAM, který už v knihovně není – hraje vybraný.
+kuew48	knihovna je plná ({n} modelů) – nejdřív nějaký odeber
+mno3wk	Klikni na <b>Načíst soubor .nam…</b> a vyber stažený soubor. Vitrium ho přidá do tvého seznamu modelů (můžeš jich mít několik a přepínat mezi nimi) a samo vyrovná jeho hlasitost. Uložená předvolba si pamatuje, se kterým modelem hrála. Pokud je to typ <b>Amp + Cab</b> (s boxem), přepni režim sekce Reprobox na <b>Vypnuto</b>.
+rpnyi5	Žádný model – načti soubor .nam (do té doby zesilovač mlčí).
+jaf483	od {a}
+1g7delp	{n} parametrů
+8esbf9	Model NAM se nepodařilo spustit ({c}).
+9r1sz3	Tento prohlížeč nemá WebAssembly SIMD – model NAM běží v pomalejším režimu a víc zatěžuje procesor.
+1f9y9mr	Mikrofon v místnosti: {d} m od boxu
+rc60sq	Mikrofon v místnosti stojí v místnosti před boxem.
+n5qtc8	Mikrofon je ZA boxem
+1d50odw	Mikrofon je vypnutý
+5d82de	střed (kalotka) – nejjasnější
+2e2g6d	okraj kalotky – vyvážený
+xf2cog	membrána – tmavší, plnější
+1pb0je2	okraj membrány – tmavý
+ycyo4p	mimo reproduktor – velmi tmavý
+inuyw0	nahoře
+h4k3yt	dole
+xjidwl	vpravo
+52pxm8	vlevo
+1qk7t94	zepředu
+pg02oy	zezadu
+vli2gq	reproduktor {spk} • {where}{dir} • {x} / {y} cm od středu • {side} {dist} cm
+1uzpjth	vlevo nahoře
+90x0ku	vpravo nahoře
+eza5t7	vlevo dole
+ax1do4	vpravo dole
+z9xzhl	jediný
+mfbqou	4x12 zavřený
+1ps4fz4	2x12 zavřený
+p72kjx	2x12 otevřený (kombo)
+v8cwaz	1x12 otevřené kombo
+1grxwpu	8x10 zavřený (basa)
+skkc1i	4x10 zavřený (basa)
+a6h4uk	1x15 zavřený (basa)
+s7ba1d	4x15 zavřený (basa)
+hc1jp5	horní střední vlevo
+19zedlm	horní střední vpravo
+164x22k	dolní střední vlevo
+1dzb9ft	dolní střední vpravo
+yvvzkl	Basový 10" – průrazný, jasný
+1oilqvp	Basový 15" – hluboký, kulatý
+ts6j5x	Styl V30 – agresivní středy
+bixsdq	Styl Greenback – teplý vintage
+1n1qlby	Styl T75 – potlačené středy, ostré výšky
+1weg3sf	Styl Jensen – americký čistý, jiskřivý
+lx7sj2	Styl Alnico Blue – zvonivý, jasný
+q573nh	Styl Creamback – plný, hladký
+jomyeh	Dynamický (57)
+197hex6	Dynamický (421)
+uxkhu1	Páskový
+a74nps	Kondenzátorový
+hg5i1	Chyba simulace boxu: {err}
+61guq5	Spouštím…
+s2405x	Tento prohlížeč nepodporuje AudioWorklet. Použij aktuální Chrome nebo Edge.
+1jejsxa	Prohlížeč nepovolil přístup ke zvukovému vstupu. Otevři soubor v Chrome nebo Edge.
+pp3kv8	Uložený IR soubor se nepodařilo načíst.
+1xbmwzf	vstup
+1r87c1	Běží • {input} • {rate} Hz. Brnkni a sleduj měřák Vstup.
+1jei175	Přístup ke vstupu byl odepřen. Klikni na ikonu zámku/kamery vedle adresy, povol mikrofon a zkus to znovu.
+oyq5b6	Nenalezen žádný zvukový vstup. Připoj zvukovou kartu (nebo mikrofon) a zkus to znovu.
+1b0u6bw	Chyba: {msg}
+edgw5o	Vypnuto.
+1uf44mb	Vstup změněn.
+17wtl2z	Vstup se nepodařilo otevřít: {err}
+liu54	Výstup se nepodařilo změnit: {err}
+1t59dxh	Předvolby se nepodařilo uložit (prohlížeč zablokoval úložiště).
+1ichogx	Název předvolby:
+2y9apc	Můj zvuk
+1e0n9bn	Uloženo do „{name}“.
+zi9r5t	Smazat předvolbu „{name}“?
+1upcm12	soubor neobsahuje žádné předvolby
+sigoc9	Importováno předvoleb: {n}.
+17tzc9q	Import selhal: {err}
+j0im4s	latence hlášená ovladačem
+16un03b	odhad
+paxetd	{name} • {api} • buffer {frames} • {how} vč. 1 bufferu na zpracování
+1og033i	 • CPU {cpu} % • výpadky {x}
+erfspq	{name} je připraveno: vyber ovladač a zvukovou kartu a klikni na Zapnout.
+10fz42g	 Tip: se zdarma dostupným ovladačem ASIO4ALL je latence ještě nižší – viz Nápověda.
+1tszu4s	{name} nenašlo žádnou zvukovou kartu.
+1ofd2uf	Zvuk se zastavil: {reason}
+z21221	Zvukový engine Vitria neodpovídá – zavři Vitrium a otevři ho znovu.
+woz0rl	Nelze se připojit k Vitrium Live. Běží jeho okno? (spusť „Vitrium Live.cmd“)
+zg2tvv	Ztraceno spojení se zvukovým enginem – připojuji znovu…
+1itxnbn	Ztraceno spojení s Vitrium Live – běží ještě jeho okno? Připojuji znovu…
+ftf136	IR soubor se nepodařilo načíst: {err}
+10py0tp	{name} • {api} • {dev} • {rate} Hz • buffer {frames} ({ms} ms). Brnkni a sleduj měřák Vstup.
+om2wux	Zvukový engine ještě není připraven – zkus to za chvíli.
+8z9sxx	Vitrium Live neběží – spusť „Vitrium Live.cmd“ a použij stránku, kterou otevře.
+13pi1zp	Spouštím zvuk…
+1r8cjdv	neznámá chyba
+pafk2g	Připojuji se ke zvukovému enginu…
+sui8a1	Zařízení „{name}“ teď není připojeno – zkontroluj Vstup a Výstup.
+fvch08	Zvuková karta ztichla{reason} – čekám, až se vrátí, zvuk se obnoví sám.
+y9eslc	Vitrium Direct (bez ASIO)
+10hzf2b	nejkratší (3 ms)
+ef0wwl	 Vitrium má teď zvukové karty jen pro sebe – jiné programy je při hraní neslyší.
+1rd0blr	Nastavit vstup
+a9y2fl	Změří šum a tvůj nejsilnější úder, pak nastaví úroveň vstupu a noise gate (a ztlumí mikrofon ve Windows, pokud se karta přebudí)
+5kppic	Nejdřív zapni zvuk (Zapnout), pak nastav vstup.
+6uzcuc	1/2: Nehraj, ztlum struny rukou – měřím šum…
+yb2eq0	2/2: Teď brnkej silně – tak silně, jak jen hraješ… (5 s)
+8j6ipv	Zvuková karta se přebudila – ztlumil jsem mikrofon ve Windows na {db} dB. Ještě jednou…
+8z44n9	Kytaru jsem neslyšel – zkontroluj Vstup a Kanál nahoře a zkus to znovu.
+kh24fn	Hotovo: šum {n} dB, nejsilnější úder {p} dB → Vstup {g} dB, noise gate {t} dB.
+1uplpx2	 Ztlumil jsem mikrofon ve Windows o {d} dB (platí to i pro jiné programy).
+k4xndd	 Zvuková karta se pořád přebudí: ztlum mikrofon ve Windows a vypni „zesílení mikrofonu“ (Nastavení → Zvuk → vstup).
+ktdb8o	Nastavení
+13cn9g1	Hotovo
+1dvvwok	Zvuk
+1w1lb1r	Kytara
+1023wss	Aplikace
+onrqou	O aplikaci
+1uwu85i	Vitrium Direct má nejnižší latenci a nic se nemusí instalovat
+l9uust	Změří šum a tvůj nejsilnější úder, pak nastaví úroveň vstupu a noise gate (a ztlumí mikrofon ve Windows, pokud se karta přebudí).
+m9o898	Úroveň mikrofonu ve Windows
+4ugn0o	Nenechat počítač usnout při hraní
+1c5ffjw	Barva pozadí podle zesilovače
+1vmj76p	Velikost rozhraní
+levjuf	Běží: latence ~{ms} ms • CPU {cpu} % • výpadky {x}
+t9bus2	Vyber, kde máš zapojenou kytaru (Vstup) a sluchátka (Výstup).
+1psyrrm	V prohlížeči se zvuková karta vybírá při zapnutí zvuku; nejnižší latenci má aplikace Vitrium.
+lfm9ic	Vitrium – kytarový zesilovač a efekty. Běží celé v tvém počítači, nic se neposílá na internet – k GitHubu se připojí, jen když klikneš na Zkontrolovat aktualizace. Open source pod GNU GPL v3 – upravené verze musí zůstat otevřené. Písma Instrument Serif a Instrument Sans (SIL Open Font License).
+186wx64	Nahrávat
+10danzu	Zastavit nahrávání
+104z0ds	Nahraje, co slyšíš, do souboru WAV
+pdom3l	Doprovodná kapela
+lreyu4	Bicí, basa a klávesy podle akordů – od místa přehrávání
+3rwnaq	Akordy
+4yz4yu	Akordy, například: Am F C G  nebo  | Am | F C | G7 | % |
+nf3vcm	Styl
+ne8xvl	Balada
+1jyr1zg	Navrhnout akordy
+17z1tcy	Typický sled akordů pro tento styl ve zvolené tónině
+bbteku	Zvuk kláves
+neep65	Vytvořit kapelu
+hpvyw	Přidá stopy bicích, basy a kláves od místa přehrávání
+1lezn3c	Všechno se syntetizuje přímo ve Vitriu. Kapela přijde jako obyčejné stopy – její vzorce a noty upravuješ jako cokoli jiného. Tempo a takt jsou z projektu.
+103iwza	Taktů akordů: {n}. Celkem i se zakončením: {all} taktů.
+10s2uty	Neznámý akord: {c}
+d84mrx	% nemá co opakovat.
+1nj9nn3	Napiš akordy, například Am F C G.
+1lunknn	Nejvýš 64 taktů akordů.
+14fehh1	Zaškrtni aspoň jeden nástroj.
+cdyr8z	Kapela je připravená: {n} stop, {bars} taktů. Zpět (Ctrl+Z) odstraní všechno.
+11ed3ke	Kapela – bicí
+l1zopq	Kapela – basa
+bnjwsp	Kapela – klávesy
+27712b	Studio
+13m2de5	Taby
+q5w460	Zobrazení
+t0h0nv	Metronom
+1ismajs	Předtaktí
+qsrpfv	Smyčka
+b1qnmc	Klávesnice
+6a1ocj	Rozdělit
+1qkx3it	Export WAV
+1apck8g	Knihovna
+gt416p	Mix
+18sogyt	Panel
+r953rm	Zoom
+ntp3n2	Na začátek (Enter)
+1izfa47	Na začátek
+zeu4tq	Přehrát / zastavit
+13gbjxd	Metronom (M)
+1unnphu	Přehrát (mezerník)
+1o26uyc	Zastavit (mezerník)
+4xf2xm	Nahrávat na vybranou stopu (R)
+e8ogrv	Zastavit nahrávání (R)
+bpe2m1	Před nahráváním odpočítá jeden takt
+9o10jz	Smyčka – opakuje část skladby (L)
+4mucze	Hraj na klávesnici počítače – klávesy a bicí (Ctrl+K)
+18a25w2	Zpět (Ctrl+Z)
+zzbj4b	Znovu (Ctrl+Y)
+xsp02o	Rozdělí vybraný klip v místě přehrávání (S)
+f967gf	Přidá značku části (Refrén, Sloka…) v místě přehrávání
+13aaho6	Projekt: nový, přejmenovat, přidat zvukový soubor, složka
+q1u0gk	Smíchá všechny stopy do jednoho souboru – WAV, FLAC nebo MP3 (formát vybereš v panelu Mix)
+mgta75	Zoom (Ctrl + kolečko myši)
+12giu4k	Skrýt panel
+t35vyd	Zobrazit panel
+y8csbi	Projekt
+lx0g7m	Nový projekt…
+1293xy6	prázdná skladba s vlastní složkou
+eiwv5s	Nový projekt
+39ba3l	Název projektu
+1enhnwv	Přejmenovat…
+pwo0el	Přejmenovat projekt
+ev261x	Přidat zvukový soubor…
+1r1yry5	WAV, MP3, FLAC… v místě přehrávání
+9a9zsx	Otevřít složku projektu
+1xwdxkx	záznamy a exporty
+19p6c3d	nahrávaná přes zesilovač
+14l7cea	přes zesilovač, s basovou předvolbou
+4ab8lz	Zpěv
+1cuwi14	mikrofon, efekty a autotune
+qolp7x	Klávesy
+1i6dw5e	piano, varhany, syntezátory – myš, klávesnice počítače nebo MIDI
+1138a56	Bicí
+sb8qs5	hotové rytmy podle žánru nebo vlastní
+oqv3et	Efekty
+1pfaf	činely, svisty, náběhy, údery…
+9i0nid	prázdná stopa pro zvuk nebo soubor
+1mtc3m9	Intro
+ojuxaq	Sloka
+eur3wf	Předrefrén
+1idt1v	Refrén
+1nybcq8	Most
+taf2ay	Sólo
+e8y0co	Outro
+95ckws	Stopa
+1r4ofaa	Nová stopa
+1vx4z1n	{n} z 16
+gf8rvw	Nahrávat na tuto stopu
+yjm6a6	{kind} – tažení nahoru/dolů = přesun stopy
+14waysv	Název stopy
+leuoyc	Ztlumit stopu
+1k7r2e0	Sólo – slyšet jen tuto stopu
+1kl4151	Další možnosti stopy
+141oeap	Hlasitost (dvojklik = 0 dB)
+1e1inbg	Panoráma
+2y21qh	Panoráma (dvojklik = střed)
+g79low	Zvuk a efekty stopy
+1evtk3y	Smazat stopu
+1stlf37	Smazat stopu „{name}“?
+1oio2e6	Smažou se i její klipy. Zpět ji vrátí.
+vqnwh7	Dvojklik v pásu = nová značka (Intro, Refrén…)
+1rcado	Značky
+1qbi1hz	Tažení v pásu = nastavit smyčku
+1btb3gg	smyčka · 1 takt
+5cku7o	smyčka · taktů: {n}
+15ry4q4	nahrávání
+1d4b0i0	předtaktí
+7quhc5	Klikni na ● u stopy a stiskni R – nahraje se, co hraješ. Nebo přidej bicí a klávesy přes + Stopa.
+c6y6ag	Dvojklikem na stopu vytvoříš klip, nebo vyber hotový rytmus v Knihovně.
+1m7hjzn	Sem přetáhni zvukový soubor (WAV, MP3…) nebo efekt z knihovny – vznikne z něj nová stopa.
+14wgf0a	{name}: klik = skok sem, tažení = přesun, dvojklik = přejmenovat, Delete = odebrat
+17amd71	Dvojklik = přidat značku (Intro, Refrén…)
+1azl2vg	Smyčka: klik = zap/vyp, tažení = přesun, okraje = délka
+1coeg1m	Tažení = nastavit smyčku (opakuje se při přehrávání i nahrávání)
+c6raz4	Klik = posunout místo přehrávání (Shift = přesně)
+3v8r37	Tažení = oříznout začátek
+1asj2nr	Tažení = zkrátit / prodloužit
+hzx5hj	Tažení = opakovat klip (smyčka)
+1c2txd5	Tažení = postupný náběh
+16bgrze	Tažení = postupné ztlumení
+pohtx3	Záznamy – nejlepší vyber v záložce Klip
+16a4r3y	Tažení = přesun (Shift = bez přichytávání), pravý klik = možnosti
+hqrxsu	Dvojklik = nový klip
+eyvpq3	Dvojklik = knihovna efektů
+lflsng	Sem přetáhni zvukový soubor nebo efekt z knihovny
+1tbjrk7	Značka v {time}
+vmqqid	Vlastní název…
+12vzc3l	Nová značka
+yiutl2	Název části skladby
+19ve75j	Značka
+17rv3f8	Přidat
+1nlmrf6	Přejmenovat značku
+150sqtd	Skočit sem
+jxnccf	Smyčka až po „{name}“
+z83ijp	Smyčka: 4 takty odsud
+fg2icd	Smazat značku
+2qu3yz	Přidat sem značku
+1bct8jk	Smyčka na tento takt
+6d11cc	Vypnout smyčku
+1ktsybe	Zapnout smyčku
+1lx8xqz	Nový rytmus sem
+10wpuun	Rytmus z knihovny…
+1jxbe7i	Nové noty sem
+1pnn3oy	Vložit efekt z knihovny…
+1fio0oh	Přidat sem zvukový soubor…
+7ck0ne	Takt {n}
+89ggqu	Bez opakování
+13eos8n	Opakovat {n}×
+1i1lcq9	Upravit
+1df15oe	Přejmenovat klip
+kgat4v	Rozdělit zde
+1a2c1so	Obrátit (přehrát pozpátku)
+5n7jne	Záznamy ({n})…
+176tevh	Nejdřív zapni zvuk – studio hraje přes zvukovou kartu.
+1d9jh4e	Zvuk je vypnutý – zapni ho tlačítkem Zapnout nahoře, studio hraje přes zvukovou kartu.
+16ph9xd	Vlastní zvuk
+1o5rur2	Nahráno: {name}
+7j24hm	(další záznam – vyber ho v záložce Klip)
+9ii3dg	Smyčka: 4 takty od místa přehrávání. Její okraje táhni v pásu Smyčka nad takty.
+6cn5ba	Načítám {name}…
+eh23t2	Přidáno: {name}
+1s0cboc	Tento soubor nelze přečíst ({err}).
+ir44ux	Exportuji…
+k34yi8	Re-amp s aktuálním zvukem…
+1hy5vq2	Hotovo: nových záznamů {n} se zvukem „{name}“. Původní záznamy zůstávají v klipu na výběr.
+1amssy4	Změnit zvuk po nahrání
+1ohh5r7	Poslouchat přes aktuální zesilovač
+r2zcfs	Stopa hraje přes zesilovač: spusť přehrávání, přepni na Zesilovač a měň předvolbu, knoflíky nebo NAM – slyšíš to hned.
+hm7ysg	Při přehrávání jde do zesilovače čistý vstup záznamů místo nahraného zvuku
+1ctchnr	Použít tento zvuk
+1ynv0b2	Vytvoří nové záznamy celé stopy s aktuálním zvukem zesilovače (původní zůstanou na výběr)
+sn2b9y	Záznamů s čistým vstupem (DI): {n} – zvuk se dá ještě změnit.
+6u5ilc	Zatím žádný záznam s čistým vstupem – ukládá se s každým novým záznamem přes zesilovač.
+upxgg9	Není třeba hrát znovu: Vitrium při nahrávání ukládá i čistý zvuk kytary. Zapni poslech, nastav zvuk, a až se ti líbí, použij ho.
+1c7c0cj	Nahráno se zvukem
+174uabd	neznámý
+3vkluh	Nový záznam s aktuálním zvukem
+21hzd4	Přehraje čistý vstup (DI) tohoto klipu přes zesilovač, jak je teď nastaven – původní záznam zůstane na výběr
+16kuprs	Exportuji {fmt}…
+1mmjy81	(ztišeno, aby neklipovalo)
+1o0ezbv	Vyber klip (klikni na něj) a dej místo přehrávání tam, kde ho chceš rozdělit.
+jhplsh	Místo přehrávání není uvnitř tohoto klipu – klikni do klipu tam, kde ho chceš rozdělit.
+oafd5z	Klávesy: hraj myší v klipu, klávesnicí počítače (tlačítko Klávesnice) nebo MIDI klávesami. Dvojklik na stopu = nový klip s notami.
+1ppxeyz	Bicí: vyber rytmus v Knihovně, nebo dvojklikni na stopu a naklikej si vlastní.
+1dbes6n	Klávesnice počítače hraje stopu Klávesy nebo Bicí – přidej ji přes + Stopa.
+1l2q94o	Klávesnice počítače hraje bicí na stopě {name}: {keys}.
+62dxk9	Klávesnice počítače hraje stopu {name}: řada {white} = bílé klávesy, {black} = černé, {down}/{up} = oktáva.
+car4jg	Oktáva: C{n}
+z5d5n3	Síla úhozu: {v} %
+1jnfejz	Nic není vybráno
+onkqzb	Tvůj první záznam
+1ds90eg	Klikni na ● u stopy a stiskni R (nebo velké červené tlačítko) – zazní předtaktí a nahraje se, co hraje zesilovač. Pak klikni na klip, vyber ho a uprav ho tady.
+1t6hoht	Přidat zvukový soubor
+1tt9xeb	Vyber hotový rytmus podle žánru v Knihovně, nebo vytvoř prázdný a naklikej údery do mřížky.
+1d4h1tu	Knihovna rytmů
+1mugnd5	+ Prázdný rytmus
+fb04ft	Vytvoř klip a kresli noty myší, nebo nahrávej: zapni Klávesnici (Ctrl+K) nebo připoj MIDI klávesy, klikni na ● a stiskni R.
+1rj5yae	+ Prázdné noty
+o2hmvt	Hrát na klávesnici počítače
+1i90ikj	Činel na začátek refrénu, náběh před dropem, svist na přechod. Vyber ho v knihovně a vlož do místa přehrávání, nebo ho přetáhni myší.
+gq9c82	Knihovna efektů
+1v3eeyi	Připoj mikrofon, klikni na ● u stopy a stiskni R. Při nahrávání se slyšíš s efekty; autotune a efekty zpěvu jsou v záložce Stopa.
+o7v9h6	Efekty zpěvu a autotune
+orkw0b	Zvuk stopy
+1hbwh22	Název klipu
+1puk5tn	Přehraje klip pozpátku – klasický efekt „reverse“
+1mm17ob	Klip
+2t8giy	Postupný náběh
+1c6lasb	žádný
+kzzwwz	Postupné ztlumení
+1rrtje	Opakovat
+1xz5c1i	Duplikovat
+1wz0rpd	Rozdělit v místě přehrávání
+1ent14c	Zapsat jako tab
+1idq8ld	Vitrium poslouchá noty a převede je na tab (nejlépe funguje s čistým zvukem a jednotlivými tóny)
+1i4meov	Záznamy
+3uzcil	Když nahráváš stejné místo znovu nebo se zapnutou smyčkou, každý pokus se uloží jako záznam. Nejlepší vyber tady – nic se neztratí.
+18y9hod	▶ = poslechnout záznam od začátku klipu. Hraje vybraný záznam; ostatní zůstávají v projektu, dokud je nesmažeš.
+suz4cm	Poslechnout
+1p5xop8	Smazat záznam
+uquazs	Hrající záznam nelze smazat
+gqcn1v	Mřížka rytmu
+o2umem	Klik = úder, tažením nakreslíš víc najednou. Shift = důraz, Ctrl = jemný úder (ghost), pravý klik = změnit sílu. Klik na název = poslechnout.
+1m9i57b	Souprava
+v1vtg1	1 takt
+dyes1b	Taktů: {n}
+ivvltv	Délka vzorce
+d8gwxd	Mřížka
+maoqf3	1/8 trioly
+1cxrxqi	1/16 trioly
+oz1drd	Swing
+1lrdswz	Posune každý druhý úder později – „houpavý“ pocit (shuffle, hip-hop)
+1rolp8z	Rytmus z knihovny
+1uap6mh	Vybrat a nahradit…
+pfcf6k	Poslechnout vzorec
+uel9md	Přehraje jen tento vzorec (2×), bez ostatních stop
+1sox8dp	Klik = poslechnout
+chbn0f	Kopák
+l48ely	Virbl
+1i6z06b	Tleskání
+eni61w	Zavřený hi-hat
+1e3j77k	Otevřený hi-hat
+vdly4g	Tom 1
+w7kr7d	Tom 2
+1puhwy5	Kotel
+1a9gry0	Crash
+110uegf	Ride
+11k9y6o	Nástroj
+1fof39u	Síla úhozu
+12ebizm	Síla úhozu vybraných not (nebo nových, když není nic vybráno)
+l27xe6	Kvantizovat
+16uzo4w	Přichytí začátky not k mřížce (vybraných, nebo všech)
+162tzyf	Smazat vybrané
+xf0qcc	klik = nota · tažení = přesun · okraj = délka · pravý klik = smazat · kolečko = výška, Ctrl = zoom
+8w6l2k	Piano roll – noty klipu
+frm0ok	Noty přichyceny k mřížce {g}.
+1ugda4j	Vyber noty (klik, Shift pro víc).
+3jvlhs	Vyber stopu kliknutím na její záhlaví vlevo.
+181jnaa	Nahrávat sem
+1qcbe5s	Připravit tuto stopu k nahrávání
+10vhmx7	Zvuky z knihovny: činely, svisty, náběhy, údery… Vlož je do místa přehrávání nebo je přetáhni na časovou osu.
+y46f7z	Otevřít knihovnu efektů
+zjnttq	Zvuková stopa: záznam přes zesilovač nebo zvukový soubor (WAV, MP3…) přetažený na časovou osu. I tady funguje autotune.
+1iq0ihb	Ekvalizér
+1j78n0x	Ořez basů
+19vbaor	Horní propust: odstraní dunění a brum pod touto frekvencí
+1x3z1t8	… na frekvenci
+hk8s7e	Vyrovná hlasité a tiché pasáže – zpěv nebo basa zní stabilněji
+1a5q4v	Vyrovná hlasitost: zvedne tiché části, zkrotí špičky.
+e1253m	Zdvojí zvuk a rozšíří ho do stran.
+25m7c0	Autotune
+1kwqdxo	Tónina
+b6rpxt	Stupnice
+1xn7qrh	Rychlost korekce
+1l6gpun	robot
+1q2rndi	přirozeně
+1y4a8cf	0 = skočí na notu okamžitě (efekt robota), víc = jemná, přirozená korekce
+6zybgi	Dur
+1m1be4u	Moll
+1pnbzzw	Pentatonika
+16mgq64	Všechny tóny (chromaticky)
+1hrh82t	Prostor
+175bu1x	Dozvuk
+zgvoim	Kolik ze stopy jde do společného dozvuku (nastavíš ho v záložce Mix)
+1pms38m	Kolik ze stopy jde do delaye synchronizovaného s tempem (záložka Mix)
+1441txo	Společný dozvuk a delay pro všechny stopy – nastavíš je v záložce Mix.
+uezd6y	Zvuk zesilovače
+1eaczqs	Načíst do zesilovače
+cez5cf	Zesilovač má teď zvuk „{name}“ – můžeš nahrávat dál se stejným tónem.
+18vveu3	Nastaví zesilovač přesně tak, jak byl při posledním nahrávání této stopy
+215tk5	Naposledy nahráno s
+oguwtc	Zatím žádný záznam – zvuk se zapamatuje při prvním nahrávání.
+y9rufs	Basa se nahrává přes zesilovač: v pohledu Zesilovač vyber basovou předvolbu (kategorie Basa) – nebo „Basa z kytary“, pokud máš jen kytaru.
+8uibvq	Kytara se nahrává přes zesilovač – zvuk nastav v pohledu Zesilovač. Vitrium si při nahrávání zapamatuje předvolbu, takže ji můžeš později vrátit.
+1h2arfw	Otevřít zesilovač
+qrf3w0	Vstup 1
+rldwyx	Vstup 2
+1su7gv9	Slyšet se ve sluchátkách
+czb384	Když je stopa připravena k nahrávání, slyšíš mikrofon s jeho efekty (zesilovač je pak ztlumený)
+1assiti	Zpěv: předvolba {name}.
+zzpg8a	Vstup zvukové karty
+1jha2qx	Mikrofon
+1kyzb18	Když je stopa zpěvu připravena (●), zesilovač je ztlumený a slyšíš svůj hlas s efekty.
+t2fwli	Předvolby zpěvu
+1wzno4e	Čistý
+nzmslw	Rádio
+w4v69r	Robot
+thvcyy	oktáva C{n} · {down}/{up} ji mění · {vd}/{vu} síla {v} %
+50glb8	MIDI
+1gg4arz	MIDI: žádné zařízení – připoj klávesy přes USB.
+mqlq9k	Připoj MIDI klávesy
+ntmz5	Klávesnice počítače
+1qrxtiz	Pady
+11znjcd	HH
+3okg3	Otevř. HH
+1dufxdm	Shift = silnější úder
+1fop1as	Rock
+1dsoccq	plný, přirozený zvuk
+1az9fgc	Metal
+at7hdb	tvrdý kopák, ostrý virbl
+11d54lr	Funk
+1qmk2gz	suchý a sevřený
+yfr18w	Jazz
+1ws9wri	jemný, s ride činelem
+7z5lbj	Elektro
+144eccp	bicí automat, syntetické zvuky
+alxfi	Piano
+yj30bv	koncertní křídlo
+cc207v	Elektrické piano
+1e1hkh3	jemné, zvonivé
+i0k3pu	Varhany
+1i59vtp	jazzové, s perkusí
+rlz8w5	Rockové varhany
+fzyp2s	plné a drsné
+1eyttol	Syntezátor – sólo
+1f19y9w	pro sólové linky
+1eaesak	Syntezátorová basa
+14vch9	hluboká a průrazná
+1gteo96	Pad
+1ygyz3q	plochy a akordy
+1jftewh	Smyčce
+1llvzh6	soubor
+v5j3qp	Zvonky
+zo5pse	kovový, zvonivý tón
+10t4tbc	Akustická kytara
+rtd2sd	drnkané struny
+pvg0yc	Elektrická kytara
+9l4awu	čistý snímač
+g898go	Rytmy bicích
+1mu2a8y	Zvukové efekty
+15j47x1	▶ poslech · Vložit = do místa přehrávání · nebo přetáhni na časovou osu
+47reiw	Vložit
+1dd5d1k	přechod
+zdfkmo	Vloží rytmus do místa přehrávání (4 takty, přechod 1 takt) a posune místo přehrávání za něj
+1rhr1wj	Nahradit
+1p5m88p	Vybraný klip hraje: {name}
+1cevyiu	Nahradí rytmus ve vybraném klipu
+dvjnfl	Vloženo: {name} ({len}). Místo přehrávání je za ním – další rytmus půjde hned za něj.
+6isyju	Vloženo: {name}
+1j4hcti	(končí v místě přehrávání)
+1roie1d	Punk
+1ek5ai8	Pop
+1fn5t2x	Disco
+1ioqt2y	Blues
+8f6cnk	Reggae
+6o1f7w	Hip-hop
+1e6x897	Základní rytmus
+1drcu6v	Refrén na ride
+19y6gr0	Přechod na tomy
+n48wd2	Dvojitý kopák
+wfzebz	Blast beat
+wg887e	Cval
+h3a253	Riff v polovičním tempu
+1fd1ex1	Rovný rytmus
+oj1ljx	Polka (skate punk)
+vkd8qo	Synkopa s ghost notami
+1md8ujn	Four on the floor
+2oc3j4	Balada (poloviční tempo)
+1nyx2l0	Disco s tleskáním
+14r76r2	Shuffle
+n9oqvo	Pomalé blues (12/8)
+e8io44	One drop
+1u5qws7	Steppers
+asxj3h	Boom bap
+1qc7vhe	Trap
+1fo9t3i	Swing (ride)
+q6ds1b	Bossa nova
+knq8io	Valčík (3/4)
+1sn9vw1	Balada (6/8)
+pw5wv3	Přechod na virbl
+32kvf7	Stop (pauza)
+z8ky76	úder na začátek části
+1b3e2cy	Obrácený crash
+1r9vgw5	narůstá 1 takt – končí v místě přehrávání
+bt97zg	Svist nahoru
+16ntzw6	stoupající přechod
+9o7yux	Svist dolů
+46zm8b	klesající přechod
+2ue53p	Náběh (2 takty)
+hhijvq	graduje – vrchol v místě přehrávání
+21av97	Downlifter
+hgqae2	po vrcholu odezní (1 takt)
+rw2gmv	Úder
+1kodlae	obrovský úder
+15ysvh2	Sub drop
+1f2s62e	hluboký basový propad
+mon3eg	Vír na virbl (2 takty)
+pz9hta	zrychlující virbl – končí v místě přehrávání
+ipaq0c	Laser
+v79zux	syntezátorové „pew“
+ourq4c	Zvonkohra
+cj2zz4	jemné stoupající třpytky
+17pt1uw	Gong
+f9zb3n	dlouhé kovové doznívání
+sflwz	Rozsvítí se, když mix dosáhne vrcholu – limiter ho pak udrží, aby neklipoval
+18p2hxv	Master
+fcwn87	Na konci je limiter: mix neklipuje, ani když stopy hrají spolu nahlas.
+ulbi9h	Tlumení
+1qn83wl	Kolik z každé stopy jde do dozvuku, nastavíš v záložce Stopa → Prostor.
+3xwjfb	Časování
+44m0q5	Tečkovaná 1/8
+1d69zxv	1/4 trioly
+jevszc	Delay sleduje tempo skladby a skáče mezi levou a pravou stranou.
+t9h2zp	Posun záznamů
+jkj2aq	Pokud záznamy nesedí na dobu, posuň je: kladné číslo = dřív, záporné = později. Latenci zvukové karty Vitrium vyrovnává samo.
+hzxvu9	Latence zvukové karty: {ms} ms – záznamy se posouvají automaticky.
+l7hnvu	Latence zvukové karty se vyrovnává automaticky, když je zapnutý zvuk.
+13yxvfx	Metronom a nahrávání
+1pgijlc	Hotová skladba
+8hh0i6	Export smíchá všechny stopy včetně dozvuku a delaye do jednoho souboru ve složce projektu. WAV a FLAC jsou v plné kvalitě (24 bitů; FLAC je bezztrátový a asi o třetinu menší), MP3 je na posílání a web.
+1yy1302	Formát
+1sh99lf	Exportovat
+ae4loz	WAV (24 bitů)
+1ludoqz	FLAC (bezztrátový, 24 bitů)
+egs9l5	MP3 320 kb/s
+1ry7m1v	MP3 192 kb/s (menší)
+n5lm0y	Složka projektu
+17e094d	Aktuální tab
+h7e6dj	+ Nový tab
+14sy5m1	Další: z nahrávky, přejmenovat, takty, smazat
+lz65mo	Další
+fksnl4	Metronom při přehrávání
+1kij3gk	Před přehráváním odpočítá jeden takt
+1hxbmbu	Opakuje vybrané takty (nebo takt s kurzorem) – na nacvičení těžké pasáže (L)
+3q7qjw	Zpomal si na cvičení – výška tónu zůstane stejná. Dvojklik = 100 %
+v0uo7p	Hraje přes zesilovač s tvým aktuálním zvukem
+eo23sp	Čistý zvuk akustické kytary
+7tz3wi	Akustická
+1hkzd0f	Uloží tab jako text (TXT) – snadno se pošle nebo vloží do zprávy
+13r4ccy	Uloží tab jako PDF k tisku
+1v5zjzb	Délka noty
+tmfbah	Technika
+2115uw	Vloží akord na pozici kurzoru
+4hzoc5	Akord
+156yubi	Interpret
+1mxlthw	Ladění
+dojnbw	Kapodastr
+1azls0p	Tabulatura
+udxvnr	+ Takt
+p7otnb	Zapiš riff, sólo nebo celou skladbu. Vitrium ji přehraje v tvém tempu – i zpomaleně, se smyčkou na těžké pasáže – a můžeš ji uložit jako TXT nebo PDF.
+auy29b	Z nahrávky ve studiu
+2j4hb9	Čísla jsou pražce, vodorovné čáry jsou struny (nejtenčí nahoře). Píšeš klávesnicí: šipky, čísla 0–24 a písmena H, S, B, V, M, X pro techniky.
+11xhdlk	pražec
+17oe5sc	další doba
+6labeg	struna
+4xe5v1	výběr
+10ploi6	techniky
+1rn9ykk	kopírovat
+1i1rk9v	přehrát
+19qq7rc	nota {name}
+owlhbb	čtvrťová
+q6lsjs	osminová
+1kvrl6n	šestnáctinová
+1dbahpg	dvaatřicetinová
+1rmzo8k	celá
+1nl13fo	půlová
+1uo98jr	Tečka – prodlouží notu o polovinu (.)
+jnj4mg	pražec {n}
+h6kpzc	H/P
+svzw09	Hammer-on / pull-off – tón bez úhozu (H)
+5iiu89	Hammer-on / pull-off
+1yyx1mu	Slide
+jt6k7p	Slide – sklouznutí prstem po struně (S)
+1w2g1gq	Bend
+1yvvepo	celý
+1l90269	Bend – vytažení struny: celý, ½, 1½ (B)
+1h2jl76	Vibrato
+1uumq1j	Vibrato (V)
+1t7byho	P.M.
+ofkk2r	Palm mute – tlumení hranou dlaně (M)
+uhjyzi	Palm mute
+7z6slj	Mrtvá
+99nwjj	Mrtvá nota – jen cvaknutí bez tónu (X)
+1suup3x	Mrtvá nota
+108oxcj	Standardní (E A D G H E)
+1k1xy6u	Drop D (D A D G H E)
+ieyuwh	Eb – o půltón níž
+fn37fo	D – o celý tón níž
+zcjjta	Drop C (C G C F A D)
+gms5mu	DADGAD
+1xkbkqd	Otevřené G (D G D G H D)
+us814q	Basa (E A D G)
+1extvbq	Durové a mollové
+4xyt7d	Septakordy
+hg7bwl	Power chordy
+1o8ruhz	Tvary akordů pro standardní ladění (i pro ladění Eb a D)
+hl2v1o	Zatím žádné taby
+6u3ir0	Tab {n}
+1mq2kbe	Nový tab
+1cskkm1	Název tabu (i název souboru)
+ld6wdj	Přejmenovat tab
+vfhqd4	{name} (kopie)
+zzr6ks	{name} (kopie {n})
+1cny7ar	Vytvořena kopie: {name}
+1n20x3v	Smazat tab „{name}“?
+1y6sxov	Soubor se smaže ze složky Taby. Nelze to vrátit.
+6as451	Smazáno: {name}
+12ek4is	Uloženo
+w7dncv	Ukládám…
+1cageta	Uloženo.
+66twrn	Uloženo: {name}
+1n1b6h7	Napiš číslo pražce (0–24) – nota se zapíše na strunu pod kurzorem. Pohybuješ se šipkami.
+ptnul1	Na této struně nic není – Delete maže notu pod kurzorem (struny ↑ ↓), výběr přes Shift+šipky.
+1lu4p0b	Nejdřív napiš číslo pražce – technika se přidá k notě pod kurzorem.
+j84ayx	Tuto délku nelze v této mřížce prodloužit tečkou – zvol jemnější mřížku.
+iwlh3h	Dál to nejde – pražce jsou od 0 do 24.
+aqw9b9	Tam už žádná struna není.
+18s8j32	Stejný tón se na tu strunu nevejde.
+1rtsbg	Nejdřív něco zkopíruj: vyber takty (Shift+šipky nebo myší) a stiskni Ctrl+C.
+5lo4k7	Basa má 4 struny – not na 5. a 6. struně bylo odstraněno: {n} (Ctrl+Z je vrátí).
+iniuys	Akord {name} – šipka → jde dál.
+157a1id	Smyčka: takty {a}–{b}. Jiné takty vybereš přes Shift+šipky nebo myší.
+17cuk61	Výběr: takty {a}–{b}
+kh2sm	Takt {bar} · struna {s} ({name})
+1jnn3y1	Vyjmuto (not: {n}) – vlož je na kurzor přes Ctrl+V.
+1h25jlv	Zkopírováno (not: {n}) – vlož je na kurzor přes Ctrl+V.
+s6g5lw	Kopírovat
+onu7hf	Vyjmout
+1dqva14	Vložit
+6ihr0r	Smazat výběr
+177nmun	Smazat notu
+60dmoe	Přehrát od tohoto taktu
+pw6b3	Vložit sem prázdný takt
+yk4jlf	Smazat takt {n}
+y6igoe	Nota: {name}
+sc0p63	Z nahrávky ve studiu…
+1kv3iwv	Vitrium poslouchá tóny kytary a zapíše je
+1dl90ff	Takty
+1chjkut	Přidat takt na konec
+x1rgz4	Vložit takt před takt {n}
+h3e0kj	Složka tabů
+7p51km	Smazat tab
+17vm6v2	Projekt „{name}“
+1cn0u5k	V projektu není žádný záznam kytary
+1u9ercs	Nahraj nějaký ve Studiu a vrať se
+hce15v	Nejlépe funguje s čistým zvukem a jednotlivými tóny (ne akordy).
+4iicu8	Poslouchám „{name}“ a zapisuji noty…
+8yw7xc	Hotovo: „{name}“ – not: {n}. Přepis z nahrávky není nikdy dokonalý, tak ho zkontroluj a uprav.
+18gt8pm	Nejdřív zapni zvuk – tab hraje přes zvukovou kartu.
+1l1zxpv	Zvuk je vypnutý – zapni ho tlačítkem Zapnout nahoře, tab hraje přes zvukovou kartu.
+99esg1	Přehrát od taktu s kurzorem (mezerník)
+mnd6bn	Kapodastr: {n}. pražec
+po0sz	Zapsáno ve Vitriu
+18wtq64	Připravuji PDF…
+12c8j1u	Prohlížeč zablokoval okno tisku – povol vyskakovací okna.
+n8b7p7	V okně tisku zvol „Uložit jako PDF“.
+1rwspsh	Nahrávka uložena: {name} ({t})
+rm8bap	Zobrazit ve složce
+1s70rgs	Nahrávání
+p73kf6	Otevřít složku nahrávek
+smncy3	Nahrávky (WAV, 24 bitů) se ukládají do: {dir}
+awqmrd	V prohlížeči se nahrávka po zastavení stáhne jako soubor WAV.
+1fy806a	Nejdřív zapni zvuk – nahrává se, co slyšíš.
+1jhzhtf	Přejmenovat
+ew9em3	Zrušit
+fqn3n4	Uložit jako novou předvolbu
+hhyjzs	Dej jí vlastní název – vlastních předvoleb můžeš mít, kolik chceš.
+1wl6g6o	Můj zvuk {n}
+1lqbi71	Přepsat předvolbu?
+xkljma	Přepsat
+eo4791	Předvolba „{name}“ už existuje. Přepsat ji tímto zvukem?
+1d7wkmf	Přejmenovat předvolbu
+3rb48l	Smazat předvolbu?
+142relr	„{name}“ bude smazána natrvalo.
+ugswyy	Základ
+2rn33w	Heavy & power metal
+1q8ej3u	Black, death & doom metal
+1o97kx6	Moderní & nu metal
+vuzzmj	Rock & blues
+107eu8z	Grunge, alternativa & indie
+1n03pr8	Čisté & ambient
+fv2kf5	Sóla & speciální
+1knsuyv	Předchozí předvolba
+jk4kqv	Další předvolba
+tao4om	Vzhled
+163tc5n	Sklo
+j8m6w5	Tmavý
+1pdb8mw	Gothic metal
+q0zd4n	Verze
+v9i6me	Zkontrolovat aktualizace
+40qzts	Stáhnout novou verzi
+vyewnp	Kontroluji…
+1ytayye	Zatím nebyla vydána žádná verze.
+1y2rf7o	Nepodařilo se spojit s GitHubem – zkontroluj připojení k internetu a zkus to znovu.
+k267ut	Je dostupná nová verze {v} (máš {cur}).
+2l4h6z	Máš nejnovější verzi ({cur}).
+18h8rnl	Nainstalovat aktualizaci
+pazg4s	Restartovat Vitrium
+1k4745a	Restartuji…
+mp5k7s	Stáhnou se jen změněné soubory{size} – tvoje nastavení a předvolby zůstanou.
+11mcyzi	Stáhne se nová verze programu{size}, Vitrium ji samo nainstaluje a znovu se otevře – tvoje nastavení a předvolby zůstanou.
+6hn33o	Stahuji novou verzi…
+113tc6c	Verze {v} je stažená a zkontrolovaná. Vitrium se zavře, nainstaluje ji a za chvíli se znovu otevře.
+1vz8hae	Restartovat a nainstalovat
+g4xo9o	Zavírám Vitrium a instaluji…
+dwjth9	Tato verze potřebuje nový instalátor.
+1b1he90	Stahuji a kontroluji aktualizaci…
+1r9nbkl	Aktualizace {v} je připravena. Použije se po restartu Vitria.
+y1o2p5	Aktualizace neprošla kontrolou podpisu, nic se nezměnilo. Stáhni novou verzi z GitHubu.
+c87t83	Aktualizaci se nepodařilo uložit na disk.
+1i67468	Aktualizaci se nepodařilo stáhnout – zkontroluj připojení k internetu a zkus to znovu.
+u4bu08	Potlačení šumu vstupu
+ns9a3j	Ztiší syčení a brum zvukové karty pásmo po pásmu dřív, než je cokoli zkreslí – i během hraní. 0 = vypnuto. Nejvíc pomůže se vstupem pro mikrofon v počítači a se zkreslením.
+bz7hvd	Nastavovat vstup a noise gate automaticky
+10ii131	Pro každou zvukovou kartu si Vitrium pamatuje šum a jak silně hraješ a podle toho nastaví noise gate každé předvolby. Když se šum změní nebo karta klipuje, upraví to samo.
+1j4vooe	Hlídat úroveň mikrofonu ve Windows
+1xtj33p	Když ji změní jiný program (třeba Discord), Vitrium ji vrátí.
+1li2pfd	Zvuková karta klipovala – ztlumil jsem mikrofon ve Windows na {db} dB a zvýšil Vstup, takže zvuk zůstane stejný.
+155fw6n	Vstup jsem nastavil podle tvého hraní: Vstup {g} dB, noise gate {t} dB. Nastavení → Nastavit vstup to udělá přesněji.
+1288x69	Šum vstupu se změnil (teď {n} dB) – posunul jsem noise gate na {t} dB.
+3lqrfe	Jiný program změnil úroveň mikrofonu ve Windows ({b} dB) – vrátil jsem ji na {a} dB. Pokud se to opakuje, vypni automatické nastavování mikrofonu v Discordu, Teams nebo Zoomu.
+1tdo0mb	Přizpůsobit tón nahrávce
+3ic65b	Přizpůsobit nahrávce
+1or44ws	Nastaví EQ tak, aby tvůj zvuk odpovídal nahrávce
+1sug6vf	Vitrium porovná nahrávku s tvým zvukem a nastaví EQ za zesilovačem. Nejlépe funguje na místě, kde je kytara nejhlasitější – riff nebo sólo bez zpěvu. Soubor zůstane v tvém počítači.
+rwsma8	Vybrat soubor…
+6s9hn9	Od
+c446zc	Přehrát úsek
+ky4lc5	Zastavit
+ipqpct	Tvůj zvuk
+rxmgax	Zapni zvuk, vyber předvolbu nejbližší nahrávce a asi 10 sekund hraj stejnou pasáž.
+1a7cv9o	Nahrát 10 s
+ma0s3o	Výsledek
+1rlmzi5	tvůj zvuk
+jv3bsr	tvůj zvuk s EQ
+1okjnww	Síla
+1l0xxoj	Zavřít
+19ob72i	Použít do EQ
+psq1r	Načti skladbu, zahraj stejnou pasáž a Vitrium nastaví EQ tak, aby tvůj zvuk odpovídal nahrávce.
+cwepyb	Načítám…
+1rsftfa	Tento soubor nelze přečíst (zkus WAV, MP3 nebo FLAC).
+19l9ovk	Hraj… zbývá {s} s
+1504y0s	Nahráno ({s} s).
+nxva45	Skoro nic jsem neslyšel – zapni zvuk a hraj, zatímco se nahrává.
+r6ytxt	Nahrávání pro přizpůsobení tónu už běží.
+1f9ck27	Během nahrávání to nefunguje – nejdřív zastav nahrávání.
+15x0g2n	Teď nahraj svůj zvuk (krok 2).
+1vdfiu	Vyber nahrávku (krok 1).
+11kyx8o	Vitrium porovná barvu nahrávky s tvým zvukem a nastaví EQ za zesilovačem. Mění jen barvu (basy, středy, výšky) – zkreslení a zesilovač jsou z předvolby, kterou vybereš. Soubor zůstane v tvém počítači.
+kpb4r7	Načti skladbu
+1fybc98	Úsek od
+10kn9xx	délka
+1osj9sz	Zahraj stejnou pasáž
+xcmvb4	Nejhlasitější úsek vyberu sám. Pokud v něm převládá zpěv, posuň ho na riff nebo sólo.
+1fggvzl	Vyber předvolbu nejbližší nahrávce (stejný druh zkreslení), zapni zvuk a asi 10 sekund hraj stejný riff.
+7a8nee	Porovnat s nahrávkou
+1ade0ga	dvojklik = 0
+ly0bei	Rovně
+fs853h	Všechna pásma na 0 dB
+19z6np9	Frekvenční graf
+fxo9kk	Poslechnout s EQ
+1spfphr	Zpět na originál
+1kngg3e	Teď zahraj svůj zvuk (krok 2).
+13u99ba	Vyber skladbu (krok 1).
+cx1tgg	Hloubky
+ign4wl	Tělo
+1xviung	Nízké středy
+1nr5vsy	Středy
+x8a6qq	Vyšší středy
+890pv3	Kousavost
+zdq2cj	Výšky
+uynr0r	Tvůj zvuk už má barvu nahrávky – EQ se skoro nemusí měnit.
+8j34wp	Největší změny: {list}.
+klofdk	EQ nedokáže dorovnat celý rozdíl – zbytek je ve zkreslení nebo zesilovači. Zkus předvolbu s jiným zesilovačem nebo jiným gainem a nahraj znovu.
+1u04gp9	Klikni na Poslechnout s EQ a porovnej. Pokud se ti to líbí, Použít do EQ.
+1xlzpb2	EQ nastaveno podle nahrávky – ulož ho jako vlastní předvolbu.
+4h2d6g	Test (bez zvukové karty)
+jdj1pr	Testovací vstup – syntetická kytara
+1ig2jbb	<b>Zapojení:</b> kytara → zvuková karta (USB rozhraní se vstupem „Hi-Z“/„Instrument“) → PC. Funguje i mikrofonní vstup počítače, ale s větším šumem.
+yydtw4	<b>Sluchátka!</b> Pokud máš jako vstup mikrofon notebooku a hraješ přes reproduktory, začne to pískat (zpětná vazba).
+1r7jdm5	<b>Úroveň vstupu:</b> silně brnkni – měřák Vstup by měl dosáhnout žluté a červená tečka se nesmí rozsvítit. Zesilovače se počítají jako skutečné obvody, takže na úrovni vstupu záleží: slabý vstup = méně zkreslení. Uprav ji knoflíkem <i>Vstup</i>.
+1bgyn7f	<b>Mikrofonování boxu:</b> v sekci BOX táhni písmeno <b>A</b> (nebo <b>B</b>) po reproduktoru. Střed dává nejjasnější, nejostřejší tón; ke kraji je tmavší a měkčí. Vzdálenost ubírá basy, náklon ubírá výšky, „zezadu“ (u otevřeného boxu) je tmavý, basový tón s otočenou fází. U 4x12 klikni v pohledu na box na jiný reproduktor.
+1qcfu9x	<b>Dva mikrofony:</b> zapni mikrofon B a smíchej ho s A (např. dynamický + páskový). „Srovnat fázi“ je časově zarovná; vypni to, abys slyšel skutečný fázový rozdíl. Mikrofon „Místnost“ přidá místnost.
+1tnhmdl	<b>Předvolby kapel</b> jsou přiblížení podle veřejných informací o jejich vybavení – ne přesné kopie. Hodně dělá i kytara, snímače, ladění a hlavně tvoje ruce.
+1v7f3u	<b>Latence:</b> ve Windows přidá prohlížeč 60 ms i víc – to žádný kód stránky nespraví. Na PC použij aplikaci <b>Vitrium</b> (Vitrium.exe): zvuk jde přímo přes ovladač zvukové karty.
+p6qkgc	<b>Nejnižší latence:</b> nahoře vyber Ovladač <i>Vitrium Direct</i>, pak Vstup (kde máš kytaru) a Výstup (kde máš sluchátka). Během hraní si Vitrium vezme zvukové karty pro sebe v blocích po 3 ms (celkem asi 10 ms) – nic se neinstaluje ani nenastavuje. Jiné programy (Spotify, Discord) je mezitím nemohou používat. ASIO (např. ASIO4ALL) a WASAPI (asi 30–40 ms) zůstávají k dispozici.
+1iwxwb	<b>Knoflíky:</b> táhni myší nahoru/dolů (jemněji se Shiftem), kolečko myši, dvojklik = výchozí hodnota.
+wb0bho	<b>Efekty:</b> WAH funguje jako pedál (knoflík Pedál), jako auto-wah, který sleduje tvé úhozy, nebo jako auto filtr. PITCH přidá oktávu dolů nebo nahoru, kvintu nebo zdvojení. U DRIVE, MODULATION, DELAY a REVERB vyber typ v rozbalovacím seznamu – knoflíky, které v daném typu nic nedělají, jsou ztlumené.
+1bniute	<b>Looper:</b> klikni na <i>● Nahrát</i>, zahraj frázi a klikni na <i>▶ Přehrát</i> – fráze se opakuje a můžeš přes ni hrát. <i>● Overdub</i> přidá další vrstvu, <i>Stop</i> ho zastaví, <i>Smazat</i> začne znovu (až 60 s). Looper je za efekty, takže změna tónu nezmění nahranou smyčku.
+1t31tlt	<b>Vlastní IR:</b> v sekci BOX zvol „Vlastní IR soubor“ a načti .wav (např. zdarma dostupný IR balík).
+109pkky	Vitrium běží celé v tvém počítači – nic se neposílá na internet. Názvy značek jen popisují styl; Vitrium s nimi není spojeno a nekopíruje jejich výrobky. Open source (GNU GPL v3).

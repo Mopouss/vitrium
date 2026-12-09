@@ -89,7 +89,7 @@ const DEFAULT = {
     room: { on: false, level: -12, size: 'medium', dist: 2 },
   },
   wah: { on: false, mode: 'wah', pedal: 5, q: 6, rate: 1, mix: 100 },
-  pitch: { on: false, mode: 'octdown', interval: 7, mix: 50 },
+  pitch: { on: false, mode: 'octdown', interval: 7, key: 0, mix: 50 },
   eq: { on: false, bands: [0, 0, 0, 0, 0, 0, 0], level: 0 },
   doubler: { on: false, width: 80, time: 18 },
   mod: { on: false, mode: 'chorus', rate: 0.8, depth: 5, mix: 5 },
@@ -217,6 +217,13 @@ const K10 = (k, label, def) => ({ k, label, min: 0, max: 10, def: def !== undefi
 function fmtDb(v) { return (v > 0 ? '+' : '') + (Math.round(v * 10) / 10); }
 
 // ---------------- pedals ----------------
+// harmony in a key (pitch pedal): the key knob 0-11 = C-B major, 12-23 = C-B minor; the interval knob in semitones is
+// shown as the step along the scale it becomes (+3 or +4 semitones = a third up, in key)
+const KEY_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+const keyName = (v) => { v = Math.round(v); return tr(v >= 12 ? '{n} mol' : '{n} dur', { n: KEY_NAMES[v % 12] }); };
+const harmName = (v) => { v = Math.round(Math.max(-12, Math.min(12, v))); const st = (v < 0 ? -1 : 1) * [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6, 7][Math.abs(v)]; // = harmSteps in dsp_common.js
+  return (st > 0 ? '+' : st < 0 ? '−' : '') + tr(HARM_NAMES[Math.abs(st)]); };
+const HARM_NAMES = ['prima', 'sekunda', 'tercia', 'kvarta', 'kvinta', 'sexta', 'septima', 'oktáva'];
 const PRE = [
   { id: 'gate', title: 'Noise gate', cls: 'p-gate', knobs: [
     { k: 'thresh', label: 'Prah', min: -90, max: -20, def: -62, dec: 0, unit: ' dB' },
@@ -229,8 +236,10 @@ const PRE = [
       { k: 'rate', label: 'Tempo', min: 0.05, max: 8, def: 1, dec: 2, unit: ' Hz', log: true, onlyIn: ['autofilter'] },
       { k: 'mix', label: 'Mix', min: 0, max: 100, def: 100, dec: 0, unit: ' %' }] },
   { id: 'pitch', title: 'Pitch / oktáva', cls: 'p-pitch',
-    modes: [['octdown', 'Oktáva dole'], ['bass', 'Basa z gitary'], ['octup', 'Oktáva hore'], ['dual', 'Obe oktávy'], ['fifth', 'Kvinta +7'], ['shift', 'Vlastný posun'], ['detune', 'Detune (zdvojenie)']],
-    knobs: [{ k: 'interval', label: 'Interval', min: -12, max: 12, def: 7, step: 1, fmt: (v) => (v > 0 ? '+' : '') + Math.round(v) + tr(' pt'), onlyIn: ['shift'] },
+    modes: [['octdown', 'Oktáva dole'], ['bass', 'Basa z gitary'], ['octup', 'Oktáva hore'], ['dual', 'Obe oktávy'], ['fifth', 'Kvinta +7'], ['shift', 'Vlastný posun'], ['detune', 'Detune (zdvojenie)'], ['harmony', 'Harmónia v tónine']],
+    knobs: [{ k: 'interval', label: 'Interval', min: -12, max: 12, def: 7, step: 1, onlyIn: ['shift', 'harmony'],
+        fmt: (v) => (state.pitch.mode === 'harmony' ? harmName(v) : (v > 0 ? '+' : '') + Math.round(v) + tr(' pt')) },
+      { k: 'key', label: 'Tónina', min: 0, max: 23, def: 0, step: 1, fmt: keyName, onlyIn: ['harmony'] },
       { k: 'mix', label: 'Mix', min: 0, max: 100, def: 50, dec: 0, unit: ' %' }] },
   { id: 'drive', title: 'Drive', cls: 'p-drive',
     modes: [['boost', 'Boost'], ['od', 'Overdrive'], ['klon', 'Transparent OD'], ['dist', 'Distortion'], ['metal', 'Metal'], ['fuzz', 'Fuzz'], ['muff', 'Sustain fuzz'], ['octfuzz', 'Octave fuzz']],
@@ -1055,6 +1064,7 @@ function sendParams() {
 function changed(isTone) {
   sendParams();
   if (isTone && !dirty) { dirty = true; $('#pDirty').textContent = tr('● zmenené'); }
+  if (isTone) histTouch();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => LS.set(K_STATE, JSON.stringify(state)), 400);
 }
@@ -1142,7 +1152,7 @@ function buildGraph() {
   n.amp = new AudioWorkletNode(ctx, 'gitamp-amp', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { params: p } });
   n.fx = new AudioWorkletNode(ctx, 'gitamp-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit', processorOptions: { params: p } });
   n.mix.connect(n.amp);
-  n.an = ctx.createAnalyser(); n.an.fftSize = 4096; n.mix.connect(n.an);
+  n.an = ctx.createAnalyser(); n.an.fftSize = 32768; // the tuner: the last 4096 for one string, all of it for all strings n.mix.connect(n.an);
   const conv = () => { const c = ctx.createConvolver(); c.normalize = false; return c; };
   n.convA = conv(); n.convB = conv(); n.convU = conv();
   n.gA = ctx.createGain(); n.gB = ctx.createGain(); n.gU = ctx.createGain(); n.gD = ctx.createGain();
@@ -2104,33 +2114,37 @@ function yin(buf, sr) {
 }
 function tunerTick() {
   if (LIVE) { // the engine keeps the last 4096 input samples
-    if (!running || Live.tunerBusy) return;
+    if (!running || Live.tunerBusy || (TUN.mode === 'poly' && ++TUN.tick % 3)) return; // all strings: ~0.7 s of input, 5 times a second
     Live.tunerBusy = true;
-    fetch('/api/tuner', { cache: 'no-store' })
+    fetch(TUN.mode === 'poly' ? '/api/tuner?n=32768' : '/api/tuner', { cache: 'no-store' })
       .then((r) => (r.status === 200 ? r.arrayBuffer() : null))
       .then((ab) => { if (ab && ab.byteLength >= 4096 && tunerOn) tunerShow(new Float32Array(ab), Live.rate); })
       .catch(() => { /* engine gone: shown elsewhere */ })
       .finally(() => { Live.tunerBusy = false; });
     return;
   }
-  if (!nodes || !ctx) return;
+  if (!nodes || !ctx || (TUN.mode === 'poly' && ++TUN.tick % 3)) return;
   if (!tBuf || tBuf.length !== nodes.an.fftSize) tBuf = new Float32Array(nodes.an.fftSize);
   nodes.an.getFloatTimeDomainData(tBuf);
   tunerShow(tBuf, ctx.sampleRate);
 }
 function tunerShow(buf, sr) {
+  if (TUN.mode === 'poly') { tunPolyShow(buf, sr); return; }
+  if (buf.length > 4096) buf = buf.subarray(buf.length - 4096);
   const f = yin(buf, sr);
-  if (!f) { tHist = []; $('#tNeedle').classList.remove('ok'); return; }
+  if (!f) { tHist = []; $('#tNeedle').classList.remove('ok'); tunFeed(null); return; }
   tHist.push(f); if (tHist.length > 5) tHist.shift();
   const fm = tHist.slice().sort((a, b) => a - b)[tHist.length >> 1];
-  const midi = 69 + 12 * Math.log2(fm / 440), nn = Math.round(midi), cents = (midi - nn) * 100;
+  const midi = 69 + 12 * Math.log2(fm / TUN.a4), nn = Math.round(midi), cents = (midi - nn) * 100;
   $('#tNote').innerHTML = `${NOTES[((nn % 12) + 12) % 12]}<sub>${Math.floor(nn / 12) - 1}</sub>`;
   $('#tHz').textContent = fm.toFixed(1) + ' Hz';
   $('#tCents').textContent = tr('{c} centov', { c: (cents > 0 ? '+' : '') + cents.toFixed(0) });
   const nd = $('#tNeedle'); nd.style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%'; nd.classList.toggle('ok', Math.abs(cents) < 4);
+  tunFeed(cents);
 }
 function startTuner() { stopTuner(); if (nodes || (LIVE && running)) tunerTimer = setInterval(tunerTick, 60); }
 function stopTuner() { clearInterval(tunerTimer); tunerTimer = 0; }
+//@TUNER@
 
 // ---------------- small dialogs (prompt() and confirm() do not exist inside the desktop app) ----------------
 // ask({ title, text, value (text field when given), ok, danger }) -> the text / true, or null when cancelled
@@ -2153,10 +2167,11 @@ function ask(o) {
 // ---------------- presets ----------------
 function userPresets() { try { const a = JSON.parse(LS.get(K_PRESETS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function saveUserPresets(a) { if (!LS.set(K_PRESETS, JSON.stringify(a))) status('Predvoľby sa nepodarilo uložiť (prehliadač nepovolil úložisko).', true); }
+const PRESET_GROUPS = [['basic', 'Základ'], ['thrash', 'Thrash metal'], ['heavy', 'Heavy a power metal'], ['extreme', 'Black, death a doom metal'], ['dsbm', 'DSBM (depresívny black metal)'],
+    ['modern', 'Moderný a nu metal'], ['rock', 'Rock a blues'], ['alt', 'Grunge, alternatíva a indie'], ['clean', 'Čisté a ambient'], ['bass', 'Basa'], ['other', 'Sóla a špeciálne']];
 function renderPresets() {
   const s = $('#presetSel'); s.innerHTML = '';
-  const groups = [['basic', 'Základ'], ['thrash', 'Thrash metal'], ['heavy', 'Heavy a power metal'], ['extreme', 'Black, death a doom metal'], ['dsbm', 'DSBM (depresívny black metal)'],
-    ['modern', 'Moderný a nu metal'], ['rock', 'Rock a blues'], ['alt', 'Grunge, alternatíva a indie'], ['clean', 'Čisté a ambient'], ['bass', 'Basa'], ['other', 'Sóla a špeciálne']];
+  const groups = PRESET_GROUPS;
   groups.forEach(([cat, label]) => {
     const g = el('optgroup'); g.label = tr(label);
     FACTORY.forEach((p, i) => { if (p.cat === cat) g.append(textOpt(tr(p.name), 'f:' + i)); });
@@ -2187,6 +2202,7 @@ function applyPresetParams(params) {
   gateBase = state.gate.thresh; gateUser = false; adaptGate();
   dirty = false; $('#pDirty').textContent = '';
   refreshAll(); drawCab(); applyCabRouting(); requestIR(true); changed(false);
+  brLoaded(); // a step for undo, and the saved sound to compare with
 }
 // ---------------- scenes ----------------
 function sceneLoad(snap) {
@@ -2203,7 +2219,9 @@ function sceneGo(j) {
   S.list[S.cur] = sceneSnap(state);
   const fresh = !S.list[j];
   if (fresh) S.list[j] = sceneSnap(state);
+  const keepT = SL.hold ? state.delay.time : 0; // a setlist song keeps its delay tempo in every scene
   sceneLoad(S.list[j]); S.cur = j;
+  if (keepT) state.delay.time = keepT;
   for (let i = 0; i < SCENE_N; i++) if (S.list[i] === undefined) S.list[i] = null;
   refreshAll(); changed(fresh); // a new scene is a change of the preset, switching is not
   status(tr(fresh ? 'Scéna {s}: zatiaľ kópia zvuku – zmeň v nej, čo chceš, a ulož predvoľbu.' : 'Scéna {s}', { s: sceneLabel(j) }));
@@ -2230,7 +2248,7 @@ function setupScenes() {
   });
 }
 function selectPreset(v) {
-  presetSel = v; LS.set('gitamp.presetSel', v);
+  presetSel = v; LS.set('gitamp.presetSel', v); SL.hold = false; brRecent(v);
   const [t, i] = v.split(':');
   if (t === 'f' && FACTORY[+i]) applyPresetParams(FACTORY[+i].p);
   else if (t === 'u') { const up = userPresets()[+i]; if (up) applyPresetParams(up.params); }
@@ -2251,7 +2269,7 @@ function setupPresets() {
     if (i >= 0) up[i] = { name, params: presetParams(state) }; else { up.push({ name, params: presetParams(state) }); i = up.length - 1; }
     saveUserPresets(up);
     presetSel = 'u:' + i; LS.set('gitamp.presetSel', presetSel);
-    dirty = false; $('#pDirty').textContent = ''; renderPresets(); status(tr('Uložené do „{name}“.', { name }));
+    dirty = false; $('#pDirty').textContent = ''; renderPresets(); brSaved(); status(tr('Uložené do „{name}“.', { name }));
   });
   $('#pRename').addEventListener('click', async () => {
     if (!presetSel.startsWith('u:')) return;
@@ -2259,14 +2277,14 @@ function setupPresets() {
     if (!up[i]) return;
     const name = await ask({ title: tr('Premenovať predvoľbu'), value: String(up[i].name), ok: tr('Premenovať') });
     if (!name) return;
-    up[i].name = name; saveUserPresets(up); renderPresets();
+    presetRenamed(String(up[i].name), name); up[i].name = name; saveUserPresets(up); renderPresets(); brBar();
   });
   $('#pSave').addEventListener('click', () => {
     if (!presetSel.startsWith('u:')) return;
     const up = userPresets(), i = +presetSel.slice(2);
     if (!up[i]) return;
     up[i].params = presetParams(state); saveUserPresets(up);
-    dirty = false; $('#pDirty').textContent = ''; status(tr('Uložené do „{name}“.', { name: up[i].name }));
+    dirty = false; $('#pDirty').textContent = ''; brSaved(); status(tr('Uložené do „{name}“.', { name: up[i].name }));
   });
   $('#pDel').addEventListener('click', async () => {
     if (!presetSel.startsWith('u:')) return;
@@ -2301,6 +2319,30 @@ function setupPresets() {
 //@MIDI@
 //@PLAYER@
 //@CAPTURE@
+//@SETLIST@
+//@BROWSE@
+// the header in one row: if the buttons would wrap (a longer language, a narrow window), make it tight (CSS .top.tight).
+// Measured without .tight first; watched only for width changes of the header and of what .tight does not touch.
+function fitTop() {
+  const top = $('.top'), act = $('.actions'), pw = $('#powerBtn'), sb = $('#setBtn');
+  if (!top || !act || !pw) return;
+  top.classList.remove('tight');
+  const wraps = act.offsetTop > pw.offsetTop + pw.offsetHeight / 2;
+  top.classList.toggle('tight', wraps);
+  if (sb) { if (wraps) sb.title = sb.textContent.trim(); else sb.removeAttribute('title'); }
+}
+function fitTopSetup() {
+  fitTop();
+  if (typeof ResizeObserver !== 'function') return;
+  let w = -1, raf = 0;
+  const ro = new ResizeObserver((ents) => {
+    const tw = Math.round($('.top').clientWidth);
+    if (ents.every((e) => e.target.classList.contains('top')) && tw === w) return; // only the height changed (our own toggle)
+    w = tw;
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(fitTop);
+  });
+  ['.top', '.brand', '#views', '#powerBtn', '#recBtn'].forEach((s) => { const e = $(s); if (e) ro.observe(e); });
+}
 function init() {
   I18N.translateDom(document); // static texts of the page
   document.title = tr('Vitrium – gitarový zosilňovač a efekty');
@@ -2313,9 +2355,12 @@ function init() {
   restoreIR();
   restoreNam();
   buildUI();
+  fitTopSetup();
   setupPresets();
   setupScenes();
   midiSetup();
+  slSetup(); tunSetup();
+  brSetup();
   requestIR(true);
   $('#powerBtn').addEventListener('click', () => (running || Live.retrying ? powerOff() : powerOn()));
   if (LIVE) {
@@ -2352,7 +2397,7 @@ function init() {
   $('#tunerBtn').addEventListener('click', () => {
     tunerOn = !tunerOn; $('#tuner').hidden = !tunerOn; $('#tunerBtn').classList.toggle('on', tunerOn);
     if (tunerOn) startTuner(); else stopTuner();
-    sendParams();
+    tunKick(); sendParams();
   });
   $('#tMute').addEventListener('change', sendParams);
   if (!LIVE && navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { if (running) refreshDevices(); });
@@ -2369,7 +2414,7 @@ window.Vitrium = {
   workletSource: () => $('#worklet-src').textContent,
   getState: () => state, isRunning: () => running, meters: () => ({ ...mtr }),
   capture: () => ({ busy: CAP.busy, json: CAP.json, msg: $('#capMsg').textContent, level: $('#capLevelMsg').textContent }), captureTest: (o) => { CAP.test = o; CAP.sig = null; CAP.loaded = false; },
-  player: () => ({ ...PLY, now: plNow(), L: undefined, R: undefined, D: undefined, peaks: undefined }), playerNode: () => PLY.node,
+  player: () => ({ ...PLY, now: plNow(), L: undefined, R: undefined, D: undefined, peaks: undefined }), playerNode: () => PLY.node, playerSeek: (sec) => { plSeek(sec * PLY.rate); plChordShow(); },
   buildIR: (cab, fs) => CabSim.build(cab, fs), cabActive: () => (nodes ? nodes.cabActive : null), irLoads: () => irLoads,
   selectPreset, setActiveMic: (m) => { activeMic = m; refreshAll(); drawCab(); },
   looper: (act) => loopSend(act), looperInfo: () => ({ ...loopInfo }), recInfo: () => ({ on: Rec.on, seconds: Rec.seconds, last: Rec.last, dir: Rec.dir }), tr: (s, v) => tr(s, v),

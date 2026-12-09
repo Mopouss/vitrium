@@ -1,0 +1,1308 @@
+7901y	Vitrium – amplificador de guitarra e efeitos
+1ufvwt9	amplificador de guitarra e efeitos
+1jzniy3	Ligar
+11lawxb	Desligar
+1pug281	Ligar/desligar o som
+1n5adbz	Driver
+189z5sr	Entrada
+1u5xhd0	Saída
+s4ids4	Canal
+1gnte6r	Dispositivo
+16us7mj	Idioma
+g97juz	ASIO tem a menor latência (por ex. o driver ASIO4ALL)
+illhez	(padrão)
+ilgh10	1 (esquerdo)
+1d64c4k	2 (direito)
+1wyc669	Buffer menor = latência menor. Se o som estalar, escolha um maior.
+1sti5nf	Entrada ▸
+158eg2r	A entrada está forte demais (clipping na placa de som)
+4t1x8n	Estimativa do navegador – a latência real pode ser maior
+13h1m8j	Afinador
+hl254k	Mudo
+1n4mlgw	Sem som
+tifl4a	Coloque os fones, clique em Ligar e permita o acesso à entrada (microfone).
+1imtgm0	— cents
+9gja3x	{c} cents
+1906tde	Afinação padrão: E2 A2 D3 G3 B3 E4
+u9fml2	silenciar ao afinar
+1m23wf6	Ponteiro
+39t4so	Estroboscópio
+1irl8d6	Todas as cordas
+124n412	Modo do afinador
+143q8nh	A4 mais grave
+1u3ujfn	A4 mais agudo
+yfs7rk	Faixas paradas = afinado; quanto mais rápido elas correm, mais a nota está fora (para a direita = aguda)
+16uw1po	Toque todas as cordas soltas de uma vez. É uma estimativa: os harmônicos das cordas mais graves caem bem em cima da corda B (Si) e da E aguda (em Drop D também da D). Essa leitura é marcada com ≈ – pode puxar um pouco, então termine essas cordas uma a uma.
+1adswm1	A4 de referência (duplo clique = 440 Hz)
+174c298	Toque todas as cordas soltas
+1co9y4i	{k} de {n} cordas afinadas
+1c8dcao	Padrão E A D G B E
+1q1wqrg	Meio tom abaixo (Eb)
+14zooah	Um tom abaixo (D)
+14fzg3	Baixo E A D G
+16n1am	Baixo de 5 cordas B E A D G
+1sgjqd3	Presets
+xfdhky	Sobrescrever o seu preset selecionado
+lewgh4	Salvar
+k2jye2	Salvar como…
+oay2cq	Excluir
+bdhgxt	● modificado
+1z0bdux	Metal – estilos de bandas (aproximações)
+ukzedx	Outros
+1rnj8ie	Meus
+1bikfhu	Ajuda e dicas
+czbvr0	Compressor
+ai6d8b	Modulação
+wg9oz3	Volume
+1qtqa47	Limiar
+u9yqe6	Release
+gfxz9b	Largura
+126arje	Deslocamento
+cycex3	Velocidade
+1lu11u2	Profundidade
+1q4eyv8	Tempo
+detaua	Realimentação
+1kpdcfp	Duração
+1eys011	Bata no ritmo – define o tempo do delay
+ww5dj8	Liga / desliga
+fzugdf	Sensibilidade da entrada – entrada mais forte = mais distorção
+182yi6j	Válvulas de potência 
+1v8th9o	conforme o amplificador
+fgnmxx	EL34 (britânicas)
+dsy79k	6L6 (americanas)
+1ms44pg	KT88 (muito headroom)
+1nwbmaq	EQ de 5 bandas
+z8s1t4	Acende quando o limitador de proteção doma um sinal alto demais
+1mnbg09	aberto
+1tgnc1x	fechado
+gzqe9m	reduzindo −{x} dB
+1mpay3c	Wah (pedal)
+w3j877	Pedal
+1q10v6u	Sens.
+w5tfc2	Resson.
+19k0ie4	Pitch / oitava
+1ybizkj	Oitava abaixo
+1ijedrm	Oitava acima
+1vj1c63	Ambas as oitavas
+13lz8gs	Quinta +7
+1y7boqa	Deslocamento próprio
+dr7f3t	Detune (dobra)
+1hdtbe8	Baixo a partir da guitarra
+1hdyrao	 st
+1v96n6n	Harmonia no tom
+1ijbzem	{n} maior
+197764i	{n} menor
+h39ycn	uníssono
+pdxfbz	2ª
+3imjoc	3ª
+1x99l5z	4ª
+toyfws	5ª
+1fel3wd	6ª
+k0eoga	7ª
+rjgdh9	oitava
+1ytap2t	Alto-falante rotativo
+7f8eqf	Portadora
+2w2xwg	Velocidade
+1aegpnh	Killswitch (picotado)
+n6hn1l	Abrir
+1gyhuhn	Digital
+19c74mp	Analógico
+u879lx	Fita
+mqvh5x	Reverse
+1f3jkpm	Sala
+mg9ob6	Salão
+1ng89l8	Mola
+r7ystm	EL84 (combos britânicos pequenos)
+1rd1k7g	6V6 (combos americanos pequenos)
+kmf0hd	6550 (muito headroom)
+1aeugy	Limpar
+tjjbin	● Gravar
+k3zjc1	▶ Tocar
+12ge29v	● Overdub
+51cs0p	Ligue o som e grave uma frase.
+10qayxg	Vazio – até {max} s
+ktpbw1	Gravando… {t} s
+b8eghg	Tocando {t} / {len} s
+1d9xj71	Overdub {t} / {len} s
+wu5a9n	Parado ({len} s)
+gpqkuk	Som limpo transistorizado com headroom enorme (no estilo de um Roland JC-120) – ideal com chorus, no máximo corta de forma dura.
+19ga0it	Um pequeno combo americano dos anos 50 (no estilo de um Fender Tweed Deluxe): válvula de entrada 12AY7, válvulas de potência 6V6, satura cedo e “respira” lindamente.
+1r892uz	Um combo britânico 2x12 com circuito de timbre “top boost” (no estilo de um Vox AC30): agudos cintilantes, válvulas de potência EL84 que acordam cedo.
+1ks006c	Um “overdrive special” boutique (no estilo de um Dumble ODS): equalização antes da distorção, um overdrive suave, cantado e dinâmico, 6L6.
+1l41qdp	O som britânico “laranja” (no estilo de um Orange Rockerverb): médios encorpados, distorção EL34 peluda.
+ro92gn	Um lead britânico modificado (no estilo de um Friedman BE-100 / Marshall “hot-rodded”): um estágio de ganho extra, graves mais firmes, EL34.
+13g1v65	Um “super lead” americano (no estilo de um Soldano SLO-100): um pré em cascata suave e cantado, 6L6.
+1c0qdqp	High-gain americano moderno (no estilo de um Peavey 5150): cinco estágios em cascata, graves muito firmes, 6L6.
+1crzrxu	Cabeçote metal transistorizado (no estilo de um Randall RG100ES): clipping duro de diodos, graves firmes, médios-agudos agressivos, sem compressão de válvula.
+1w232gv	High-gain alemão (no estilo de Engl / Diezel): firme e focado nos médios, com um grande estágio de potência 6550.
+1hsj2te	Som limpo americano com muito headroom (no estilo de um Fender Blackface), válvulas de potência 6L6.
+17vpp8t	Crunch britânico dos anos 60 e 70 (no estilo de um Marshall Plexi), válvulas de potência EL34.
+1sn5vac	Rock e thrash clássicos dos anos 80 (no estilo de um Marshall JCM800 com um estágio “frio”), válvulas de potência EL34.
+eql22p	Lead californiano: equalização antes da distorção + EQ de 5 bandas (no estilo de um Mesa/Boogie Mark IIC+), 6L6.
+1ys4p7s	Som moderno encorpado, graves mais soltos e “sag” da fonte (no estilo de um Mesa/Boogie Dual Rectifier), 6L6.
+1itcn61	Ganho muito alto e graves firmes (no estilo dos cabeçotes high-gain modernos), 6L6.
+n6522m	Combo de baixo vintage com amplificador basculante (no estilo do Ampeg B-15 Portaflex de 1960, 25 W): o som redondo e quente dos anos sessenta, satura suavemente no máximo.
+lq8t68	Cabeçote de baixo transistorizado (no estilo do Gallien-Krueger 800RB): limpo, encorpado e brilhante com headroom enorme, EQ de 5 bandas.
+109p7sg	Grande cabeçote de baixo todo valvulado (no estilo do Ampeg SVT: 300 W, seis válvulas de potência 6550): um som de rock enorme que começa a rosnar com mais ganho.
+tiukph	Pré de baixo e direct box com emulação de amplificador valvulado (no estilo do Tech 21 SansAmp Bass Driver DI): de um limpo profundo a um crunch mordido – soa bem direto na mesa, sem caixa.
+xj0q9f	Cabeçote de baixo britânico dos anos 70 (no estilo do Marshall Super Bass, 100 W, EL34): um som cheio de médios que fica áspero no máximo.
+t7qv0a	Amplificador de baixo – a caixa mudou para {cab}, o microfone para um ajuste de baixo.
+o1ntmo	Amplificador de guitarra – a caixa mudou para {cab}, o microfone para um ajuste de guitarra.
+rzvymr	Caixa
+n44ilu	Modo
+bdinmf	Simulação com microfones
+1qzc0i4	Seu próprio arquivo IR (.wav)
+1onz21w	Desligada (sinal direto)
+nb4a4j	Alto-falantes
+bdpyij	Clique no alto-falante para o qual o microfone selecionado deve apontar.
+ndd7go	Posição do microfone
+kzdxno	Centro
+1rpmqm0	Borda da calota
+px6ruy	Cone
+1go8gv0	Borda
+1jzut0f	Fora do alto-falante
+kfz2pf	Mic A
+kpyoee	Mic B
+qyxx3k	lig.
+1bicsne	desl.
+i5n2wj	Tipo de microfone
+uhugl4	Frente
+1hzmxtu	Trás
+1ms3o1u	Distância
+g3rjoo	Distância da tela
+1qy8eue	Inclinação
+r8fz0y	Inclinação em direção ao centro do alto-falante
+i4lhtp	Nível
+mq1sda	inverter fase
+195uvm4	pequena
+ew9h86	média
+l19yus	grande
+15poufj	Tamanho da sala
+su292e	Um microfone de ambiente acrescenta espaço e “ar”.
+5yveyd	alinhar a fase dos mics A e B
+10hr5i8	Resposta de frequência
+y8cu0t	Remove os graves profundos (metal: 80–100 Hz)
+w5ln8t	Remove os agudos ásperos (metal: 8–10 kHz)
+6ihd78	Nível do IR
+ki4pce	Nível do seu arquivo IR
+1mxzyi4	Carregar arquivo IR…
+15ak4kz	IR “{name}” carregado.
+7m7o9q	Não foi possível carregar o IR: {err}
+10p7r4f	Arquivo IR: {name}
+9fcdmw	Carregue primeiro um arquivo IR (.wav)
+dgciwi	Nenhum arquivo IR carregado
+1ft8zh6	Baixo
+jexqmu	Próprios
+19sanc1	Captura NAM
+1tsc6y2	Sua própria “captura” de amplificador de um arquivo Neural Amp Modeler (.nam, por ex. do TONE3000). Os pedais, a caixa e os efeitos do Vitrium continuam ao redor.
+1b2xc1v	Captura NAM: quanto sinal entra no modelo (±12 dB)
+1v1nvgq	Captura NAM: um EQ depois do modelo
+13wr9lw	Não faz nada com uma captura NAM – o modelo tem seu próprio estágio de potência
+5xtno6	Captura NAM: carregue um arquivo .nam com o botão abaixo dos knobs – até lá o amplificador fica mudo.
+1az2fwh	Carregar arquivo .nam…
+1b1edwr	Modelo NAM “{name}” carregado.
+1vxp7ro	É grande demais para ser lembrado – carregue de novo depois de reiniciar.
+1bkwkol	Não foi possível carregar o arquivo NAM: {err}
+11h7hn	este não é um arquivo do Neural Amp Modeler (.nam)
+myk98m	O Vitrium ainda não toca o tipo de modelo “{a}”
+1iee8rv	o modelo usa uma opção A2 que o Vitrium ainda não toca ({d}) – tente outro modelo ou a versão A1 dele
+5cdjy2	o arquivo é grande demais
+1xvx8s3	o arquivo está danificado ou incompleto ({d})
+c2olqh	(o som roda a {r} Hz – o Vitrium o reamostra)
+68zg1	Esta captura inclui a caixa – coloque o modo da seção Caixa em Desligada.
+3j064m	O que é NAM e onde conseguir?
+n8i1us	O que é uma captura NAM
+su90je	Plugin VST3
+89fokc	O Vitrium como efeito na sua DAW (Reaper, Cubase, Studio One, Bitwig, Ableton…): o plugin envia o som da faixa ao Vitrium e de volta, sem latência adicional. Ele toca exatamente como esta janela e você o ajusta aqui – presets, knobs, caixa e NAM. O Vitrium precisa estar aberto; sem ele o plugin deixa a guitarra passar seca.
+12iaan2	Instalar o plugin VST3
+1v7rtsc	Instalar de novo
+17gzgle	Atualizar o plugin
+n6jpnw	Não instalado
+t1cw1t	Instalado
+z21enf	Instalado – tocando na DAW {n}×
+ydlej6	O plugin está em {dir}. Escaneie de novo os plugins na sua DAW (se ela não o encontrar, adicione esta pasta aos caminhos VST3) e coloque o Vitrium na faixa da guitarra.
+10lal7h	Não é possível substituir o plugin – feche a DAW que o usa e tente de novo.
+1a4xkhq	A instalação falhou: {err}
+6r4xbr	Capturar meu amplificador…
+1gdgupa	Capture o seu amplificador
+1pkumco	O Vitrium grava o seu amplificador real pela interface de áudio e aprende um modelo NAM dele (sem internet)
+16pn2yl	O Vitrium envia um sinal de teste ao seu amplificador (cerca de 2,5 minutos), grava o que sai e aprende disso um modelo NAM – no seu próprio computador, sem internet. O resultado é um arquivo <b>.nam</b> comum, que toca também em outros programas com NAM.
+t3muo0	<b>Cuidado:</b> <b>nunca</b> ligue a saída de alto-falante do amplificador direto na interface de áudio – isso a destrói. Ligue sempre um amplificador valvulado com carga (uma caixa ou uma load box).
+1tbx96j	Saída da interface → (uma caixa de reamp, se tiver) → entrada do amplificador. Saída do amplificador por uma <b>load box com saída de linha</b>, uma <b>saída DI</b> ou um <b>microfone na frente da caixa</b> → entrada da interface. Ajuste o amplificador como quiser e desconecte a guitarra. Um pedal ou um pré se captura do mesmo jeito.
+2thb9o	Abaixe os alto-falantes e inicie o teste – toca um tom alto. Ajuste <b>Saída</b> (e o ganho de entrada da interface) para que a entrada fique entre −18 e −3 dB e nunca clipe.
+k2hc2b	Ligação
+1nvx1x7	O amplificador volta pela
+cwzuc0	entrada 1
+dqynex	entrada 2
+4el6o6	Nome
+1ashxxp	Meu amplificador
+17y4pxv	Teste de nível
+yvb3sm	Parar o teste
+nicltp	Gravação e aprendizado
+u7ru84	Precisão
+2n38fv	Gravar e aprender
+lp0z8z	Mais fiel (standard)
+o3l6d4	Equilibrado (lite)
+gbhu1p	Rápido (feather)
+uekue6	cerca de {n} min
+8fwktw	Parar e usar
+1h2n5ms	Salvar arquivo .nam
+1nnw3vi	Capturar um amplificador precisa do app Vitrium (som pela interface de áudio, não pelo navegador).
+p12eg9	Ligue o som primeiro (Ligar).
+qc9tj4	Forte demais – a entrada da interface clipou. Abaixe Saída ou o ganho de entrada da interface.
+aa3b26	Nada volta – verifique a ligação, a entrada ({n}) e se o amplificador está ligado.
+5wlonb	Fraco – aumente Saída ou o ganho de entrada da interface (alvo −18 a −3 dB).
+csz95f	O nível está bom.
+17zqicq	Preparando o sinal…
+1jrcvrc	Não foi possível iniciar: {err}
+ukb6i0	Gravando o amplificador… faltam {s} s
+1s7c2mt	a gravação foi interrompida (o som desligou ou a interface reiniciou)
+1baqoro	o sinal não voltou – verifique a ligação e a entrada (encontrado {q} %)
+1jnc5c3	Gravação cancelada.
+1q3z0px	A gravação falhou: {err}
+1dmgxxx	Observação: a entrada clipou {n}×, o modelo será menos fiel – considere um nível menor e gravar de novo.
+lh7nce	Gravado (ida e volta {ms} ms). Aprendendo o amplificador…
+1pcuho0	Aprendendo o amplificador: época {e} de {n}, precisão (ESR) {esr}, faltam cerca de {m} min
+8rocvt	excelente
+1xgxm1k	boa
+139szih	utilizável
+fo2vzv	fraca – verifique a ligação e o nível e grave de novo
+ho0skz	Pronto em {m} min: o modelo “{name}” toca e está na sua biblioteca NAM. Precisão {q} (ESR {esr}).
+6yihlt	O aprendizado falhou: {err}
+1g6fuud	Cancelar a captura do amplificador?
+18chn7s	A gravação ou o aprendizado em andamento será perdido.
+rnzz7q	As pessoas gravam o seu amplificador <b>real</b> com o Neural Amp Modeler (NAM) e obtêm um pequeno arquivo <b>.nam</b> – uma “captura”. O Vitrium a toca e você toca através desse mesmo amplificador. O TONE3000 tem centenas de milhares delas, de graça.
+7zp88m	Amplificadores do Vitrium
+1ri6cg	O que é
+1dr0efd	O circuito do amplificador, calculado em software
+1ki4tdx	Uma gravação de um amplificador específico
+iz3q2e	Knobs
+kdeuh8	Cada um muda o som como no amplificador real
+1ggbv24	Ganho e EQ; o resto dos ajustes está “embutido” na gravação
+1gwynhy	Escolha
+a8surs	Cerca de 20 amplificadores e centenas de presets
+1rda3b9	Quase qualquer amplificador que alguém gravou
+11zprz2	Precisa baixar
+1r6iy3k	Não, está no app
+1qfk4pi	Sim, um arquivo (uma vez)
+1dz40q8	Pedais, caixa, efeitos
+1dudzcg	Sim
+pkw0wz	Sim, os mesmos
+1vvixvf	Encontre um amplificador
+xe4x1z	Baixe o modelo
+1wxpi9o	Carregue no Vitrium
+l8hqi2	Entendi
+19igr9y	Vá para <b>tone3000.com</b>, procure um amplificador (por ex. “JCM800”, “5150”, “Dual Rectifier”) e mantenha <b>NAM</b> no filtro <b>Format</b>. O melhor é o tipo <b>Amp Head</b> – a caixa o Vitrium acrescenta.
+g3nt19	Na página do timbre baixe o modelo (um arquivo <b>.nam</b>; se vier um .zip, descompacte). O Vitrium toca o novo formato <b>A2</b> (toca o A2-Full completo do arquivo) e o antigo <b>A1</b>. Se só achar o download A1: role até <b>Models</b>, escolha <b>A1 Legacy</b> e clique em <b>Download all A1</b>.
+1csjeak	Remover este modelo da biblioteca do Vitrium (o arquivo no seu computador fica)
+179ilb5	Ordem: {list}
+1lnel52	Arraste o nome para mover o pedal para outro lugar da cadeia (ou Alt + ← / →)
+1x7efqb	mover: Alt + ← / →
+7w3c4g	Player
+shfbxh	Player: uma música para tocar junto – mais lenta sem mudar o tom, outro tom, um loop
+o9j47j	Abrir uma música…
+bk85tv	Tocar
+j4z771	Pausar
+1w3dr22	Clique = pular, arrastar = um trecho A–B que se repete, duplo clique = a música inteira
+136y6uq	Repetir o trecho marcado (sem trecho: a música inteira)
+50jkgn	Velocidade sem mudar o tom (duplo clique no número = 100 %)
+phvq27	Mais devagar
+16po5ms	Mais rápido
+1s5ib9j	Tom em semitons sem mudar a velocidade (duplo clique no número = 0)
+ykiedq	Um semitom abaixo
+wpr53v	Um semitom acima
+g9u5oe	Volume da música
+t02h6r	Fechar o player (a música continua carregada)
+14vtagz	Solte uma música aqui ou clique em Abrir uma música…
+11zd26k	arquivo vazio
+1qxt83h	no máximo {min} min
+1au5g4t	O player toca pelo amplificador – ligue o som primeiro (Ligar).
+1l3vd0j	Player: tocar / pausar
+ate3ki	Player: sem música
+1np4voe	Player tocando
+1aofls2	Player pausado
+z0wj42	Os acordes da música – só uma estimativa: com guitarra limpa ou piano e baixo costumam acertar; numa mixagem densa com guitarras distorcidas muitas vezes confunde maior e menor. Conhece acordes maiores e menores.
+1seo130	Tom (estimativa): {k}
+1yt0fce	menor
+jrnco2	maior
+1lpnvuu	afinação {c} cents
+p9affb	Acordes (estimativa)
+199uwny	Navegador de presets
+1hp27jh	Buscar presets
+19bgwdc	Buscar presets (Ctrl+F)
+1m6g9bt	Buscar: banda, estilo, amplificador…
+u70xeo	★ Favoritos
+5tb8xq	Usados recentemente
+lan2y3	Adicionar aos favoritos
+1fzr9qp	Remover dos favoritos
+1y2r58j	Presets: {n}
+1qf5mws	Nada encontrado.
+xeun3p	Nenhum ainda.
+mp8u7u	Ainda sem favoritos – clique na ☆ ao lado de um preset.
+1g1xbmp	Desfazer: passo {i} de {n}
+1b4g5v7	Refazer: passo {i} de {n}
+52i8mh	Compare suas alterações com o preset salvo
+yxykpf	◐ ouvindo o salvo
+dc55ez	Setlist
+10io554	Setlists
+4zf9se	No palco
+y7ldp0	No palco ▶
+12ludo1	Novo
+14dsv1w	Música
+1jsxhz2	Preset
+93m73s	Delay
+6ckwa4	Músicas na ordem em que você as toca. Cada uma lembra um preset, uma cena, um andamento de delay e notas. No palco você troca com as setas, PageUp / PageDown, a barra de espaço ou um footswitch MIDI.
+cm7etk	+ Adicionar uma música com o som atual
+rx4fxp	Nova setlist
+1tq7stk	Por exemplo o nome do show ou da banda.
+f7cqxj	Setlist {n}
+2kbpfr	Minha setlist
+16gte2l	Criar
+lnf613	Renomear a setlist
+2po2ey	Excluir a setlist?
+1krmgt	“{name}” será excluída para sempre. Os presets ficam.
+1n2b289	Você ainda não tem setlist. Adicione uma música – uma setlist será criada para ela.
+rqxc6	A setlist está vazia. Ajuste um som e adicione uma música.
+dr53ru	Título da música
+jn8jfz	Título da música {n}
+19w1blg	faltando: {name}
+mc2pup	– sem preset –
+1wyyi8t	sem preset
+o6xwk2	como salvo
+1j3pirf	A cena em que a música começa (se o preset a tiver)
+j9ni8s	Andamento (BPM)
+138djet	O andamento da música – define o tempo do delay. Vazio = o tempo do preset.
+jd9dal	Delay por tempo
+1y06h0w	Delay: semínima, colcheia pontuada, colcheia ou tercinas
+1t56ura	Tocar esta música
+1rvkqip	Mover para cima
+c2tjmw	Mover para baixo
+1toqq0o	Remover da setlist
+4f76ga	Notas
+1hb82f5	Notas para o palco: tom, capotraste, quem começa…
+xu8kjy	Não foi possível salvar a setlist (o navegador não permitiu o armazenamento).
+1f68nkb	O preset “{name}” está faltando – o som fica como está.
+v958hp	A setlist está vazia
+1uzhuvz	A setlist está vazia – adicione músicas a ela.
+rzcn13	o arquivo não contém nenhuma setlist
+qgkopn	Setlist “{name}” importada: {n} músicas, presets novos: {p}.
+1t5jxvs	Anterior
+1padbm0	Próxima
+os2g4h	Próxima música
+zz4zxd	Música anterior
+10y3nj8	Música {n}
+1hc4toy	Última música
+b1bjgg	Próxima: {t}
+t302ti	cena {s}
+1g581z7	{bpm} BPM, delay {d} = {ms} ms
+xueeb1	{i} / {n}
+lvozxc	Tela cheia
+1s8mpdp	Janela
+xt6yx1	Sair (Esc)
+1k6dju4	→ / PageDown / espaço: próxima   ← / PageUp: anterior   1–4: cena A–D   T: afinador   M: mudo   Esc: sair
+wgp7y4	Setlists: músicas em ordem com presets, andamento e notas
+s397vo	No palco: letras grandes, a próxima música com uma seta, PageDown ou um footswitch
+12xy1q8	Cenas
+1fe3sig	Dois amplificadores
+rutp2j	Um segundo amplificador B toca ao lado do A – como dois cabeçotes depois de uma caixa ABY
+1k2fbw1	Dois amplificadores: agora você edita o B. Troque A | B; Mix define quanto do B você ouve.
+1ch1bx1	Editar o amplificador {x}
+1gdgatj	Mix A–B
+s3fiqv	Mix A–B: à esquerda só A, à direita só B
+1lr550u	Inverter a polaridade do B – se os dois amplificadores soarem finos juntos
+1nhf1dt	Mix de amplificadores A–B
+ahxbzm	O amplificador B toca a mesma captura NAM que o A.
+1jnstrn	Cena
+iiz4l4	Cena A
+jcxxo1	Cena B
+j2ybz2	Cena C
+jwx51z	Cena D
+ck2grk	Próxima cena
+12gmqcm	Cena {s}
+kjefnx	Cena {s}: por enquanto uma cópia do som – mude nela o que quiser e salve o preset.
+19r6q0i	Nome da cena {s}
+3kkjvy	Por exemplo Base, Solo ou Refrão.
+75js0g	Cena {s} – clique troca, duplo clique renomeia, clique direito atribui MIDI
+1f6qiel	Cena {s} – vazia: um clique a cria como cópia do som atual
+iktawr	Delay e reverb soam até o fim ao desligar (spillover)
+wl5wdx	Ecos e reverb terminam naturalmente quando você desliga o pedal ou troca de cena ou preset. Sem isso eles param na hora.
+r4f9yp	Controle MIDI
+1gjkbc9	Controle o Vitrium com uma pedaleira MIDI ou um controlador
+wyi967	Canal MIDI
+1bttts	Program Change seleciona
+1oo4vyz	Meus presets
+1e8pd6s	Todos os presets (na ordem da lista)
+cgn86i	Nada
+lx78qm	Atribuir…
+1k4uiex	O que controlar
+1ek94p5	O mais rápido: clique com o botão direito num knob, num interruptor de pedal, nas setas de presets ou num botão do looper, depois aperte um botão ou mova um pedal no controlador. Atribua um pedal de expressão como Wah ou Pedal de volume.
+5405qt	Atribuição MIDI
+5i0x9a	Remover a atribuição
+wnjk2s	Tudo
+zfiqih	Amplificador
+cnmp61	Nota {n}
+198kayt	Som ligado
+kfalzt	Gravar / tocar
+ivcrp9	Gravação liga / desliga
+3gqfwf	Pedal de expressão
+10yloxn	Pedal de volume
+f00l76	Wah (liga sozinho)
+1mgpfq0	O MIDI não está permitido – permita no navegador ao lado do endereço da página.
+142vfsd	MIDI: não existe o preset nº {n}.
+1gp4ugg	Mova um knob ou um pedal de expressão no controlador MIDI.
+bshtg5	Aperte um botão na pedaleira ou no controlador MIDI.
+y64bdr	Agora: {src}
+ukihyb	CC {n} – verificando se é um botão momentâneo ou uma chave…
+1brigt2	Isto é um botão momentâneo – para controle contínuo mova um knob ou um pedal (CC).
+1w5l36e	MIDI: {src} controla “{name}”.
+1rjzkwd	Este navegador não tem MIDI.
+1mg4a7w	O controle MIDI está desligado.
+13eb5ja	Conectando o MIDI…
+12o11bn	O MIDI se conecta quando você atribuir algo.
+1tahjpu	Conectado: {list}
+1p72q9c	Nenhum dispositivo MIDI – conecte uma pedaleira ou um controlador por USB.
+15mnzel	Última mensagem: {what} (canal {ch})
+1tvraqy	Nada atribuído ainda.
+eaqh01	Momentâneo
+x7utoj	Chave
+jqxfbv	Tipo de chave
+17643c1	Um botão momentâneo envia uma mensagem ao apertar e ao soltar; uma chave fica onde está
+fkjsl5	Pedais liga / desliga
+4mi50w	Presets, looper e mais
+9c35st	Remover
+1kqvk5h	(não lembrado)
+e8krqa	Seus modelos NAM ({n}) – escolha o que toca
+1okipdp	Não foi possível ler este modelo NAM do armazenamento – carregue o arquivo de novo.
+13rpuae	Tocando o modelo NAM “{name}”.
+1tniuzo	Remover o modelo NAM?
+1xj6j8i	“{name}” será removido da biblioteca do Vitrium. O arquivo .nam no seu computador fica, você pode carregá-lo de novo a qualquer momento.
+ximxhg	O modelo NAM “{name}” foi removido da biblioteca.
+pnnfh0	Este preset foi salvo com um modelo NAM que não está mais na biblioteca – toca o selecionado.
+kuew48	a biblioteca está cheia ({n} modelos) – remova um primeiro
+mno3wk	Clique em <b>Carregar arquivo .nam…</b> e escolha o arquivo baixado. O Vitrium o adiciona à sua lista de modelos (você pode ter vários e alternar entre eles) e iguala o volume sozinho. Seu preset salvo lembra com qual modelo tocava. Se for do tipo <b>Amp + Cab</b> (com caixa), coloque o modo da seção Caixa em <b>Desligada</b>.
+rpnyi5	Sem modelo – carregue um arquivo .nam (até lá o amplificador fica mudo).
+jaf483	por {a}
+1g7delp	{n} parâmetros
+8esbf9	Não foi possível iniciar o modelo NAM ({c}).
+9r1sz3	Este navegador não tem WebAssembly SIMD – o modelo NAM roda num modo mais lento e carrega mais a CPU.
+1f9y9mr	Microfone de ambiente: a {d} m da caixa
+rc60sq	O microfone de ambiente fica na sala, na frente da caixa.
+n5qtc8	O microfone está ATRÁS da caixa
+1d50odw	O microfone está desligado
+5d82de	centro (calota) – o mais brilhante
+2e2g6d	borda da calota – equilibrado
+xf2cog	cone – mais escuro, mais cheio
+1pb0je2	borda do cone – escuro
+ycyo4p	fora do alto-falante – muito escuro
+inuyw0	acima
+h4k3yt	abaixo
+xjidwl	direita
+52pxm8	esquerda
+1qk7t94	frente
+pg02oy	trás
+vli2gq	alto-falante {spk} • {where}{dir} • {x} / {y} cm do centro • {side} {dist} cm
+1uzpjth	superior esquerdo
+90x0ku	superior direito
+eza5t7	inferior esquerdo
+ax1do4	inferior direito
+z9xzhl	único
+mfbqou	4x12 fechada
+1ps4fz4	2x12 fechada
+p72kjx	2x12 aberta (combo)
+v8cwaz	combo aberto 1x12
+1grxwpu	8x10 fechada (baixo)
+skkc1i	4x10 fechada (baixo)
+a6h4uk	1x15 fechada (baixo)
+s7ba1d	4x15 fechada (baixo)
+hc1jp5	meio superior esquerdo
+19zedlm	meio superior direito
+164x22k	meio inferior esquerdo
+1dzb9ft	meio inferior direito
+yvvzkl	Baixo 10" – encorpado, brilhante
+1oilqvp	Baixo 15" – profundo, redondo
+ts6j5x	Estilo V30 – médios agressivos
+bixsdq	Estilo Greenback – vintage quente
+1n1qlby	Estilo T75 – médios cavados, agudos afiados
+1weg3sf	Estilo Jensen – limpo americano, cintilante
+lx7sj2	Estilo Alnico Blue – cristalino, brilhante
+q573nh	Estilo Creamback – cheio, suave
+jomyeh	Dinâmico (57)
+197hex6	Dinâmico (421)
+uxkhu1	De fita
+a74nps	Condensador
+hg5i1	Erro na simulação da caixa: {err}
+61guq5	Iniciando…
+s2405x	Este navegador não suporta AudioWorklet. Use um Chrome ou Edge atual.
+1jejsxa	O navegador não permitiu o acesso à entrada de áudio. Abra o arquivo no Chrome ou Edge.
+pp3kv8	Não foi possível carregar o arquivo IR salvo.
+1xbmwzf	entrada
+1r87c1	Rodando • {input} • {rate} Hz. Toque e observe o medidor de Entrada.
+1jei175	O acesso à entrada foi negado. Clique no ícone de cadeado/câmera ao lado do endereço, permita o microfone e tente de novo.
+oyq5b6	Nenhuma entrada de áudio encontrada. Conecte uma placa de som (ou um microfone) e tente de novo.
+1b0u6bw	Erro: {msg}
+edgw5o	Desligado.
+1uf44mb	Entrada alterada.
+17wtl2z	Não foi possível abrir a entrada: {err}
+liu54	Não foi possível mudar a saída: {err}
+1t59dxh	Não foi possível salvar os presets (o navegador bloqueou o armazenamento).
+1ichogx	Nome do preset:
+2y9apc	Meu som
+1e0n9bn	Salvo em “{name}”.
+zi9r5t	Excluir o preset “{name}”?
+1upcm12	o arquivo não contém presets
+sigoc9	Presets importados: {n}.
+17tzc9q	A importação falhou: {err}
+j0im4s	latência informada pelo driver
+16un03b	estimativa
+paxetd	{name} • {api} • buffer {frames} • {how} incl. 1 buffer para o processamento
+1og033i	 • CPU {cpu} % • falhas {x}
+erfspq	{name} está pronto: escolha o driver e a placa de som e clique em Ligar.
+10fz42g	 Dica: com o driver gratuito ASIO4ALL a latência fica ainda menor – veja a Ajuda.
+1tszu4s	{name} não encontrou nenhuma placa de som.
+1ofd2uf	O som parou: {reason}
+z21221	O motor de som do Vitrium não responde – feche o Vitrium e abra de novo.
+woz0rl	Não foi possível conectar ao Vitrium Live. A janela dele está aberta? (inicie “Vitrium Live.cmd”)
+zg2tvv	A conexão com o motor de som caiu – reconectando…
+1itxnbn	A conexão com o Vitrium Live caiu – a janela dele ainda está aberta? Reconectando…
+ftf136	Não foi possível carregar o arquivo IR: {err}
+10py0tp	{name} • {api} • {dev} • {rate} Hz • buffer {frames} ({ms} ms). Toque e observe o medidor de Entrada.
+om2wux	O motor de som ainda não está pronto – tente de novo daqui a pouco.
+8z9sxx	O Vitrium Live não está rodando – inicie “Vitrium Live.cmd” e use a página que ele abre.
+13pi1zp	Iniciando o som…
+1r8cjdv	erro desconhecido
+pafk2g	Conectando ao motor de som…
+sui8a1	O dispositivo “{name}” não está conectado agora – verifique Entrada e Saída.
+fvch08	A placa de som ficou em silêncio{reason} – esperando que volte, o som retomará sozinho.
+y9eslc	Vitrium Direct (sem ASIO)
+10hzf2b	o mais curto (3 ms)
+ef0wwl	 O Vitrium agora tem as placas de som só para si – outros programas não podem ouvi-las enquanto você toca.
+1rd0blr	Ajustar a entrada
+a9y2fl	Mede o ruído e sua palhetada mais forte, depois ajusta o nível de entrada e o noise gate (e abaixa o nível do microfone do Windows se a placa clipar)
+5kppic	Ligue o som primeiro (Ligar), depois ajuste a entrada.
+6uzcuc	1/2: Não toque, abafe as cordas com a mão – medindo o ruído…
+yb2eq0	2/2: Agora toque forte – tão forte quanto você costuma tocar… (5 s)
+8j6ipv	A placa de som estava clipando – abaixei o nível do microfone do Windows para {db} dB. Mais uma vez…
+8z44n9	Não ouvi a guitarra – verifique Entrada e Canal lá em cima e tente de novo.
+kh24fn	Pronto: ruído {n} dB, palhetada mais forte {p} dB → Entrada {g} dB, noise gate {t} dB.
+1uplpx2	 Abaixei o nível do microfone do Windows em {d} dB (isso vale também para outros programas).
+k4xndd	 A placa de som ainda clipa: abaixe o microfone no Windows e desligue o “aumento do microfone” (Configurações → Som → entrada).
+ktdb8o	Configurações
+13cn9g1	Pronto
+1dvvwok	Som
+1w1lb1r	Guitarra
+1023wss	App
+onrqou	Sobre
+1uwu85i	O Vitrium Direct tem a menor latência e não precisa instalar nada
+l9uust	Mede o ruído e sua palhetada mais forte, depois ajusta o nível de entrada e o noise gate (e abaixa o nível do microfone do Windows se a placa clipar).
+m9o898	Nível do microfone do Windows
+4ugn0o	Manter o PC acordado enquanto toca
+1c5ffjw	A cor de fundo acompanha o amplificador
+1vmj76p	Tamanho da interface
+levjuf	Rodando: latência ~{ms} ms • CPU {cpu} % • falhas {x}
+t9bus2	Escolha onde estão ligados a guitarra (Entrada) e os fones (Saída).
+1psyrrm	No navegador a placa de som é escolhida ao ligar o som; o app Vitrium tem a menor latência.
+lfm9ic	Vitrium – amplificador de guitarra e efeitos. Roda inteiramente no seu computador, nada é enviado para a internet – só se conecta ao GitHub quando você clica em Procurar atualizações. Código aberto sob a GNU GPL v3 – versões modificadas devem continuar abertas. Fontes Instrument Serif e Instrument Sans (SIL Open Font License).
+186wx64	Gravar
+10danzu	Parar a gravação
+104z0ds	Grava o que você ouve num arquivo WAV
+pdom3l	Banda de acompanhamento
+lreyu4	Bateria, baixo e teclado a partir de acordes – a partir do cursor de reprodução
+3rwnaq	Acordes
+4yz4yu	Acordes, por exemplo: Am F C G  ou  | Am | F C | G7 | % |
+nf3vcm	Estilo
+ne8xvl	Balada
+1jyr1zg	Sugerir acordes
+17z1tcy	Uma progressão de acordes típica deste estilo no tom escolhido
+bbteku	Som de teclado
+neep65	Criar a banda
+hpvyw	Adiciona faixas de bateria, baixo e teclado a partir do cursor de reprodução
+1lezn3c	Tudo é sintetizado dentro do Vitrium. A banda chega como faixas comuns – edite os padrões e as notas como qualquer outra coisa. Andamento e compasso vêm do projeto.
+103iwza	Compassos de acordes: {n}. No total, com o final: {all} compassos.
+10s2uty	Acorde desconhecido: {c}
+d84mrx	% não tem nada para repetir.
+1nj9nn3	Digite acordes, por exemplo Am F C G.
+1lunknn	No máximo 64 compassos de acordes.
+14fehh1	Marque pelo menos um instrumento.
+cdyr8z	A banda está pronta: {n} faixas, {bars} compassos. Desfazer (Ctrl+Z) remove tudo.
+11ed3ke	Banda – bateria
+l1zopq	Banda – baixo
+bnjwsp	Banda – teclado
+27712b	Estúdio
+13m2de5	Tabs
+q5w460	Exibir
+t0h0nv	Metrônomo
+1ismajs	Contagem
+qsrpfv	Loop
+b1qnmc	Teclado
+6a1ocj	Dividir
+1qkx3it	Exportar WAV
+1apck8g	Biblioteca
+gt416p	Mix
+18sogyt	Painel
+r953rm	Zoom
+ntp3n2	Para o início (Enter)
+1izfa47	Para o início
+zeu4tq	Tocar / parar
+13gbjxd	Metrônomo (M)
+1unnphu	Tocar (espaço)
+1o26uyc	Parar (espaço)
+4xf2xm	Gravar na faixa escolhida (R)
+e8ogrv	Parar a gravação (R)
+bpe2m1	Conta um compasso antes de gravar
+9o10jz	Loop – repete parte da música (L)
+4mucze	Toque no teclado do PC – teclado e bateria (Ctrl+K)
+18a25w2	Desfazer (Ctrl+Z)
+zzbj4b	Refazer (Ctrl+Y)
+xsp02o	Divide o clipe escolhido no cursor de reprodução (S)
+f967gf	Adiciona um marcador de seção (Refrão, Verso…) no cursor de reprodução
+13aaho6	Projeto: novo, renomear, adicionar um arquivo de áudio, pasta
+q1u0gk	Mixa todas as faixas num arquivo – WAV, FLAC ou MP3 (escolha o formato no painel Mix)
+mgta75	Zoom (Ctrl + roda do mouse)
+12giu4k	Ocultar o painel
+t35vyd	Mostrar o painel
+y8csbi	Projeto
+lx0g7m	Novo projeto…
+1293xy6	uma música vazia com pasta própria
+eiwv5s	Novo projeto
+39ba3l	Nome do projeto
+1enhnwv	Renomear…
+pwo0el	Renomear o projeto
+ev261x	Adicionar um arquivo de áudio…
+1r1yry5	WAV, MP3, FLAC… no cursor de reprodução
+9a9zsx	Abrir a pasta do projeto
+1xwdxkx	takes e exportações
+19p6c3d	gravada pelo amplificador
+14l7cea	pelo amplificador, com um preset de baixo
+4ab8lz	Voz
+1cuwi14	microfone, efeitos e autotune
+qolp7x	Teclado
+1i6dw5e	piano, órgão, sintetizadores – mouse, teclado do PC ou MIDI
+1138a56	Bateria
+sb8qs5	batidas prontas por gênero, ou as suas
+oqv3et	Efeitos
+1pfaf	pratos, whooshes, risers, impactos…
+9i0nid	uma faixa vazia para áudio ou um arquivo
+1mtc3m9	Intro
+ojuxaq	Verso
+eur3wf	Pré-refrão
+1idt1v	Refrão
+1nybcq8	Ponte
+taf2ay	Solo
+e8y0co	Outro
+95ckws	Faixa
+1r4ofaa	Nova faixa
+1vx4z1n	{n} de 16
+gf8rvw	Gravar nesta faixa
+yjm6a6	{kind} – arrastar para cima/baixo = mover a faixa
+14waysv	Nome da faixa
+leuoyc	Silenciar a faixa
+1k7r2e0	Solo – ouvir só esta faixa
+1kl4151	Mais opções da faixa
+141oeap	Volume (duplo clique = 0 dB)
+1e1inbg	Pan
+2y21qh	Pan (duplo clique = centro)
+g79low	Som e efeitos da faixa
+1evtk3y	Excluir a faixa
+1stlf37	Excluir a faixa “{name}”?
+1oio2e6	Os clipes dela também são excluídos. Desfazer a traz de volta.
+vqnwh7	Duplo clique na faixa superior = novo marcador (Intro, Refrão…)
+1rcado	Marcadores
+1qbi1hz	Arrastar na faixa superior = definir o loop
+1btb3gg	loop · 1 compasso
+5cku7o	loop · {n} compassos
+15ry4q4	gravando
+1d4b0i0	contagem
+7quhc5	Clique em ● numa faixa e aperte R – tudo o que você tocar é gravado. Ou adicione bateria e teclado com + Faixa.
+c6y6ag	Duplo clique na faixa cria um clipe, ou escolha uma batida pronta na Biblioteca.
+1m7hjzn	Solte aqui um arquivo de áudio (WAV, MP3…) ou um efeito da biblioteca – ele vira uma faixa nova.
+14wgf0a	{name}: clique = pular para cá, arrastar = mover, duplo clique = renomear, Delete = remover
+17amd71	Duplo clique = adicionar um marcador (Intro, Refrão…)
+1azl2vg	Loop: clique = liga/desliga, arrastar = mover, bordas = duração
+1coeg1m	Arrastar = definir um loop (ele se repete ao tocar e ao gravar)
+c6raz4	Clique = mover o cursor de reprodução (Shift = exato)
+3v8r37	Arrastar = cortar o início
+1asj2nr	Arrastar = encurtar / alongar
+hzx5hj	Arrastar = repetir o clipe (loop)
+1c2txd5	Arrastar = fade in
+16bgrze	Arrastar = fade out
+pohtx3	Takes – escolha o melhor na aba Clipe
+16a4r3y	Arrastar = mover (Shift = sem encaixe), clique direito = opções
+hqrxsu	Duplo clique = novo clipe
+eyvpq3	Duplo clique = biblioteca de efeitos
+lflsng	Solte aqui um arquivo de áudio ou um efeito da biblioteca
+1tbjrk7	Marcador em {time}
+vmqqid	Nome próprio…
+12vzc3l	Novo marcador
+yiutl2	Nome da seção da música
+19ve75j	Marcador
+17rv3f8	Adicionar
+1nlmrf6	Renomear o marcador
+150sqtd	Pular para cá
+jxnccf	Loop até “{name}”
+z83ijp	Loop: 4 compassos a partir daqui
+fg2icd	Excluir o marcador
+2qu3yz	Adicionar um marcador aqui
+1bct8jk	Loop neste compasso
+6d11cc	Desligar o loop
+1ktsybe	Ligar o loop
+1lx8xqz	Nova batida aqui
+10wpuun	Batida da biblioteca…
+1jxbe7i	Novas notas aqui
+1pnn3oy	Inserir um efeito da biblioteca…
+1fio0oh	Adicionar um arquivo de áudio aqui…
+7ck0ne	Compasso {n}
+89ggqu	Sem repetições
+13eos8n	Repetir {n}×
+1i1lcq9	Editar
+1df15oe	Renomear o clipe
+kgat4v	Dividir aqui
+1a2c1so	Inverter (tocar de trás para frente)
+5n7jne	Takes ({n})…
+176tevh	Ligue o som primeiro – o estúdio toca pela placa de som.
+1d9jh4e	O som está desligado – ligue-o com o botão Ligar lá em cima, o estúdio toca pela placa de som.
+16ph9xd	Som próprio
+1o5rur2	Gravado: {name}
+7j24hm	(outro take – escolha-o na aba Clipe)
+9ii3dg	Loop: 4 compassos a partir do cursor de reprodução. Arraste as bordas dele na faixa Loop acima dos compassos.
+6cn5ba	Carregando {name}…
+eh23t2	Adicionado: {name}
+1s0cboc	Não é possível ler este arquivo ({err}).
+ir44ux	Exportando…
+k34yi8	Fazendo re-amp com o som atual…
+1hy5vq2	Pronto: {n} take(s) novo(s) com o som “{name}”. Os takes originais ficam como opções no clipe.
+1amssy4	Mudar o som depois de gravar
+1ohh5r7	Ouvir pelo amplificador atual
+r2zcfs	A faixa toca pelo amplificador: inicie a reprodução, mude para Amplificador e mude o preset, os knobs ou o NAM – você ouve na hora.
+hm7ysg	Durante a reprodução entra no amplificador o sinal limpo dos takes em vez do som gravado
+1ctchnr	Usar este som
+1ynv0b2	Cria takes novos da faixa inteira com o som atual do amplificador (os originais ficam como opções)
+sn2b9y	{n} take(s) com sinal limpo (DI) – o som ainda pode ser mudado.
+6u5ilc	Ainda não há take com sinal limpo – ele é salvo com cada take novo pelo amplificador.
+upxgg9	Não precisa tocar de novo: o Vitrium também salva o som limpo da guitarra ao gravar. Ligue a escuta, ajuste o som e, quando gostar, use-o.
+1c7c0cj	Gravado com o som
+174uabd	desconhecido
+3vkluh	Novo take com o som atual
+21hzd4	Toca o sinal limpo (DI) deste clipe pelo amplificador como ele está ajustado agora – o take original fica como opção
+16kuprs	Exportando {fmt}…
+1mmjy81	(abaixado para não clipar)
+1o0ezbv	Escolha um clipe (clique nele) e coloque o cursor de reprodução onde quer dividi-lo.
+jhplsh	O cursor de reprodução não está dentro deste clipe – clique no clipe onde quer dividi-lo.
+oafd5z	Teclado: toque com o mouse num clipe, com o teclado do PC (botão Teclado) ou um teclado MIDI. Duplo clique na faixa = um clipe novo com notas.
+1ppxeyz	Bateria: escolha uma batida na Biblioteca, ou dê um duplo clique na faixa e marque a sua.
+1dbes6n	O teclado do PC toca uma faixa de Teclado ou Bateria – adicione uma com + Faixa.
+1l2q94o	O teclado do PC toca bateria na faixa {name}: {keys}.
+62dxk9	O teclado do PC toca a faixa {name}: fileira {white} = teclas brancas, {black} = teclas pretas, {down}/{up} = oitava.
+car4jg	Oitava: C{n}
+z5d5n3	Velocidade: {v} %
+1jnfejz	Nada selecionado
+onkqzb	Seu primeiro take
+1ds90eg	Clique em ● numa faixa e aperte R (ou o grande botão vermelho) – toca uma contagem e é gravado o que o amplificador toca. Depois clique no clipe para selecioná-lo e editá-lo aqui.
+1t6hoht	Adicionar um arquivo de áudio
+1tt9xeb	Escolha uma batida pronta por gênero na Biblioteca, ou crie uma vazia e marque as batidas na grade.
+1d4h1tu	Biblioteca de batidas
+1mugnd5	+ Batida vazia
+fb04ft	Crie um clipe e desenhe notas com o mouse, ou grave: ligue o Teclado (Ctrl+K) ou conecte um teclado MIDI, clique em ● e aperte R.
+1rj5yae	+ Notas vazias
+o2hmvt	Tocar no teclado do PC
+1i90ikj	Um crash para começar o refrão, um riser antes do drop, um whoosh para uma transição. Escolha um na biblioteca e insira no cursor de reprodução, ou arraste com o mouse.
+gq9c82	Biblioteca de efeitos
+1v3eeyi	Conecte um microfone, clique em ● na faixa e aperte R. Ao gravar você se ouve com os efeitos; o autotune e os efeitos de voz ficam na aba Faixa.
+o7v9h6	Efeitos de voz e autotune
+orkw0b	Som da faixa
+1hbwh22	Nome do clipe
+1puk5tn	Toca o clipe de trás para frente – o clássico efeito “reverse”
+1mm17ob	Clipe
+2t8giy	Fade in
+1c6lasb	nenhum
+kzzwwz	Fade out
+1rrtje	Repetir
+1xz5c1i	Duplicar
+1wz0rpd	Dividir no cursor de reprodução
+1ent14c	Escrever como tab
+1idq8ld	O Vitrium ouve as notas e as transforma numa tab (funciona melhor com som limpo e notas isoladas)
+1i4meov	Takes
+3uzcil	Quando você grava o mesmo trecho de novo, ou grava com o loop ligado, cada tentativa fica guardada como take. Escolha aqui o melhor – nada se perde.
+18y9hod	▶ = ouvir o take desde o início do clipe. O take escolhido toca; os outros ficam no projeto até você excluí-los.
+suz4cm	Ouvir
+1p5xop8	Excluir o take
+uquazs	O take que está tocando não pode ser excluído
+gqcn1v	Grade de batida
+o2umem	Clique = batida, arraste para desenhar várias de uma vez. Shift = acento, Ctrl = batida leve (ghost), clique direito = mudar a força. Clique num nome = ouvir.
+1m9i57b	Kit
+v1vtg1	1 compasso
+dyes1b	{n} compassos
+ivvltv	Duração do padrão
+d8gwxd	Grade
+maoqf3	tercina de 1/8
+1cxrxqi	tercina de 1/16
+oz1drd	Swing
+1lrdswz	Atrasa cada segunda batida – uma sensação de “swing” (shuffle, hip-hop)
+1rolp8z	Batida da biblioteca
+1uap6mh	Escolher e substituir…
+pfcf6k	Ouvir o padrão
+uel9md	Toca só este padrão (2×), sem as outras faixas
+1sox8dp	Clique = ouvir
+chbn0f	Bumbo
+l48ely	Caixa
+1i6z06b	Palmas
+eni61w	Chimbal fechado
+1e3j77k	Chimbal aberto
+vdly4g	Tom 1
+w7kr7d	Tom 2
+1puhwy5	Surdo
+1a9gry0	Crash
+110uegf	Ride
+11k9y6o	Instrumento
+1fof39u	Velocidade
+12ebizm	Velocidade das notas escolhidas (ou das novas quando nada está escolhido)
+l27xe6	Quantizar
+16uzo4w	Encaixa o início das notas na grade (as escolhidas, ou todas)
+162tzyf	Excluir as escolhidas
+xf0qcc	clique = nota · arrastar = mover · borda = duração · clique direito = excluir · roda = altura, Ctrl = zoom
+8w6l2k	Piano roll – as notas do clipe
+frm0ok	Notas encaixadas na grade {g}.
+1ugda4j	Escolha notas (clique, Shift para mais).
+3jvlhs	Escolha uma faixa clicando no cabeçalho dela à esquerda.
+181jnaa	Gravar aqui
+1qcbe5s	Armar esta faixa para gravação
+10vhmx7	Sons da biblioteca: pratos, whooshes, risers, impactos… Insira-os no cursor de reprodução ou arraste-os para a linha do tempo.
+y46f7z	Abrir a biblioteca de efeitos
+zjnttq	Uma faixa de áudio: um take pelo amplificador, ou um arquivo de áudio (WAV, MP3…) solto na linha do tempo. O autotune também funciona aqui.
+1iq0ihb	Equalizador
+1j78n0x	Corte de graves
+19vbaor	Filtro passa-altas: remove ronco e zumbido abaixo desta frequência
+1x3z1t8	… na frequência
+hk8s7e	Equilibra as partes fortes e fracas – voz ou baixo soam mais estáveis
+1a5q4v	Equilibra o volume: levanta as partes baixas, doma os picos.
+e1253m	Dobra o som e o abre para os lados.
+25m7c0	Autotune
+1kwqdxo	Tom
+b6rpxt	Escala
+1xn7qrh	Velocidade de correção
+1l6gpun	robô
+1q2rndi	natural
+1y4a8cf	0 = pula para a nota na hora (efeito robô), mais alto = correção suave e natural
+6zybgi	Maior
+1m1be4u	Menor
+1pnbzzw	Pentatônica
+16mgq64	Todas as notas (cromática)
+1hrh82t	Espaço
+175bu1x	Reverb
+zgvoim	Quanto da faixa vai para o reverb compartilhado (ajuste-o na aba Mix)
+1pms38m	Quanto da faixa vai para o delay sincronizado com o andamento (aba Mix)
+1441txo	Um reverb e um delay compartilhados por todas as faixas – ajuste-os na aba Mix.
+uezd6y	Som do amplificador
+1eaczqs	Carregar no amplificador
+cez5cf	O amplificador agora tem o som “{name}” – você pode continuar gravando com o mesmo timbre.
+18vveu3	Ajusta o amplificador exatamente como estava na última gravação desta faixa
+215tk5	Gravada por último com
+oguwtc	Ainda não há take – o som é lembrado na primeira gravação.
+y9rufs	O baixo é gravado pelo amplificador: na tela Amplificador escolha um preset de baixo (categoria Baixo) – ou “Baixo a partir da guitarra” se você só tiver uma guitarra.
+8uibvq	A guitarra é gravada pelo amplificador – ajuste o som na tela Amplificador. O Vitrium lembra o preset ao gravar, então você pode trazê-lo de volta depois.
+1h2arfw	Abrir o amplificador
+qrf3w0	Entrada 1
+rldwyx	Entrada 2
+1su7gv9	Ouvir-se nos fones
+czb384	Enquanto a faixa está armada para gravação você ouve o microfone com os efeitos dele (o amplificador fica mudo)
+1assiti	Voz: o preset {name}.
+zzpg8a	Entrada da placa de som
+1jha2qx	Microfone
+1kyzb18	Enquanto uma faixa de voz está armada (●), o amplificador fica mudo e você ouve sua voz com os efeitos.
+t2fwli	Presets de voz
+1wzno4e	Limpo
+nzmslw	Rádio
+w4v69r	Robô
+thvcyy	oitava C{n} · {down}/{up} muda · {vd}/{vu} velocidade {v} %
+50glb8	MIDI
+1gg4arz	MIDI: nenhum dispositivo – conecte um teclado por USB.
+mqlq9k	Conecte um teclado MIDI
+ntmz5	Teclado do PC
+1qrxtiz	Pads
+11znjcd	HH
+3okg3	HH aberto
+1dufxdm	Shift = batida mais forte
+1fop1as	Rock
+1dsoccq	som cheio e natural
+1az9fgc	Metal
+at7hdb	bumbo duro, caixa afiada
+11d54lr	Funk
+1qmk2gz	seco e justo
+yfr18w	Jazz
+1ws9wri	suave, com prato ride
+7z5lbj	Electro
+144eccp	bateria eletrônica, sons sintéticos
+alxfi	Piano
+yj30bv	piano de cauda de concerto
+cc207v	Piano elétrico
+1e1hkh3	suave, como sino
+i0k3pu	Órgão
+1i59vtp	de jazz, com percussão
+rlz8w5	Órgão de rock
+fzyp2s	cheio e áspero
+1eyttol	Synth solo
+1f19y9w	para linhas de solo
+1eaesak	Baixo sintetizado
+14vch9	profundo e encorpado
+1gteo96	Pad
+1ygyz3q	texturas e acordes
+1jftewh	Cordas
+1llvzh6	conjunto
+v5j3qp	Sinos
+zo5pse	timbre metálico e ressonante
+10t4tbc	Violão
+rtd2sd	cordas dedilhadas
+pvg0yc	Guitarra elétrica
+9l4awu	captador limpo
+g898go	Batidas de bateria
+1mu2a8y	Efeitos sonoros
+15j47x1	▶ ouvir · Inserir = no cursor de reprodução · ou arraste para a linha do tempo
+47reiw	Inserir
+1dd5d1k	virada
+zdfkmo	Insere a batida no cursor de reprodução (4 compassos, uma virada 1 compasso) e move o cursor para depois dela
+1rhr1wj	Substituir
+1p5m88p	O clipe escolhido toca: {name}
+1cevyiu	Substitui a batida no clipe escolhido
+dvjnfl	Inserido: {name} ({len}). O cursor de reprodução está depois dela – a próxima batida vai logo em seguida.
+6isyju	Inserido: {name}
+1j4hcti	(termina no cursor de reprodução)
+1roie1d	Punk
+1ek5ai8	Pop
+1fn5t2x	Disco
+1ioqt2y	Blues
+8f6cnk	Reggae
+6o1f7w	Hip-hop
+1e6x897	Batida básica
+1drcu6v	Refrão no ride
+19y6gr0	Virada de tons
+n48wd2	Bumbo duplo
+wfzebz	Blast beat
+wg887e	Galope
+h3a253	Riff em meio tempo
+1fd1ex1	Batida reta
+oj1ljx	Batida polca (skate punk)
+vkd8qo	Síncope com ghost notes
+1md8ujn	Four on the floor
+2oc3j4	Balada (meio tempo)
+1nyx2l0	Disco com palmas
+14r76r2	Shuffle
+n9oqvo	Blues lento (12/8)
+e8io44	One drop
+1u5qws7	Steppers
+asxj3h	Boom bap
+1qc7vhe	Trap
+1fo9t3i	Swing (ride)
+q6ds1b	Bossa nova
+knq8io	Valsa (3/4)
+1sn9vw1	Balada (6/8)
+pw5wv3	Virada de caixa
+32kvf7	Parada (break)
+z8ky76	uma batida para começar uma seção
+1b3e2cy	Crash invertido
+1r9vgw5	cresce por 1 compasso – termina no cursor de reprodução
+bt97zg	Whoosh para cima
+16ntzw6	transição ascendente
+9o7yux	Whoosh para baixo
+46zm8b	transição descendente
+2ue53p	Riser (2 compassos)
+hhijvq	vai crescendo – atinge o pico no cursor de reprodução
+21av97	Downlifter
+hgqae2	cai depois de um pico (1 compasso)
+rw2gmv	Impacto
+1kodlae	uma batida enorme
+15ysvh2	Sub drop
+1f2s62e	uma queda profunda de grave
+mon3eg	Rufo de caixa (2 compassos)
+pz9hta	caixa acelerando – termina no cursor de reprodução
+ipaq0c	Laser
+v79zux	um “pew” de sintetizador
+ourq4c	Carrilhão
+cj2zz4	um brilho suave e ascendente
+17pt1uw	Gongo
+f9zb3n	uma longa ressonância metálica
+sflwz	Acende quando a mixagem chega ao topo – o limitador então evita que ela clipe
+18p2hxv	Master
+fcwn87	Há um limitador no final: a mixagem não clipa mesmo quando as faixas tocam alto juntas.
+ulbi9h	Amortecimento
+1qn83wl	Quanto de cada faixa vai para o reverb é definido na aba Faixa → Espaço.
+3xwjfb	Tempo
+44m0q5	1/8 pontuada
+1d69zxv	tercina de 1/4
+jevszc	O delay segue o andamento da música e pula entre esquerda e direita.
+t9h2zp	Deslocamento dos takes
+jkj2aq	Se os takes ficarem fora do tempo, desloque-os: número positivo = antes, negativo = depois. O Vitrium já compensa sozinho a latência da placa de som.
+hzxvu9	Latência da placa de som: {ms} ms – os takes são deslocados automaticamente.
+l7hnvu	A latência da placa de som é compensada automaticamente quando o som está ligado.
+13yxvfx	Metrônomo e gravação
+1pgijlc	Música pronta
+8hh0i6	A exportação mixa todas as faixas, com reverb e delay, num arquivo na pasta do projeto. WAV e FLAC têm qualidade total (24 bits; FLAC é sem perdas e cerca de um terço menor), MP3 é para enviar e para a web.
+1yy1302	Formato
+1sh99lf	Exportar
+ae4loz	WAV (24 bits)
+1ludoqz	FLAC (sem perdas, 24 bits)
+egs9l5	MP3 320 kb/s
+1ry7m1v	MP3 192 kb/s (menor)
+n5lm0y	Pasta do projeto
+17e094d	Tab atual
+h7e6dj	+ Nova tab
+14sy5m1	Mais: de uma gravação, renomear, compassos, excluir
+lz65mo	Mais
+fksnl4	Metrônomo ao tocar
+1kij3gk	Conta um compasso antes de tocar
+1hxbmbu	Repete os compassos escolhidos (ou o compasso com o cursor) – para praticar uma parte difícil (L)
+3q7qjw	Mais devagar para praticar – a altura continua a mesma. Duplo clique = 100 %
+v0uo7p	Toca pelo amplificador com o seu som atual
+eo23sp	Um som limpo de violão
+7tz3wi	Violão
+1hkzd0f	Salva a tab como texto (TXT) – fácil de enviar ou colar numa mensagem
+13r4ccy	Salva a tab como PDF para imprimir
+1v5zjzb	Duração da nota
+tmfbah	Técnica
+2115uw	Insere um acorde no cursor
+4hzoc5	Acorde
+156yubi	Artista
+1mxlthw	Afinação
+dojnbw	Capotraste
+1azls0p	Tablatura
+udxvnr	+ Compasso
+p7otnb	Escreva um riff, um solo ou uma música inteira. O Vitrium toca no seu andamento – também mais devagar, com loop nas partes difíceis – e você pode salvar como TXT ou PDF.
+auy29b	De uma gravação do estúdio
+2j4hb9	Os números são trastes, as linhas horizontais são cordas (a mais fina em cima). Você digita com o teclado: setas, números 0–24 e as letras H, S, B, V, M, X para as técnicas.
+11xhdlk	traste
+17oe5sc	próximo tempo
+6labeg	corda
+4xe5v1	selecionar
+10ploi6	técnicas
+1rn9ykk	copiar
+1i1rk9v	tocar
+19qq7rc	nota {name}
+owlhbb	semínima
+q6lsjs	colcheia
+1kvrl6n	semicolcheia
+1dbahpg	fusa
+1rmzo8k	semibreve
+1nl13fo	mínima
+1uo98jr	Ponto – aumenta a nota em metade do valor (.)
+jnj4mg	traste {n}
+h6kpzc	H/P
+svzw09	Hammer-on / pull-off – uma nota sem palhetar (H)
+5iiu89	Hammer-on / pull-off
+1yyx1mu	Slide
+jt6k7p	Slide – deslizar o dedo pela corda (S)
+1w2g1gq	Bend
+1yvvepo	inteiro
+1l90269	Bend – puxar a corda: inteiro, ½, 1½ (B)
+1h2jl76	Vibrato
+1uumq1j	Vibrato (V)
+1t7byho	P.M.
+ofkk2r	Palm mute – abafar com a lateral da mão (M)
+uhjyzi	Palm mute
+7z6slj	Morta
+99nwjj	Nota morta – só um clique, sem altura (X)
+1suup3x	Nota morta
+108oxcj	Padrão (E A D G B E)
+1k1xy6u	Drop D (D A D G B E)
+ieyuwh	Eb – meio tom abaixo
+fn37fo	D – um tom abaixo
+zcjjta	Drop C (C G C F A D)
+gms5mu	DADGAD
+1xkbkqd	G aberta (D G D G B D)
+us814q	Baixo (E A D G)
+1extvbq	Maiores e menores
+4xyt7d	Acordes com sétima
+hg7bwl	Power chords
+1o8ruhz	Formas de acordes para afinação padrão (também Eb e D)
+hl2v1o	Ainda sem tabs
+6u3ir0	Tab {n}
+1mq2kbe	Nova tab
+1cskkm1	Nome da tab (também o nome do arquivo)
+ld6wdj	Renomear a tab
+vfhqd4	{name} (cópia)
+zzr6ks	{name} (cópia {n})
+1cny7ar	Cópia criada: {name}
+1n20x3v	Excluir a tab “{name}”?
+1y6sxov	O arquivo é excluído da pasta Tabs. Isso não pode ser desfeito.
+6as451	Excluído: {name}
+12ek4is	Salvo
+w7dncv	Salvando…
+1cageta	Salvo.
+66twrn	Salvo: {name}
+1n1b6h7	Digite um número de traste (0–24) – a nota vai para a corda sob o cursor. Mova-se com as setas.
+ptnul1	Nada nesta corda – Delete remove a nota sob o cursor (cordas ↑ ↓), selecione com Shift+setas.
+1lu4p0b	Digite primeiro um número de traste – a técnica é adicionada à nota sob o cursor.
+j84ayx	Esta duração não pode ser pontuada nesta grade – escolha uma grade mais fina.
+iwlh3h	Não dá para ir além – os trastes vão de 0 a 24.
+aqw9b9	Não há corda ali.
+18s8j32	A mesma nota não cabe nessa corda.
+1rtsbg	Copie algo primeiro: selecione compassos (Shift+setas ou o mouse) e aperte Ctrl+C.
+5lo4k7	Um baixo tem 4 cordas – {n} notas na 5ª e 6ª corda foram removidas (Ctrl+Z as traz de volta).
+iniuys	Acorde {name} – a seta → avança.
+157a1id	Loop: compassos {a}–{b}. Selecione outros compassos com Shift+setas ou o mouse.
+17cuk61	Seleção: compassos {a}–{b}
+kh2sm	Compasso {bar} · corda {s} ({name})
+1jnn3y1	Recortado ({n} notas) – cole-as no cursor com Ctrl+V.
+1h25jlv	Copiado ({n} notas) – cole-as no cursor com Ctrl+V.
+s6g5lw	Copiar
+onu7hf	Recortar
+1dqva14	Colar
+6ihr0r	Excluir a seleção
+177nmun	Excluir a nota
+60dmoe	Tocar a partir deste compasso
+pw6b3	Inserir um compasso vazio aqui
+yk4jlf	Excluir o compasso {n}
+y6igoe	Nota: {name}
+sc0p63	De uma gravação do estúdio…
+1kv3iwv	O Vitrium ouve as notas da guitarra e as escreve
+1dl90ff	Compassos
+1chjkut	Adicionar um compasso no final
+x1rgz4	Inserir um compasso antes do compasso {n}
+h3e0kj	Pasta de tabs
+7p51km	Excluir a tab
+17vm6v2	Projeto “{name}”
+1cn0u5k	Não há take de guitarra no projeto
+1u9ercs	Grave um no Estúdio e volte
+hce15v	Funciona melhor com som limpo e notas isoladas (não acordes).
+4iicu8	Ouvindo “{name}” e escrevendo as notas…
+8yw7xc	Pronto: “{name}” – {n} notas. Uma transcrição de gravação nunca é perfeita, então confira e corrija.
+18gt8pm	Ligue o som primeiro – a tab toca pela placa de som.
+1l1zxpv	O som está desligado – ligue-o com o botão Ligar lá em cima, a tab toca pela placa de som.
+99esg1	Tocar a partir do compasso com o cursor (espaço)
+mnd6bn	Capotraste: traste {n}
+po0sz	Escrito no Vitrium
+18wtq64	Preparando o PDF…
+12c8j1u	O navegador bloqueou a janela de impressão – permita pop-ups.
+n8b7p7	Na janela de impressão escolha “Salvar como PDF”.
+1rwspsh	Gravação salva: {name} ({t})
+rm8bap	Mostrar na pasta
+1s70rgs	Gravação
+p73kf6	Abrir a pasta de gravações
+smncy3	As gravações (WAV, 24 bits) são salvas em: {dir}
+awqmrd	No navegador a gravação é baixada como arquivo WAV quando você a para.
+1fy806a	Ligue o som primeiro – é gravado o que você ouve.
+1jhzhtf	Renomear
+ew9em3	Cancelar
+fqn3n4	Salvar como novo preset
+hhyjzs	Dê um nome próprio – você pode ter quantos presets próprios quiser.
+1wl6g6o	Meu som {n}
+1lqbi71	Substituir o preset?
+xkljma	Substituir
+eo4791	O preset “{name}” já existe. Substituí-lo por este som?
+1d7wkmf	Renomear o preset
+3rb48l	Excluir o preset?
+142relr	“{name}” será excluído para sempre.
+ugswyy	Básicos
+2rn33w	Heavy e power metal
+1q8ej3u	Black, death e doom metal
+1o97kx6	Metal moderno e nu metal
+vuzzmj	Rock e blues
+107eu8z	Grunge, alternativo e indie
+1n03pr8	Limpos e ambient
+fv2kf5	Solos e especiais
+1knsuyv	Preset anterior
+jk4kqv	Próximo preset
+tao4om	Aparência
+163tc5n	Vidro
+j8m6w5	Escuro
+1pdb8mw	Gothic metal
+q0zd4n	Versão
+v9i6me	Procurar atualizações
+40qzts	Baixar a nova versão
+vyewnp	Verificando…
+1ytayye	Nenhuma versão foi publicada ainda.
+1y2rf7o	Não foi possível acessar o GitHub – verifique sua conexão com a internet e tente de novo.
+k267ut	Uma nova versão {v} está disponível (você tem a {cur}).
+2l4h6z	Você tem a versão mais recente ({cur}).
+18h8rnl	Instalar a atualização
+pazg4s	Reiniciar o Vitrium
+1k4745a	Reiniciando…
+mp5k7s	Só os arquivos alterados são baixados{size} – suas configurações e presets ficam.
+11mcyzi	A nova versão do programa é baixada{size}, o Vitrium a instala sozinho e abre de novo – suas configurações e presets ficam.
+6hn33o	Baixando a nova versão…
+113tc6c	A versão {v} está baixada e verificada. O Vitrium fecha, instala e abre de novo em instantes.
+1vz8hae	Reiniciar e instalar
+g4xo9o	Fechando o Vitrium e instalando…
+dwjth9	Esta versão precisa do novo instalador.
+1b1he90	Baixando e verificando a atualização…
+1r9nbkl	A atualização {v} está pronta. Ela será usada depois que o Vitrium reiniciar.
+y1o2p5	A atualização não passou na verificação de assinatura, nada foi alterado. Baixe a nova versão do GitHub.
+c87t83	Não foi possível salvar a atualização no disco.
+1i67468	Não foi possível baixar a atualização – verifique sua conexão com a internet e tente de novo.
+u4bu08	Redução de ruído na entrada
+ns9a3j	Abaixa o chiado e o zumbido da placa de som banda por banda antes que algo os distorça – também enquanto você toca. 0 = desligado. Ajuda mais com a entrada de microfone do computador e com distorção.
+bz7hvd	Ajustar entrada e noise gate automaticamente
+10ii131	Para cada placa de som o Vitrium lembra o ruído e a força com que você toca, e com isso ajusta o noise gate de cada preset. Quando o ruído muda ou a placa clipa, ele se ajusta sozinho.
+1j4vooe	Proteger o nível do microfone do Windows
+1xtj33p	Quando outro programa (o Discord, por exemplo) o muda, o Vitrium o restaura.
+1li2pfd	A placa de som estava clipando – abaixei o microfone do Windows para {db} dB e aumentei a Entrada, então o som continua igual.
+155fw6n	Ajustei a entrada pelo seu jeito de tocar: Entrada {g} dB, noise gate {t} dB. Configurações → Ajustar a entrada faz isso com mais precisão.
+1288x69	O ruído da entrada mudou (agora {n} dB) – movi o noise gate para {t} dB.
+3lqrfe	Outro programa mudou o nível do microfone do Windows ({b} dB) – voltei para {a} dB. Se isso continuar, desligue o ajuste automático do microfone no Discord, Teams ou Zoom.
+1tdo0mb	Igualar o timbre a uma gravação
+3ic65b	Igualar a uma gravação
+1or44ws	Ajusta o EQ para que o seu som combine com uma gravação
+1sug6vf	O Vitrium compara a gravação com o seu som e ajusta o EQ depois do amplificador. Funciona melhor num trecho em que a guitarra está mais alta – um riff ou um solo sem voz. O arquivo fica no seu computador.
+rwsma8	Escolher arquivo…
+6s9hn9	De
+c446zc	Tocar o trecho
+ky4lc5	Parar
+ipqpct	Seu som
+rxmgax	Ligue o som, escolha o preset mais próximo da gravação e toque o mesmo trecho por uns 10 segundos.
+1a7cv9o	Gravar 10 s
+ma0s3o	Resultado
+1rlmzi5	seu som
+jv3bsr	seu som com EQ
+1okjnww	Intensidade
+1l0xxoj	Fechar
+19ob72i	Aplicar no EQ
+psq1r	Carregue uma música, toque o mesmo trecho e o Vitrium ajusta o EQ para que o seu som combine com a gravação.
+cwepyb	Carregando…
+1rsftfa	Não é possível ler este arquivo (tente WAV, MP3 ou FLAC).
+19l9ovk	Toque… faltam {s} s
+1504y0s	Gravado ({s} s).
+nxva45	Quase não ouvi nada – ligue o som e toque enquanto grava.
+r6ytxt	Uma gravação para igualar o timbre já está em andamento.
+1f9ck27	Isso não funciona durante uma gravação – pare a gravação primeiro.
+15x0g2n	Agora grave o seu som (passo 2).
+1vdfiu	Escolha uma gravação (passo 1).
+11kyx8o	O Vitrium compara a cor da gravação com o seu som e ajusta o EQ depois do amplificador. Ele só muda a cor (graves, médios, agudos) – a distorção e o amplificador vêm do preset que você escolher. O arquivo fica no seu computador.
+kpb4r7	Carregue uma música
+1fybc98	Trecho a partir de
+10kn9xx	duração
+1osj9sz	Toque o mesmo trecho
+xcmvb4	O trecho mais alto eu escolho sozinho. Se a voz dominar nele, mova-o para um riff ou um solo.
+1fggvzl	Escolha o preset mais próximo da gravação (o mesmo tipo de distorção), ligue o som e toque o mesmo riff por uns 10 segundos.
+7a8nee	Igualar com a gravação
+1ade0ga	duplo clique = 0
+ly0bei	Plano
+fs853h	Todas as bandas em 0 dB
+19z6np9	Gráfico de frequências
+fxo9kk	Ouvir com EQ
+1spfphr	Voltar ao original
+1kngg3e	Agora toque o seu som (passo 2).
+13u99ba	Escolha uma música (passo 1).
+cx1tgg	Graves profundos
+ign4wl	Corpo
+1xviung	Médios graves
+1nr5vsy	Médios
+x8a6qq	Médios agudos
+890pv3	Mordida
+zdq2cj	Agudos
+uynr0r	O seu som já tem a cor da gravação – o EQ quase não precisa mudar.
+8j34wp	Maiores mudanças: {list}.
+klofdk	O EQ não consegue fechar toda a diferença – o resto está na distorção ou no amplificador. Tente um preset com outro amplificador ou outro ganho e grave de novo.
+1u04gp9	Clique em Ouvir com EQ e compare. Se gostar, Aplicar no EQ.
+1xlzpb2	EQ ajustado pela gravação – salve-o como preset próprio.
+4h2d6g	Teste (sem placa de som)
+jdj1pr	Entrada de teste – guitarra sintética
+1ig2jbb	<b>Ligação:</b> guitarra → placa de som (interface USB com entrada “Hi-Z”/“Instrument”) → PC. A entrada de microfone do PC também funciona, mas com mais ruído.
+yydtw4	<b>Fones!</b> Se a sua entrada é o microfone de um notebook e você toca pelos alto-falantes, vai começar a apitar (microfonia).
+1r7jdm5	<b>Nível de entrada:</b> toque forte – o medidor de Entrada deve chegar ao amarelo e o ponto vermelho não pode acender. Os amplificadores são calculados como circuitos reais, então o nível de entrada importa: entrada fraca = menos distorção. Ajuste com o knob <i>Entrada</i>.
+1bgyn7f	<b>Microfonando a caixa:</b> na seção CAIXA arraste a letra <b>A</b> (ou <b>B</b>) pelo alto-falante. O centro dá o timbre mais brilhante e afiado; em direção à borda fica mais escuro e suave. A distância tira graves, a inclinação tira agudos, “trás” (numa caixa aberta) é um timbre escuro e grave com fase invertida. Numa 4x12, clique em outro alto-falante na vista da caixa.
+1qcfu9x	<b>Dois microfones:</b> ligue o microfone B e misture-o com o A (ex.: dinâmico + de fita). “Alinhar fase” os alinha no tempo; desligue para ouvir a diferença de fase real. O microfone “Sala” adiciona a sala.
+1tnhmdl	<b>Os presets de bandas</b> são aproximações baseadas em informações públicas sobre o equipamento delas – não cópias exatas. Muito vem também da guitarra, dos captadores, da afinação e acima de tudo das suas mãos.
+1v7f3u	<b>Latência:</b> no Windows o navegador adiciona 60 ms ou mais – nenhum código de página resolve isso. No PC use o app <b>Vitrium</b> (Vitrium.exe): o som passa direto pelo driver da placa de som.
+p6qkgc	<b>Menor latência:</b> escolha lá em cima o Driver <i>Vitrium Direct</i>, depois Entrada (onde está sua guitarra) e Saída (onde estão seus fones). Enquanto você toca, o Vitrium pega as placas de som para si em blocos de 3 ms (uns 10 ms no total) – nada para instalar ou configurar. Outros programas (Spotify, Discord) não podem usá-las nesse meio-tempo. ASIO (ex.: ASIO4ALL) e WASAPI (uns 30–40 ms) continuam disponíveis.
+1iwxwb	<b>Knobs:</b> arraste para cima/baixo com o mouse (mais fino com Shift), roda do mouse, duplo clique = valor padrão.
+wb0bho	<b>Efeitos:</b> o WAH funciona como pedal (o knob Pedal), como auto-wah que segue sua palhetada, ou como filtro automático. O PITCH adiciona uma oitava abaixo ou acima, uma quinta ou um dobrado. Em DRIVE, MODULATION, DELAY e REVERB escolha o tipo no menu – os knobs que não fazem nada nesse tipo ficam apagados.
+1bniute	<b>Looper:</b> clique em <i>● Gravar</i>, toque uma frase e clique em <i>▶ Tocar</i> – a frase se repete e você pode tocar por cima. <i>● Overdub</i> adiciona outra camada, <i>Parar</i> o para, <i>Limpar</i> recomeça (até 60 s). O looper fica depois dos efeitos, então mudar o timbre não muda o loop gravado.
+1t31tlt	<b>Seu próprio IR:</b> em CAIXA escolha “Seu próprio arquivo IR” e carregue um .wav (ex.: um pacote de IR gratuito).
+109pkky	O Vitrium roda inteiramente no seu computador – nada é enviado para a internet. Nomes de marcas só descrevem um estilo; o Vitrium não é afiliado a elas e não copia seus produtos. Código aberto (GNU GPL v3).

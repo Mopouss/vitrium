@@ -77,6 +77,10 @@ Fázy 2–7 sú hotové do 5. 12. 2026 (zatiaľ necommitnuté) – čo presne v 
 - **Taby:** samostatná záložka (`src/studio_tabs.js`, ukladanie `live/studio_tabs.mjs` do `Hudba\Vitrium\Taby`):
   6 strún, ladenia, capo, dĺžky nôt, techniky, akordy, takty; prehrávanie cez zosilňovač alebo akustickú gitaru
   s metronómom a spomalením; export TXT a PDF; „Z nahrávky v štúdiu“ zapíše jednotlivé tóny gitarovej nahrávky ako tab.
+- **Re-amp:** každý take cez zosilňovač má aj `take N (DI).wav` (čistý vstup, vzorka po vzorke); stopa „Počúvať cez
+  aktuálny zosilňovač“ púšťa DI do vstupu zosilňovača, „Použiť tento zvuk“ urobí nové takey (`tests/test_studio_reamp.mjs`).
+- **Sprievodná kapela:** Knižnica → Sprievodná kapela – bicie, basa a klávesy z akordov alebo z tóniny a štýlu (`src/studio_band.js`,
+  op `band`, `tests/test_band.mjs`).
 - **Export:** WAV 24 bit, FLAC 24 bit (vlastný kóder `live/flac.mjs`), MP3 320 / 192 kb/s (LAME cez lamejs,
   `live/lame_mp3.mjs`); formát v paneli Mix, kódovanie beží vo vlastnom vlákne (`tests/test_export.mjs`).
 - **Testy:** `node tests/test_studio.mjs` (engine, mix, zvuky, taby) a `node tests/test_studio_app.mjs` (Electron

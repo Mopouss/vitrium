@@ -7,7 +7,9 @@
 Vitrium je bezplatný open source gitarový zosilňovač s efektmi v „liquid glass“ vzhľade. Zosilňovače sa počítajú
 ako skutočné obvody, reprobox má posúvateľné mikrofóny; nechýbajú ani basové zosilňovače. Aplikácia pre Windows má
 aj nahrávacie štúdio (gitara, basa, bicie, klávesy a hlas na jednej časovej osi) a editor gitarových tabov.
-Rozhranie je po slovensky aj po anglicky (prepínač **SK | EN** v Nastaveniach; predvolene anglicky).
+Rozhranie je po anglicky, slovensky, česky, nemecky, španielsky, poľsky a portugalsky (prepínač v Nastaveniach;
+predvolene anglicky). Češtinu, nemčinu, španielčinu, poľštinu a portugalčinu zatiaľ neskontroloval rodený hovoriaci –
+opravy sú vítané. Názvy a popisy predvolieb ostávajú po anglicky.
 Nič sa neposiela na internet.
 
 ## Ako stiahnuť a nainštalovať (Windows 10 / 11)
@@ -64,7 +66,8 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
 
 ## Čo obsahuje
 - **Pedále pred zosilňovačom:** noise gate, kompresor, wah (pedál / auto-wah / auto filter), pitch (oktáva dole,
-  basa z gitary, oktáva hore, obe oktávy, kvinta, vlastný posun, detune), drive s 8 typmi (Boost, Overdrive, Transparent OD,
+  basa z gitary, oktáva hore, obe oktávy, kvinta, vlastný posun, detune, harmónia v tónine – druhý hlas ide po stupnici:
+  v C dur je tercia nad C tón E, nad D tón F; vždy jeden tón, akordy ho pomýlia), drive s 8 typmi (Boost, Overdrive, Transparent OD,
   Distortion, Metal, Fuzz, Sustain fuzz, Octave fuzz)
 - **16 gitarových a 5 basových zosilňovačov** počítaných zo súčiastok (elektrónky 12AX7/12AT7/12AY7, tónová korekcia,
   koncový stupeň), od čistých po high-gain: Jazz Clean (tranzistorový), US Clean, Tweed, Brit Chime, Brit Crunch,
@@ -106,6 +109,16 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
   pesničky do WAV alebo FLAC (24 bit; FLAC je bezstratový a asi o tretinu menší) alebo MP3 (320 alebo 192 kb/s,
   kóduje LAME). Projekty sú priečinky v Hudba\Vitrium\Studio a všetky zvuky bicích, kláves a efektov si Vitrium
   vyrába samo.
+- **Zmeniť zvuk po nahratí (re-amp):** pri každej nahrávke cez zosilňovač sa uloží aj čistý signál gitary (DI),
+  vzorka po vzorke. Stopu prepneš na „Počúvať cez aktuálny zosilňovač“ a nahrávky hrajú cez zosilňovač tak, ako je
+  nastavený teraz – počas prehrávania meníš predvoľbu, gombíky, box aj NAM. „Použiť tento zvuk“ z toho urobí nové takey
+  (pôvodné ostanú na výber, funguje späť); jeden klip sa dá prerobiť aj z panela Klip. Export stopu, ktorá ešte hrá cez
+  zosilňovač, prerobí sám.
+- **Sprievodná kapela:** Knižnica → Sprievodná kapela napíše bicie, basu a klávesy podľa tvojich akordov („Am F C G“
+  alebo s taktami „| Am | F C | G7 | % |“; aj akordy s basom za lomkou, sus, septimy, nóny, zmenšené a power akordy)
+  alebo navrhne typický sled akordov pre tóninu a štýl (rock, metal, punk, pop, funk, disco, blues, reggae, hip-hop, jazz,
+  balada). Bicie majú prechody, činel na začiatku časti aj záver; basa začne každý akord jeho basovým tónom; klávesy
+  prechádzajú z akordu do akordu plynulo. Kapela pribudne ako bežné stopy (jeden krok Späť), všetko syntetizované.
 - **Taby** (v aplikácii pre Windows): editor gitarových tabov, ktorý píšeš z klávesnice – pražce, dĺžky nôt, techniky
   (bend, slide, hammer-on, palm mute…), akordy, ladenia, capo – prehrávanie cez zosilňovač alebo akustickú gitaru s
   metronómom a spomalením, uloženie do TXT alebo PDF. Vitrium vie tab zapísať aj z nahrávky v štúdiu (jednotlivé
@@ -124,6 +137,15 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
   reprobox ostávajú. Prepnutie
   je bez výpadku a delay s reverbom pritom dozneje (spillover – aj pri vypnutí pedálu či zmene predvoľby; dá sa vypnúť
   v Nastavenia → Zvuk). Dvojklik na scénu ju premenuje; uložená predvoľba si scény pamätá.
+- **Setlisty a režim na pódium:** pesničky v poradí, v akom ich hráš, každá s predvoľbou, scénou, tempom delayu
+  (štvrťová, bodkovaná osminová, osminová alebo trioly) a poznámkami. Pohľad **Na pódium** ukáže pesničku veľkým písmom aj čo
+  ide ďalej; prepínaš šípkami, PageUp / PageDown alebo medzerníkom (to posielajú Bluetooth otáčače strán aj nožné spínače),
+  alebo MIDI spínačom (Ďalšia / Predošlá pesnička). Predvoľby sa pamätajú podľa názvu; setlist sa dá exportovať do súboru aj
+  s vlastnými predvoľbami, ktoré používa.
+- **Prehliadač predvolieb, obľúbené, späť:** lupa (alebo Ctrl+F) otvorí prehliadač, ktorý hľadá v názvoch, popisoch
+  a skupinách (s diakritikou aj bez), s filtrami ★ obľúbené, naposledy použité, moje a podľa skupín; šípkami si predvoľby
+  vypočuješ jednu po druhej. Každá zmena zvuku je krok: Ctrl+Z / Ctrl+Y alebo ↶ ↷ (aj späť cez zmenu predvoľby). **A/B**
+  porovná tvoje úpravy s uloženou predvoľbou – tam a späť, úpravy sa nestratia.
 - **MIDI ovládanie:** MIDI pedalboard, footswitch alebo ovládač (cez USB) ovláda Vitrium. Klikni pravým tlačidlom na
   gombík, vypínač pedálu, šípky predvolieb alebo tlačidlo loopera a stlač tlačidlo alebo pohni pedálom na ovládači.
   Ide zapínanie pedálov, každý gombík (CC prejde celý jeho rozsah), expression pedál ako volume pedál alebo ako wah,
@@ -140,6 +162,10 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
   skladbu (MP3, WAV, FLAC, OGG, M4A…) a hraj s ňou: rýchlosť 40–125 % bez zmeny ladenia, tónina ±12 poltónov bez zmeny
   rýchlosti, slučka A–B ťahaním po vlne (klik = skok, dvojklik = celá skladba). Skladba hrá do toho istého výstupu ako
   gitara, ale do nahrávky gitary sa nedostane. Hrať / pauza ide dať aj na MIDI pedál.
+  Tlačidlo **Akordy** ukáže akord, ktorý práve znie, aj nasledujúci, mená akordov aj po vlne, a odhadne tóninu a o koľko
+  centov je nahrávka mimo ladenia; mená sa posúvajú s gombíkom Tónina. Je to len odhad, ráta sa v tvojom počítači: pri
+  čistej gitare alebo klavíri s basou väčšinou sedí, v hustom mixe so skreslenými gitarami základný tón zvyčajne sedí,
+  ale dur a mol sa často pomýlia. Pozná iba durové a molové akordy.
 - **Nahraj svoj zosilňovač (aplikácia):** pri zosilňovači NAM tlačidlo „Nahrať môj zosilňovač…“ nahrá tvoj skutočný
   zosilňovač, pedál alebo predzosilňovač cez zvukovku a naučí sa z neho model NAM priamo v tvojom počítači – bez
   internetu a bez účtu. Vitrium pustí do zosilňovača vlastný 2,5-minútový testovací signál (synchronizačné chirpy,
@@ -154,7 +180,12 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
   a vráti ho – znie presne ako Vitrium a nastavuješ ho v okne Vitria (predvoľby, gombíky, box, NAM). Žiadne pridané
   oneskorenie, funguje aj offline export, každá inštancia má vlastný reťazec na vzorkovačke DAW. Keď Vitrium nebeží,
   gitara prejde bez zmeny; parameter „Vitrium“ ukazuje, či je plugin pripojený.
-- Ladička, vlastné predvoľby (export/import), ochranný limiter.
+- Ladička s tromi pohľadmi: ručička, strobo (pásy stoja = naladené, spodný beží dvakrát rýchlejšie pre posledný cent) a
+  všetky struny naraz – brnkni prázdne struny a každá ukáže, o koľko je mimo. Ladenia: štandardné, Drop D, o pol / celý
+  tón nižšie, Drop C, DADGAD, Open G, basa 4 a 5 strún; referenčné A4 415–466 Hz. Všetky struny naraz je odhad:
+  alikvóty hrubších strún padnú presne na strunu B (H) a vysoké E (v Drop D aj na D), takú hodnotu označí ≈ – tie struny
+  dolaď po jednej.
+- Vlastné predvoľby (export/import), ochranný limiter.
 
 ## Ovládanie gombíkov
 Ťahaj myšou hore/dole (so Shiftom jemnejšie), koliesko myši, **dvojklik = pôvodná hodnota**.
@@ -171,7 +202,11 @@ Gombík pod pedálom ho zapne/vypne. **Pravý klik = priradiť MIDI ovládač.**
 - Názvy značiek a kapiel len popisujú štýl; Vitrium s nimi nemá nič spoločné a nekopíruje ich produkty.
 
 ## Pre vývojára
-- Zdrojáky sú v `src/` (texty po slovensky, preklady v `src/i18n.js`), `python build.py` z nich poskladá `Vitrium.html`.
+- Zdrojáky sú v `src/` (texty po slovensky, anglické preklady v `src/i18n.js`, ostatné jazyky v `src/lang/*.tsv`),
+  `python build.py` z nich poskladá `Vitrium.html`.
+- Ďalšie jazyky prekladajú anglické texty: `node tools/i18n.mjs export` vypíše všetky anglické texty očíslované do
+  `tools/i18n/en.txt`, `node tools/i18n.mjs import <kód> <súbory>` načíta preklady (riadky `N|text`) a skontroluje
+  `{premenné}` aj značky, `node tools/i18n.mjs check` ukáže, koľko je preložené. Slovo opravíš priamo v `src/lang/<kód>.tsv`.
 - Zvukový engine pre Windows: `live/engine.mjs` (server + zvuk cez audify/RtAudio), `live/dsp_host.mjs` (spustí kód
   zvuku vytiahnutý priamo z `Vitrium.html` + konvolúcia reproboxu bez oneskorenia). `Vitrium Live.cmd` ho spustí
   s ovládaním v prehliadači; `node live/engine.mjs --fake-audio` = testovací režim bez zvukovky.
@@ -180,9 +215,9 @@ Gombík pod pedálom ho zapne/vypne. **Pravý klik = priradiť MIDI ovládač.**
 - VST3 plugin (`vst/`): pred `npm run dist` spusti `vst\build.cmd` (potrebuje Visual Studio 2022 Build Tools s C++,
   CMake 3.25+ a VST3 SDK od Steinbergu, licencia MIT; cesty cez `VST3_SDK` / `CMAKE`). Plugin príde len s inštalátorom,
   aktualizácia v aplikácii ho neprinesie.
-- Testy: `node tests/test_amp.mjs`, `node tests/test_cab.mjs`, `node tests/test_live.mjs`, `node tests/test_nam.mjs`, `node tests/test_midi.mjs`, `node tests/test_scenes.mjs`, `node tests/test_chain.mjs`, `node tests/test_player.mjs`,
-  `node tests/test_player_page.mjs <priečinok>`, `node tests/test_nam_train.mjs`, `node tests/test_reamp.mjs`, `node tests/test_capture_app.mjs <priečinok>`,
-  `node tests/test_bridge.mjs`, `node tests/test_vst.mjs [priečinok]`, `node tests/test_export.mjs`,
+- Testy: `node tests/test_amp.mjs`, `node tests/test_cab.mjs`, `node tests/test_live.mjs`, `node tests/test_nam.mjs`, `node tests/test_midi.mjs`, `node tests/test_scenes.mjs`, `node tests/test_setlist.mjs`, `node tests/test_browse.mjs`, `node tests/test_chain.mjs`, `node tests/test_player.mjs`,
+  `node tests/test_player_page.mjs <priečinok>`, `node tests/test_chords.mjs <priečinok>`, `node tests/test_harmony.mjs`, `node tests/test_tuner.mjs <priečinok>`, `node tests/test_nam_train.mjs`, `node tests/test_reamp.mjs`, `node tests/test_capture_app.mjs <priečinok>`,
+  `node tests/test_bridge.mjs`, `node tests/test_vst.mjs [priečinok]`, `node tests/test_export.mjs`, `node tests/test_studio_reamp.mjs`, `node tests/test_band.mjs`,
   `node tests/test_dsp.mjs <priečinok>`, `node tests/test_live_page.mjs <priečinok>`, `node tests/test_app.mjs <priečinok>`.
 - Licencia: [GNU GPL v3](LICENSE) alebo novšia. Vitrium môže ktokoľvek používať, upravovať a šíriť (aj za peniaze),
   ale každá kópia a každá upravená verzia musí ostať pod GPL aj so zdrojovým kódom – nikto z neho nespraví

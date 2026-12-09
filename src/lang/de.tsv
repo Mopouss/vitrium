@@ -1,0 +1,1308 @@
+7901y	Vitrium – Gitarrenverstärker & Effekte
+1ufvwt9	Gitarrenverstärker & Effekte
+1jzniy3	Einschalten
+11lawxb	Ausschalten
+1pug281	Ton ein/aus
+1n5adbz	Treiber
+189z5sr	Eingang
+1u5xhd0	Ausgang
+s4ids4	Kanal
+1gnte6r	Gerät
+16us7mj	Sprache
+g97juz	ASIO hat die geringste Latenz (z. B. der Treiber ASIO4ALL)
+illhez	(Standard)
+ilgh10	1 (links)
+1d64c4k	2 (rechts)
+1wyc669	Kleinerer Puffer = geringere Latenz. Wenn der Ton knackt, wähle einen größeren.
+1sti5nf	Eingang ▸
+158eg2r	Der Eingang ist zu heiß (Übersteuerung in der Soundkarte)
+4t1x8n	Schätzung des Browsers – die echte Latenz kann höher sein
+13h1m8j	Stimmgerät
+hl254k	Stumm
+1n4mlgw	Stumm geschaltet
+tifl4a	Setz Kopfhörer auf, klick dann auf Einschalten und erlaube den Zugriff auf den Eingang (Mikrofon).
+1imtgm0	— Cent
+9gja3x	{c} Cent
+1906tde	Standardstimmung: E2 A2 D3 G3 H3 E4
+u9fml2	beim Stimmen stumm schalten
+1m23wf6	Nadel
+39t4so	Strobe
+1irl8d6	Alle Saiten
+124n412	Stimmgerät-Modus
+143q8nh	A4 tiefer
+1u3ujfn	A4 höher
+yfs7rk	Streifen stehen still = gestimmt; je schneller sie laufen, desto weiter liegt der Ton daneben (nach rechts = zu hoch)
+16uw1po	Schlag alle Leersaiten gleichzeitig an. Eine Schätzung: Die Obertöne der tieferen Saiten fallen genau auf die H- und die hohe E-Saite (in Drop D auch auf die D-Saite). Solche Werte sind mit ≈ markiert – sie können leicht verzogen sein, stimm diese Saiten einzeln nach.
+1adswm1	Referenz-A4 (Doppelklick = 440 Hz)
+174c298	Schlag alle Leersaiten an
+1co9y4i	{k} von {n} Saiten gestimmt
+1c8dcao	Standard E A D G H E
+1q1wqrg	Halbton tiefer (Eb)
+14zooah	Ganzton tiefer (D)
+14fzg3	Bass E A D G
+16n1am	5-Saiter-Bass H E A D G
+1sgjqd3	Presets
+xfdhky	Das gewählte eigene Preset überschreiben
+lewgh4	Speichern
+k2jye2	Speichern unter…
+oay2cq	Löschen
+bdhgxt	● geändert
+1z0bdux	Metal – Bandstile (Annäherungen)
+ukzedx	Sonstige
+1rnj8ie	Meine
+1bikfhu	Hilfe & Tipps
+czbvr0	Kompressor
+ai6d8b	Modulation
+wg9oz3	Lautstärke
+1qtqa47	Schwelle
+u9yqe6	Release
+gfxz9b	Breite
+126arje	Versatz
+cycex3	Rate
+1lu11u2	Tiefe
+1q4eyv8	Zeit
+detaua	Feedback
+1kpdcfp	Länge
+1eys011	Im Takt tippen – stellt die Delay-Zeit ein
+ww5dj8	Ein / aus
+fzugdf	Eingangsempfindlichkeit – heißerer Eingang = mehr Verzerrung
+182yi6j	Endstufenröhren 
+1v8th9o	wie der Verstärker
+fgnmxx	EL34 (britisch)
+dsy79k	6L6 (amerikanisch)
+1ms44pg	KT88 (viel Headroom)
+1nwbmaq	5-Band-EQ
+z8s1t4	Leuchtet, wenn der Schutzlimiter ein zu lautes Signal bändigt
+1mnbg09	offen
+1tgnc1x	geschlossen
+gzqe9m	senkt um −{x} dB
+1mpay3c	Wah (Pedal)
+w3j877	Pedal
+1q10v6u	Empf.
+w5tfc2	Reso
+19k0ie4	Pitch / Oktave
+1ybizkj	Oktave tiefer
+1ijedrm	Oktave höher
+1vj1c63	Beide Oktaven
+13lz8gs	Quinte +7
+1y7boqa	Eigene Verschiebung
+dr7f3t	Detune (Doppelung)
+1hdtbe8	Bass aus der Gitarre
+1hdyrao	 HT
+1v96n6n	Harmonie in der Tonart
+1ijbzem	{n}-Dur
+197764i	{n}-Moll
+h39ycn	Prime
+pdxfbz	Sekunde
+3imjoc	Terz
+1x99l5z	Quarte
+toyfws	Quinte
+1fel3wd	Sexte
+k0eoga	Septime
+rjgdh9	Oktave
+1ytap2t	Rotorlautsprecher
+7f8eqf	Träger
+2w2xwg	Geschwindigkeit
+1aegpnh	Killswitch (Stottern)
+n6hn1l	Öffnen
+1gyhuhn	Digital
+19c74mp	Analog
+u879lx	Band
+mqvh5x	Reverse
+1f3jkpm	Raum
+mg9ob6	Halle
+1ng89l8	Feder
+r7ystm	EL84 (kleine britische Combos)
+1rd1k7g	6V6 (kleine amerikanische Combos)
+kmf0hd	6550 (viel Headroom)
+1aeugy	Löschen
+tjjbin	● Aufnehmen
+k3zjc1	▶ Abspielen
+12ge29v	● Overdub
+51cs0p	Schalte den Ton ein und nimm eine Phrase auf.
+10qayxg	Leer – bis zu {max} s
+ktpbw1	Aufnahme… {t} s
+b8eghg	Wiedergabe {t} / {len} s
+1d9xj71	Overdub {t} / {len} s
+wu5a9n	Gestoppt ({len} s)
+gpqkuk	Transistor-Cleansound mit riesigem Headroom (im Stil eines Roland JC-120) – ideal mit Chorus, voll aufgedreht clippt er hart.
+19ga0it	Ein kleiner amerikanischer Combo der 1950er (im Stil eines Fender Tweed Deluxe): 12AY7-Eingangsröhre, 6V6-Endröhren, zerrt früh an und „atmet“ schön.
+1r892uz	Ein britischer 2x12-Combo mit „Top Boost“-Klangschaltung (im Stil eines Vox AC30): glockige Höhen, EL84-Endröhren, die früh aufwachen.
+1ks006c	Ein Boutique-„Overdrive Special“ (im Stil eines Dumble ODS): Klangregelung vor der Verzerrung, ein weicher, singender und dynamischer Overdrive, 6L6.
+1l41qdp	Der britische „orange“ Sound (im Stil eines Orange Rockerverb): dicke Mitten, haarige EL34-Verzerrung.
+ro92gn	Ein modifizierter britischer Lead (im Stil eines Friedman BE-100 / „hot-rodded“ Marshall): eine zusätzliche Gain-Stufe, straffere Bässe, EL34.
+13g1v65	Ein amerikanischer „Super Lead“ (im Stil eines Soldano SLO-100): eine weiche, singende kaskadierte Vorstufe, 6L6.
+1c0qdqp	Moderner amerikanischer High-Gain (im Stil eines Peavey 5150): fünf kaskadierte Stufen, sehr straffe Bässe, 6L6.
+1crzrxu	Transistor-Metal-Topteil (im Stil eines Randall RG100ES): hartes Dioden-Clipping, straffe Bässe, aggressive obere Mitten, keine Röhrenkompression.
+1w232gv	Deutscher High-Gain (im Stil von Engl / Diezel): straff und mittenbetont, mit einer großen 6550-Endstufe.
+1hsj2te	Cleaner amerikanischer Sound mit viel Headroom (im Stil eines Fender Blackface), 6L6-Endröhren.
+17vpp8t	Britischer Crunch der 60er und 70er (im Stil eines Marshall Plexi), EL34-Endröhren.
+1sn5vac	Klassischer Rock und Thrash der 80er (im Stil eines Marshall JCM800 mit „kalter“ Stufe), EL34-Endröhren.
+eql22p	Kalifornischer Lead: Klangregelung vor der Verzerrung + 5-Band-EQ (im Stil eines Mesa/Boogie Mark IIC+), 6L6.
+1ys4p7s	Dicker moderner Sound, lockerere Bässe und „Sag“ des Netzteils (im Stil eines Mesa/Boogie Dual Rectifier), 6L6.
+1itcn61	Sehr hoher Gain und straffe Bässe (im Stil moderner High-Gain-Topteile), 6L6.
+n6522m	Vintage-Bass-Combo mit umklappbarem Verstärker (im Stil des Ampeg B-15 Portaflex von 1960, 25 W): der runde, warme Sound der Sechziger, zerrt aufgedreht weich an.
+lq8t68	Transistor-Bass-Topteil (im Stil des Gallien-Krueger 800RB): clean, druckvoll und hell mit riesigem Headroom, 5-Band-EQ.
+109p7sg	Großes Vollröhren-Bass-Topteil (im Stil des Ampeg SVT: 300 W, sechs 6550-Endröhren): ein riesiger Rocksound, der bei mehr Gain zu knurren beginnt.
+tiukph	Bass-Vorstufe und DI-Box mit Röhrenverstärker-Emulation (im Stil des Tech 21 SansAmp Bass Driver DI): von einem tiefen Cleansound bis zu kantigem Crunch – klingt direkt ins Pult gut, ohne Box.
+xj0q9f	Britisches Bass-Topteil der 70er (im Stil des Marshall Super Bass, 100 W, EL34): ein mittenlastiger Sound, der aufgedreht haarig wird.
+t7qv0a	Bassverstärker – Box auf {cab} umgeschaltet, Mikrofon auf Bass-Einstellung.
+o1ntmo	Gitarrenverstärker – Box auf {cab} umgeschaltet, Mikrofon auf Gitarren-Einstellung.
+rzvymr	Box
+n44ilu	Modus
+bdinmf	Simulation mit Mikrofonen
+1qzc0i4	Eigene IR-Datei (.wav)
+1onz21w	Aus (Direktsignal)
+nb4a4j	Lautsprecher
+bdpyij	Klick auf den Lautsprecher, auf den das gewählte Mikrofon zeigen soll.
+ndd7go	Mikrofonposition
+kzdxno	Mitte
+1rpmqm0	Rand der Kalotte
+px6ruy	Membran
+1go8gv0	Rand
+1jzut0f	Neben dem Lautsprecher
+kfz2pf	Mikro A
+kpyoee	Mikro B
+qyxx3k	ein
+1bicsne	aus
+i5n2wj	Mikrofontyp
+uhugl4	Vorne
+1hzmxtu	Hinten
+1ms3o1u	Abstand
+g3rjoo	Abstand zur Bespannung
+1qy8eue	Neigung
+r8fz0y	Neigung zur Lautsprechermitte
+i4lhtp	Pegel
+mq1sda	Phase umkehren
+195uvm4	klein
+ew9h86	mittel
+l19yus	groß
+15poufj	Raumgröße
+su292e	Ein Raummikrofon fügt Raum und „Luft“ hinzu.
+5yveyd	Phase der Mikros A und B angleichen
+10hr5i8	Frequenzgang
+y8cu0t	Entfernt tiefe Bässe (Metal: 80–100 Hz)
+w5ln8t	Entfernt scharfe Höhen (Metal: 8–10 kHz)
+6ihd78	IR-Pegel
+ki4pce	Pegel der eigenen IR-Datei
+1mxzyi4	IR-Datei laden…
+15ak4kz	IR „{name}“ geladen.
+7m7o9q	IR konnte nicht geladen werden: {err}
+10p7r4f	IR-Datei: {name}
+9fcdmw	Lade zuerst eine IR-Datei (.wav)
+dgciwi	Keine IR-Datei geladen
+1ft8zh6	Bass
+jexqmu	Eigene
+19sanc1	NAM-Capture
+1tsc6y2	Dein eigener Verstärker-„Capture“ aus einer Neural-Amp-Modeler-Datei (.nam, z. B. von TONE3000). Pedale, Box und Effekte von Vitrium bleiben drumherum.
+1b2xc1v	NAM-Capture: wie viel Signal in das Modell geht (±12 dB)
+1v1nvgq	NAM-Capture: ein EQ nach dem Modell
+13wr9lw	Wirkt nicht bei einem NAM-Capture – das Modell hat seine eigene Endstufe
+5xtno6	NAM-Capture: Lade eine .nam-Datei mit dem Knopf unter den Reglern – bis dahin bleibt der Verstärker stumm.
+1az2fwh	.nam-Datei laden…
+1b1edwr	NAM-Modell „{name}“ geladen.
+1vxp7ro	Zu groß zum Merken – lade es nach einem Neustart erneut.
+1bkwkol	NAM-Datei konnte nicht geladen werden: {err}
+11h7hn	das ist keine Neural-Amp-Modeler-Datei (.nam)
+myk98m	Vitrium kann den Modelltyp „{a}“ noch nicht abspielen
+1iee8rv	das Modell nutzt eine A2-Option, die Vitrium noch nicht abspielen kann ({d}) – versuch ein anderes Modell oder seine A1-Version
+5cdjy2	die Datei ist zu groß
+1xvx8s3	die Datei ist beschädigt oder unvollständig ({d})
+c2olqh	(der Ton läuft mit {r} Hz – Vitrium rechnet ihn um)
+68zg1	Dieser Capture enthält die Box – stell den Modus des Abschnitts Box auf Aus.
+3j064m	Was ist NAM und wo bekomme ich es?
+n8i1us	Was ist ein NAM-Capture
+su90je	VST3-Plugin
+89fokc	Vitrium als Effekt in deiner DAW (Reaper, Cubase, Studio One, Bitwig, Ableton…): Das Plugin schickt den Ton der Spur zu Vitrium und zurück, ohne zusätzliche Latenz. Es klingt genau wie dieses Fenster und du stellst es hier ein – Presets, Regler, Box und NAM. Vitrium muss laufen; ohne Vitrium lässt das Plugin die Gitarre trocken durch.
+12iaan2	VST3-Plugin installieren
+1v7rtsc	Erneut installieren
+17gzgle	Plugin aktualisieren
+n6jpnw	Nicht installiert
+t1cw1t	Installiert
+z21enf	Installiert – spielt in der DAW {n}×
+ydlej6	Das Plugin liegt in {dir}. Lass deine DAW die Plugins neu scannen (findet sie es nicht, füge diesen Ordner zu ihren VST3-Pfaden hinzu) und leg Vitrium auf die Gitarrenspur.
+10lal7h	Das Plugin kann nicht ersetzt werden – schließ die DAW, die es benutzt, und versuch es erneut.
+1a4xkhq	Die Installation ist fehlgeschlagen: {err}
+6r4xbr	Meinen Verstärker capturen…
+1gdgupa	Capture deinen Verstärker
+1pkumco	Vitrium nimmt deinen echten Verstärker über das Audio-Interface auf und lernt daraus ein NAM-Modell (ohne Internet)
+16pn2yl	Vitrium schickt ein Testsignal in deinen Verstärker (etwa 2,5 Minuten), nimmt auf, was herauskommt, und lernt daraus ein NAM-Modell – direkt auf deinem Computer, ohne Internet. Das Ergebnis ist eine normale <b>.nam</b>-Datei, die auch in anderen Programmen mit NAM spielt.
+t3muo0	<b>Vorsicht:</b> Verbinde den Lautsprecherausgang des Verstärkers <b>niemals</b> direkt mit dem Audio-Interface – das zerstört es. Schalte einen Röhrenverstärker immer mit Last ein (eine Box oder eine Load Box).
+1tbx96j	Interface-Ausgang → (eine Reamp-Box, falls vorhanden) → Verstärkereingang. Verstärkerausgang über eine <b>Load Box mit Line-Out</b>, einen <b>DI-Ausgang</b> oder ein <b>Mikrofon vor der Box</b> → Interface-Eingang. Stell den Verstärker so ein, wie du ihn willst, und zieh die Gitarre ab. Ein Pedal oder eine Vorstufe wird genauso aufgenommen.
+2thb9o	Dreh die Lautsprecher leise und starte den Test – ein lauter Ton erklingt. Stell <b>Ausgang</b> (und die Eingangsverstärkung am Interface) so ein, dass der Eingang zwischen −18 und −3 dB liegt und nie übersteuert.
+k2hc2b	Verkabelung
+1nvx1x7	Verstärker kommt zurück in
+cwzuc0	Eingang 1
+dqynex	Eingang 2
+4el6o6	Name
+1ashxxp	Mein Verstärker
+17y4pxv	Pegeltest
+yvb3sm	Test stoppen
+nicltp	Aufnehmen und lernen
+u7ru84	Genauigkeit
+2n38fv	Aufnehmen und lernen
+lp0z8z	Am genauesten (standard)
+o3l6d4	Ausgewogen (lite)
+gbhu1p	Schnell (feather)
+uekue6	etwa {n} min
+8fwktw	Stoppen und verwenden
+1h2n5ms	.nam-Datei speichern
+1nnw3vi	Das Capturen eines Verstärkers braucht die Vitrium-App (Ton über das Audio-Interface, nicht über den Browser).
+p12eg9	Schalte zuerst den Ton ein (Einschalten).
+qc9tj4	Zu heiß – der Interface-Eingang hat übersteuert. Senke Ausgang oder die Eingangsverstärkung am Interface.
+aa3b26	Es kommt nichts zurück – prüf die Verkabelung, den Eingang ({n}) und ob der Verstärker an ist.
+5wlonb	Schwach – erhöhe Ausgang oder die Eingangsverstärkung am Interface (Ziel −18 bis −3 dB).
+csz95f	Der Pegel ist gut.
+17zqicq	Signal wird vorbereitet…
+1jrcvrc	Konnte nicht starten: {err}
+ukb6i0	Verstärker wird aufgenommen… noch {s} s
+1s7c2mt	die Aufnahme wurde unterbrochen (der Ton ging aus oder das Interface startete neu)
+1baqoro	das Signal kam nicht zurück – prüf die Verkabelung und den Eingang ({q} % gefunden)
+1jnc5c3	Aufnahme abgebrochen.
+1q3z0px	Die Aufnahme ist fehlgeschlagen: {err}
+1dmgxxx	Hinweis: Der Eingang hat {n}× übersteuert, das Modell wird weniger genau – erwäge einen niedrigeren Pegel und eine neue Aufnahme.
+lh7nce	Aufgenommen (Laufzeit hin und zurück {ms} ms). Lerne den Verstärker…
+1pcuho0	Lerne den Verstärker: Epoche {e} von {n}, Genauigkeit (ESR) {esr}, noch etwa {m} min
+8rocvt	ausgezeichnet
+1xgxm1k	gut
+139szih	brauchbar
+fo2vzv	schwach – prüf Verkabelung und Pegel und nimm erneut auf
+ho0skz	Fertig in {m} min: Das Modell „{name}“ spielt und ist in deiner NAM-Bibliothek. Genauigkeit {q} (ESR {esr}).
+6yihlt	Lernen fehlgeschlagen: {err}
+1g6fuud	Verstärker-Capture abbrechen?
+18chn7s	Die laufende Aufnahme oder das Lernen geht verloren.
+rnzz7q	Leute nehmen ihren <b>echten</b> Verstärker mit Neural Amp Modeler (NAM) auf und bekommen eine kleine <b>.nam</b>-Datei – einen „Capture“. Vitrium spielt sie ab und du spielst über genau diesen Verstärker. TONE3000 hat Hunderttausende davon, kostenlos.
+7zp88m	Vitriums Verstärker
+1ri6cg	Was es ist
+1dr0efd	Die Schaltung des Verstärkers, in Software berechnet
+1ki4tdx	Eine Aufnahme eines bestimmten Verstärkers
+iz3q2e	Regler
+kdeuh8	Jeder verändert den Klang wie am echten Verstärker
+1ggbv24	Gain und EQ; der Rest der Einstellungen ist in der Aufnahme „eingebacken“
+1gwynhy	Auswahl
+a8surs	Etwa 20 Verstärker und Hunderte Presets
+1rda3b9	Fast jeder Verstärker, den jemand aufgenommen hat
+11zprz2	Download nötig
+1r6iy3k	Nein, er ist in der App
+1qfk4pi	Ja, eine Datei (einmal)
+1dz40q8	Pedale, Box, Effekte
+1dudzcg	Ja
+pkw0wz	Ja, dieselben
+1vvixvf	Finde einen Verstärker
+xe4x1z	Lade das Modell herunter
+1wxpi9o	Lade es in Vitrium
+l8hqi2	Verstanden
+19igr9y	Geh auf <b>tone3000.com</b>, such einen Verstärker (z. B. „JCM800“, „5150“, „Dual Rectifier“) und lass im Filter <b>Format</b> <b>NAM</b> stehen. Am besten ist der Typ <b>Amp Head</b> – die Box fügt Vitrium hinzu.
+g3nt19	Lade auf der Seite des Sounds sein Modell herunter (eine <b>.nam</b>-Datei; bekommst du eine .zip, entpack sie). Vitrium spielt das neue Format <b>A2</b> (es spielt das volle A2-Full der Datei) und das ältere <b>A1</b>. Findest du nur den A1-Download: scroll runter zu <b>Models</b>, wähl <b>A1 Legacy</b> und klick auf <b>Download all A1</b>.
+1csjeak	Dieses Modell aus Vitriums Bibliothek entfernen (die Datei auf deinem Computer bleibt)
+179ilb5	Reihenfolge: {list}
+1lnel52	Zieh den Namen, um das Pedal woanders in die Kette zu setzen (oder Alt + ← / →)
+1x7efqb	verschieben: Alt + ← / →
+7w3c4g	Player
+shfbxh	Player: ein Song zum Mitspielen – langsamer ohne Tonartänderung, andere Tonart, Schleife
+o9j47j	Song öffnen…
+bk85tv	Abspielen
+j4z771	Pause
+1w3dr22	Klick = springen, ziehen = ein A–B-Abschnitt, der sich wiederholt, Doppelklick = der ganze Song
+136y6uq	Den markierten Abschnitt wiederholen (ohne Abschnitt: den ganzen Song)
+50jkgn	Tempo ohne Tonartänderung (Doppelklick auf die Zahl = 100 %)
+phvq27	Langsamer
+16po5ms	Schneller
+1s5ib9j	Tonart in Halbtönen ohne Tempoänderung (Doppelklick auf die Zahl = 0)
+ykiedq	Einen Halbton tiefer
+wpr53v	Einen Halbton höher
+g9u5oe	Song-Lautstärke
+t02h6r	Player schließen (der Song bleibt geladen)
+14vtagz	Zieh einen Song hierher oder klick auf Song öffnen…
+11zd26k	leere Datei
+1qxt83h	höchstens {min} min
+1au5g4t	Der Player spielt über den Verstärker – schalte zuerst den Ton ein (Einschalten).
+1l3vd0j	Player: Abspielen / Pause
+ate3ki	Player: kein Song
+1np4voe	Player spielt
+1aofls2	Player pausiert
+z0wj42	Die Akkorde des Songs – nur eine Schätzung: Mit cleaner Gitarre oder Klavier und Bass stimmen sie meistens; in einem dichten Mix mit verzerrten Gitarren werden Dur und Moll oft verwechselt. Er kennt Dur- und Moll-Akkorde.
+1seo130	Tonart (geschätzt): {k}
+1yt0fce	Moll
+jrnco2	Dur
+1lpnvuu	Stimmung {c} Cent
+p9affb	Akkorde (geschätzt)
+199uwny	Preset-Browser
+1hp27jh	Presets suchen
+19bgwdc	Presets suchen (Strg+F)
+1m6g9bt	Suche: Band, Stil, Verstärker…
+u70xeo	★ Favoriten
+5tb8xq	Zuletzt verwendet
+lan2y3	Zu Favoriten hinzufügen
+1fzr9qp	Aus Favoriten entfernen
+1y2r58j	Presets: {n}
+1qf5mws	Nichts gefunden.
+xeun3p	Noch keine.
+mp8u7u	Noch keine Favoriten – klick auf ☆ neben einem Preset.
+1g1xbmp	Rückgängig: Schritt {i} von {n}
+1b4g5v7	Wiederholen: Schritt {i} von {n}
+52i8mh	Deine Änderungen mit dem gespeicherten Preset vergleichen
+yxykpf	◐ du hörst das gespeicherte
+dc55ez	Setlist
+10io554	Setlists
+4zf9se	Auf der Bühne
+y7ldp0	Auf der Bühne ▶
+12ludo1	Neu
+14dsv1w	Song
+1jsxhz2	Preset
+93m73s	Delay
+6ckwa4	Songs in der Reihenfolge, in der du sie spielst. Jeder merkt sich ein Preset, eine Szene, ein Delay-Tempo und Notizen. Auf der Bühne wechselst du mit den Pfeiltasten, Bild↑ / Bild↓, der Leertaste oder einem MIDI-Fußschalter.
+cm7etk	+ Song mit dem aktuellen Sound hinzufügen
+rx4fxp	Neue Setlist
+1tq7stk	Zum Beispiel der Name des Gigs oder der Band.
+f7cqxj	Setlist {n}
+2kbpfr	Meine Setlist
+16gte2l	Erstellen
+lnf613	Setlist umbenennen
+2po2ey	Setlist löschen?
+1krmgt	„{name}“ wird endgültig gelöscht. Die Presets bleiben.
+1n2b289	Du hast noch keine Setlist. Füge einen Song hinzu – dafür wird eine Setlist angelegt.
+rqxc6	Die Setlist ist leer. Stell einen Sound ein und füge einen Song hinzu.
+dr53ru	Songtitel
+jn8jfz	Titel von Song {n}
+19w1blg	fehlt: {name}
+mc2pup	– kein Preset –
+1wyyi8t	kein Preset
+o6xwk2	wie gespeichert
+1j3pirf	Die Szene, in der der Song beginnt (wenn das Preset sie hat)
+j9ni8s	Tempo (BPM)
+138djet	Das Tempo des Songs – es stellt die Delay-Zeit ein. Leer = die Zeit des Presets.
+jd9dal	Delay pro Schlag
+1y06h0w	Delay: Viertel, punktierte Achtel, Achtel oder Triolen
+1t56ura	Diesen Song spielen
+1rvkqip	Nach oben
+c2tjmw	Nach unten
+1toqq0o	Aus der Setlist entfernen
+4f76ga	Notizen
+1hb82f5	Notizen für die Bühne: Tonart, Kapodaster, wer anfängt…
+xu8kjy	Die Setlist konnte nicht gespeichert werden (der Browser hat den Speicher nicht erlaubt).
+1f68nkb	Das Preset „{name}“ fehlt – der Sound bleibt, wie er ist.
+v958hp	Die Setlist ist leer
+1uzhuvz	Die Setlist ist leer – füge Songs hinzu.
+rzcn13	die Datei enthält keine Setlist
+qgkopn	Setlist „{name}“ importiert: {n} Songs, neue Presets: {p}.
+1t5jxvs	Zurück
+1padbm0	Weiter
+os2g4h	Nächster Song
+zz4zxd	Vorheriger Song
+10y3nj8	Song {n}
+1hc4toy	Letzter Song
+b1bjgg	Als Nächstes: {t}
+t302ti	Szene {s}
+1g581z7	{bpm} BPM, Delay {d} = {ms} ms
+xueeb1	{i} / {n}
+lvozxc	Vollbild
+1s8mpdp	Fenster
+xt6yx1	Beenden (Esc)
+1k6dju4	→ / Bild↓ / Leertaste: weiter   ← / Bild↑: zurück   1–4: Szene A–D   T: Stimmgerät   M: stumm   Esc: beenden
+wgp7y4	Setlists: Songs in Reihenfolge mit Presets, Tempo und Notizen
+s397vo	Auf der Bühne: große Schrift, der nächste Song mit Pfeiltaste, Bild↓ oder Fußschalter
+12xy1q8	Szenen
+1fe3sig	Zwei Verstärker
+rutp2j	Ein zweiter Verstärker B spielt neben A – wie zwei Topteile hinter einer ABY-Box
+1k2fbw1	Zwei Verstärker: Du bearbeitest jetzt B. Wechsle A | B; Mix bestimmt, wie viel von B du hörst.
+1ch1bx1	Verstärker {x} bearbeiten
+1gdgatj	Mix A–B
+s3fiqv	Mix A–B: links nur A, rechts nur B
+1lr550u	Polarität von B umkehren – wenn die beiden Verstärker zusammen dünn klingen
+1nhf1dt	Verstärkermix A–B
+ahxbzm	Verstärker B spielt denselben NAM-Capture wie A.
+1jnstrn	Szene
+iiz4l4	Szene A
+jcxxo1	Szene B
+j2ybz2	Szene C
+jwx51z	Szene D
+ck2grk	Nächste Szene
+12gmqcm	Szene {s}
+kjefnx	Szene {s}: vorerst eine Kopie des Sounds – ändere darin, was du willst, und speichere das Preset.
+19r6q0i	Name von Szene {s}
+3kkjvy	Zum Beispiel Rhythmus, Solo oder Refrain.
+75js0g	Szene {s} – Klick wechselt, Doppelklick benennt um, Rechtsklick weist MIDI zu
+1f6qiel	Szene {s} – leer: ein Klick legt sie als Kopie des aktuellen Sounds an
+iktawr	Delay und Hall klingen nach dem Ausschalten aus (Spillover)
+wl5wdx	Echos und Hall klingen natürlich aus, wenn du das Pedal ausschaltest oder Szene oder Preset wechselst. Ohne das hören sie sofort auf.
+r4f9yp	MIDI-Steuerung
+1gjkbc9	Steuere Vitrium mit einem MIDI-Pedalboard oder -Controller
+wyi967	MIDI-Kanal
+1bttts	Program Change wählt
+1oo4vyz	Meine Presets
+1e8pd6s	Alle Presets (in Listenreihenfolge)
+cgn86i	Nichts
+lx78qm	Zuweisen…
+1k4uiex	Was gesteuert wird
+1ek94p5	Am schnellsten: Rechtsklick auf einen Regler, einen Pedalschalter, die Preset-Pfeile oder eine Looper-Taste, dann einen Knopf drücken oder ein Pedal am Controller bewegen. Ein Expression-Pedal weist du als Wah oder Lautstärkepedal zu.
+5405qt	MIDI-Zuweisung
+5i0x9a	Zuweisung entfernen
+wnjk2s	Alle
+zfiqih	Verstärker
+cnmp61	Note {n}
+198kayt	Ton an
+kfalzt	Aufnehmen / abspielen
+ivcrp9	Aufnahme an / aus
+3gqfwf	Expression-Pedal
+10yloxn	Lautstärkepedal
+f00l76	Wah (schaltet sich selbst ein)
+1mgpfq0	MIDI ist nicht erlaubt – erlaube es im Browser neben der Seitenadresse.
+142vfsd	MIDI: Es gibt kein Preset Nr. {n}.
+1gp4ugg	Beweg einen Regler oder ein Expression-Pedal am MIDI-Controller.
+bshtg5	Drück einen Knopf am MIDI-Pedalboard oder -Controller.
+y64bdr	Jetzt: {src}
+ukihyb	CC {n} – prüfe, ob es ein Taster oder ein Schalter ist…
+1brigt2	Das ist ein Taster – für stufenlose Steuerung beweg einen Regler oder ein Pedal (CC).
+1w5l36e	MIDI: {src} steuert „{name}“.
+1rjzkwd	Dieser Browser hat kein MIDI.
+1mg4a7w	MIDI-Steuerung ist aus.
+13eb5ja	MIDI wird verbunden…
+12o11bn	MIDI verbindet sich, sobald du etwas zuweist.
+1tahjpu	Verbunden: {list}
+1p72q9c	Kein MIDI-Gerät – schließ ein Pedalboard oder einen Controller über USB an.
+15mnzel	Letzte Nachricht: {what} (Kanal {ch})
+1tvraqy	Noch nichts zugewiesen.
+eaqh01	Taster
+x7utoj	Schalter
+jqxfbv	Schaltertyp
+17643c1	Ein Taster sendet beim Drücken und beim Loslassen eine Nachricht; ein Schalter bleibt, wo er ist
+fkjsl5	Pedale an / aus
+4mi50w	Presets, Looper und mehr
+9c35st	Entfernen
+1kqvk5h	(nicht gespeichert)
+e8krqa	Deine NAM-Modelle ({n}) – wähl das, das spielt
+1okipdp	Dieses NAM-Modell konnte nicht aus dem Speicher gelesen werden – lade seine Datei erneut.
+13rpuae	NAM-Modell „{name}“ spielt.
+1tniuzo	NAM-Modell entfernen?
+1xj6j8i	„{name}“ wird aus Vitriums Bibliothek entfernt. Die .nam-Datei auf deinem Computer bleibt, du kannst sie jederzeit wieder laden.
+ximxhg	NAM-Modell „{name}“ ist aus der Bibliothek entfernt.
+pnnfh0	Dieses Preset wurde mit einem NAM-Modell gespeichert, das nicht mehr in der Bibliothek ist – das gewählte spielt.
+kuew48	die Bibliothek ist voll ({n} Modelle) – entferne zuerst eines
+mno3wk	Klick auf <b>.nam-Datei laden…</b> und wähl die heruntergeladene Datei. Vitrium fügt sie deiner Modellliste hinzu (du kannst mehrere haben und zwischen ihnen wechseln) und gleicht ihre Lautstärke selbst an. Dein gespeichertes Preset merkt sich, mit welchem Modell es gespielt hat. Ist es der Typ <b>Amp + Cab</b> (mit Box), stell den Modus des Abschnitts Box auf <b>Aus</b>.
+rpnyi5	Kein Modell – lade eine .nam-Datei (bis dahin bleibt der Verstärker stumm).
+jaf483	von {a}
+1g7delp	{n} Parameter
+8esbf9	Das NAM-Modell konnte nicht starten ({c}).
+9r1sz3	Dieser Browser hat kein WebAssembly SIMD – das NAM-Modell läuft in einem langsameren Modus und belastet die CPU mehr.
+1f9y9mr	Raummikrofon: {d} m von der Box
+rc60sq	Das Raummikrofon steht im Raum vor der Box.
+n5qtc8	Das Mikrofon ist HINTER der Box
+1d50odw	Das Mikrofon ist aus
+5d82de	Mitte (Staubkappe) – am hellsten
+2e2g6d	Rand der Staubkappe – ausgewogen
+xf2cog	Membran – dunkler, voller
+1pb0je2	Rand der Membran – dunkel
+ycyo4p	neben dem Lautsprecher – sehr dunkel
+inuyw0	oben
+h4k3yt	unten
+xjidwl	rechts
+52pxm8	links
+1qk7t94	vorne
+pg02oy	hinten
+vli2gq	Lautsprecher {spk} • {where}{dir} • {x} / {y} cm von der Mitte • {side} {dist} cm
+1uzpjth	oben links
+90x0ku	oben rechts
+eza5t7	unten links
+ax1do4	unten rechts
+z9xzhl	einzeln
+mfbqou	4x12 geschlossen
+1ps4fz4	2x12 geschlossen
+p72kjx	2x12 offen (Combo)
+v8cwaz	1x12 offener Combo
+1grxwpu	8x10 geschlossen (Bass)
+skkc1i	4x10 geschlossen (Bass)
+a6h4uk	1x15 geschlossen (Bass)
+s7ba1d	4x15 geschlossen (Bass)
+hc1jp5	obere Mitte links
+19zedlm	obere Mitte rechts
+164x22k	untere Mitte links
+1dzb9ft	untere Mitte rechts
+yvvzkl	Bass 10" – druckvoll, hell
+1oilqvp	Bass 15" – tief, rund
+ts6j5x	V30-Stil – aggressive Mitten
+bixsdq	Greenback-Stil – warmer Vintage
+1n1qlby	T75-Stil – ausgehöhlte Mitten, scharfe Höhen
+1weg3sf	Jensen-Stil – amerikanisch clean, glitzernd
+lx7sj2	Alnico-Blue-Stil – glockig, hell
+q573nh	Creamback-Stil – voll, weich
+jomyeh	Dynamisch (57)
+197hex6	Dynamisch (421)
+uxkhu1	Bändchen
+a74nps	Kondensator
+hg5i1	Fehler der Boxensimulation: {err}
+61guq5	Starte…
+s2405x	Dieser Browser unterstützt kein AudioWorklet. Nutze ein aktuelles Chrome oder Edge.
+1jejsxa	Der Browser hat den Zugriff auf den Audioeingang nicht erlaubt. Öffne die Datei in Chrome oder Edge.
+pp3kv8	Die gespeicherte IR-Datei konnte nicht geladen werden.
+1xbmwzf	Eingang
+1r87c1	Läuft • {input} • {rate} Hz. Schlag an und beobachte die Eingangsanzeige.
+1jei175	Der Zugriff auf den Eingang wurde verweigert. Klick auf das Schloss-/Kamerasymbol neben der Adresse, erlaube das Mikrofon und versuch es erneut.
+oyq5b6	Kein Audioeingang gefunden. Schließ eine Soundkarte (oder ein Mikrofon) an und versuch es erneut.
+1b0u6bw	Fehler: {msg}
+edgw5o	Aus.
+1uf44mb	Eingang geändert.
+17wtl2z	Der Eingang konnte nicht geöffnet werden: {err}
+liu54	Der Ausgang konnte nicht geändert werden: {err}
+1t59dxh	Presets konnten nicht gespeichert werden (der Browser hat den Speicher blockiert).
+1ichogx	Name des Presets:
+2y9apc	Mein Sound
+1e0n9bn	Gespeichert in „{name}“.
+zi9r5t	Preset „{name}“ löschen?
+1upcm12	die Datei enthält keine Presets
+sigoc9	Importierte Presets: {n}.
+17tzc9q	Import fehlgeschlagen: {err}
+j0im4s	vom Treiber gemeldete Latenz
+16un03b	Schätzung
+paxetd	{name} • {api} • Puffer {frames} • {how} inkl. 1 Puffer für die Verarbeitung
+1og033i	 • CPU {cpu} % • Aussetzer {x}
+erfspq	{name} ist bereit: Wähl Treiber und Soundkarte und klick dann auf Einschalten.
+10fz42g	 Tipp: Mit dem kostenlosen Treiber ASIO4ALL wird die Latenz noch geringer – siehe Hilfe.
+1tszu4s	{name} hat keine Soundkarte gefunden.
+1ofd2uf	Ton gestoppt: {reason}
+z21221	Die Sound-Engine von Vitrium antwortet nicht – schließ Vitrium und öffne es erneut.
+woz0rl	Keine Verbindung zu Vitrium Live. Läuft sein Fenster? (starte „Vitrium Live.cmd“)
+zg2tvv	Verbindung zur Sound-Engine verloren – verbinde neu…
+1itxnbn	Verbindung zu Vitrium Live verloren – läuft sein Fenster noch? Verbinde neu…
+ftf136	Die IR-Datei konnte nicht geladen werden: {err}
+10py0tp	{name} • {api} • {dev} • {rate} Hz • Puffer {frames} ({ms} ms). Schlag an und beobachte die Eingangsanzeige.
+om2wux	Die Sound-Engine ist noch nicht bereit – versuch es gleich noch einmal.
+8z9sxx	Vitrium Live läuft nicht – starte „Vitrium Live.cmd“ und nutze die Seite, die es öffnet.
+13pi1zp	Ton wird gestartet…
+1r8cjdv	unbekannter Fehler
+pafk2g	Verbinde mit der Sound-Engine…
+sui8a1	Das Gerät „{name}“ ist gerade nicht angeschlossen – prüf Eingang und Ausgang.
+fvch08	Die Soundkarte ist verstummt{reason} – warte, bis sie zurückkommt, der Ton läuft dann von selbst weiter.
+y9eslc	Vitrium Direct (ohne ASIO)
+10hzf2b	am kürzesten (3 ms)
+ef0wwl	 Vitrium hat die Soundkarten jetzt für sich – andere Programme hören sie nicht, während du spielst.
+1rd0blr	Eingang einstellen
+a9y2fl	Misst das Rauschen und deinen härtesten Anschlag, stellt dann den Eingangspegel und das Noise Gate ein (und senkt den Windows-Mikrofonpegel, wenn die Soundkarte übersteuert)
+5kppic	Schalte zuerst den Ton ein (Einschalten), dann stell den Eingang ein.
+6uzcuc	1/2: Nicht spielen, dämpf die Saiten mit der Hand – messe das Rauschen…
+yb2eq0	2/2: Jetzt hart anschlagen – so hart, wie du überhaupt spielst… (5 s)
+8j6ipv	Die Soundkarte hat übersteuert – ich habe den Windows-Mikrofonpegel auf {db} dB gesenkt. Noch einmal…
+8z44n9	Ich habe die Gitarre nicht gehört – prüf Eingang und Kanal oben und versuch es erneut.
+kh24fn	Fertig: Rauschen {n} dB, härtester Anschlag {p} dB → Eingang {g} dB, Noise Gate {t} dB.
+1uplpx2	 Ich habe den Windows-Mikrofonpegel um {d} dB gesenkt (das gilt auch für andere Programme).
+k4xndd	 Die Soundkarte übersteuert immer noch: senk das Mikrofon in Windows und schalte die „Mikrofonverstärkung“ aus (Einstellungen → Sound → Eingabe).
+ktdb8o	Einstellungen
+13cn9g1	Fertig
+1dvvwok	Ton
+1w1lb1r	Gitarre
+1023wss	App
+onrqou	Über
+1uwu85i	Vitrium Direct hat die geringste Latenz und braucht keine Installation
+l9uust	Misst das Rauschen und deinen härtesten Anschlag, stellt dann den Eingangspegel und das Noise Gate ein (und senkt den Windows-Mikrofonpegel, wenn die Soundkarte übersteuert).
+m9o898	Windows-Mikrofonpegel
+4ugn0o	PC beim Spielen wach halten
+1c5ffjw	Hintergrundfarbe folgt dem Verstärker
+1vmj76p	Größe der Oberfläche
+levjuf	Läuft: Latenz ~{ms} ms • CPU {cpu} % • Aussetzer {x}
+t9bus2	Wähl, wo Gitarre (Eingang) und Kopfhörer (Ausgang) angeschlossen sind.
+1psyrrm	Im Browser wird die Soundkarte beim Einschalten des Tons gewählt; die geringste Latenz hat die Vitrium-App.
+lfm9ic	Vitrium – Gitarrenverstärker & Effekte. Läuft komplett auf deinem Computer, nichts wird ins Internet gesendet – es verbindet sich nur mit GitHub, wenn du auf Nach Updates suchen klickst. Open Source unter der GNU GPL v3 – geänderte Versionen müssen offen bleiben. Schriften Instrument Serif und Instrument Sans (SIL Open Font License).
+186wx64	Aufnehmen
+10danzu	Aufnahme stoppen
+104z0ds	Nimmt auf, was du hörst, in eine WAV-Datei
+pdom3l	Begleitband
+lreyu4	Schlagzeug, Bass und Keys aus Akkorden – ab der Abspielposition
+3rwnaq	Akkorde
+4yz4yu	Akkorde, zum Beispiel: Am F C G  oder  | Am | F C | G7 | % |
+nf3vcm	Stil
+ne8xvl	Ballade
+1jyr1zg	Akkorde vorschlagen
+17z1tcy	Eine typische Akkordfolge für diesen Stil in der gewählten Tonart
+bbteku	Keys-Sound
+neep65	Band erstellen
+hpvyw	Fügt Schlagzeug-, Bass- und Keys-Spuren ab der Abspielposition hinzu
+1lezn3c	Alles wird direkt in Vitrium synthetisiert. Die Band kommt als normale Spuren – bearbeite ihre Patterns und Noten wie alles andere. Tempo und Taktart kommen aus dem Projekt.
+103iwza	Takte mit Akkorden: {n}. Insgesamt mit dem Schluss: {all} Takte.
+10s2uty	Unbekannter Akkord: {c}
+d84mrx	% hat nichts zu wiederholen.
+1nj9nn3	Gib Akkorde ein, zum Beispiel Am F C G.
+1lunknn	Höchstens 64 Takte Akkorde.
+14fehh1	Wähl mindestens ein Instrument.
+cdyr8z	Die Band ist fertig: {n} Spuren, {bars} Takte. Rückgängig (Strg+Z) entfernt alles.
+11ed3ke	Band – Schlagzeug
+l1zopq	Band – Bass
+bnjwsp	Band – Keys
+27712b	Studio
+13m2de5	Tabs
+q5w460	Ansicht
+t0h0nv	Metronom
+1ismajs	Einzähler
+qsrpfv	Schleife
+b1qnmc	Tastatur
+6a1ocj	Teilen
+1qkx3it	WAV exportieren
+1apck8g	Bibliothek
+gt416p	Mix
+18sogyt	Panel
+r953rm	Zoom
+ntp3n2	Zum Anfang (Enter)
+1izfa47	Zum Anfang
+zeu4tq	Abspielen / Stopp
+13gbjxd	Metronom (M)
+1unnphu	Abspielen (Leertaste)
+1o26uyc	Stopp (Leertaste)
+4xf2xm	Auf der gewählten Spur aufnehmen (R)
+e8ogrv	Aufnahme stoppen (R)
+bpe2m1	Zählt vor der Aufnahme einen Takt ein
+9o10jz	Schleife – wiederholt einen Teil des Songs (L)
+4mucze	Auf der PC-Tastatur spielen – Keys und Schlagzeug (Strg+K)
+18a25w2	Rückgängig (Strg+Z)
+zzbj4b	Wiederholen (Strg+Y)
+xsp02o	Teilt den gewählten Clip an der Abspielposition (S)
+f967gf	Fügt an der Abspielposition einen Abschnittsmarker (Refrain, Strophe…) hinzu
+13aaho6	Projekt: neu, umbenennen, Audiodatei hinzufügen, Ordner
+q1u0gk	Mischt alle Spuren in eine Datei – WAV, FLAC oder MP3 (das Format wählst du im Mix-Panel)
+mgta75	Zoom (Strg + Mausrad)
+12giu4k	Panel ausblenden
+t35vyd	Panel einblenden
+y8csbi	Projekt
+lx0g7m	Neues Projekt…
+1293xy6	ein leerer Song mit eigenem Ordner
+eiwv5s	Neues Projekt
+39ba3l	Projektname
+1enhnwv	Umbenennen…
+pwo0el	Projekt umbenennen
+ev261x	Audiodatei hinzufügen…
+1r1yry5	WAV, MP3, FLAC… an der Abspielposition
+9a9zsx	Projektordner öffnen
+1xwdxkx	Takes und Exporte
+19p6c3d	über den Verstärker aufgenommen
+14l7cea	über den Verstärker, mit einem Bass-Preset
+4ab8lz	Gesang
+1cuwi14	Mikrofon, Effekte und Autotune
+qolp7x	Keys
+1i6dw5e	Klavier, Orgel, Synths – Maus, PC-Tastatur oder MIDI
+1138a56	Schlagzeug
+sb8qs5	fertige Beats nach Genre oder eigene
+oqv3et	Effekte
+1pfaf	Becken, Whooshes, Riser, Impacts…
+9i0nid	eine leere Spur für Audio oder eine Datei
+1mtc3m9	Intro
+ojuxaq	Strophe
+eur3wf	Pre-Chorus
+1idt1v	Refrain
+1nybcq8	Bridge
+taf2ay	Solo
+e8y0co	Outro
+95ckws	Spur
+1r4ofaa	Neue Spur
+1vx4z1n	{n} von 16
+gf8rvw	Auf dieser Spur aufnehmen
+yjm6a6	{kind} – nach oben/unten ziehen = Spur verschieben
+14waysv	Spurname
+leuoyc	Spur stumm schalten
+1k7r2e0	Solo – nur diese Spur hören
+1kl4151	Weitere Spuroptionen
+141oeap	Lautstärke (Doppelklick = 0 dB)
+1e1inbg	Panorama
+2y21qh	Panorama (Doppelklick = Mitte)
+g79low	Sound und Effekte der Spur
+1evtk3y	Spur löschen
+1stlf37	Spur „{name}“ löschen?
+1oio2e6	Ihre Clips werden auch gelöscht. Rückgängig holt sie zurück.
+vqnwh7	Doppelklick in den Streifen = neuer Marker (Intro, Refrain…)
+1rcado	Marker
+1qbi1hz	Im Streifen ziehen = Schleife setzen
+1btb3gg	Schleife · 1 Takt
+5cku7o	Schleife · {n} Takte
+15ry4q4	Aufnahme
+1d4b0i0	Einzähler
+7quhc5	Klick auf ● an einer Spur und drück R – alles, was du spielst, wird aufgenommen. Oder füge Schlagzeug und Keys mit + Spur hinzu.
+c6y6ag	Doppelklick auf die Spur erstellt einen Clip, oder wähl einen fertigen Beat in der Bibliothek.
+1m7hjzn	Zieh eine Audiodatei (WAV, MP3…) oder einen Effekt aus der Bibliothek hierher – daraus wird eine neue Spur.
+14wgf0a	{name}: Klick = hierhin springen, ziehen = verschieben, Doppelklick = umbenennen, Entf = entfernen
+17amd71	Doppelklick = Marker hinzufügen (Intro, Refrain…)
+1azl2vg	Schleife: Klick = an/aus, ziehen = verschieben, Ränder = Länge
+1coeg1m	Ziehen = Schleife setzen (sie wiederholt sich beim Abspielen und Aufnehmen)
+c6raz4	Klick = Abspielposition verschieben (Umschalt = exakt)
+3v8r37	Ziehen = Anfang kürzen
+1asj2nr	Ziehen = kürzen / verlängern
+hzx5hj	Ziehen = Clip wiederholen (Loop)
+1c2txd5	Ziehen = Einblenden
+16bgrze	Ziehen = Ausblenden
+pohtx3	Takes – wähl den besten im Tab Clip
+16a4r3y	Ziehen = verschieben (Umschalt = ohne Einrasten), Rechtsklick = Optionen
+hqrxsu	Doppelklick = neuer Clip
+eyvpq3	Doppelklick = Effektbibliothek
+lflsng	Zieh eine Audiodatei oder einen Effekt aus der Bibliothek hierher
+1tbjrk7	Marker bei {time}
+vmqqid	Eigener Name…
+12vzc3l	Neuer Marker
+yiutl2	Name des Songabschnitts
+19ve75j	Marker
+17rv3f8	Hinzufügen
+1nlmrf6	Marker umbenennen
+150sqtd	Hierhin springen
+jxnccf	Schleife bis „{name}“
+z83ijp	Schleife: 4 Takte ab hier
+fg2icd	Marker löschen
+2qu3yz	Hier einen Marker hinzufügen
+1bct8jk	Diesen Takt loopen
+6d11cc	Schleife ausschalten
+1ktsybe	Schleife einschalten
+1lx8xqz	Neuer Beat hier
+10wpuun	Beat aus der Bibliothek…
+1jxbe7i	Neue Noten hier
+1pnn3oy	Effekt aus der Bibliothek einfügen…
+1fio0oh	Hier eine Audiodatei hinzufügen…
+7ck0ne	Takt {n}
+89ggqu	Keine Wiederholungen
+13eos8n	{n}× wiederholen
+1i1lcq9	Bearbeiten
+1df15oe	Clip umbenennen
+kgat4v	Hier teilen
+1a2c1so	Umkehren (rückwärts abspielen)
+5n7jne	Takes ({n})…
+176tevh	Schalte zuerst den Ton ein – das Studio spielt über die Soundkarte.
+1d9jh4e	Der Ton ist aus – schalte ihn oben mit Einschalten ein, das Studio spielt über die Soundkarte.
+16ph9xd	Eigener Sound
+1o5rur2	Aufgenommen: {name}
+7j24hm	(ein weiterer Take – wähl ihn im Tab Clip)
+9ii3dg	Schleife: 4 Takte ab der Abspielposition. Zieh ihre Ränder im Schleifenstreifen über den Takten.
+6cn5ba	Lade {name}…
+eh23t2	Hinzugefügt: {name}
+1s0cboc	Diese Datei kann nicht gelesen werden ({err}).
+ir44ux	Exportiere…
+k34yi8	Re-Amping mit dem aktuellen Sound…
+1hy5vq2	Fertig: {n} neue(r) Take(s) mit dem Sound „{name}“. Die ursprünglichen Takes bleiben im Clip zur Auswahl.
+1amssy4	Den Sound nach der Aufnahme ändern
+1ohh5r7	Über den aktuellen Verstärker hören
+r2zcfs	Die Spur spielt über den Verstärker: Starte die Wiedergabe, wechsle zu Verstärker und ändere Preset, Regler oder NAM – du hörst es sofort.
+hm7ysg	Beim Abspielen geht das saubere Eingangssignal der Takes statt des aufgenommenen Sounds in den Verstärker
+1ctchnr	Diesen Sound verwenden
+1ynv0b2	Erstellt neue Takes der ganzen Spur mit dem aktuellen Verstärkersound (die Originale bleiben zur Auswahl)
+sn2b9y	{n} Take(s) mit sauberem Eingangssignal (DI) – der Sound kann noch geändert werden.
+6u5ilc	Noch kein Take mit sauberem Eingangssignal – es wird mit jedem neuen Take über den Verstärker gespeichert.
+upxgg9	Kein erneutes Einspielen nötig: Vitrium speichert beim Aufnehmen auch den sauberen Gitarrensound. Schalte das Mithören ein, stell den Sound ein, und wenn er dir gefällt, verwende ihn.
+1c7c0cj	Aufgenommen mit dem Sound
+174uabd	unbekannt
+3vkluh	Neuer Take mit dem aktuellen Sound
+21hzd4	Spielt das saubere Eingangssignal (DI) dieses Clips durch den Verstärker, wie er jetzt eingestellt ist – der ursprüngliche Take bleibt zur Auswahl
+16kuprs	Exportiere {fmt}…
+1mmjy81	(leiser gemacht, damit es nicht übersteuert)
+1o0ezbv	Wähl einen Clip (klick ihn an) und setz die Abspielposition dorthin, wo du ihn teilen willst.
+jhplsh	Die Abspielposition liegt nicht in diesem Clip – klick in den Clip, wo du ihn teilen willst.
+oafd5z	Keys: spiel mit der Maus in einem Clip, mit der PC-Tastatur (Taste Tastatur) oder einem MIDI-Keyboard. Doppelklick auf die Spur = ein neuer Clip mit Noten.
+1ppxeyz	Schlagzeug: wähl einen Beat in der Bibliothek oder doppelklick auf die Spur und klick deinen eigenen ein.
+1dbes6n	Die PC-Tastatur spielt eine Keys- oder Schlagzeugspur – füge eine mit + Spur hinzu.
+1l2q94o	Die PC-Tastatur spielt Schlagzeug auf der Spur {name}: {keys}.
+62dxk9	Die PC-Tastatur spielt die Spur {name}: Reihe {white} = weiße Tasten, {black} = schwarze Tasten, {down}/{up} = Oktave.
+car4jg	Oktave: C{n}
+z5d5n3	Anschlagstärke: {v} %
+1jnfejz	Nichts ausgewählt
+onkqzb	Dein erster Take
+1ds90eg	Klick auf ● an einer Spur und drück R (oder den großen roten Knopf) – ein Einzähler läuft, und was der Verstärker spielt, wird aufgenommen. Dann klick auf den Clip, um ihn auszuwählen und hier zu bearbeiten.
+1t6hoht	Audiodatei hinzufügen
+1tt9xeb	Wähl einen fertigen Beat nach Genre in der Bibliothek, oder erstelle einen leeren und klick die Schläge ins Raster.
+1d4h1tu	Beat-Bibliothek
+1mugnd5	+ Leerer Beat
+fb04ft	Erstelle einen Clip und zeichne Noten mit der Maus, oder nimm auf: Schalte die Tastatur ein (Strg+K) oder schließ ein MIDI-Keyboard an, klick auf ● und drück R.
+1rj5yae	+ Leere Noten
+o2hmvt	Auf der PC-Tastatur spielen
+1i90ikj	Ein Crash zum Start des Refrains, ein Riser vor dem Drop, ein Whoosh für einen Übergang. Wähl einen in der Bibliothek und füg ihn an der Abspielposition ein, oder zieh ihn mit der Maus.
+gq9c82	Effektbibliothek
+1v3eeyi	Schließ ein Mikrofon an, klick auf ● an der Spur und drück R. Beim Aufnehmen hörst du dich mit den Effekten; Autotune und die Gesangseffekte sind im Tab Spur.
+o7v9h6	Gesangseffekte und Autotune
+orkw0b	Sound der Spur
+1hbwh22	Clipname
+1puk5tn	Spielt den Clip rückwärts – der klassische „Reverse“-Effekt
+1mm17ob	Clip
+2t8giy	Einblenden
+1c6lasb	keine
+kzzwwz	Ausblenden
+1rrtje	Wiederholen
+1xz5c1i	Duplizieren
+1wz0rpd	An der Abspielposition teilen
+1ent14c	Als Tab schreiben
+1idq8ld	Vitrium hört die Noten und macht daraus eine Tab (am besten mit cleanem Sound und Einzeltönen)
+1i4meov	Takes
+3uzcil	Wenn du dieselbe Stelle erneut oder mit eingeschalteter Schleife aufnimmst, wird jeder Versuch als Take behalten. Wähl hier den besten – nichts geht verloren.
+18y9hod	▶ = den Take ab dem Clipanfang hören. Der gewählte Take spielt; die anderen bleiben im Projekt, bis du sie löschst.
+suz4cm	Anhören
+1p5xop8	Take löschen
+uquazs	Der laufende Take kann nicht gelöscht werden
+gqcn1v	Beat-Raster
+o2umem	Klick = Schlag, ziehen zeichnet mehrere auf einmal. Umschalt = Akzent, Strg = leiser Schlag (Ghost), Rechtsklick = Stärke ändern. Klick auf einen Namen = anhören.
+1m9i57b	Kit
+v1vtg1	1 Takt
+dyes1b	{n} Takte
+ivvltv	Patternlänge
+d8gwxd	Raster
+maoqf3	1/8-Triole
+1cxrxqi	1/16-Triole
+oz1drd	Swing
+1lrdswz	Verschiebt jeden zweiten Schlag nach hinten – ein „swingendes“ Gefühl (Shuffle, Hip-Hop)
+1rolp8z	Beat aus der Bibliothek
+1uap6mh	Auswählen und ersetzen…
+pfcf6k	Pattern anhören
+uel9md	Spielt nur dieses Pattern (2×), ohne die anderen Spuren
+1sox8dp	Klick = anhören
+chbn0f	Bassdrum
+l48ely	Snare
+1i6z06b	Clap
+eni61w	Geschlossene Hi-Hat
+1e3j77k	Offene Hi-Hat
+vdly4g	Tom 1
+w7kr7d	Tom 2
+1puhwy5	Standtom
+1a9gry0	Crash
+110uegf	Ride
+11k9y6o	Instrument
+1fof39u	Anschlagstärke
+12ebizm	Anschlagstärke der gewählten Noten (oder neuer, wenn nichts gewählt ist)
+l27xe6	Quantisieren
+16uzo4w	Rastet die Notenanfänge im Raster ein (die gewählten oder alle)
+162tzyf	Auswahl löschen
+xf0qcc	Klick = Note · ziehen = verschieben · Rand = Länge · Rechtsklick = löschen · Mausrad = Tonhöhe, Strg = Zoom
+8w6l2k	Pianorolle – die Noten des Clips
+frm0ok	Noten am Raster {g} eingerastet.
+1ugda4j	Wähl Noten aus (Klick, Umschalt für mehr).
+3jvlhs	Wähl eine Spur durch Klick auf ihren Kopf links.
+181jnaa	Hier aufnehmen
+1qcbe5s	Diese Spur für die Aufnahme scharf schalten
+10vhmx7	Sounds aus der Bibliothek: Becken, Whooshes, Riser, Impacts… Füg sie an der Abspielposition ein oder zieh sie auf die Zeitleiste.
+y46f7z	Effektbibliothek öffnen
+zjnttq	Eine Audiospur: ein Take über den Verstärker oder eine Audiodatei (WAV, MP3…), die auf die Zeitleiste gezogen wurde. Autotune funktioniert auch hier.
+1iq0ihb	Equalizer
+1j78n0x	Low Cut
+19vbaor	Hochpassfilter: entfernt Rumpeln und Brummen unter dieser Frequenz
+1x3z1t8	… bei Frequenz
+hk8s7e	Gleicht laute und leise Stellen aus – Gesang oder Bass klingen gleichmäßiger
+1a5q4v	Gleicht die Lautstärke aus: hebt leise Stellen an, zähmt die Spitzen.
+e1253m	Doppelt den Sound und macht ihn breit.
+25m7c0	Autotune
+1kwqdxo	Tonart
+b6rpxt	Tonleiter
+1xn7qrh	Korrekturgeschwindigkeit
+1l6gpun	Roboter
+1q2rndi	natürlich
+1y4a8cf	0 = springt sofort auf die Note (Robotereffekt), höher = sanfte, natürliche Korrektur
+6zybgi	Dur
+1m1be4u	Moll
+1pnbzzw	Pentatonik
+16mgq64	Alle Töne (chromatisch)
+1hrh82t	Raum
+175bu1x	Hall
+zgvoim	Wie viel der Spur in den gemeinsamen Hall geht (einstellbar im Tab Mix)
+1pms38m	Wie viel der Spur in das tempo-synchrone Delay geht (Tab Mix)
+1441txo	Ein gemeinsamer Hall und ein Delay für alle Spuren – einstellbar im Tab Mix.
+uezd6y	Verstärkersound
+1eaczqs	In den Verstärker laden
+cez5cf	Der Verstärker hat jetzt den Sound „{name}“ – du kannst mit demselben Ton weiter aufnehmen.
+18vveu3	Stellt den Verstärker genau so ein, wie er bei der letzten Aufnahme dieser Spur war
+215tk5	Zuletzt aufgenommen mit
+oguwtc	Noch kein Take – der Sound wird bei der ersten Aufnahme gemerkt.
+y9rufs	Bass wird über den Verstärker aufgenommen: Wähl in der Ansicht Verstärker ein Bass-Preset (Kategorie Bass) – oder „Bass aus Gitarre“, wenn du nur eine Gitarre hast.
+8uibvq	Gitarre wird über den Verstärker aufgenommen – stell den Sound in der Ansicht Verstärker ein. Vitrium merkt sich beim Aufnehmen das Preset, sodass du es später zurückholen kannst.
+1h2arfw	Verstärker öffnen
+qrf3w0	Eingang 1
+rldwyx	Eingang 2
+1su7gv9	Dich im Kopfhörer hören
+czb384	Solange die Spur aufnahmebereit ist, hörst du das Mikrofon mit seinen Effekten (der Verstärker ist dann stumm)
+1assiti	Gesang: das Preset {name}.
+zzpg8a	Eingang der Soundkarte
+1jha2qx	Mikrofon
+1kyzb18	Solange eine Gesangsspur scharf ist (●), ist der Verstärker stumm und du hörst deine Stimme mit den Effekten.
+t2fwli	Gesangs-Presets
+1wzno4e	Clean
+nzmslw	Radio
+w4v69r	Roboter
+thvcyy	Oktave C{n} · {down}/{up} ändert sie · {vd}/{vu} Anschlag {v} %
+50glb8	MIDI
+1gg4arz	MIDI: kein Gerät – schließ ein Keyboard über USB an.
+mqlq9k	MIDI-Keyboard anschließen
+ntmz5	PC-Tastatur
+1qrxtiz	Pads
+11znjcd	HH
+3okg3	Offene HH
+1dufxdm	Umschalt = härterer Schlag
+1fop1as	Rock
+1dsoccq	voller, natürlicher Sound
+1az9fgc	Metal
+at7hdb	harte Bassdrum, scharfe Snare
+11d54lr	Funk
+1qmk2gz	trocken und straff
+yfr18w	Jazz
+1ws9wri	weich, mit Ride-Becken
+7z5lbj	Elektro
+144eccp	Drumcomputer, synthetische Sounds
+alxfi	Klavier
+yj30bv	Konzertflügel
+cc207v	E-Piano
+1e1hkh3	weich und glockig
+i0k3pu	Orgel
+1i59vtp	jazzig, mit Percussion
+rlz8w5	Rockorgel
+fzyp2s	voll und rau
+1eyttol	Synth-Lead
+1f19y9w	für Sololinien
+1eaesak	Synth-Bass
+14vch9	tief und druckvoll
+1gteo96	Pad
+1ygyz3q	Flächen und Akkorde
+1jftewh	Streicher
+1llvzh6	Ensemble
+v5j3qp	Glocken
+zo5pse	metallischer, klingender Ton
+10t4tbc	Akustikgitarre
+rtd2sd	gezupfte Saiten
+pvg0yc	E-Gitarre
+9l4awu	cleaner Tonabnehmer
+g898go	Schlagzeug-Beats
+1mu2a8y	Soundeffekte
+15j47x1	▶ anhören · Einfügen = an der Abspielposition · oder auf die Zeitleiste ziehen
+47reiw	Einfügen
+1dd5d1k	Fill
+zdfkmo	Fügt den Beat an der Abspielposition ein (4 Takte, ein Fill 1 Takt) und setzt die Abspielposition dahinter
+1rhr1wj	Ersetzen
+1p5m88p	Der gewählte Clip spielt: {name}
+1cevyiu	Ersetzt den Beat im gewählten Clip
+dvjnfl	Eingefügt: {name} ({len}). Die Abspielposition steht dahinter – der nächste Beat kommt direkt danach.
+6isyju	Eingefügt: {name}
+1j4hcti	(endet an der Abspielposition)
+1roie1d	Punk
+1ek5ai8	Pop
+1fn5t2x	Disco
+1ioqt2y	Blues
+8f6cnk	Reggae
+6o1f7w	Hip-Hop
+1e6x897	Grundbeat
+1drcu6v	Refrain auf dem Ride
+19y6gr0	Tom-Fill
+n48wd2	Doppelte Bassdrum
+wfzebz	Blast Beat
+wg887e	Galopp
+h3a253	Halftime-Riff
+1fd1ex1	Gerader Beat
+oj1ljx	Polka-Beat (Skate-Punk)
+vkd8qo	Synkopen mit Ghost Notes
+1md8ujn	Four on the Floor
+2oc3j4	Ballade (Halftime)
+1nyx2l0	Disco mit Claps
+14r76r2	Shuffle
+n9oqvo	Langsamer Blues (12/8)
+e8io44	One Drop
+1u5qws7	Steppers
+asxj3h	Boom Bap
+1qc7vhe	Trap
+1fo9t3i	Swing (Ride)
+q6ds1b	Bossa Nova
+knq8io	Walzer (3/4)
+1sn9vw1	Ballade (6/8)
+pw5wv3	Snare-Fill
+32kvf7	Stopp (Break)
+z8ky76	ein Schlag zum Start eines Abschnitts
+1b3e2cy	Rückwärts-Crash
+1r9vgw5	schwillt 1 Takt an – endet an der Abspielposition
+bt97zg	Whoosh hoch
+16ntzw6	steigender Übergang
+9o7yux	Whoosh runter
+46zm8b	fallender Übergang
+2ue53p	Riser (2 Takte)
+hhijvq	baut sich auf – Höhepunkt an der Abspielposition
+21av97	Downlifter
+hgqae2	fällt nach einem Höhepunkt ab (1 Takt)
+rw2gmv	Impact
+1kodlae	ein riesiger Schlag
+15ysvh2	Sub Drop
+1f2s62e	ein tiefer Bass-Absturz
+mon3eg	Snare-Wirbel (2 Takte)
+pz9hta	schneller werdende Snare – endet an der Abspielposition
+ipaq0c	Laser
+v79zux	ein Synth-„Pew“
+ourq4c	Windspiel
+cj2zz4	ein sanftes, steigendes Glitzern
+17pt1uw	Gong
+f9zb3n	ein langes metallisches Ausklingen
+sflwz	Leuchtet, wenn der Mix die Spitze erreicht – der Limiter verhindert dann das Übersteuern
+18p2hxv	Master
+fcwn87	Am Ende sitzt ein Limiter: Der Mix übersteuert nicht, auch wenn die Spuren zusammen laut spielen.
+ulbi9h	Dämpfung
+1qn83wl	Wie viel jeder Spur in den Hall geht, stellst du im Tab Spur → Raum ein.
+3xwjfb	Timing
+44m0q5	Punktierte 1/8
+1d69zxv	1/4-Triole
+jevszc	Das Delay folgt dem Songtempo und springt zwischen links und rechts.
+t9h2zp	Take-Versatz
+jkj2aq	Wenn Takes neben dem Beat liegen, verschieb sie: positive Zahl = früher, negative = später. Die Latenz der Soundkarte gleicht Vitrium selbst aus.
+hzxvu9	Latenz der Soundkarte: {ms} ms – Takes werden automatisch verschoben.
+l7hnvu	Die Latenz der Soundkarte wird automatisch ausgeglichen, wenn der Ton an ist.
+13yxvfx	Metronom und Aufnahme
+1pgijlc	Fertiger Song
+8hh0i6	Der Export mischt alle Spuren samt Hall und Delay in eine Datei im Projektordner. WAV und FLAC sind volle Qualität (24 Bit; FLAC ist verlustfrei und etwa ein Drittel kleiner), MP3 ist zum Verschicken und fürs Web.
+1yy1302	Format
+1sh99lf	Exportieren
+ae4loz	WAV (24 Bit)
+1ludoqz	FLAC (verlustfrei, 24 Bit)
+egs9l5	MP3 320 kb/s
+1ry7m1v	MP3 192 kb/s (kleiner)
+n5lm0y	Projektordner
+17e094d	Aktuelle Tab
+h7e6dj	+ Neue Tab
+14sy5m1	Mehr: aus einer Aufnahme, umbenennen, Takte, löschen
+lz65mo	Mehr
+fksnl4	Metronom beim Abspielen
+1kij3gk	Zählt vor dem Abspielen einen Takt ein
+1hxbmbu	Wiederholt die gewählten Takte (oder den Takt mit dem Cursor) – zum Üben einer schweren Stelle (L)
+3q7qjw	Zum Üben verlangsamen – die Tonhöhe bleibt gleich. Doppelklick = 100 %
+v0uo7p	Spielt über den Verstärker mit deinem aktuellen Sound
+eo23sp	Ein cleaner Akustikgitarrensound
+7tz3wi	Akustik
+1hkzd0f	Speichert die Tab als Text (TXT) – leicht zu verschicken oder in eine Nachricht einzufügen
+13r4ccy	Speichert die Tab als PDF zum Drucken
+1v5zjzb	Notenlänge
+tmfbah	Technik
+2115uw	Fügt am Cursor einen Akkord ein
+4hzoc5	Akkord
+156yubi	Interpret
+1mxlthw	Stimmung
+dojnbw	Kapodaster
+1azls0p	Tabulatur
+udxvnr	+ Takt
+p7otnb	Schreib ein Riff, ein Solo oder einen ganzen Song auf. Vitrium spielt es in deinem Tempo ab – auch verlangsamt, mit einer Schleife für die schweren Stellen – und du kannst es als TXT oder PDF speichern.
+auy29b	Aus einer Studioaufnahme
+2j4hb9	Zahlen sind Bünde, die waagerechten Linien sind Saiten (die dünnste oben). Du tippst mit der Tastatur: Pfeile, Zahlen 0–24 und die Buchstaben H, S, B, V, M, X für Techniken.
+11xhdlk	Bund
+17oe5sc	nächster Schlag
+6labeg	Saite
+4xe5v1	auswählen
+10ploi6	Techniken
+1rn9ykk	kopieren
+1i1rk9v	abspielen
+19qq7rc	{name}-Note
+owlhbb	Viertel
+q6lsjs	Achtel
+1kvrl6n	Sechzehntel
+1dbahpg	Zweiunddreißigstel
+1rmzo8k	Ganze
+1nl13fo	Halbe
+1uo98jr	Punkt – macht die Note um die Hälfte länger (.)
+jnj4mg	Bund {n}
+h6kpzc	H/P
+svzw09	Hammer-on / Pull-off – ein Ton ohne Anschlag (H)
+5iiu89	Hammer-on / Pull-off
+1yyx1mu	Slide
+jt6k7p	Slide – mit dem Finger über die Saite gleiten (S)
+1w2g1gq	Bend
+1yvvepo	ganz
+1l90269	Bend – die Saite hochziehen: ganz, ½, 1½ (B)
+1h2jl76	Vibrato
+1uumq1j	Vibrato (V)
+1t7byho	P.M.
+ofkk2r	Palm Mute – mit dem Handballen abdämpfen (M)
+uhjyzi	Palm Mute
+7z6slj	Dead
+99nwjj	Dead Note – nur ein Klick, keine Tonhöhe (X)
+1suup3x	Dead Note
+108oxcj	Standard (E A D G H E)
+1k1xy6u	Drop D (D A D G H E)
+ieyuwh	Es – einen Halbton tiefer
+fn37fo	D – einen Ganzton tiefer
+zcjjta	Drop C (C G C F A D)
+gms5mu	DADGAD
+1xkbkqd	Open G (D G D G H D)
+us814q	Bass (E A D G)
+1extvbq	Dur und Moll
+4xyt7d	Septakkorde
+hg7bwl	Powerchords
+1o8ruhz	Akkordgriffe für Standardstimmung (auch Es- und D-Stimmung)
+hl2v1o	Noch keine Tabs
+6u3ir0	Tab {n}
+1mq2kbe	Neue Tab
+1cskkm1	Name der Tab (auch der Dateiname)
+ld6wdj	Tab umbenennen
+vfhqd4	{name} (Kopie)
+zzr6ks	{name} (Kopie {n})
+1cny7ar	Kopie erstellt: {name}
+1n20x3v	Tab „{name}“ löschen?
+1y6sxov	Die Datei wird aus dem Ordner Tabs gelöscht. Das lässt sich nicht rückgängig machen.
+6as451	Gelöscht: {name}
+12ek4is	Gespeichert
+w7dncv	Speichere…
+1cageta	Gespeichert.
+66twrn	Gespeichert: {name}
+1n1b6h7	Tipp eine Bundnummer (0–24) – die Note kommt auf die Saite unter dem Cursor. Bewegen mit den Pfeiltasten.
+ptnul1	Auf dieser Saite ist nichts – Entf löscht die Note unter dem Cursor (Saiten ↑ ↓), auswählen mit Umschalt+Pfeilen.
+1lu4p0b	Tipp zuerst eine Bundnummer – die Technik wird der Note unter dem Cursor hinzugefügt.
+j84ayx	Diese Länge kann in diesem Raster nicht punktiert werden – wähl ein feineres Raster.
+iwlh3h	Weiter geht es nicht – die Bünde gehen von 0 bis 24.
+aqw9b9	Dort gibt es keine Saite.
+18s8j32	Derselbe Ton passt nicht auf diese Saite.
+1rtsbg	Kopier zuerst etwas: Wähl Takte aus (Umschalt+Pfeile oder die Maus) und drück Strg+C.
+5lo4k7	Ein Bass hat 4 Saiten – {n} Noten auf der 5. und 6. Saite wurden entfernt (Strg+Z holt sie zurück).
+iniuys	Akkord {name} – der Pfeil → geht weiter.
+157a1id	Schleife: Takte {a}–{b}. Andere Takte wählst du mit Umschalt+Pfeilen oder der Maus.
+17cuk61	Auswahl: Takte {a}–{b}
+kh2sm	Takt {bar} · Saite {s} ({name})
+1jnn3y1	Ausgeschnitten ({n} Noten) – füg sie mit Strg+V am Cursor ein.
+1h25jlv	Kopiert ({n} Noten) – füg sie mit Strg+V am Cursor ein.
+s6g5lw	Kopieren
+onu7hf	Ausschneiden
+1dqva14	Einfügen
+6ihr0r	Auswahl löschen
+177nmun	Note löschen
+60dmoe	Ab diesem Takt abspielen
+pw6b3	Hier einen leeren Takt einfügen
+yk4jlf	Takt {n} löschen
+y6igoe	Note: {name}
+sc0p63	Aus einer Studioaufnahme…
+1kv3iwv	Vitrium hört die Gitarrentöne und schreibt sie auf
+1dl90ff	Takte
+1chjkut	Einen Takt am Ende hinzufügen
+x1rgz4	Einen Takt vor Takt {n} einfügen
+h3e0kj	Tabs-Ordner
+7p51km	Tab löschen
+17vm6v2	Projekt „{name}“
+1cn0u5k	Im Projekt gibt es keinen Gitarren-Take
+1u9ercs	Nimm einen im Studio auf und komm zurück
+hce15v	Funktioniert am besten mit cleanem Sound und Einzeltönen (keine Akkorde).
+4iicu8	Höre „{name}“ und schreibe die Noten auf…
+8yw7xc	Fertig: „{name}“ – {n} Noten. Eine Transkription aus einer Aufnahme ist nie perfekt, also prüf sie und bessere sie aus.
+18gt8pm	Schalte zuerst den Ton ein – die Tab spielt über die Soundkarte.
+1l1zxpv	Der Ton ist aus – schalte ihn oben mit Einschalten ein, die Tab spielt über die Soundkarte.
+99esg1	Ab dem Takt mit dem Cursor abspielen (Leertaste)
+mnd6bn	Kapodaster: Bund {n}
+po0sz	Geschrieben in Vitrium
+18wtq64	Bereite das PDF vor…
+12c8j1u	Der Browser hat das Druckfenster blockiert – erlaube Pop-ups.
+n8b7p7	Wähl im Druckfenster „Als PDF speichern“.
+1rwspsh	Aufnahme gespeichert: {name} ({t})
+rm8bap	Im Ordner anzeigen
+1s70rgs	Aufnahme
+p73kf6	Aufnahmeordner öffnen
+smncy3	Aufnahmen (WAV, 24 Bit) werden gespeichert in: {dir}
+awqmrd	Im Browser wird die Aufnahme beim Stoppen als WAV-Datei heruntergeladen.
+1fy806a	Schalte zuerst den Ton ein – aufgenommen wird, was du hörst.
+1jhzhtf	Umbenennen
+ew9em3	Abbrechen
+fqn3n4	Als neues Preset speichern
+hhyjzs	Gib ihm einen eigenen Namen – du kannst so viele eigene Presets haben, wie du willst.
+1wl6g6o	Mein Sound {n}
+1lqbi71	Preset überschreiben?
+xkljma	Überschreiben
+eo4791	Das Preset „{name}“ gibt es schon. Mit diesem Sound überschreiben?
+1d7wkmf	Preset umbenennen
+3rb48l	Preset löschen?
+142relr	„{name}“ wird endgültig gelöscht.
+ugswyy	Grundlagen
+2rn33w	Heavy & Power Metal
+1q8ej3u	Black, Death & Doom Metal
+1o97kx6	Modern & Nu Metal
+vuzzmj	Rock & Blues
+107eu8z	Grunge, Alternative & Indie
+1n03pr8	Clean & Ambient
+fv2kf5	Leads & Spezielles
+1knsuyv	Vorheriges Preset
+jk4kqv	Nächstes Preset
+tao4om	Aussehen
+163tc5n	Glas
+j8m6w5	Dunkel
+1pdb8mw	Gothic Metal
+q0zd4n	Version
+v9i6me	Nach Updates suchen
+40qzts	Neue Version herunterladen
+vyewnp	Prüfe…
+1ytayye	Es wurde noch keine Version veröffentlicht.
+1y2rf7o	GitHub ist nicht erreichbar – prüf deine Internetverbindung und versuch es erneut.
+k267ut	Eine neue Version {v} ist verfügbar (du hast {cur}).
+2l4h6z	Du hast die neueste Version ({cur}).
+18h8rnl	Update installieren
+pazg4s	Vitrium neu starten
+1k4745a	Starte neu…
+mp5k7s	Nur die geänderten Dateien werden heruntergeladen{size} – deine Einstellungen und Presets bleiben.
+11mcyzi	Die neue Programmversion wird heruntergeladen{size}, Vitrium installiert sie selbst und öffnet sich wieder – deine Einstellungen und Presets bleiben.
+6hn33o	Lade die neue Version herunter…
+113tc6c	Version {v} ist heruntergeladen und geprüft. Vitrium schließt sich, installiert sie und öffnet sich gleich wieder.
+1vz8hae	Neu starten und installieren
+g4xo9o	Schließe Vitrium und installiere…
+dwjth9	Diese Version braucht den neuen Installer.
+1b1he90	Lade das Update herunter und prüfe es…
+1r9nbkl	Das Update {v} ist bereit. Es wird nach dem Neustart von Vitrium verwendet.
+y1o2p5	Das Update hat die Signaturprüfung nicht bestanden, es wurde nichts geändert. Lade die neue Version von GitHub herunter.
+c87t83	Das Update konnte nicht auf die Festplatte gespeichert werden.
+1i67468	Das Update konnte nicht heruntergeladen werden – prüf deine Internetverbindung und versuch es erneut.
+u4bu08	Rauschunterdrückung am Eingang
+ns9a3j	Senkt Rauschen und Brummen der Soundkarte Band für Band, bevor irgendetwas es verzerrt – auch während du spielst. 0 = aus. Hilft am meisten bei einem Mikrofoneingang des Computers und bei Verzerrung.
+bz7hvd	Eingang und Noise Gate automatisch anpassen
+10ii131	Für jede Soundkarte merkt sich Vitrium das Rauschen und wie hart du spielst, und stellt daraus das Noise Gate jedes Presets ein. Wenn sich das Rauschen ändert oder die Soundkarte übersteuert, passt es sich selbst an.
+1j4vooe	Windows-Mikrofonpegel überwachen
+1xtj33p	Wenn ein anderes Programm (zum Beispiel Discord) ihn ändert, stellt Vitrium ihn zurück.
+1li2pfd	Die Soundkarte hat übersteuert – ich habe das Windows-Mikrofon auf {db} dB gesenkt und den Eingang angehoben, sodass der Sound gleich bleibt.
+155fw6n	Ich habe den Eingang nach deinem Spiel eingestellt: Eingang {g} dB, Noise Gate {t} dB. Einstellungen → Eingang einstellen macht es genauer.
+1288x69	Das Eingangsrauschen hat sich geändert (jetzt {n} dB) – ich habe das Noise Gate auf {t} dB verschoben.
+3lqrfe	Ein anderes Programm hat den Windows-Mikrofonpegel geändert ({b} dB) – ich habe ihn auf {a} dB zurückgestellt. Wenn das immer wieder passiert, schalte die automatische Mikrofonanpassung in Discord, Teams oder Zoom aus.
+1tdo0mb	Ton an eine Aufnahme anpassen
+3ic65b	An eine Aufnahme anpassen
+1or44ws	Stellt den EQ so ein, dass dein Sound zu einer Aufnahme passt
+1sug6vf	Vitrium vergleicht die Aufnahme mit deinem Sound und stellt den EQ nach dem Verstärker ein. Am besten an einer Stelle, wo die Gitarre am lautesten ist – ein Riff oder ein Solo ohne Gesang. Die Datei bleibt auf deinem Computer.
+rwsma8	Datei wählen…
+6s9hn9	Ab
+c446zc	Abschnitt abspielen
+ky4lc5	Stopp
+ipqpct	Dein Sound
+rxmgax	Schalte den Ton ein, wähl das Preset, das der Aufnahme am nächsten ist, und spiel etwa 10 Sekunden lang dieselbe Stelle.
+1a7cv9o	10 s aufnehmen
+ma0s3o	Ergebnis
+1rlmzi5	dein Sound
+jv3bsr	dein Sound mit EQ
+1okjnww	Stärke
+1l0xxoj	Schließen
+19ob72i	Auf den EQ anwenden
+psq1r	Lade einen Song, spiel dieselbe Stelle, und Vitrium stellt den EQ so ein, dass dein Sound zur Aufnahme passt.
+cwepyb	Lade…
+1rsftfa	Diese Datei kann nicht gelesen werden (versuch WAV, MP3 oder FLAC).
+19l9ovk	Spiel… noch {s} s
+1504y0s	Aufgenommen ({s} s).
+nxva45	Ich habe fast nichts gehört – schalte den Ton ein und spiel, während aufgenommen wird.
+r6ytxt	Eine Aufnahme für die Tonanpassung läuft bereits.
+1f9ck27	Das geht nicht während einer Aufnahme – stopp zuerst die Aufnahme.
+15x0g2n	Nimm jetzt deinen Sound auf (Schritt 2).
+1vdfiu	Wähl eine Aufnahme (Schritt 1).
+11kyx8o	Vitrium vergleicht die Klangfarbe der Aufnahme mit deinem Sound und stellt den EQ nach dem Verstärker ein. Es ändert nur die Farbe (Bässe, Mitten, Höhen) – Verzerrung und Verstärker kommen aus dem Preset, das du wählst. Die Datei bleibt auf deinem Computer.
+kpb4r7	Lade einen Song
+1fybc98	Abschnitt ab
+10kn9xx	Länge
+1osj9sz	Spiel dieselbe Stelle
+xcmvb4	Den lautesten Abschnitt wähle ich selbst. Wenn dort der Gesang dominiert, verschieb ihn auf ein Riff oder ein Solo.
+1fggvzl	Wähl das Preset, das der Aufnahme am nächsten ist (dieselbe Art von Verzerrung), schalte den Ton ein und spiel etwa 10 Sekunden lang dasselbe Riff.
+7a8nee	Mit der Aufnahme abgleichen
+1ade0ga	Doppelklick = 0
+ly0bei	Linear
+fs853h	Alle Bänder auf 0 dB
+19z6np9	Frequenzdiagramm
+fxo9kk	Mit EQ anhören
+1spfphr	Zurück zum Original
+1kngg3e	Spiel jetzt deinen Sound (Schritt 2).
+13u99ba	Wähl einen Song (Schritt 1).
+cx1tgg	Tiefen
+ign4wl	Körper
+1xviung	Untere Mitten
+1nr5vsy	Mitten
+x8a6qq	Obere Mitten
+890pv3	Biss
+zdq2cj	Höhen
+uynr0r	Dein Sound hat schon die Farbe der Aufnahme – der EQ muss sich kaum ändern.
+8j34wp	Größte Änderungen: {list}.
+klofdk	Der EQ kann den Abstand nicht ganz schließen – der Rest liegt in der Verzerrung oder im Verstärker. Probier ein Preset mit einem anderen Verstärker oder anderem Gain und nimm erneut auf.
+1u04gp9	Klick auf Mit EQ anhören und vergleiche. Wenn es dir gefällt, Auf den EQ anwenden.
+1xlzpb2	EQ aus der Aufnahme eingestellt – speichere ihn als eigenes Preset.
+4h2d6g	Test (ohne Soundkarte)
+jdj1pr	Testeingang – synthetische Gitarre
+1ig2jbb	<b>Verkabelung:</b> Gitarre → Soundkarte (USB-Interface mit einem „Hi-Z“/„Instrument“-Eingang) → PC. Der Mikrofoneingang des PCs funktioniert auch, aber mit mehr Rauschen.
+yydtw4	<b>Kopfhörer!</b> Wenn dein Eingang ein Laptop-Mikrofon ist und du über Lautsprecher spielst, fängt es an zu pfeifen (Rückkopplung).
+1r7jdm5	<b>Eingangspegel:</b> schlag hart an – die Eingangsanzeige sollte Gelb erreichen und der rote Punkt darf nicht aufleuchten. Die Verstärker werden wie echte Schaltungen berechnet, daher zählt der Eingangspegel: schwacher Eingang = weniger Verzerrung. Stell ihn mit dem Regler <i>Eingang</i> ein.
+1bgyn7f	<b>Box mikrofonieren:</b> zieh im Abschnitt BOX den Buchstaben <b>A</b> (oder <b>B</b>) über den Lautsprecher. Die Mitte gibt den hellsten, schärfsten Ton; zum Rand hin wird er dunkler und weicher. Abstand nimmt Bässe weg, Neigung nimmt Höhen weg, „hinten“ (bei einer offenen Box) ist ein dunkler, bassiger Ton mit umgekehrter Phase. Bei einer 4x12 klick in der Boxansicht auf einen anderen Lautsprecher.
+1qcfu9x	<b>Zwei Mikrofone:</b> schalte Mikrofon B ein und misch es mit A (z. B. dynamisch + Bändchen). „Phase ausrichten“ gleicht sie zeitlich an; schalte es aus, um den echten Phasenunterschied zu hören. Das Mikrofon „Raum“ fügt den Raum hinzu.
+1tnhmdl	<b>Band-Presets</b> sind Annäherungen nach öffentlichen Infos über ihr Equipment – keine exakten Kopien. Viel kommt auch von Gitarre, Tonabnehmern, Stimmung und vor allem deinen Händen.
+1v7f3u	<b>Latenz:</b> unter Windows fügt der Browser 60 ms oder mehr hinzu – das kann kein Seitencode beheben. Am PC nutze die App <b>Vitrium</b> (Vitrium.exe): Der Ton geht direkt über den Soundkartentreiber.
+p6qkgc	<b>Geringste Latenz:</b> wähl oben den Treiber <i>Vitrium Direct</i>, dann Eingang (wo deine Gitarre ist) und Ausgang (wo deine Kopfhörer sind). Während du spielst, nimmt Vitrium die Soundkarten für sich in 3-ms-Blöcken (insgesamt etwa 10 ms) – nichts zu installieren oder einzurichten. Andere Programme (Spotify, Discord) können sie währenddessen nicht nutzen. ASIO (z. B. ASIO4ALL) und WASAPI (etwa 30–40 ms) bleiben verfügbar.
+1iwxwb	<b>Regler:</b> mit der Maus nach oben/unten ziehen (feiner mit Umschalt), Mausrad, Doppelklick = Standardwert.
+wb0bho	<b>Effekte:</b> WAH arbeitet als Pedal (der Regler Pedal), als Auto-Wah, das deinem Anschlag folgt, oder als Autofilter. PITCH fügt eine Oktave nach unten oder oben, eine Quinte oder eine Dopplung hinzu. Bei DRIVE, MODULATION, DELAY und REVERB wählst du den Typ im Auswahlmenü – Regler, die in diesem Typ nichts tun, sind abgedunkelt.
+1bniute	<b>Looper:</b> klick auf <i>● Aufnahme</i>, spiel eine Phrase und klick auf <i>▶ Abspielen</i> – die Phrase wiederholt sich und du kannst darüber spielen. <i>● Overdub</i> fügt eine weitere Schicht hinzu, <i>Stopp</i> hält ihn an, <i>Löschen</i> fängt neu an (bis zu 60 s). Der Looper sitzt nach den Effekten, daher ändert ein neuer Sound die aufgenommene Schleife nicht.
+1t31tlt	<b>Eigene IR:</b> wähl in BOX „Eigene IR-Datei“ und lade eine .wav (z. B. ein kostenloses IR-Paket).
+109pkky	Vitrium läuft komplett auf deinem Computer – nichts wird ins Internet gesendet. Markennamen beschreiben nur einen Stil; Vitrium ist nicht mit ihnen verbunden und kopiert ihre Produkte nicht. Open Source (GNU GPL v3).

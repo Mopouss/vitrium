@@ -1,0 +1,1308 @@
+Vitrium – guitar amp & effects
+guitar amp & effects
+Power on
+Power off
+Turn the sound on/off
+Driver
+Input
+Output
+Channel
+Device
+Language
+ASIO has the lowest latency (e.g. the ASIO4ALL driver)
+(default)
+1 (left)
+2 (right)
+Smaller buffer = lower latency. If the sound crackles, pick a larger one.
+Input ▸
+The input is too hot (clipping in the sound card)
+Browser estimate – the real latency can be higher
+Tuner
+Mute
+Muted
+Put on headphones, then click Power on and allow access to the input (microphone).
+— cents
+{c} cents
+Standard tuning: E2 A2 D3 G3 B3 E4
+mute while tuning
+Needle
+Strobe
+All strings
+Tuner mode
+A4 lower
+A4 higher
+Bands standing still = in tune; the faster they run, the further off the note is (to the right = sharp)
+Strum all the open strings at once. An estimate: the overtones of the lower strings fall right on the B and the high E string (in Drop D also on the D). Such a reading is marked ≈ – it can be pulled a little, so finish those strings one at a time.
+Reference A4 (double-click = 440 Hz)
+Strum all the open strings
+{k} of {n} strings in tune
+Standard E A D G B E
+Half step down (Eb)
+Whole step down (D)
+Bass E A D G
+5-string bass B E A D G
+Presets
+Overwrite the selected preset of yours
+Save
+Save as…
+Delete
+● modified
+Metal – band styles (approximations)
+Other
+Mine
+Help & tips
+Compressor
+Modulation
+Volume
+Thresh
+Release
+Width
+Offset
+Rate
+Depth
+Time
+Feedback
+Length
+Tap in time – sets the delay time
+On / off
+Input sensitivity – a hotter input = more distortion
+Power tubes 
+amp default
+EL34 (British)
+6L6 (American)
+KT88 (big headroom)
+5-band EQ
+Lights up when the safety limiter tames a signal that is too loud
+open
+closed
+reducing −{x} dB
+Wah (pedal)
+Pedal
+Sens
+Reso
+Pitch / octave
+Octave down
+Octave up
+Both octaves
+Fifth +7
+Custom shift
+Detune (doubling)
+Bass from guitar
+ st
+Harmony in key
+{n} major
+{n} minor
+unison
+2nd
+3rd
+4th
+5th
+6th
+7th
+octave
+Rotary speaker
+Carrier
+Speed
+Killswitch (stutter)
+Open
+Digital
+Analog
+Tape
+Reverse
+Room
+Hall
+Spring
+EL84 (small British combos)
+6V6 (small American combos)
+6550 (big headroom)
+Clear
+● Record
+▶ Play
+● Overdub
+Turn the sound on and record a phrase.
+Empty – up to {max} s
+Recording… {t} s
+Playing {t} / {len} s
+Overdubbing {t} / {len} s
+Stopped ({len} s)
+Solid-state clean tone with huge headroom (in the style of a Roland JC-120) – ideal with chorus, clips hard when fully cranked.
+A small 1950s American combo (in the style of a Fender Tweed Deluxe): 12AY7 input tube, 6V6 power tubes, breaks up early and “breathes” nicely.
+A British 2x12 combo with a “top boost” tone circuit (in the style of a Vox AC30): chiming highs, EL84 power tubes that wake up early.
+A boutique “overdrive special” (in the style of a Dumble ODS): tone stack before the distortion, a smooth, singing and dynamic overdrive, 6L6.
+The British “orange” tone (in the style of an Orange Rockerverb): thick mids, hairy EL34 distortion.
+A modded British lead (in the style of a Friedman BE-100 / “hot-rodded” Marshall): an extra gain stage, tighter bass, EL34.
+An American “super lead” (in the style of a Soldano SLO-100): a smooth, singing cascaded preamp, 6L6.
+Modern American high-gain (in the style of a Peavey 5150): five cascaded stages, very tight bass, 6L6.
+Solid-state metal head (in the style of a Randall RG100ES): hard diode clipping, tight bass, aggressive upper mids, no tube compression.
+German high-gain (in the style of Engl / Diezel): tight and mid-focused, with a big 6550 power stage.
+Clean American tone with lots of headroom (in the style of a Fender Blackface), 6L6 power tubes.
+British crunch of the 60s and 70s (in the style of a Marshall Plexi), EL34 power tubes.
+Classic 80s rock and thrash (in the style of a Marshall JCM800 with a “cold” stage), EL34 power tubes.
+Californian lead: tone stack before the distortion + 5-band EQ (in the style of a Mesa/Boogie Mark IIC+), 6L6.
+Thick modern tone, looser bass and power supply “sag” (in the style of a Mesa/Boogie Dual Rectifier), 6L6.
+Very high gain and tight bass (in the style of modern high-gain heads), 6L6.
+Vintage bass combo with a flip-over amp (in the style of the 1960 Ampeg B-15 Portaflex, 25 W): the round, warm sound of the sixties, soft break-up when cranked.
+Solid-state bass head (in the style of the Gallien-Krueger 800RB): clean, punchy and bright with a huge headroom, 5-band EQ.
+Big all-tube bass head (in the style of the Ampeg SVT: 300 W, six 6550 power tubes): a huge rock sound that starts to growl at higher gain.
+Bass preamp and DI box with a tube amp emulation (in the style of the Tech 21 SansAmp Bass Driver DI): from a deep clean tone to an edgy crunch – sounds good straight to the desk, without a cab.
+British bass head of the 70s (in the style of the Marshall Super Bass, 100 W, EL34): a mid-heavy sound that turns hairy when cranked.
+Bass amp – the cabinet switched to {cab}, the mic to a bass setup.
+Guitar amp – the cabinet switched to {cab}, the mic to a guitar setup.
+Cabinet
+Mode
+Simulation with microphones
+Your own IR file (.wav)
+Off (direct signal)
+Speakers
+Click the speaker the selected microphone should point at.
+Microphone position
+Center
+Cap edge
+Cone
+Edge
+Off speaker
+Mic A
+Mic B
+on
+off
+Microphone type
+Front
+Back
+Distance
+Distance from the grille
+Tilt
+Tilt toward the center of the speaker
+Level
+invert phase
+small
+medium
+large
+Room size
+A room mic adds space and “air”.
+align the phase of mics A and B
+Frequency response
+Removes deep bass (metal: 80–100 Hz)
+Removes harsh treble (metal: 8–10 kHz)
+IR level
+Level of your own IR file
+Load IR file…
+IR “{name}” loaded.
+Could not load the IR: {err}
+IR file: {name}
+Load an IR file (.wav) first
+No IR file loaded
+Bass
+Your own
+NAM capture
+Your own amp “capture” from a Neural Amp Modeler file (.nam, e.g. from TONE3000). Vitrium’s pedals, cab and effects stay around it.
+NAM capture: how much signal goes into the model (±12 dB)
+NAM capture: an EQ after the model
+Does nothing with a NAM capture – the model has its own power amp
+NAM capture: load a .nam file with the button below the knobs – the amp stays silent until then.
+Load .nam file…
+NAM model “{name}” loaded.
+It is too big to remember – load it again after a restart.
+Could not load the NAM file: {err}
+this is not a Neural Amp Modeler file (.nam)
+Vitrium cannot play the model type “{a}” yet
+the model uses an A2 option Vitrium cannot play yet ({d}) – try another model or its A1 version
+the file is too big
+the file is damaged or incomplete ({d})
+(the sound runs at {r} Hz – Vitrium resamples it)
+This capture includes the cab – set the Cabinet section’s mode to Off.
+What is NAM and where to get it?
+What is a NAM capture
+VST3 plugin
+Vitrium as an effect in your DAW (Reaper, Cubase, Studio One, Bitwig, Ableton…): the plugin sends the track’s sound to Vitrium and back, without added latency. It plays exactly like this window and you set it here – presets, knobs, cab and NAM. Vitrium has to be running; without it the plugin passes the guitar through dry.
+Install the VST3 plugin
+Install again
+Update the plugin
+Not installed
+Installed
+Installed – playing in the DAW {n}×
+The plugin is in {dir}. Rescan the plugins in your DAW (if it does not find it, add this folder to its VST3 paths) and put Vitrium on the guitar track.
+The plugin cannot be replaced – close the DAW that uses it and try again.
+The installation failed: {err}
+Capture my amp…
+Capture your amp
+Vitrium records your real amp through the audio interface and learns a NAM model of it (no internet)
+Vitrium sends a test signal into your amp (about 2.5 minutes), records what comes out and learns a NAM model from it – right on your computer, without the internet. The result is an ordinary <b>.nam</b> file that also plays in other programs with NAM.
+<b>Careful:</b> <b>never</b> connect the amp’s speaker output straight to the audio interface – it destroys it. Always switch a tube amp on with a load (a cab or a load box).
+Interface output → (a reamp box, if you have one) → amp input. Amp output through a <b>load box with a line out</b>, a <b>DI out</b> or a <b>mic in front of the cab</b> → interface input. Set the amp the way you want it and unplug the guitar. A pedal or a preamp is captured the same way.
+Turn the speakers down and start the test – a loud tone plays. Set <b>Output</b> (and the input gain on the interface) so the input sits between −18 and −3 dB and never clips.
+Wiring
+Amp comes back into
+input 1
+input 2
+Name
+My amp
+Level test
+Stop the test
+Recording and learning
+Accuracy
+Record and learn
+Most faithful (standard)
+Balanced (lite)
+Fast (feather)
+about {n} min
+Stop and use it
+Save .nam file
+Capturing an amp needs the Vitrium app (sound through the audio interface, not through the browser).
+Switch the sound on first (Power on).
+Too hot – the interface input clipped. Lower Output or the input gain on the interface.
+Nothing comes back – check the wiring, the input ({n}) and that the amp is on.
+Weak – raise Output or the input gain on the interface (aim for −18 to −3 dB).
+The level is good.
+Preparing the signal…
+Could not start: {err}
+Recording the amp… {s} s to go
+the recording was interrupted (the sound went off or the interface restarted)
+the signal did not come back – check the wiring and the input (found {q} %)
+Recording cancelled.
+The recording failed: {err}
+Note: the input clipped {n}×, the model will be less faithful – consider a lower level and recording again.
+Recorded (round trip {ms} ms). Learning the amp…
+Learning the amp: epoch {e} of {n}, accuracy (ESR) {esr}, about {m} min left
+excellent
+good
+usable
+weak – check the wiring and the level and record again
+Done in {m} min: the model “{name}” plays and is in your NAM library. Accuracy {q} (ESR {esr}).
+Learning failed: {err}
+Cancel the amp capture?
+The recording or learning in progress is lost.
+People record their <b>real</b> amp with Neural Amp Modeler (NAM) and get a small <b>.nam</b> file – a “capture”. Vitrium plays it and you play through that very amp. TONE3000 has hundreds of thousands of them, free.
+Vitrium’s amps
+What it is
+The amp’s circuit, calculated in software
+A recording of one particular amp
+Knobs
+Each one changes the sound like on the real amp
+Gain and EQ; the rest of the settings are “baked into” the recording
+Choice
+About 20 amps and hundreds of presets
+Almost any amp someone has recorded
+Download needed
+No, it is in the app
+Yes, one file (once)
+Pedals, cab, effects
+Yes
+Yes, the same
+Find an amp
+Download the model
+Load it into Vitrium
+Got it
+Go to <b>tone3000.com</b>, search for an amp (e.g. “JCM800”, “5150”, “Dual Rectifier”) and keep <b>NAM</b> in the <b>Format</b> filter. Best is the <b>Amp Head</b> type – Vitrium adds the cab.
+On the tone’s page download its model (a <b>.nam</b> file; if you get a .zip, unpack it). Vitrium plays the new <b>A2</b> format (it plays the full-size A2-Full of the file) and the older <b>A1</b>. If you only find the A1 download: scroll down to <b>Models</b>, choose <b>A1 Legacy</b> and click <b>Download all A1</b>.
+Remove this model from Vitrium’s library (the file on your computer stays)
+Order: {list}
+Drag the name to move the pedal elsewhere in the chain (or Alt + ← / →)
+move: Alt + ← / →
+Player
+Player: a song to play along with – slower without a change of key, another key, a loop
+Open a song…
+Play
+Pause
+Click = jump, drag = an A–B section that repeats, double-click = the whole song
+Repeat the marked section (no section: the whole song)
+Speed without a change of key (double-click the number = 100 %)
+Slower
+Faster
+Key in semitones without a change of speed (double-click the number = 0)
+A semitone down
+A semitone up
+Song volume
+Close the player (the song stays loaded)
+Drop a song here or click Open a song…
+empty file
+at most {min} min
+The player plays through the amp – switch the sound on first (Power on).
+Player: play / pause
+Player: no song
+Player playing
+Player paused
+The song’s chords – an estimate only: with clean guitar or piano and bass they are mostly right; in a dense mix with distorted guitars major and minor often get mixed up. It knows major and minor chords.
+Key (estimate): {k}
+minor
+major
+tuning {c} cents
+Chords (estimate)
+Preset browser
+Search presets
+Search presets (Ctrl+F)
+Search: band, style, amp…
+★ Favourites
+Recently used
+Add to favourites
+Remove from favourites
+Presets: {n}
+Nothing found.
+None yet.
+No favourites yet – click the ☆ next to a preset.
+Undo: step {i} of {n}
+Redo: step {i} of {n}
+Compare your edits with the saved preset
+◐ hearing the saved one
+Setlist
+Setlists
+On stage
+On stage ▶
+New
+Song
+Preset
+Delay
+Songs in the order you play them. Each one remembers a preset, a scene, a delay tempo and notes. On stage you switch with the arrow keys, PageUp / PageDown, the space bar or a MIDI foot switch.
++ Add a song with the current sound
+New setlist
+For example the name of the gig or the band.
+Setlist {n}
+My setlist
+Create
+Rename setlist
+Delete the setlist?
+“{name}” will be deleted for good. The presets stay.
+You have no setlist yet. Add a song – a setlist is made for it.
+The setlist is empty. Set up a sound and add a song.
+Song title
+Title of song {n}
+missing: {name}
+– no preset –
+no preset
+as saved
+The scene the song starts in (if the preset has it)
+Tempo (BPM)
+The song’s tempo – it sets the delay time. Empty = the preset’s time.
+Delay per beat
+Delay: quarter, dotted eighth, eighth or triplets
+Play this song
+Move up
+Move down
+Remove from the setlist
+Notes
+Notes for the stage: key, capo, who starts…
+The setlist could not be saved (the browser did not allow storage).
+The preset “{name}” is missing – the sound stays as it is.
+The setlist is empty
+The setlist is empty – add songs to it.
+the file holds no setlist
+Imported setlist “{name}”: {n} songs, new presets: {p}.
+Previous
+Next
+Next song
+Previous song
+Song {n}
+Last song
+Next: {t}
+scene {s}
+{bpm} BPM, delay {d} = {ms} ms
+{i} / {n}
+Full screen
+Window
+Exit (Esc)
+→ / PageDown / space: next   ← / PageUp: previous   1–4: scene A–D   T: tuner   M: mute   Esc: exit
+Setlists: songs in order with presets, tempo and notes
+On stage: big letters, the next song with an arrow key, PageDown or a foot switch
+Scenes
+Two amps
+A second amp B plays next to A – like two heads after an ABY box
+Two amps: you are now editing B. Switch A | B; Mix sets how much of B you hear.
+Edit amp {x}
+Mix A–B
+Mix A–B: left only A, right only B
+Flip the polarity of B – if the two amps sound thin together
+Amp mix A–B
+Amp B plays the same NAM capture as A.
+Scene
+Scene A
+Scene B
+Scene C
+Scene D
+Next scene
+Scene {s}
+Scene {s}: a copy of the sound for now – change what you like in it and save the preset.
+Name of scene {s}
+For example Rhythm, Solo or Chorus.
+Scene {s} – click switches, double-click renames, right-click assigns MIDI
+Scene {s} – empty: a click creates it as a copy of the current sound
+Delay and reverb ring out after switching off (spillover)
+Echoes and reverb ring out naturally when you switch the pedal off or change the scene or preset. Without it they stop at once.
+MIDI control
+Control Vitrium with a MIDI pedalboard or controller
+MIDI channel
+Program Change selects
+My presets
+All presets (in list order)
+Nothing
+Assign…
+What to control
+Quickest: right-click a knob, a pedal switch, the preset arrows or a looper button, then press a button or move a pedal on the controller. Assign an expression pedal as Wah or Volume pedal.
+MIDI assignment
+Remove assignment
+All
+Amp
+Note {n}
+Sound on
+Record / play
+Recording on / off
+Expression pedal
+Volume pedal
+Wah (switches itself on)
+MIDI is not allowed – allow it in the browser next to the page address.
+MIDI: there is no preset no. {n}.
+Move a knob or an expression pedal on the MIDI controller.
+Press a button on the MIDI pedalboard or controller.
+Now: {src}
+CC {n} – checking whether it is a button or a latching switch…
+This is a button – for smooth control move a knob or a pedal (CC).
+MIDI: {src} controls “{name}”.
+This browser has no MIDI.
+MIDI control is off.
+Connecting MIDI…
+MIDI connects when you assign something.
+Connected: {list}
+No MIDI device – connect a pedalboard or controller over USB.
+Last message: {what} (channel {ch})
+Nothing is assigned yet.
+Button
+Latching
+Switch type
+A button sends a message when pressed and when released; a latching switch stays where it is
+Pedals on / off
+Presets, looper and more
+Remove
+(not remembered)
+Your NAM models ({n}) – pick the one that plays
+This NAM model could not be read from storage – load its file again.
+Playing NAM model “{name}”.
+Remove the NAM model?
+“{name}” will be removed from Vitrium’s library. The .nam file on your computer stays, you can load it again any time.
+NAM model “{name}” is removed from the library.
+This preset was saved with a NAM model that is no longer in the library – the selected one plays.
+the library is full ({n} models) – remove one first
+Click <b>Load .nam file…</b> and pick the downloaded file. Vitrium adds it to your list of models (you can have several and switch between them) and evens out its loudness by itself. Your saved preset remembers which model it played with. If it is the <b>Amp + Cab</b> type (with the cab), set the Cabinet section’s mode to <b>Off</b>.
+No model – load a .nam file (the amp is silent until then).
+by {a}
+{n} parameters
+The NAM model could not start ({c}).
+This browser has no WebAssembly SIMD – the NAM model runs in a slower mode and loads the CPU more.
+Room mic: {d} m from the cabinet
+The room mic stands in the room in front of the cabinet.
+The mic is BEHIND the cabinet
+The mic is off
+center (dust cap) – brightest
+dust cap edge – balanced
+cone – darker, fuller
+cone edge – dark
+off the speaker – very dark
+up
+down
+right
+left
+front
+back
+{spk} speaker • {where}{dir} • {x} / {y} cm from center • {side} {dist} cm
+top left
+top right
+bottom left
+bottom right
+single
+4x12 closed
+2x12 closed
+2x12 open (combo)
+1x12 open combo
+8x10 closed (bass)
+4x10 closed (bass)
+1x15 closed (bass)
+4x15 closed (bass)
+upper middle left
+upper middle right
+lower middle left
+lower middle right
+Bass 10" – punchy, bright
+Bass 15" – deep, round
+V30 style – aggressive mids
+Greenback style – warm vintage
+T75 style – scooped mids, sharp highs
+Jensen style – American clean, sparkly
+Alnico Blue style – chiming, bright
+Creamback style – full, smooth
+Dynamic (57)
+Dynamic (421)
+Ribbon
+Condenser
+Cabinet simulation error: {err}
+Starting…
+This browser does not support AudioWorklet. Use a current Chrome or Edge.
+The browser did not allow access to audio input. Open the file in Chrome or Edge.
+Could not load the saved IR file.
+input
+Running • {input} • {rate} Hz. Strum and watch the Input meter.
+Access to the input was denied. Click the lock/camera icon next to the address, allow the microphone and try again.
+No audio input found. Connect a sound card (or microphone) and try again.
+Error: {msg}
+Off.
+Input changed.
+Could not open the input: {err}
+Could not change the output: {err}
+Could not save presets (the browser blocked storage).
+Preset name:
+My sound
+Saved to “{name}”.
+Delete the preset “{name}”?
+the file contains no presets
+Imported presets: {n}.
+Import failed: {err}
+latency reported by the driver
+estimate
+{name} • {api} • buffer {frames} • {how} incl. 1 buffer for processing
+ • CPU {cpu} % • dropouts {x}
+{name} is ready: pick a driver and sound card, then click Power on.
+ Tip: with the free ASIO4ALL driver the latency gets even lower – see Help.
+{name} found no sound card.
+Sound stopped: {reason}
+The Vitrium sound engine does not respond – close Vitrium and open it again.
+Cannot connect to Vitrium Live. Is its window running? (start “Vitrium Live.cmd”)
+Lost the connection to the sound engine – reconnecting…
+Lost the connection to Vitrium Live – is its window still running? Reconnecting…
+Could not load the IR file: {err}
+{name} • {api} • {dev} • {rate} Hz • buffer {frames} ({ms} ms). Strum and watch the Input meter.
+The sound engine is not ready yet – try again in a moment.
+Vitrium Live is not running – start “Vitrium Live.cmd” and use the page it opens.
+Starting the sound…
+unknown error
+Connecting to the sound engine…
+The device “{name}” is not connected now – check Input and Output.
+The sound card went quiet{reason} – waiting for it to come back, the sound will resume by itself.
+Vitrium Direct (no ASIO)
+shortest (3 ms)
+ Vitrium now has the sound cards to itself – other programs cannot hear them while you play.
+Set input
+Measures the noise and your hardest strum, then sets the input level and the noise gate (and turns the Windows microphone level down if the sound card clips)
+Turn the sound on first (Power on), then set the input.
+1/2: Do not play, mute the strings with your hand – measuring the noise…
+2/2: Now strum hard – as hard as you ever play… (5 s)
+The sound card was clipping – I turned the Windows microphone level down to {db} dB. Once more…
+I did not hear the guitar – check Input and Channel at the top and try again.
+Done: noise {n} dB, hardest strum {p} dB → Input {g} dB, noise gate {t} dB.
+ I turned the Windows microphone level down by {d} dB (this applies to other programs too).
+ The sound card still clips: turn the microphone down in Windows and switch off “microphone boost” (Settings → Sound → input).
+Settings
+Done
+Sound
+Guitar
+App
+About
+Vitrium Direct has the lowest latency and needs nothing installed
+Measures the noise and your hardest strum, then sets the input level and the noise gate (and turns the Windows microphone level down if the sound card clips).
+Windows microphone level
+Keep the PC awake while playing
+Background colour follows the amp
+Interface size
+Running: latency ~{ms} ms • CPU {cpu} % • dropouts {x}
+Choose where your guitar (Input) and headphones (Output) are plugged in.
+In the browser the sound card is chosen when you turn the sound on; the Vitrium app has the lowest latency.
+Vitrium – guitar amp & effects. Runs entirely on your computer, nothing is sent to the internet – it only connects to GitHub when you click Check for updates. Open source under the GNU GPL v3 – changed versions must stay open. Fonts Instrument Serif and Instrument Sans (SIL Open Font License).
+Record
+Stop recording
+Records what you hear to a WAV file
+Backing band
+Drums, bass and keys from chords – from the playhead on
+Chords
+Chords, for example: Am F C G  or  | Am | F C | G7 | % |
+Style
+Ballad
+Suggest chords
+A typical chord progression for this style in the chosen key
+Keys sound
+Create the band
+Adds drums, bass and keys tracks from the playhead on
+Everything is synthesized right in Vitrium. The band arrives as ordinary tracks – edit its patterns and notes like anything else. Tempo and meter come from the project.
+Bars of chords: {n}. In all, with the ending: {all} bars.
+Unknown chord: {c}
+% has nothing to repeat.
+Type chords, for example Am F C G.
+64 bars of chords at most.
+Tick at least one instrument.
+The band is ready: {n} tracks, {bars} bars. Undo (Ctrl+Z) removes all of it.
+Band – drums
+Band – bass
+Band – keys
+Studio
+Tabs
+View
+Metronome
+Count-in
+Loop
+Keyboard
+Split
+Export WAV
+Library
+Mix
+Panel
+Zoom
+To the start (Enter)
+To the start
+Play / stop
+Metronome (M)
+Play (space)
+Stop (space)
+Record on the chosen track (R)
+Stop recording (R)
+Counts one bar in before recording
+Loop – repeats part of the song (L)
+Play on the PC keyboard – keys and drums (Ctrl+K)
+Undo (Ctrl+Z)
+Redo (Ctrl+Y)
+Splits the selected clip at the playhead (S)
+Adds a section marker (Chorus, Verse…) at the playhead
+Project: new, rename, add an audio file, folder
+Mixes all tracks into one file – WAV, FLAC or MP3 (pick the format in the Mix panel)
+Zoom (Ctrl + mouse wheel)
+Hide the panel
+Show the panel
+Project
+New project…
+an empty song with its own folder
+New project
+Project name
+Rename…
+Rename the project
+Add an audio file…
+WAV, MP3, FLAC… at the playhead
+Open the project folder
+takes and exports
+recorded through the amp
+through the amp, with a bass preset
+Vocals
+mic, effects and autotune
+Keys
+piano, organ, synths – mouse, PC keyboard or MIDI
+Drums
+ready-made beats by genre, or your own
+Effects
+cymbals, whooshes, risers, impacts…
+an empty track for audio or a file
+Intro
+Verse
+Pre-chorus
+Chorus
+Bridge
+Solo
+Outro
+Track
+New track
+{n} of 16
+Record on this track
+{kind} – drag up/down = move the track
+Track name
+Mute the track
+Solo – hear only this track
+More track options
+Volume (double-click = 0 dB)
+Pan
+Pan (double-click = centre)
+Track sound and effects
+Delete the track
+Delete the track “{name}”?
+Its clips are deleted too. Undo brings it back.
+Double-click in the strip = new marker (Intro, Chorus…)
+Markers
+Drag in the strip = set the loop
+loop · 1 bar
+loop · {n} bars
+recording
+count-in
+Click ● on a track and press R – whatever you play is recorded. Or add drums and keys with + Track.
+Double-click the track to create a clip, or pick a ready-made beat in the Library.
+Drop an audio file (WAV, MP3…) or an effect from the library here – it becomes a new track.
+{name}: click = jump here, drag = move, double-click = rename, Delete = remove
+Double-click = add a marker (Intro, Chorus…)
+Loop: click = on/off, drag = move, edges = length
+Drag = set a loop (it repeats while playing and recording)
+Click = move the playhead (Shift = exactly)
+Drag = trim the start
+Drag = shorten / lengthen
+Drag = repeat the clip (loop)
+Drag = fade in
+Drag = fade out
+Takes – choose the best one in the Clip tab
+Drag = move (Shift = no snapping), right-click = options
+Double-click = new clip
+Double-click = effects library
+Drop an audio file or an effect from the library here
+Marker at {time}
+Custom name…
+New marker
+Name of the song section
+Marker
+Add
+Rename the marker
+Jump here
+Loop up to “{name}”
+Loop: 4 bars from here
+Delete the marker
+Add a marker here
+Loop this bar
+Turn the loop off
+Turn the loop on
+New beat here
+Beat from the library…
+New notes here
+Insert an effect from the library…
+Add an audio file here…
+Bar {n}
+No repeats
+Repeat {n}×
+Edit
+Rename the clip
+Split here
+Reverse (play backwards)
+Takes ({n})…
+Turn the sound on first – the studio plays through the sound card.
+The sound is off – turn it on with the On button at the top, the studio plays through the sound card.
+Custom sound
+Recorded: {name}
+(another take – choose it in the Clip tab)
+Loop: 4 bars from the playhead. Drag its edges in the Loop strip above the bars.
+Loading {name}…
+Added: {name}
+Cannot read this file ({err}).
+Exporting…
+Re-amping with the current sound…
+Done: {n} new take(s) with the sound "{name}". The original takes stay as choices in the clip.
+Change the sound after recording
+Hear it through the current amp
+The track plays through the amp: start playback, switch to Amp and change the preset, knobs or NAM – you hear it at once.
+During playback the takes' clean input goes into the amp instead of the recorded sound
+Use this sound
+Makes new takes of the whole track with the amp's current sound (the originals stay as choices)
+{n} take(s) with a clean input (DI) – the sound can still be changed.
+No take with a clean input yet – it is saved with every new take through the amp.
+No need to play it again: Vitrium also saves the guitar's clean sound when recording. Switch listening on, set the sound, and when you like it, use it.
+Recorded with the sound
+unknown
+New take with the current sound
+Plays this clip's clean input (DI) through the amp as it is set now – the original take stays as a choice
+Exporting {fmt}…
+(turned down so it does not clip)
+Select a clip (click it) and put the playhead where you want to split it.
+The playhead is not inside this clip – click the clip where you want to split it.
+Keys: play with the mouse in a clip, the PC keyboard (Keyboard button) or a MIDI keyboard. Double-click the track = a new clip with notes.
+Drums: pick a beat in the Library, or double-click the track and click in your own.
+The PC keyboard plays a Keys or Drums track – add one with + Track.
+The PC keyboard plays drums on the {name} track: {keys}.
+The PC keyboard plays the {name} track: row {white} = white keys, {black} = black keys, {down}/{up} = octave.
+Octave: C{n}
+Velocity: {v} %
+Nothing is selected
+Your first take
+Click ● on a track and press R (or the big red button) – a count-in plays and whatever the amp plays is recorded. Then click the clip to select it and edit it here.
+Add an audio file
+Pick a ready-made beat by genre in the Library, or create an empty one and click the hits into the grid.
+Beat library
++ Empty beat
+Create a clip and draw notes with the mouse, or record: turn on Keyboard (Ctrl+K) or plug in a MIDI keyboard, click ● and press R.
++ Empty notes
+Play on the PC keyboard
+A crash to start the chorus, a riser before the drop, a whoosh for a transition. Pick one in the library and insert it at the playhead, or drag it with the mouse.
+Effects library
+Plug in a mic, click ● on the track and press R. While recording you hear yourself with the effects; autotune and the vocal effects are in the Track tab.
+Vocal effects and autotune
+Track sound
+Clip name
+Plays the clip backwards – the classic “reverse” effect
+Clip
+Fade in
+none
+Fade out
+Repeat
+Duplicate
+Split at the playhead
+Write as a tab
+Vitrium listens to the notes and turns them into a tab (works best with a clean sound and single notes)
+Takes
+When you record the same spot again, or record with the loop on, every attempt is kept as a take. Pick the best one here – nothing gets lost.
+▶ = hear the take from the start of the clip. The chosen take plays; the others stay in the project until you delete them.
+Listen
+Delete the take
+The playing take cannot be deleted
+Beat grid
+Click = hit, drag to draw several at once. Shift = accent, Ctrl = soft hit (ghost), right-click = change the strength. Click a name = hear it.
+Kit
+1 bar
+{n} bars
+Pattern length
+Grid
+1/8 triplet
+1/16 triplet
+Swing
+Pushes every second hit later – a “swinging” feel (shuffle, hip-hop)
+Beat from the library
+Choose and replace…
+Hear the pattern
+Plays just this pattern (2×), without the other tracks
+Click = hear it
+Kick
+Snare
+Clap
+Closed hi-hat
+Open hi-hat
+Tom 1
+Tom 2
+Floor tom
+Crash
+Ride
+Instrument
+Velocity
+Velocity of the selected notes (or of new ones when nothing is selected)
+Quantize
+Snaps the note starts to the grid (the selected ones, or all)
+Delete selected
+click = note · drag = move · edge = length · right-click = delete · wheel = pitch, Ctrl = zoom
+Piano roll – the clip's notes
+Notes snapped to the {g} grid.
+Select notes (click, Shift for more).
+Select a track by clicking its header on the left.
+Record here
+Arm this track for recording
+Sounds from the library: cymbals, whooshes, risers, impacts… Insert them at the playhead or drag them onto the timeline.
+Open the effects library
+An audio track: a take through the amp, or an audio file (WAV, MP3…) dropped on the timeline. Autotune works here too.
+Equalizer
+Low cut
+High-pass filter: removes rumble and hum below this frequency
+… at frequency
+Evens out loud and quiet parts – vocals or bass sound steadier
+Evens out the volume: lifts the quiet parts, tames the peaks.
+Doubles the sound and spreads it wide.
+Autotune
+Key
+Scale
+Retune speed
+robot
+natural
+0 = jumps to the note instantly (robot effect), higher = gentle, natural correction
+Major
+Minor
+Pentatonic
+All notes (chromatic)
+Space
+Reverb
+How much of the track goes to the shared reverb (set it up in the Mix tab)
+How much of the track goes to the tempo-synced delay (Mix tab)
+A shared reverb and delay for all tracks – set them up in the Mix tab.
+Amp sound
+Load into the amp
+The amp now has the “{name}” sound – you can keep recording with the same tone.
+Sets the amp exactly as it was when this track was last recorded
+Last recorded with
+No take yet – the sound is remembered when you first record.
+Bass is recorded through the amp: in the Amp view pick a bass preset (category Bass) – or “Bass from guitar” if you only have a guitar.
+Guitar is recorded through the amp – set the sound in the Amp view. Vitrium remembers the preset when you record, so you can bring it back later.
+Open the amp
+Input 1
+Input 2
+Hear yourself in the headphones
+While the track is armed for recording you hear the mic with its effects (the amp is muted then)
+Vocals: the {name} preset.
+Sound card input
+Microphone
+While a vocal track is armed (●), the amp is muted and you hear your voice with the effects.
+Vocal presets
+Clean
+Radio
+Robot
+octave C{n} · {down}/{up} changes it · {vd}/{vu} velocity {v} %
+MIDI
+MIDI: no device – plug in a keyboard over USB.
+Connect a MIDI keyboard
+PC keyboard
+Pads
+HH
+Open HH
+Shift = a harder hit
+Rock
+full, natural sound
+Metal
+hard kick, sharp snare
+Funk
+dry and tight
+Jazz
+soft, with a ride cymbal
+Electro
+drum machine, synthetic sounds
+Piano
+concert grand
+Electric piano
+soft and bell-like
+Organ
+jazz, with percussion
+Rock organ
+full and gritty
+Synth lead
+for solo lines
+Synth bass
+deep and punchy
+Pad
+washes and chords
+Strings
+ensemble
+Bells
+metallic, ringing tone
+Acoustic guitar
+plucked strings
+Electric guitar
+clean pickup
+Drum beats
+Sound effects
+▶ listen · Insert = at the playhead · or drag onto the timeline
+Insert
+fill
+Inserts the beat at the playhead (4 bars, a fill 1 bar) and moves the playhead past it
+Replace
+The selected clip plays: {name}
+Replaces the beat in the selected clip
+Inserted: {name} ({len}). The playhead is past it – the next beat goes right after.
+Inserted: {name}
+(ends at the playhead)
+Punk
+Pop
+Disco
+Blues
+Reggae
+Hip-hop
+Basic beat
+Chorus on the ride
+Tom fill
+Double kick
+Blast beat
+Gallop
+Half-time riff
+Straight beat
+Polka beat (skate punk)
+Syncopation with ghost notes
+Four on the floor
+Ballad (half time)
+Disco with claps
+Shuffle
+Slow blues (12/8)
+One drop
+Steppers
+Boom bap
+Trap
+Swing (ride)
+Bossa nova
+Waltz (3/4)
+Ballad (6/8)
+Snare fill
+Stop (break)
+a hit to start a section
+Reverse crash
+swells for 1 bar – ends at the playhead
+Whoosh up
+rising transition
+Whoosh down
+falling transition
+Riser (2 bars)
+builds up – peaks at the playhead
+Downlifter
+falls away after a peak (1 bar)
+Impact
+a huge hit
+Sub drop
+a deep bass drop
+Snare roll (2 bars)
+speeding-up snare – ends at the playhead
+Laser
+a synth “pew”
+Chimes
+a soft rising sparkle
+Gong
+a long metallic ring
+Lights up when the mix reaches the top – the limiter then keeps it from clipping
+Master
+There is a limiter at the end: the mix does not clip even when the tracks play loud together.
+Damping
+How much of each track goes to the reverb is set in the Track tab → Space.
+Timing
+Dotted 1/8
+1/4 triplet
+The delay follows the song tempo and bounces between left and right.
+Take offset
+If takes sit off the beat, shift them: a positive number = earlier, negative = later. Vitrium already makes up for the sound card latency itself.
+Sound card latency: {ms} ms – takes are shifted automatically.
+The sound card latency is made up for automatically when the sound is on.
+Metronome and recording
+Finished song
+Export mixes all tracks, reverb and delay included, into one file in the project folder. WAV and FLAC are full quality (24 bit; FLAC is lossless and about a third smaller), MP3 is for sending and the web.
+Format
+Export
+WAV (24 bit)
+FLAC (lossless, 24 bit)
+MP3 320 kb/s
+MP3 192 kb/s (smaller)
+Project folder
+Current tab
++ New tab
+More: from a recording, rename, bars, delete
+More
+Metronome while playing
+Counts one bar in before playing
+Repeats the selected bars (or the bar with the cursor) – for practising a hard part (L)
+Slow down for practice – the pitch stays the same. Double-click = 100 %
+Plays through the amp with your current sound
+A clean acoustic guitar sound
+Acoustic
+Saves the tab as text (TXT) – easy to send or paste into a message
+Saves the tab as a PDF for printing
+Note length
+Technique
+Inserts a chord at the cursor
+Chord
+Artist
+Tuning
+Capo
+Tablature
++ Bar
+Write down a riff, a solo or a whole song. Vitrium plays it back at your tempo – slowed down too, with a loop for the hard parts – and you can save it as TXT or PDF.
+From a studio recording
+Numbers are frets, the horizontal lines are strings (the thinnest on top). You type with the keyboard: arrows, numbers 0–24 and the letters H, S, B, V, M, X for techniques.
+fret
+next beat
+string
+select
+techniques
+copy
+play
+{name} note
+quarter
+eighth
+sixteenth
+thirty-second
+whole
+half
+Dot – makes the note half as long again (.)
+fret {n}
+H/P
+Hammer-on / pull-off – a note without picking (H)
+Hammer-on / pull-off
+Slide
+Slide – glide the finger along the string (S)
+Bend
+full
+Bend – push the string up: full, ½, 1½ (B)
+Vibrato
+Vibrato (V)
+P.M.
+Palm mute – damp with the edge of the palm (M)
+Palm mute
+Dead
+Dead note – just a click, no pitch (X)
+Dead note
+Standard (E A D G B E)
+Drop D (D A D G B E)
+Eb – half a step down
+D – a whole step down
+Drop C (C G C F A D)
+DADGAD
+Open G (D G D G B D)
+Bass (E A D G)
+Major and minor
+Seventh chords
+Power chords
+Chord shapes for standard tuning (also Eb and D tuning)
+No tabs yet
+Tab {n}
+New tab
+Tab name (also the file name)
+Rename the tab
+{name} (copy)
+{name} (copy {n})
+Copy created: {name}
+Delete the tab “{name}”?
+The file is deleted from the Tabs folder. This cannot be undone.
+Deleted: {name}
+Saved
+Saving…
+Saved.
+Saved: {name}
+Type a fret number (0–24) – the note goes on the string under the cursor. Move with the arrow keys.
+Nothing on this string – Delete removes the note under the cursor (strings ↑ ↓), select with Shift+arrows.
+Type a fret number first – the technique is added to the note under the cursor.
+This length cannot be dotted in this grid – choose a finer grid.
+That is as far as it goes – frets run from 0 to 24.
+There is no string there.
+The same note does not fit on that string.
+Copy something first: select bars (Shift+arrows or the mouse) and press Ctrl+C.
+A bass has 4 strings – {n} notes on the 5th and 6th strings were removed (Ctrl+Z brings them back).
+Chord {name} – the → arrow moves on.
+Loop: bars {a}–{b}. Select other bars with Shift+arrows or the mouse.
+Selection: bars {a}–{b}
+Bar {bar} · string {s} ({name})
+Cut ({n} notes) – paste them at the cursor with Ctrl+V.
+Copied ({n} notes) – paste them at the cursor with Ctrl+V.
+Copy
+Cut
+Paste
+Delete the selection
+Delete the note
+Play from this bar
+Insert an empty bar here
+Delete bar {n}
+Note: {name}
+From a studio recording…
+Vitrium listens to the guitar notes and writes them down
+Bars
+Add a bar at the end
+Insert a bar before bar {n}
+Tabs folder
+Delete the tab
+Project “{name}”
+There is no guitar take in the project
+Record one in the Studio and come back
+Works best with a clean sound and single notes (not chords).
+Listening to “{name}” and writing down the notes…
+Done: “{name}” – {n} notes. A transcription from a recording is never perfect, so check it and fix it up.
+Turn the sound on first – the tab plays through the sound card.
+The sound is off – turn it on with the On button at the top, the tab plays through the sound card.
+Play from the bar with the cursor (space)
+Capo: fret {n}
+Written in Vitrium
+Preparing the PDF…
+The browser blocked the print window – allow pop-ups.
+In the print window choose “Save as PDF”.
+Recording saved: {name} ({t})
+Show in folder
+Recording
+Open the recordings folder
+Recordings (WAV, 24-bit) are saved to: {dir}
+In the browser the recording downloads as a WAV file when you stop it.
+Turn the sound on first – it records what you hear.
+Rename
+Cancel
+Save as a new preset
+Give it your own name – you can have as many of your own presets as you like.
+My sound {n}
+Overwrite the preset?
+Overwrite
+The preset “{name}” already exists. Overwrite it with this sound?
+Rename the preset
+Delete the preset?
+“{name}” will be deleted for good.
+Basics
+Heavy & power metal
+Black, death & doom metal
+Modern & nu metal
+Rock & blues
+Grunge, alternative & indie
+Clean & ambient
+Leads & special
+Previous preset
+Next preset
+Look
+Glass
+Dark
+Gothic metal
+Version
+Check for updates
+Download the new version
+Checking…
+No version has been published yet.
+Could not reach GitHub – check your internet connection and try again.
+A new version {v} is available (you have {cur}).
+You have the latest version ({cur}).
+Install update
+Restart Vitrium
+Restarting…
+Only the changed files are downloaded{size} – your settings and presets stay.
+The new version of the program is downloaded{size}, Vitrium installs it by itself and opens again – your settings and presets stay.
+Downloading the new version…
+Version {v} is downloaded and checked. Vitrium closes, installs it and opens again in a moment.
+Restart and install
+Closing Vitrium and installing…
+This version needs the new installer.
+Downloading and checking the update…
+Update {v} is ready. It is used after Vitrium restarts.
+The update failed the signature check, nothing was changed. Download the new version from GitHub.
+The update could not be saved to disk.
+The update could not be downloaded – check your internet connection and try again.
+Input noise reduction
+Turns the sound card hiss and hum down band by band before anything distorts it – also while you play. 0 = off. Helps most with a computer microphone input and with distortion.
+Adjust input and noise gate automatically
+For each sound card Vitrium remembers the noise and how hard you play, and sets the noise gate of every preset from that. When the noise changes or the sound card clips, it adjusts by itself.
+Guard the Windows microphone level
+When another program (Discord, for example) changes it, Vitrium sets it back.
+The sound card was clipping – I turned the Windows microphone down to {db} dB and raised Input, so the sound stays the same.
+I set the input from your playing: Input {g} dB, noise gate {t} dB. Settings → Set up input does it more precisely.
+The input noise changed (now {n} dB) – I moved the noise gate to {t} dB.
+Another program changed the Windows microphone level ({b} dB) – I set it back to {a} dB. If it keeps happening, turn off automatic microphone adjustment in Discord, Teams or Zoom.
+Match tone to a recording
+Match to a recording
+Sets the EQ so your sound matches a recording
+Vitrium compares the recording with your sound and sets the EQ after the amp. It works best on a part where the guitar is loudest – a riff or a solo without vocals. The file stays on your computer.
+Choose file…
+From
+Play section
+Stop
+Your sound
+Turn the sound on, pick the preset closest to the recording and play the same part for about 10 seconds.
+Record 10 s
+Result
+your sound
+your sound with EQ
+Strength
+Close
+Apply to EQ
+Load a song, play the same part and Vitrium sets the EQ so your sound matches the recording.
+Loading…
+This file cannot be read (try WAV, MP3 or FLAC).
+Play… {s} s left
+Recorded ({s} s).
+I heard almost nothing – turn the sound on and play while it records.
+A tone match recording is already running.
+This does not work while recording – stop the recording first.
+Now record your sound (step 2).
+Choose a recording (step 1).
+Vitrium compares the colour of the recording with your sound and sets the EQ after the amp. It only changes the colour (bass, mids, treble) – the distortion and the amp come from the preset you pick. The file stays on your computer.
+Load a song
+Section from
+length
+Play the same part
+I pick the loudest section myself. If vocals dominate it, move it to a riff or a solo.
+Pick the preset closest to the recording (the same kind of distortion), turn the sound on and play the same riff for about 10 seconds.
+Match with the recording
+double-click = 0
+Flat
+All bands to 0 dB
+Frequency chart
+Listen with EQ
+Back to the original
+Now play your sound (step 2).
+Choose a song (step 1).
+Low end
+Body
+Low mids
+Mids
+Upper mids
+Bite
+Treble
+Your sound already has the colour of the recording – the EQ hardly needs to change.
+Biggest changes: {list}.
+The EQ cannot close the whole gap – the rest is in the distortion or the amp. Try a preset with another amp or a different gain and record again.
+Click Listen with EQ and compare. If you like it, Apply to EQ.
+EQ set from the recording – save it as your own preset.
+Test (no sound card)
+Test input – synthetic guitar
+<b>Wiring:</b> guitar → sound card (USB interface with a “Hi-Z”/“Instrument” input) → PC. The microphone input of the PC works too, but with more noise.
+<b>Headphones!</b> If your input is a laptop microphone and you play through speakers, it will start to howl (feedback).
+<b>Input level:</b> strum hard – the Input meter should reach yellow and the red dot must not light up. The amps are computed like real circuits, so the input level matters: a weak input = less distortion. Adjust it with the <i>Input</i> knob.
+<b>Miking the cabinet:</b> in the CABINET section drag the letter <b>A</b> (or <b>B</b>) across the speaker. The center gives the brightest, sharpest tone; toward the edge it gets darker and softer. Distance takes away bass, tilt takes away treble, “back” (on an open cabinet) is a dark, bassy tone with inverted phase. On a 4x12, click another speaker in the cabinet view.
+<b>Two microphones:</b> turn on mic B and blend it with A (e.g. dynamic + ribbon). “Align phase” lines them up in time; switch it off to hear the real phase difference. The “Room” mic adds the room.
+<b>Band presets</b> are approximations based on public information about their gear – not exact copies. A lot also comes from the guitar, pickups, tuning and above all your hands.
+<b>Latency:</b> on Windows the browser adds 60 ms or more – no page code can fix that. On a PC use the <b>Vitrium</b> app (Vitrium.exe): the sound goes straight through the sound card driver.
+<b>Lowest latency:</b> pick Driver <i>Vitrium Direct</i> at the top, then Input (where your guitar is) and Output (where your headphones are). While you play, Vitrium takes the sound cards for itself in 3 ms blocks (about 10 ms in total) – nothing to install or set up. Other programs (Spotify, Discord) cannot use them meanwhile. ASIO (e.g. ASIO4ALL) and WASAPI (about 30–40 ms) remain available.
+<b>Knobs:</b> drag up/down with the mouse (finer with Shift), mouse wheel, double-click = default value.
+<b>Effects:</b> WAH works as a pedal (the Pedal knob), as an auto-wah that follows your picking, or as an auto filter. PITCH adds an octave down or up, a fifth or doubling. For DRIVE, MODULATION, DELAY and REVERB pick the type in the drop-down – knobs that do nothing in that type are dimmed.
+<b>Looper:</b> click <i>● Record</i>, play a phrase and click <i>▶ Play</i> – the phrase repeats and you can play over it. <i>● Overdub</i> adds another layer, <i>Stop</i> stops it, <i>Clear</i> starts over (up to 60 s). The looper sits after the effects, so changing your tone does not change the recorded loop.
+<b>Your own IR:</b> in CABINET choose “Your own IR file” and load a .wav (e.g. a free IR pack).
+Vitrium runs entirely on your computer – nothing is sent to the internet. Brand names only describe a style; Vitrium is not affiliated with them and does not copy their products. Open source (GNU GPL v3).

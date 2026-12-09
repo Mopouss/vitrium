@@ -295,9 +295,16 @@ function dkAudioClip(k, t) {
   );
   left.querySelector('.dk-namerow').append(name);
   left.querySelector('.dk-reprow').append(reps, rev);
+  if (stHasDi(k)) { // a take through the amp: which sound, and a new take with the amp as it is now
+    const tone = dkEl('p', 'dk-preset');
+    tone.upd = () => { const i = Studio.st.proj.di[cur().file]; tone.innerHTML = i ? `${tr('Nahraté so zvukom')} <b>${stEsc(i.tone || tr('neznámy'))}</b>` : ''; };
+    Dock.ctls.push(tone);
+    left.append(tone);
+  }
   const acts = dkEl('div', 'dk-row dk-acts');
   acts.append(dkBtn(tr('Duplikovať'), () => stDup(id), '', 'Ctrl+D'), dkBtn(tr('Strihnúť na prehrávaní'), () => stSplit(), '', 'S'));
   if (t && (t.kind === 'guitar' || t.kind === 'bass' || t.kind === 'audio')) acts.append(dkBtn(tr('Zapísať do tabu'), () => tbFromClip(id), '', tr('Vitrium vypočuje tóny a urobí z nich tab (najlepšie ide čistý zvuk a jednotlivé tóny)')));
+  if (stHasDi(k)) acts.append(dkBtn(tr('Nový take s aktuálnym zvukom'), () => stReamp({ clip: id }), 'dk-reamp-clip', tr('Pustí čistý signál (DI) tohto klipu cez zosilňovač, ako je nastavený teraz – pôvodný take ostane na výber')));
   acts.append(dkBtn(tr('Zmazať'), () => stCmd('clip-del', { id }), 'dk-danger', 'Delete'));
   left.append(acts);
   wrap.append(left, dkTakes(k));
@@ -767,12 +774,12 @@ function dkTrackPanel() {
     head.append(arm);
   }
   left.append(head);
-  if (t.kind === 'guitar' || t.kind === 'bass') left.append(dkAmpSec(t));
+  if (t.kind === 'guitar' || t.kind === 'bass') left.append(dkAmpSec(t), dkReampSec(t));
   else if (t.kind === 'voice') left.append(dkVoiceSec(t));
   else if (t.kind === 'keys') { left.append(dkKeysSec(t)); right.append(dkKbCard(t)); }
   else if (t.kind === 'drums') { left.append(dkKitSec(t)); right.append(dkPadsCard(t)); }
   else if (t.kind === 'fx') left.append(dkSec('', dkNote(tr('Zvuky z knižnice: činely, whoosh, riser, impact… Vlož ich na miesto prehrávania alebo pretiahni na časovú os.')), dkBtn(tr('Otvoriť knižnicu efektov'), () => dkOpen('lib', 'fx'), 'on')));
-  else left.append(dkSec('', dkNote(tr('Stopa na zvuk: nahrávka cez zosilňovač alebo zvukový súbor (WAV, MP3…), ktorý pustíš na časovú os. Autotune funguje aj tu.'))));
+  else left.append(dkSec('', dkNote(tr('Stopa na zvuk: nahrávka cez zosilňovač alebo zvukový súbor (WAV, MP3…), ktorý pustíš na časovú os. Autotune funguje aj tu.'))), dkReampSec(t));
   // effects
   const fx = (part, key) => (v, ph) => dkFx(id, part, key, v, ph);
   const sw = (part) => ({ get: () => cur().fx[part].on, set: (v) => { cur().fx[part].on = v; dkSend('fx' + id + part + 'on', 'track-set', { id, fx: { [part]: { on: v } } }, 'once'); } });
@@ -819,6 +826,31 @@ function dkAmpSec(t) {
     ? tr('Basa sa nahráva cez zosilňovač: v zobrazení Zosilňovač vyber basovú predvoľbu (kategória Basa) – alebo „Basa z gitary“, ak máš len gitaru.')
     : tr('Gitara sa nahráva cez zosilňovač – zvuk nastavíš v zobrazení Zosilňovač. Vitrium si pri nahrávaní zapamätá predvoľbu, aby si ju vedel neskôr vrátiť.')));
   sec.querySelector('.dk-row').append(load, dkBtn(tr('Otvoriť zosilňovač'), () => stShowView('amp')));
+  return sec;
+}
+// re-amping: every take through the amp keeps the guitar's clean input (DI); the track can be heard through the amp as it
+// is set now (live, while you turn the knobs), and "use this sound" makes new takes of it (the old ones stay choices)
+function dkReampSec(t) {
+  const id = t.id, cur = () => stTrack(id) || t, sec = dkSec(tr('Zmeniť zvuk po nahratí'));
+  sec.id = 'dkReamp';
+  const n = () => Studio.st.proj.clips.filter((k) => k.track === id && k.type === 'audio' && stHasDi(k)).length;
+  const info = dkEl('p', 'dk-preset');
+  const live = dkBtn(tr('Počúvať cez aktuálny zosilňovač'), () => {
+    const on = !cur().reamp;
+    stCmd('track-set', { id, reamp: on });
+    if (on) stMsg(tr('Stopa hrá cez zosilňovač: spusti prehrávanie, prepni na Zosilňovač a meň predvoľbu, gombíky alebo NAM – počuješ to hneď.'));
+  }, 'dk-tg', tr('Pri prehrávaní ide čistý signál nahrávok do zosilňovača namiesto nahratého zvuku'));
+  const use = dkBtn(tr('Použiť tento zvuk'), () => stReamp({ track: id }), 'on', tr('Nahrá všetky takey stopy znova s aktuálnym zvukom zosilňovača (pôvodné ostanú na výber)'));
+  live.classList.add('dk-reamp-live'); use.classList.add('dk-reamp-use');
+  info.upd = () => {
+    const k = n();
+    info.innerHTML = k ? tr('{n}× nahrávka s čistým signálom (DI) – zvuk sa dá zmeniť aj teraz.', { n: k }) : tr('Zatiaľ žiadna nahrávka s čistým signálom – ukladá sa pri každej novej nahrávke cez zosilňovač.');
+    live.disabled = !k; use.disabled = !k;
+    stToggle(live, !!cur().reamp);
+  };
+  Dock.ctls.push(info);
+  const row = dkEl('div', 'dk-row'); row.append(live, use);
+  sec.append(info, row, dkNote(tr('Netreba hrať znova: Vitrium si pri nahrávaní ukladá aj čistý zvuk gitary. Zapni počúvanie, nastav zvuk, a keď sa ti páči, použi ho.')));
   return sec;
 }
 function dkVoiceSec(t) {
@@ -935,10 +967,11 @@ function dkKeysLit() {
 // ---------------- tab "Knižnica" ----------------
 function dkLibPanel() {
   const wrap = dkEl('div', 'dk-lib');
-  const sub = dkSeg([['drums', tr('Rytmy bicích')], ['fx', tr('Zvukové efekty')]], () => Dock.libTab, (v) => { Dock.libTab = v; dkRender(); }, 'dk-subtabs');
+  const sub = dkSeg([['drums', tr('Rytmy bicích')], ['fx', tr('Zvukové efekty')], ['band', tr('Sprievodná kapela')]], () => Dock.libTab, (v) => { Dock.libTab = v; dkRender(); }, 'dk-subtabs');
   const top = dkEl('div', 'dk-libtop');
   top.append(sub);
   wrap.append(top);
+  if (Dock.libTab === 'band') { top.append(dkEl('span', 'dk-hint', stEsc(tr('Bicie, basa a klávesy podľa akordov – od miesta prehrávania')))); wrap.append(dkBandPanel()); return wrap; }
   if (Dock.libTab === 'fx') {
     top.append(dkEl('span', 'dk-hint', tr('▶ vypočuť · Vložiť = na miesto prehrávania · alebo pretiahni na časovú os')));
     const grid = dkEl('div', 'dk-cards');

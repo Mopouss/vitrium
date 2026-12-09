@@ -56,6 +56,8 @@ function midiBuiltins() {
     if (!PLY.len) return tr('Prehrávač: žiadna skladba');
     plPlay(!PLY.play); return tr(PLY.play ? 'Prehrávač hrá' : 'Prehrávač stojí');
   });
+  act('a:slnext', 'Setlist', 'Ďalšia pesnička', () => slStep(1));
+  act('a:slprev', 'Setlist', 'Predošlá pesnička', () => slStep(-1));
   SCENE_L.forEach((L, i) => act('a:scene' + i, 'Scény', 'Scéna ' + L, () => { sceneGo(i); return tr('Scéna {s}', { s: sceneLabel(i) }); }));
   act('a:scenenext', 'Scény', 'Ďalšia scéna', () => {
     const S = state.scenes; let j = (S.cur + 1) % SCENE_N; // only scenes that exist (A always does)

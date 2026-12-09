@@ -211,6 +211,8 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.psA = new PitchShifter(fs, 46); this.psB = new PitchShifter(fs, 46);
     this.pMix = 0; this.pMixT = 0; this.pTwo = false; this.pDown = true; this.pLp = new OnePole(); this.pLp.set(3500, fs);
     this.pSub = false; this.sub = new OctaveDivider(fs);
+    this.pHarm = false; this.track = new PitchTrack(fs); this.hKey = 0; this.hSteps = 2; this.hNote = -1; this.hR = 1; this.hRT = 1;
+    this.hGl = 1 - Math.exp(-1 / (0.012 * fs)); // the harmony voice glides to a new interval in about 12 ms
 
     this.flip = 1e-18;
     this.meterN = 0; this.inPk = 0; this.outPk = 0; this.grPk = 0;
@@ -274,6 +276,10 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.psA.ratio = ra; this.psB.ratio = rb; this.pTwo = two;
     this.pDown = ps.mode === 'octdown' || ps.mode === undefined || (ps.mode === 'shift' && iv < 0);
     this.pSub = ps.mode === 'bass'; // "bass from guitar": analog-style octave divider instead of the shifter
+    const harm = ps.mode === 'harmony'; // harmony in a key: the interval follows the played note along the scale
+    if (harm && !this.pHarm) { this.track.reset(); this.hNote = -1; this.hR = this.hRT = 1; }
+    this.pHarm = harm; this.hKey = Math.round(clamp(num(ps.key, 0), 0, 23)); this.hSteps = harmSteps(num(ps.interval, 7));
+    if (harm) { this.pDown = this.hSteps < 0; this.pTwo = false; if (this.hNote >= 0) this.hRT = Math.pow(2, harmonySemis(this.hNote, this.hKey, this.hSteps) / 12); }
 
     const d = p.drive || {};
     this.dMixT = d.on ? 1 : 0;
@@ -370,6 +376,14 @@ class AmpProcessor extends AudioWorkletProcessor {
     let w;
     if (this.pSub) w = this.sub.run(x);
     else {
+      if (this.pHarm) {
+        const f = this.track.run(x);
+        if (f > 0) {
+          const m = 69 + 12 * Math.log2(f / 440);
+          if (this.hNote < 0 || Math.abs(m - this.hNote) > 0.6) { this.hNote = Math.round(m); this.hRT = Math.pow(2, harmonySemis(this.hNote, this.hKey, this.hSteps) / 12); }
+        }
+        this.hR += this.hGl * (this.hRT - this.hR); this.psA.ratio = this.hR;
+      }
       w = this.psA.run(x);
       if (this.pTwo) w = 0.6 * (w + this.psB.run(x));
       if (this.pDown) w = this.pLp.lp(w);
@@ -498,7 +512,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     [this.dShelf, this.dMid].forEach((b) => b.reset());
     this.A.reset(); this.B.reset();
     [this.dcIn, this.dHP, this.dHP2, this.dLP1, this.dLP2, this.dLP3, this.dGBW, this.dDC, this.pLp].forEach((o) => { o.y = 0; });
-    this.os.reset(); this.os2.reset(); this.wSvf.reset(); this.psA.reset(); this.psB.reset(); this.sub.reset();
+    this.os.reset(); this.os2.reset(); this.wSvf.reset(); this.psA.reset(); this.psB.reset(); this.sub.reset(); this.track.reset(); this.hNote = -1;
     this.cEnv = 0; this.gEnv = 0; this.wEnv = 0;
   }
 }

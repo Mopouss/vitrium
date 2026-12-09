@@ -8,8 +8,10 @@ const PLY = {
   name: '', rate: 48000, len: 0, peaks: null, L: null, R: null, D: null, node: null,
   pos: 0, at: 0, hold: 0, play: false, loop: false, a: 0, b: 0, end: 0, seek: 0,
   speed: 1, pitch: 0, vol: 1, poll: 0, raf: 0, drag: null, msgT: 0, open: false,
+  ch: null, chOn: false, chId: 0, chBusy: false, // chords of the song (src/chords.js): result, shown, which analysis is current
 };
-try { const s = JSON.parse(LS.get(K_PLAYER) || '{}'); if (s.vol >= 0 && s.vol <= 1.5) PLY.vol = s.vol; } catch (e) { /* ignore */ }
+try { const s = JSON.parse(LS.get(K_PLAYER) || '{}'); if (s.vol >= 0 && s.vol <= 1.5) PLY.vol = s.vol; PLY.chOn = !!s.ch; } catch (e) { /* ignore */ }
+const plSave = () => LS.set(K_PLAYER, JSON.stringify({ vol: PLY.vol, ch: PLY.chOn }));
 const PL_ICON = {
   play: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect fill="currentColor" x="6.5" y="5" width="4" height="14" rx="1"/><rect fill="currentColor" x="13.5" y="5" width="4" height="14" rx="1"/></svg>',
@@ -108,10 +110,33 @@ async function plLoad(file) {
     Object.assign(PLY, { name: file.name, rate: ab.sampleRate, len: n, peaks: pk, pos: 0, at: performance.now(), play: false, loop: false, a: 0, b: 0 });
     if (LIVE) plSend({ speed: PLY.speed, pitch: PLY.pitch, vol: PLY.vol, loop: false, a: 0, b: 0 });
     else plSendSong();
+    plChordsRun(L, R, ab.sampleRate);
     plMsg(''); plUi(); plKick();
   } catch (e) { plMsg(tr('Tento súbor neviem prečítať ({err}).', { err: e.message }), true); }
 }
 
+// chords: found once per song on their own thread; shown in the bar (now + next) and over the waveform
+function plChordsRun(L, R, rate) {
+  const id = ++PLY.chId;
+  PLY.ch = null; PLY.chBusy = true;
+  chordsOf(L, R, rate).then((r) => { if (id === PLY.chId) { PLY.ch = r; PLY.chBusy = false; plUi(); plKick(); } })
+    .catch(() => { if (id === PLY.chId) { PLY.chBusy = false; plUi(); } });
+}
+function plChordAt(sec) { // the segment playing at this second (a binary search)
+  const S = PLY.ch && PLY.ch.segs; if (!S || !S.length) return -1;
+  let lo = 0, hi = S.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (S[m].t0 <= sec) lo = m; else hi = m - 1; }
+  return lo;
+}
+function plChordShow() {
+  const b = $('#plChords'); if (!b) return;
+  if (!PLY.chOn || !PLY.len) { $('#plChNow').textContent = tr('Akordy'); $('#plChNext').textContent = ''; return; }
+  if (!PLY.ch) { $('#plChNow').textContent = PLY.chBusy ? '…' : '–'; $('#plChNext').textContent = ''; return; }
+  const S = PLY.ch.segs, i = plChordAt(plNow() / PLY.rate);
+  const s = S[i]; let j = i + 1; while (S[j] && S[j].root === (s && s.root) && S[j].minor === (s && s.minor)) j++;
+  $('#plChNow').textContent = s ? chName(s.root, s.minor, PLY.pitch) : '–';
+  $('#plChNext').textContent = S[j] ? '→ ' + chName(S[j].root, S[j].minor, PLY.pitch) : '';
+}
 function plPlay(on) {
   if (!PLY.len) return;
   if (on && !running) { plMsg(tr('Prehrávač hrá cez zosilňovač – najprv zapni zvuk (Zapnúť).'), true); return; }
@@ -153,13 +178,19 @@ function plUi() {
   $('#plPitch').textContent = (PLY.pitch > 0 ? '+' : '') + PLY.pitch;
   $('#plVol').value = Math.round(PLY.vol * 100);
   $('#player').classList.toggle('empty', !has);
+  const cb = $('#plChords'), K = PLY.ch && PLY.ch.key;
+  cb.disabled = !has; cb.classList.toggle('on', PLY.chOn); $('#player').classList.toggle('chords', !!(has && PLY.chOn && PLY.ch)); cb.setAttribute('aria-pressed', String(PLY.chOn));
+  cb.title = tr('Akordy skladby – len odhad: s čistou gitarou alebo klavírom a basou väčšinou sedia, v hustom mixe so skreslenými gitarami sa často pomýli dur a mol. Rozoznáva durové a molové akordy.')
+    + (K ? '\n' + tr('Tónina (odhad): {k}', { k: chName(K.root, K.minor, PLY.pitch).replace(/m$/, '') + ' ' + tr(K.minor ? 'mol' : 'dur') }) + (PLY.ch.tuning ? ' · ' + tr('naladenie {c} centov', { c: (PLY.ch.tuning > 0 ? '+' : '') + PLY.ch.tuning }) : '') : '');
+  cb.setAttribute('aria-label', tr('Akordy (odhad)'));
+  plChordShow();
 }
 // one frame of the waveform, the A-B section, the playhead and the time; runs on while the song plays or a drag is on
 function plKick() { if (!PLY.raf) PLY.raf = requestAnimationFrame(plFrame); }
 function plFrame() {
   PLY.raf = 0;
   if (!PLY.open) { plPoll(false); return; }
-  plDraw();
+  plDraw(); plChordShow();
   $('#plTime').textContent = plFmt(plNow()) + ' / ' + plFmt(PLY.len);
   plPoll(LIVE && PLY.play);
   if (PLY.play || PLY.drag) plKick();
@@ -191,6 +222,18 @@ function plDraw() {
     g.fillStyle = on ? 'rgba(255, 255, 255, .16)' : 'rgba(255, 255, 255, .07)'; g.fillRect(xa, 0, Math.max(1, xb - xa), h);
     g.fillStyle = on ? '#ffd58f' : 'rgba(255, 213, 143, .45)'; g.fillRect(xa, 0, lw, h); g.fillRect(Math.max(xa, xb - lw), 0, lw, h);
   }
+  if (PLY.chOn && PLY.ch) { // the chords along the top: a tick where one starts, its name if there is room
+    const fsz = Math.round(10 * dpr), sec = PLY.len / PLY.rate; let lastX = -1e9;
+    g.font = `600 ${fsz}px "Instrument Sans", "Segoe UI", sans-serif`; g.textBaseline = 'top';
+    PLY.ch.segs.forEach((s, i) => {
+      if (s.root < 0 || (i && PLY.ch.segs[i - 1].root === s.root && PLY.ch.segs[i - 1].minor === s.minor)) return;
+      const x0 = s.t0 / sec * w, name = chName(s.root, s.minor, PLY.pitch), tw = g.measureText(name).width;
+      g.fillStyle = 'rgba(255, 213, 143, .55)'; g.fillRect(Math.round(x0), 0, Math.max(1, Math.round(dpr)), Math.round(4 * dpr));
+      if (x0 - lastX < tw + 6 * dpr) return;
+      g.fillStyle = 'rgba(0, 0, 0, .55)'; g.fillRect(x0 + 2 * dpr, dpr, tw + 4 * dpr, fsz + 2 * dpr);
+      g.fillStyle = '#ffd58f'; g.fillText(name, x0 + 4 * dpr, 2 * dpr); lastX = x0;
+    });
+  }
   g.fillStyle = '#fff'; g.fillRect(Math.min(w - Math.ceil(dpr), Math.round(xp)), 0, Math.ceil(dpr), h);
 }
 
@@ -204,11 +247,12 @@ function plSetup() {
   $('#plPlay').addEventListener('click', () => plPlay(!PLY.play));
   $('#plStop').addEventListener('click', () => { if (PLY.play) plPlay(false); plSeek(PLY.loop && PLY.b > PLY.a ? PLY.a : 0); });
   $('#plLoop').addEventListener('click', () => plSetLoop(!PLY.loop, PLY.a, PLY.b));
+  $('#plChords').addEventListener('click', () => { PLY.chOn = !PLY.chOn; plSave(); plUi(); plKick(); });
   dock.querySelectorAll('[data-pl]').forEach((bt) => bt.addEventListener('click', () => plStep(bt.dataset.pl, Number(bt.dataset.d))));
   $('#plSpeed').addEventListener('dblclick', () => plStep('speed', 0));
   $('#plPitch').addEventListener('dblclick', () => plStep('pitch', 0));
   $('#plVol').addEventListener('input', (e) => {
-    PLY.vol = Number(e.target.value) / 100; plSend({ vol: PLY.vol }); LS.set(K_PLAYER, JSON.stringify({ vol: PLY.vol }));
+    PLY.vol = Number(e.target.value) / 100; plSend({ vol: PLY.vol }); plSave();
   });
   // the waveform: click = jump there, drag = mark an A-B section (it loops), double-click = no section
   const frAt = (e) => { const r = cv.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * PLY.len; };

@@ -7,7 +7,7 @@
 Vitrium computes tube amps from their circuits (12AX7/12AT7/12AY7 stages, tone stacks, EL34/6L6/EL84/6V6/KT88/6550
 power amps), mics a speaker cabinet with microphones you drag across the speaker, and has the pedals, effects and
 looper you need to play without any other tool – for bass too. The Windows app adds a recording studio (guitar, bass,
-drums, keys and vocals on one timeline) and a guitar tab editor. The interface is in English and Slovak.
+drums, keys and vocals on one timeline) and a guitar tab editor. The interface is in English, Slovak, Czech, German, Spanish, Polish and Portuguese.
 
 ![Vitrium](docs/screenshot.png)
 
@@ -59,6 +59,14 @@ more of latency – use the app there.
   solo and clean. Each keeps the pedals on/off, every knob and whether amp B plays; the amp models, NAM capture and cab stay. Switching has no gap,
   and delay and reverb ring out over it (spillover; also when a pedal or the preset changes – it can be switched off in
   Settings → Sound). Double-click a scene to name it; saved presets carry their scenes.
+- **Setlists and stage mode:** songs in the order you play them, each with a preset, a scene, a tempo for the delay
+  (quarter, dotted eighth, eighth or triplets) and notes. The **On stage** view shows the song in big letters with what
+  comes next; switch with the arrow keys, PageUp / PageDown or space (what Bluetooth page turners and foot switches send),
+  or a MIDI foot switch (Next / Previous song). Presets are kept by name; a setlist exports to a file with the own presets it uses.
+- **Preset browser, favourites, undo:** the magnifier (or Ctrl+F) opens a browser that searches names, descriptions
+  and groups (with or without diacritics), with filters for ★ favourites, recently used, own presets and each group; the
+  arrow keys audition one preset after another. Every change of the sound is a step: Ctrl+Z / Ctrl+Y or ↶ ↷ (also back
+  over a preset change). **A/B** compares your edits with the saved preset, back and forth, without losing them.
 - **MIDI control:** a MIDI footswitch, pedalboard or controller (USB) drives Vitrium. Right-click a knob, a pedal
   switch, the preset arrows or a looper button and press a button or move a pedal on the controller ("MIDI learn").
   Pedals on/off, every knob (CC sweeps its whole range), an expression pedal as a volume pedal or as a wah that switches
@@ -76,6 +84,10 @@ more of latency – use the app there.
   (MP3, WAV, FLAC, OGG, M4A…) and play along: speed 40–125 % without a change of key, the key ±12 semitones without a
   change of speed, an A–B loop dragged on the waveform (click = jump, double-click = the whole song). The song plays
   through the same output as your guitar but is not recorded with it. Play / pause can go on a MIDI pedal.
+  The **Chords** button shows the chord playing now and the next one, with the names along the waveform, and guesses
+  the key and how far the recording is off concert pitch (in cents); the names follow the key knob. It is an
+  estimate, computed on your computer: with clean guitar or piano and bass it is mostly right, in a dense mix with
+  distorted guitars the roots usually are but major and minor often get mixed up. It knows major and minor chords only.
 - **Capture your own amp (app):** with the NAM amp picked, "Capture my amp…" records your real amp, pedal or preamp
   through the audio interface and learns a NAM model of it on your own computer – no internet, no account. Vitrium
   plays its own 2.5-minute test signal (sync chirps, sweeps, noise, plucked-string playing) into the amp, records the
@@ -95,7 +107,8 @@ more of latency – use the app there.
   frequency response graph, low/high cut – or load your own IR (.wav). Picking a bass amp switches to a bass cab and
   a bass mic position by itself (and back for a guitar amp).
 - **Before the amp:** noise gate, compressor, wah (pedal / auto-wah / auto filter), pitch (octave down, bass from guitar,
-  octave up, both octaves, fifth, custom shift, detune), drive with 8 types (boost, overdrive, transparent OD, distortion, metal,
+  octave up, both octaves, fifth, custom shift, detune, harmony in key – the second voice follows the scale: in C major a
+  third above C is E, above D it is F; one note at a time, chords confuse it), drive with 8 types (boost, overdrive, transparent OD, distortion, metal,
   fuzz, sustain fuzz, octave fuzz).
 - **After the amp:** 7-band EQ, doubler, modulation with 10 types (chorus, flanger, phaser, tremolo, vibrato, vibe,
   rotary speaker, auto-pan, ring mod, killswitch stutter), delay with 5 types (digital, ping-pong, analog, tape, reverse) and tap tempo,
@@ -116,10 +129,25 @@ more of latency – use the app there.
   record too); 12 one-shot effects (riser, crash, whoosh…); a mixer; export of the song to WAV or FLAC (24 bit, FLAC lossless and about a third smaller) or MP3 (320 or
   192 kb/s, encoded with LAME). Projects are folders
   in Music\Vitrium\Studio, and every drum, key and effect sound is synthesized by Vitrium itself.
+- **Change the sound after recording (re-amp):** every take through the amp also keeps the guitar's clean input (DI),
+  frame for frame. Switch a track to "Hear it through the current amp" and the takes play through the amp as it is set
+  now – change the preset, knobs, cab or NAM while it plays. "Use this sound" renders new takes (the originals stay as
+  choices, undo works); one clip can be re-amped from the Clip panel too. An export re-amps a track that is still being
+  heard through the amp.
+- **Backing band:** Library → Backing band writes drums, bass and keys from your chords ("Am F C G" or with bars
+  "| Am | F C | G7 | % |"; slash chords, sus, 7th, 9th, dim and power chords) or suggests a typical progression for a
+  key and a style (rock, metal, punk, pop, funk, disco, blues, reggae, hip-hop, jazz, ballad). Drums get fills and a crash
+  at each section and an ending; the bass starts every chord on its bass note; the keys move smoothly from chord to
+  chord. The band arrives as ordinary tracks (one undo step), all synthesized, ready to edit.
 - **Tabs** (Windows app): a guitar tab editor you type from the keyboard – frets, note lengths, techniques (bend,
   slide, hammer-on, palm mute…), chords, tunings, capo – played back through the amp or an acoustic guitar with a
   metronome and slow-down, saved as TXT or PDF. Vitrium can also write a tab from a studio recording (single notes).
-- **Record** what you play to WAV (Music\Vitrium), tuner, safety limiter.
+- **Record** what you play to WAV (Music\Vitrium), safety limiter.
+- **Tuner** with three views: a needle, a strobe (bands stand still when in tune, the lower one moves twice as fast for
+  the last cent) and all strings at once – strum the open strings and each one shows how far off it is. Tunings:
+  standard, Drop D, half / whole step down, Drop C, DADGAD, Open G, 4- and 5-string bass; reference A4 415–466 Hz.
+  All strings at once is an estimate: the lower strings' overtones fall right on the B and the high E string (and the
+  low D's octave on the D in Drop D), so such a reading is marked ≈ – finish those strings one at a time.
 - **Input noise reduction:** three bands (Linkwitz-Riley crossovers) each turned down only while they sit at their own
   noise floor, before the drive – hiss goes down between and under the notes (Settings → Guitar, 0 = off).
 - **Automatic input:** the calibration is remembered per sound card, every preset's noise gate is lifted above your
@@ -135,7 +163,10 @@ more of latency – use the app there.
   if the sound card disappears (sleep, unplugged USB) Vitrium opens it again by itself, and plugged-in devices show up
   in the lists without a restart.
 - **Looks:** Glass, Dark and Gothic metal (Settings → App).
-- **English / Slovak:** English by default, switch to Slovak in **Settings**.
+- **Languages:** English by default; Slovak, Czech, German, Spanish, Polish and Portuguese in **Settings → App → Language**.
+  The Czech, German, Spanish, Polish and Portuguese texts were translated without a native speaker yet – corrections are
+  welcome (see *Translations* below). Preset names and descriptions stay in English; engine messages fall back to English.
+  When a long language does not fit the top bar in one row, the bar gets tighter (Settings shows only its gear).
 
 ## Latency (Windows, USB PCM2902 sound card)
 | How you play | Latency |
@@ -157,8 +188,18 @@ With WASAPI a built-in Realtek input works in 10 ms blocks, so it cannot go belo
 
 Guitar and headphones on the same sound card are the most stable; two different cards through ASIO4ALL can click now and then.
 
+## Translations
+The other languages translate the English texts. Each `src/lang/<code>.tsv` line is `id<TAB>text`, where the id is a hash of
+the English text, so a changed English text simply shows in English until it is translated again.
+```
+node tools/i18n.mjs export                  # tools/i18n/en.txt: every English text, numbered
+node tools/i18n.mjs import de de_1.txt ...  # lines "N|text" (or N<TAB>text) -> src/lang/de.tsv; checks {placeholders} and tags
+node tools/i18n.mjs check                   # how much of each language is translated
+```
+To fix a word, edit the line in `src/lang/<code>.tsv` and run `python build.py`.
+
 ## How it works
-- `src/` – the app: UI in `app.js` (texts written in Slovak, English in `i18n.js`), DSP in `dsp_*.js` + `worklet.js`
+- `src/` – the app: UI in `app.js` (texts written in Slovak, English in `i18n.js`, other languages in `src/lang/*.tsv`), DSP in `dsp_*.js` + `worklet.js`
   (an AudioWorklet), cabinet/microphone simulator in `cabsim.js`, look in `style.css`.
   `python build.py` assembles everything into the single file `Vitrium.html`.
 - `live/` – the sound engine for Windows. It runs exactly the same DSP code (extracted from `Vitrium.html`) in Node.js
@@ -208,10 +249,15 @@ node tests/test_live.mjs                 # convolver = direct convolution, same 
 node tests/test_tonematch.mjs            # tone match finds a known EQ again
 node tests/test_nam.mjs                  # NAM captures: engine vs a reference, WebAssembly = JavaScript, speed, the amp in the chain
 node tests/test_scenes.mjs               # scenes A-D: own sound, saved with the preset, spillover setting (Chromium)
+node tests/test_setlist.mjs              # setlists and stage mode: editor, keys, MIDI, export/import, English (Chromium + Electron)
+node tests/test_browse.mjs               # preset browser, favourites, recent, undo / redo, A/B compare (Chromium + Electron)
 node tests/test_midi.mjs                 # MIDI control: learn, buttons, switches, knobs, expression pedal, Program Change (Chromium)
 node tests/test_chain.mjs                # pedal order and two amps: UI, presets, scenes, MIDI (Chromium)
 node tests/test_player.mjs               # practice player DSP: speed without a change of key, key, A-B loop, end, engine
 node tests/test_player_page.mjs out      # practice player bar in Chromium and in the app (engine plays the song)
+node tests/test_chords.mjs out           # chords and key of synthesized songs, the Chords button in Chromium and the app
+node tests/test_harmony.mjs              # harmonizer: pitch tracker, notes in the key, the pedal in the page
+node tests/test_tuner.mjs out            # tuner: all strings at once on synthesized strums, needle / strobe / all strings in the app
 node tests/test_nam_train.mjs [--speed]  # own NAM training: exact gradient, export = engine, WebAssembly = JavaScript, it learns, alignment, workers
 node tests/test_reamp.mjs                # amp capture in the engine: signal out, amp recorded sample-locked, level test, abort
 node tests/test_capture_app.mjs out      # amp capture dialog in the app: level, record, learn, the model in the NAM library
@@ -220,9 +266,12 @@ node tests/test_vst.mjs [out]            # the built Vitrium.vst3 in a test host
 node tests/test_noise.mjs                # noise reduction: less hiss, same notes
 node tests/test_dsp.mjs out              # the whole chain in Chromium (needs Playwright)
 node tests/test_live_page.mjs out        # page + engine with a test sound card, both languages
+node tests/test_lang.mjs out             # all 7 languages: texts used, nothing Slovak left, the layout holds (Chromium + Electron)
 node tests/test_app.mjs out              # the desktop app
 node tests/test_update.mjs               # in-app updates: signature, install, restart, fall back (local stand-in for GitHub)
 node tests/test_studio.mjs               # studio engine: takes, latency, mix, drums, notes, effects, tabs, export
+node tests/test_band.mjs                 # backing band: chord symbols, notes fit the chords, drums, one undo step, export (Electron)
+node tests/test_studio_reamp.mjs         # re-amp: DI = the input frame for frame, live through the amp, new takes = the amp on the DI, export
 node tests/test_export.mjs               # FLAC (Chromium decodes the exact samples, MD5) and MP3 (sounds like the source), studio export
 node tests/test_studio_app.mjs out       # the studio and tabs in the desktop app (in English, no Slovak left)
 ```

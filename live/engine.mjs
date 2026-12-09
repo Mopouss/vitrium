@@ -125,7 +125,7 @@ export function startEngine(opts = {}) {
   if (!FAKE && !audify) throw new Error('The audify library is missing.');
   const HTML_PATH = opts.htmlPath || path.resolve(here, '..', 'Vitrium.html');
   const log = opts.log || ((...a) => console.log('[Vitrium]', ...a));
-  let uiLang = opts.lang === 'sk' ? 'sk' : 'en'; // the page tells us its language (POST /api/lang)
+  let uiLang = ['sk', 'en', 'cs', 'de', 'es', 'pl', 'pt'].includes(opts.lang) ? opts.lang : 'en'; // the page tells us its language (POST /api/lang)
   const M = (key, vars) => {
     let s = MSG[key] ? MSG[key][uiLang === 'sk' ? 0 : 1] : key;
     if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
@@ -229,7 +229,9 @@ export function startEngine(opts = {}) {
   const meter = { amp: null, fx: null };
   // the recording studio (projects in Music\Vitrium\Studio); its mixer runs inside whichever audio path is on
   const studio = createStudio({ dir: path.join(recDir, 'Studio'), tabsDir: path.join(recDir, 'Taby'), log, emit: (t, d) => emit(t, d), stream: () => S, lang: () => uiLang,
-    toWorker: (m) => { if (S && S.direct) { try { S.direct.postMessage(m); } catch (e) { /* ignore */ } } }, reveal: (p) => reveal(p) });
+    toWorker: (m) => { if (S && S.direct) { try { S.direct.postMessage(m); } catch (e) { /* ignore */ } } }, reveal: (p) => reveal(p),
+    // re-amping: the chain as the page has set it now (the same worklet source, settings, cab IRs and NAM capture)
+    chainState: () => ({ src: extractWorkletSource(fs.readFileSync(HTML_PATH, 'utf8')), params: lastParams, ir: lastIR, nam: lastNam }) });
 
   function stopStream(reason, silent) {
     if (!S) return;
@@ -438,11 +440,11 @@ export function startEngine(opts = {}) {
     await directExit;
     const src = extractWorkletSource(fs.readFileSync(HTML_PATH, 'utf8'));
     return new Promise((resolve, reject) => {
-      const w = new Worker(new URL('./direct_worker.mjs', import.meta.url), { workerData: { koffiPath, inId: inDev.id, outId: outDev.id, frames: Number(cfg.frames) || 0, src, params: lastParams, recSab: ring.sab, studioCtl: studio.shared.ctlSab, studioTake: studio.shared.take.sab, studioMeter: studio.shared.meterSab, player: playerSh, reamp: reampSh } });
+      const w = new Worker(new URL('./direct_worker.mjs', import.meta.url), { workerData: { koffiPath, inId: inDev.id, outId: outDev.id, frames: Number(cfg.frames) || 0, src, params: lastParams, recSab: ring.sab, studioCtl: studio.shared.ctlSab, studioTake: studio.shared.take.sab, studioMeter: studio.shared.meterSab, studioDi: studio.shared.di.sab, player: playerSh, reamp: reampSh } });
       directPending = w;
       let done; directExit = new Promise((r) => { done = r; });
       const st = { cfg, attempt, api: 'direct', apiName: api.name, inDev, outDev, inCh: 2, outCh: 2, direct: w, inputs: 0, heard: false, warned: false,
-        t0: performance.now(), lastInputs: 0, lastInputT: performance.now(), tunerBuf: new Float32Array(4096), dstats: null, ready: false };
+        t0: performance.now(), lastInputs: 0, lastInputT: performance.now(), tunerBuf: new Float32Array(32768), dstats: null, ready: false };
       st.rt = { stop() { try { w.postMessage({ type: 'stop' }); } catch (e) { /* ignore */ } }, closeStream() { setTimeout(() => w.terminate(), 2000); }, isStreamRunning: () => true };
       st.chain = {
         setParams: (p) => w.postMessage({ type: 'params', params: p }),
@@ -451,7 +453,7 @@ export function startEngine(opts = {}) {
         setNam: (model) => w.postMessage({ type: 'nam', model }),
         setPlayer: (sh) => w.postMessage({ type: 'player', sh }),
         setReamp: (sh) => w.postMessage({ type: 'reamp', sh }),
-        tunerSamples: (out) => { out.set(st.tunerBuf); try { w.postMessage({ type: 'tuner' }); } catch (e) { /* ignore */ } return out; },
+        tunerSamples: (out) => { out.set(st.tunerBuf.subarray(st.tunerBuf.length - out.length)); try { w.postMessage({ type: 'tuner' }); } catch (e) { /* ignore */ } return out; },
       };
       w.on('message', (m) => {
         if (m.type === 'meter') { if (S === st) onMeterMsg(m.src, m.m); }
@@ -602,7 +604,7 @@ export function startEngine(opts = {}) {
     req.on('end', () => resolve(Buffer.concat(parts)));
     req.on('error', reject);
   });
-  const tunBuf = new Float32Array(4096);
+  const tunBuf = new Float32Array(4096), tunLong = new Float32Array(32768);
   const updCfg = () => { const up = opts.update || {}; return { api: up.api || 'https://api.github.com', dir: up.dir || null, shell: up.shell || '0.0.0', current: up.current || '0.0.0', pubPem: up.pubPem || null, canRunInstaller: !!up.runInstaller }; };
   let pendingSetup = null; // the checked installer, run only by "Restart and install"
 
@@ -662,9 +664,10 @@ export function startEngine(opts = {}) {
       }
       if (u.pathname === '/api/tuner') {
         if (!S) { res.writeHead(204); res.end(); return; }
-        S.chain.tunerSamples(tunBuf);
+        const tb = u.searchParams.get('n') === '32768' ? tunLong : tunBuf; // ?n=32768: all strings at once
+        S.chain.tunerSamples(tb);
         res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store' });
-        res.end(Buffer.from(tunBuf.buffer));
+        res.end(Buffer.from(tb.buffer));
         return;
       }
     } else if (req.method === 'POST') {
@@ -756,7 +759,7 @@ export function startEngine(opts = {}) {
         }
         if (u.pathname === '/api/reveal') { const c = JSON.parse(body.toString('utf8') || '{}'); json(res, { ok: reveal(c.file) }); return; }
         if (u.pathname === '/api/prefs') { const c = JSON.parse(body.toString('utf8') || '{}'); if ('keepAwake' in c) prefs.keepAwake = !!c.keepAwake; syncAwake(); json(res, { ok: true, prefs }); return; }
-        if (u.pathname === '/api/lang') { const l = JSON.parse(body.toString('utf8') || '{}').lang; uiLang = l === 'sk' ? 'sk' : 'en'; if (opts.onLang) { try { opts.onLang(uiLang); } catch (e) { /* ignore */ } } json(res, { ok: true, lang: uiLang }); return; }
+        if (u.pathname === '/api/lang') { const l = JSON.parse(body.toString('utf8') || '{}').lang; uiLang = ['sk', 'en', 'cs', 'de', 'es', 'pl', 'pt'].includes(l) ? l : 'en'; /* messages: Slovak or English (MSG); the code goes to language.txt */ if (opts.onLang) { try { opts.onLang(uiLang); } catch (e) { /* ignore */ } } json(res, { ok: true, lang: uiLang }); return; }
         if (u.pathname === '/api/studio') {
           const r = studio.command(JSON.parse(body.toString('utf8') || '{}'));
           if (r && typeof r.then === 'function') r.then((v) => json(res, { ok: true, ...v }), (e) => json(res, { ok: false, error: e.message })); // an MP3 export
