@@ -7,3 +7,5 @@ Vitrium-Setup.exe
 dist-update/
 # VST3 plugin build (vst/build.cmd)
 vst/build/
+# Blender renders (tools/gear3d/gear.py); post.py turns them into src/img/gear
+tools/gear3d/out/

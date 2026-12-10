@@ -435,39 +435,45 @@ body.gig-on #tuner:not([hidden]) { position: fixed; z-index: 901; left: 50%; top
    four corner screws and a cast-metal sheen, so the pedal reads as a solid object, not a flat card */
 .pedal {
   border-radius: 16px; margin-bottom: 8px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .04) 7%, transparent 16%),
-    radial-gradient(120% 70% at 18% 0%, rgba(255, 255, 255, .2), transparent 50%),
-    linear-gradient(165deg, color-mix(in oklab, var(--pc) 52%, #15161c), color-mix(in oklab, var(--pc) 20%, #0d0e12) 78%);
-  border: 1px solid color-mix(in oklab, var(--pc) 55%, rgba(255, 255, 255, .2));
-  border-bottom-color: color-mix(in oklab, var(--pc) 30%, #000);
-  box-shadow:
-    0 1px 0 color-mix(in oklab, var(--pc) 45%, #000), 0 2px 0 color-mix(in oklab, var(--pc) 40%, #000),
-    0 3px 0 color-mix(in oklab, var(--pc) 35%, #000), 0 4px 0 color-mix(in oklab, var(--pc) 30%, #000),
-    0 5px 0 color-mix(in oklab, var(--pc) 25%, #000), 0 6px 0 color-mix(in oklab, var(--pc) 20%, #000),
-    0 7px 0 #07070a, 0 16px 26px rgba(0, 0, 0, .55), 0 26px 40px rgba(0, 0, 0, .3),
-    inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 -10px 18px rgba(0, 0, 0, .28);
+  /* the box itself is drawn by ::before (a rendered enclosure, tools/gear3d); this element only holds the controls
+     on its top face. The floor shadow follows the enclosure's outline (jacks included). */
+  background: none; isolation: isolate;
+  border: 1px solid transparent; box-shadow: none;
+  --pshadow: drop-shadow(0 12px 9px rgba(0, 0, 0, .5)) drop-shadow(0 3px 2px rgba(0, 0, 0, .45));
+  --paint: color-mix(in oklab, var(--pc) 68%, #17181d);
+  filter: var(--pshadow);
   transition: filter .3s var(--ease), opacity .3s var(--ease), transform .2s var(--ease);
 }
-.pedal::before { /* corner screws */
-  content: ""; position: absolute; inset: 7px; pointer-events: none; border-radius: 10px;
-  --screw: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, .85), rgba(170, 175, 185, .7) 30%, rgba(40, 42, 50, .9) 62%, transparent 66%);
-  background: var(--screw) left top / 9px 9px no-repeat, var(--screw) right top / 9px 9px no-repeat,
-    var(--screw) left bottom / 9px 9px no-repeat, var(--screw) right bottom / 9px 9px no-repeat;
-  opacity: .8;
+/* the rendered enclosure, seen tilted like a pedal on the floor: lacquered top with its sheen, rounded edge, the front
+   wall below the face, the input / output jacks on the sides, four screws. The pedal colour is painted only where the
+   enclosure is (mask), the render's light and shade go over it (9-slice: jacks and screws sit in the unstretched
+   corners). Numbers from tools/gear3d/post.py. */
+.pedal::before {
+  content: ""; position: absolute; inset: -2px -9px -22px -9px; pointer-events: none; z-index: -1;
+  padding: 2px 9px 22px 9px; /* the content box = the pedal's top face: printed art (--part, src/pedalart.js) goes there */
+  background: var(--part, none), linear-gradient(var(--paint), var(--paint)) border-box;
+  border: 0 solid transparent; border-image: var(--pfin, var(--gear-pedal_lacquer)) 159 69 94 69 fill / 64px 28px 38px 28px;
+  -webkit-mask-box-image: var(--gear-pedalmask) 159 69 94 69 / 64px 28px 38px 28px;
 }
 .pedal:hover { transform: translateY(-1px); }
-.pedal .knob svg { filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); }
-.pedal .fs {
-  width: 48px; height: 48px; border: 1px solid rgba(0, 0, 0, .5);
-  background: radial-gradient(circle at 50% 50%, #e9ecf2 0 34%, #8d929c 36%, #d6d9e0 46%, #6b707a 58%, #2b2d33 64%, #15161a 70%),
-    conic-gradient(from 200deg, #fff, #8d929c, #f3f4f7, #5d616a, #fff);
-  box-shadow: 0 5px 0 #0b0b0e, 0 9px 14px rgba(0, 0, 0, .6), inset 0 1px 1px rgba(255, 255, 255, .8), inset 0 -2px 3px rgba(0, 0, 0, .4);
+/* the rendered pedal knob (with its shadow), the centre of its top face at the centre of the SVG; the pointer is a
+   short white line on that face; a printed dot scale replaces the value arc */
+.pedal .knob svg { background: var(--pknob, var(--gear-knob_black)) center / 138% 138% no-repeat; }
+.pedal .k-cap { fill: none; stroke: none; }
+.pedal .k-ptr { stroke: #f2f2f2; stroke-width: 2.4; stroke-dasharray: 0 4 7.6 99; }
+.pedal .k-trk { stroke: rgba(255, 255, 255, .62); stroke-width: 2.4; stroke-dasharray: 0 11.78; }
+.pedal .k-val { stroke: none; filter: none; }
+.pedal .fs { /* the rendered footswitch: washer, hex nut, chrome button, its shadow */
+  width: 48px; height: 48px; border: 0; border-radius: 0; box-shadow: none;
+  background: var(--gear-fs) center / 142% 142% no-repeat;
 }
-.pedal .fs:active { transform: translateY(3px); box-shadow: 0 2px 0 #0b0b0e, 0 4px 8px rgba(0, 0, 0, .6), inset 0 1px 1px rgba(255, 255, 255, .8); }
-.pedal .led { width: 11px; height: 11px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6); }
-.pedal .led.on { box-shadow: 0 0 12px var(--led), 0 0 3px var(--led), inset 0 -1px 2px rgba(0, 0, 0, .3); }
+.pedal .fs:active { transform: translateY(2px) scale(.97); }
+/* the LED in a chrome bezel */
+.pedal .led { width: 11px; height: 11px; border: 0;
+  box-shadow: 0 0 0 2px #a7abb3, 0 0 0 3px #3a3b41, 0 2px 4px 3px rgba(0, 0, 0, .35), inset 0 1px 2px rgba(0, 0, 0, .6); }
+.pedal .led.on { box-shadow: 0 0 0 2px #a7abb3, 0 0 0 3px #3a3b41, 0 0 14px 2px var(--led), inset 0 -1px 2px rgba(0, 0, 0, .3); }
 .pedal .ptitle { text-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 -1px 0 rgba(255, 255, 255, .12); }
-.pedal.off { filter: saturate(.25) brightness(.8); opacity: .82; }
+.pedal.off { filter: var(--pshadow) saturate(.45) brightness(.82); }
 .pedal .ptitle.handle { cursor: grab; border-radius: 6px; }
 .pedal .ptitle.handle:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
 .pedal.dragging { opacity: .4; }
@@ -556,6 +562,41 @@ body.gig-on #tuner:not([hidden]) { position: fixed; z-index: 901; left: 50%; top
 .namsel { max-width: 240px; } .namsel[hidden] { display: none; }
 .namname { font-size: 11.5px; color: var(--muted); flex: 1 1 240px; overflow-wrap: anywhere; }
 .namname.warn, .namname .warn { color: var(--warn); }
+/* the head as a real amp (glass theme; renders from tools/gear3d, looks per amp in pedalart.js): a tolex frame
+   with corner caps around the front, grille cloth behind the logo and the amp list, a brushed metal control panel.
+   All of it is drawn by pseudo-elements and backgrounds, so nothing in the layout moves. */
+:root:not([data-theme="dark"]):not([data-theme="gothic"]) .amp {
+  position: relative; isolation: isolate; border-color: transparent; border-radius: 12px;
+  background: var(--gear-brushed) 0 0 / 256px 256px, linear-gradient(var(--panel, #17181b), var(--panel, #17181b));
+  box-shadow: 0 18px 26px 6px rgba(0, 0, 0, .55), 0 4px 8px 4px rgba(0, 0, 0, .35);
+}
+:root:not([data-theme="dark"]):not([data-theme="gothic"]) .amp::before,
+:root:not([data-theme="dark"]):not([data-theme="gothic"]) .amp::after { content: ""; position: absolute; inset: -9px; z-index: -1; pointer-events: none; }
+:root:not([data-theme="dark"]):not([data-theme="gothic"]) .amp::before { /* the tolex: its colour and grain, only where the frame is */
+  background: var(--tgrain, var(--gear-tolex_levant)) 0 0 / 128px 128px, linear-gradient(var(--tolex, #141416), var(--tolex, #141416));
+  -webkit-mask-box-image: var(--gear-ampmask) 60 / 32px;
+}
+:root:not([data-theme="dark"]):not([data-theme="gothic"]) .amp::after { /* its light, the shadow into the front, caps + piping */
+  border: 32px solid transparent; border-image: var(--trim, var(--gear-amp_chrome)) 60 / 32px stretch;
+}
+:root:not([data-theme="dark"]):not([data-theme="gothic"]) .amp .head { position: relative; }
+:root:not([data-theme="dark"]):not([data-theme="gothic"]) .amp .head::before { /* grille cloth, a piping bead along its lower edge */
+  content: ""; position: absolute; left: -22px; right: -22px; top: -18px; bottom: -7px; z-index: -2; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .7), var(--bead, #c9c7c0) 30%, #fff 48%, var(--bead, #c9c7c0) 62%, rgba(0, 0, 0, .75)) bottom / 100% 5px no-repeat,
+    linear-gradient(180deg, rgba(0, 0, 0, .28), transparent 30%, transparent 70%, rgba(0, 0, 0, .3)),
+    var(--grille, var(--gear-grille_silver)) 0 0 / 96px 96px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, .5);
+}
+:root:not([data-theme="dark"]):not([data-theme="gothic"]) .amp .logo { /* a metal script badge on the cloth */
+  background: var(--badge, linear-gradient(180deg, #fdfdfd 0%, #c4c6cb 44%, #6e7076 53%, #eceef2 82%, #a9abb1));
+  -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .95)) drop-shadow(0 2px 2px rgba(0, 0, 0, .85));
+}
+:root:not([data-theme="dark"]):not([data-theme="gothic"]) .amp .models { background: rgba(8, 8, 10, .74); border-color: rgba(255, 255, 255, .14); }
+:root:not([data-theme="dark"]):not([data-theme="gothic"]) .amp .knob svg { background: var(--aknob, var(--gear-knob_black)) center / 138% 138% no-repeat; }
+:root:not([data-theme="dark"]):not([data-theme="gothic"]) .amp .k-cap { fill: none; stroke: none; }
+:root:not([data-theme="dark"]):not([data-theme="gothic"]) .amp .k-ptr { stroke: #f2f2f2; stroke-width: 2.4; stroke-dasharray: 0 4 7.6 99; }
+:root:not([data-theme="dark"]):not([data-theme="gothic"]) .amp .k-trk { stroke: var(--ascale, rgba(255, 255, 255, .7)); stroke-width: 2.4; stroke-dasharray: 0 11.78; }
+:root:not([data-theme="dark"]):not([data-theme="gothic"]) .amp .k-val { stroke: none; filter: none; }
 .namname .warn { margin-top: 3px; }
 .geq .ttl { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); align-self: center; margin-right: 6px; }
 
@@ -664,7 +705,6 @@ svg.cabview, svg.spkview { width: 100%; height: auto; display: block; background
 .knob svg { width: 100%; height: auto; display: block; overflow: visible; }
 .k-trk { fill: none; stroke: rgba(255, 255, 255, .13); stroke-width: 5; stroke-linecap: round; }
 .k-val { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 3px color-mix(in oklab, var(--accent) 65%, transparent)); }
-.pedal .k-val { stroke: rgba(255, 255, 255, .93); filter: drop-shadow(0 0 3px rgba(255, 255, 255, .45)); }
 .k-cap { fill: url(#capGrad); stroke: rgba(255, 255, 255, .24); stroke-width: 1; }
 .k-ptr { stroke: #fff; stroke-width: 3; stroke-linecap: round; }
 .k-lbl { font-size: 12px; font-weight: 550; color: rgba(255, 255, 255, .92); margin-top: -2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -751,7 +791,14 @@ html[data-theme="dark"] .pedal {
   border: 1px solid color-mix(in oklab, var(--pc) 38%, #2a2b31); border-top-color: color-mix(in oklab, var(--pc) 80%, #18191d);
   box-shadow: 0 1px 2px rgba(0, 0, 0, .45), inset 0 2px 0 color-mix(in oklab, var(--pc) 80%, #18191d);
 }
-html[data-theme="dark"] .pedal::before { opacity: .35; }
+html[data-theme="dark"] .pedal::before { display: none; }
+html[data-theme="dark"] .pedal { filter: none; }
+html[data-theme="dark"] .pedal.off { filter: saturate(.25) brightness(.8); opacity: .82; }
+html[data-theme="dark"] .pedal .knob svg { background: none; }
+html[data-theme="dark"] .pedal .k-cap { fill: url(#capGrad); stroke: rgba(255, 255, 255, .24); }
+html[data-theme="dark"] .pedal .k-ptr { stroke: #fff; stroke-width: 3; stroke-dasharray: none; }
+html[data-theme="dark"] .pedal .k-trk { stroke: rgba(255, 255, 255, .13); stroke-width: 5; stroke-dasharray: none; }
+html[data-theme="dark"] .pedal .k-val { stroke: rgba(255, 255, 255, .93); }
 html[data-theme="dark"] .pedal:hover { transform: none; }
 html[data-theme="dark"] .pedal .knob svg { filter: none; }
 html[data-theme="dark"] :is(.small-btn.on, .seg button.sel, .models button.sel, .p-group button.pri) { background: var(--accent); color: #17120a; box-shadow: none; }
@@ -835,6 +882,8 @@ html[data-theme="gothic"] .pedal {
     0 16px 26px rgba(0, 0, 0, .7), inset 0 0 0 3px #0b0909, inset 0 0 0 4px color-mix(in oklab, var(--pc) 30%, rgba(196, 186, 172, .12)), inset 0 1px 0 rgba(255, 255, 255, .12);
 }
 html[data-theme="gothic"] .pedal.off { filter: grayscale(.8) brightness(.7); }
+html[data-theme="gothic"] .pedal::before { display: none; }
+html[data-theme="gothic"] .pedal { filter: none; }
 html[data-theme="gothic"] :is(.chk, .tinfo) input[type=checkbox]:checked { background: #b3162f; box-shadow: 0 0 10px rgba(200, 20, 45, .45); }
 html[data-theme="gothic"] .k-val { stroke: #d4203d; filter: drop-shadow(0 0 4px rgba(212, 32, 61, .7)); }
 html[data-theme="gothic"] .pedal .k-val { stroke: #ece6da; filter: drop-shadow(0 0 3px rgba(212, 32, 61, .6)); }

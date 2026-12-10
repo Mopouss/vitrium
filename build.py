@@ -76,6 +76,7 @@ def read_app_file(name):
         code = splice(code, "//@SETLIST@", "setlist.js")  # setlists and gig mode
         code = splice(code, "//@TUNER@", "tuner.js")  # tuner modes: strobe, all strings at once
         code = splice(code, "//@BROWSE@", "browse.js")  # preset browser, favourites, undo / redo, compare
+        code = splice(code, "//@PEDALART@", "pedalart.js")  # pedal looks by genre (art, paint, finish, knobs)
         # the version shown in Settings = the desktop app's version (app/package.json)
         import json
         version = json.loads((ROOT / "app" / "package.json").read_text(encoding="utf-8"))["version"]
@@ -97,7 +98,10 @@ def main():
     import base64
     logo = "data:image/png;base64," + base64.b64encode((SRC / "img" / "mark.png").read_bytes()).decode("ascii")
     html = html.replace("@LOGO_URL@", logo)
-    css = font_css() + f":root {{ --logo: url({logo}); }}\n" + read("style.css")
+    # rendered gear (tools/gear3d): each src/img/gear/<name>.webp becomes the CSS variable --gear-<name>
+    gear = {p.stem: "data:image/webp;base64," + base64.b64encode(p.read_bytes()).decode("ascii") for p in sorted((SRC / "img" / "gear").glob("*.webp"))}
+    gear_css = "".join(f" --gear-{k}: url({v});" for k, v in gear.items())
+    css = font_css() + f":root {{ --logo: url({logo});{gear_css} }}\n" + read("style.css")
     for marker, code in (("/*@CSS@*/", css), ("//@WORKLET@", worklet), ("//@NAMTRAIN@", namtrain), ("//@APP@", app)):
         if html.count(marker) != 1:
             sys.exit(f"build error: marker {marker} not found exactly once")
