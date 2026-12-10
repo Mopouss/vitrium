@@ -2212,7 +2212,10 @@ function sceneLoad(snap) {
     state[k] = Object.assign(mergeDeep(clone(DEFAULT[k]), clone(snap[k])), keep);
   });
 }
-const sceneLabel = (i) => SCENE_L[i] + (state.scenes.names[i] ? ' – ' + state.scenes.names[i] : '');
+// scene names: the factory presets' own names are translated, names the player typed stay as typed
+const FACTORY_SCENE_NAMES = new Set(FACTORY.flatMap((f) => (f.p.scenes && f.p.scenes.names) || []));
+const sceneName = (n) => (FACTORY_SCENE_NAMES.has(n) ? tr(n) : n);
+const sceneLabel = (i) => SCENE_L[i] + (state.scenes.names[i] ? ' – ' + sceneName(state.scenes.names[i]) : '');
 function sceneGo(j) {
   const S = state.scenes;
   if (j === S.cur || !(j >= 0 && j < SCENE_N)) return;

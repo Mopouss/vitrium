@@ -123,6 +123,20 @@ const FACTORY = [
     p: { amp: { model: 'jc', gain: 4, bass: 5, mid: 5, treble: 6, presence: 5, depth: 2, master: 5, level: 7.5 },
       cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 40, highCut: 12000, micA: M({ x: 0.3, dist: 0.03 }), micB: { on: false }, room: { on: false } },
       mod: { on: true, mode: 'chorus', rate: 0.6, depth: 6, mix: 5 }, reverb: { on: true, mode: 'hall', decay: 2, mix: 18 } } },
+  // double tracking (settings read off a tone walkthrough in AmpliTube 5, see docs/preset-sources.md): scene A = take 1,
+  // scene B = the same tone + a shallow detune (the whammy) for take 2; the two takes go left and right in the studio
+  ...(() => {
+    const t = { gate: { on: true, thresh: -60, release: 80 }, comp: { on: true, sustain: 6, attack: 5, level: 0 },
+      amp: { gain: 3, bass: 4, mid: 3.5, treble: 8, presence: 5, depth: 2, master: 5, level: 6.5 },
+      amp2: { on: true, gain: 5, bass: 4.5, mid: 3.3, treble: 8.5, presence: 5, depth: 2, master: 5, level: 6.5, mix: 50 },
+      eq: { on: true, bands: [-1, 0, 5, 6, 3, 0, 0], level: 0 }, doubler: { on: true, width: 70, time: 20 },
+      reverb: { on: true, mode: 'hall', decay: 4.3, predelay: 0, tone: 6, mix: 20 } };
+    return [{ cat: 'clean', name: 'Dvojitá stopa – jazz čistý',
+      desc: 'Na double tracking: riff nahraj dvakrát, prvú stopu so scénou A, druhú so scénou B (jemný detune namiesto whammy v režime Shallow na 95 %), a daj ich doľava a doprava. Dva tranzistorové jazzové zosilňovače naraz (B s trochou skreslenia), kompresor, EQ s vytiahnutými stredmi, doubler a dlhý hall. Akustický simulátor a kompresor na výstupe Vitrium nemá.',
+      p: { ...t, amp: { model: 'jc', ...t.amp }, amp2: { model: 'jc', ...t.amp2 },
+        cab: { mode: 'sim', cab: '2x12o', speaker: 'jensen', lowCut: 60, highCut: 11000, micA: M({ x: 0.3, dist: 0.03 }), micB: { on: false }, room: { on: false } },
+        scenes: { cur: 0, names: ['Stopa 1', 'Stopa 2 – whammy'], list: [null, { ...t, pitch: { on: true, mode: 'detune', mix: 95 } }] } } }];
+  })(),
   { cat: 'clean', name: 'Funk auto-wah', desc: 'Auto-wah, ktorý reaguje na silu úderu, kompresor a čistý zosilňovač – na funkové „čikanie“.',
     p: { comp: { on: true, sustain: 5, attack: 5 }, wah: { on: true, mode: 'autowah', pedal: 6, q: 7, mix: 100 },
       amp: { model: 'usclean', gain: 4, bass: 4.5, mid: 5, treble: 6.5, presence: 6, depth: 2, master: 5, level: 5.5 },

@@ -51,6 +51,9 @@
     'Hladký, spevavý overdrive v štýle Dumble ODS – dynamický lead, ktorý sa vyčistí ubraním hlasitosti na gitare.':
       'A smooth, singing overdrive in the style of a Dumble ODS – a dynamic lead that cleans up when you roll back the guitar volume.',
     'Jazz čistý (chorus)': 'Jazz clean (chorus)',
+    'Dvojitá stopa – jazz čistý': 'Double track – jazz clean',
+    'Na double tracking: riff nahraj dvakrát, prvú stopu so scénou A, druhú so scénou B (jemný detune namiesto whammy v režime Shallow na 95 %), a daj ich doľava a doprava. Dva tranzistorové jazzové zosilňovače naraz (B s trochou skreslenia), kompresor, EQ s vytiahnutými stredmi, doubler a dlhý hall. Akustický simulátor a kompresor na výstupe Vitrium nemá.':
+      'For double tracking: record the riff twice, take 1 with scene A, take 2 with scene B (a light detune in place of a whammy in Shallow mode at 95 %), and pan them left and right. Two solid-state jazz amps at once (B with a little drive), a compressor, an EQ with the mids up, a doubler and a long hall. Vitrium has no acoustic simulator and no output compressor.',
     'Tranzistorový čistý zvuk so stereo chorusom – klasická kombinácia na jazz, funk a čisté arpeggiá.': 'Solid-state clean tone with stereo chorus – the classic combination for jazz, funk and clean arpeggios.',
     'Auto-wah, ktorý reaguje na silu úderu, kompresor a čistý zosilňovač – na funkové „čikanie“.': 'An auto-wah that follows your picking, a compressor and a clean amp – for funky “chicken scratch” rhythm.',
     'Surf (pružinový reverb)': 'Surf (spring reverb)',

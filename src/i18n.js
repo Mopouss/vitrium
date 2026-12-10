@@ -219,6 +219,7 @@ const I18N = (() => {
     'Zosilňovač B hrá ten istý NAM capture ako A.': 'Amp B plays the same NAM capture as A.',
     'Scéna': 'Scene', 'Scéna A': 'Scene A', 'Scéna B': 'Scene B', 'Scéna C': 'Scene C', 'Scéna D': 'Scene D', 'Ďalšia scéna': 'Next scene', 'Scéna {s}': 'Scene {s}',
     'Scéna {s}: zatiaľ kópia zvuku – zmeň v nej, čo chceš, a ulož predvoľbu.': 'Scene {s}: a copy of the sound for now – change what you like in it and save the preset.',
+    'Stopa 1': 'Take 1', 'Stopa 2 – whammy': 'Take 2 – whammy',
     'Názov scény {s}': 'Name of scene {s}', 'Napríklad Rytmika, Sólo alebo Refrén.': 'For example Rhythm, Solo or Chorus.',
     'Scéna {s} – klik prepne, dvojklik premenuje, pravý klik priradí MIDI': 'Scene {s} – click switches, double-click renames, right-click assigns MIDI',
     'Scéna {s} – prázdna: klik ju vytvorí ako kópiu terajšieho zvuku': 'Scene {s} – empty: a click creates it as a copy of the current sound',

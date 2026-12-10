@@ -307,6 +307,15 @@ reportedly a Bogner Fish, Bogner Ecstasy and a Rockman blended through a VHT pow
 The other clean, basic and genre presets (Country, Neo-soul, Indie clean, clean metal arpeggios, Lo-fi, Shoegaze,
 Ambient and so on) make no gear claims; band names in them are only examples of the style.
 
+**Double track – jazz clean.** Not a band preset: the settings were read off six screenshots of a TikTok tone
+walkthrough in AmpliTube 5 (by @nilssummis, sent in by the user, December 2026). Chain there: noise gate, acoustic
+simulator, a whammy in "Shallow" mode at 95 % (only for the second take), then a split into two solid-state jazz amps
+(Jazz Amp 120 and its CFH version: volume / treble high, middle and bass a little under half, the second one with
+some distortion and more reverb), a compressor, a six-band EQ (400 Hz-1.6 kHz up) and a doubler before one amp; a hall
+reverb (about 4.3 s, 20 % mix) and a 1176-style compressor on the output. The trick: record the riff twice, once with
+each tone. Vitrium has no acoustic simulator and no output compressor, so those are left out; the whammy's shallow
+mode becomes the pitch pedal's detune, in scene B. The knob values are estimates from the photos.
+
 ## Added later (second band list)
 
 **Machine Head – Burn My Eyes.** Robb Flynn: an unmodified Peavey 5150 ("Bubba") used forever, plus a Marshall;
