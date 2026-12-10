@@ -286,7 +286,7 @@ function movePedal(row, id, to) {
   const l = orderOf(row).filter((x) => x !== id);
   l.splice(Math.max(0, Math.min(l.length, to)), 0, id);
   if (l.join() === orderOf(row).join()) return;
-  state.order = { ...state.order, [row]: l }; changed(true); placePedals();
+  state.order = { ...state.order, [row]: l }; changed(true); placePedals(); flowRender();
   status(tr('Poradie: {list}', { list: l.map((x) => tr(PEDAL_TITLE[x])).join(' → ') }));
 }
 function placePedals() { // the pedals on screen in the order of the preset
@@ -1033,6 +1033,7 @@ function buildUI() {
   POST.forEach((d) => rowPost.append(buildPedal(d)));
   rowPost.append(buildLooper(), buildMaster());
   refreshers.push(placePedals);
+  buildChainStrip();
   $('#chSel').addEventListener('change', (e) => { state.io.channel = e.target.value; changed(false); applyChannel(); });
   refreshers.push(() => { $('#chSel').value = state.io.channel; });
   refreshAll(); drawCab(); updateIrLabel();
@@ -1065,6 +1066,7 @@ function changed(isTone) {
   sendParams();
   if (isTone && !dirty) { dirty = true; $('#pDirty').textContent = tr('● zmenené'); }
   if (isTone) histTouch();
+  flowSoon();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => LS.set(K_STATE, JSON.stringify(state)), 400);
 }
@@ -2325,6 +2327,7 @@ function setupPresets() {
 //@SETLIST@
 //@BROWSE@
 //@PEDALART@
+//@CHAIN@
 // the header in one row: if the buttons would wrap (a longer language, a narrow window), make it tight (CSS .top.tight).
 // Measured without .tight first; watched only for width changes of the header and of what .tight does not touch.
 function fitTop() {
