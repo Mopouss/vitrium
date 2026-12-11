@@ -312,9 +312,11 @@ walkthrough in AmpliTube 5 (by @nilssummis, sent in by the user, December 2026).
 simulator, a whammy in "Shallow" mode at 95 % (only for the second take), then a split into two solid-state jazz amps
 (Jazz Amp 120 and its CFH version: volume / treble high, middle and bass a little under half, the second one with
 some distortion and more reverb), a compressor, a six-band EQ (400 Hz-1.6 kHz up) and a doubler before one amp; a hall
-reverb (about 4.3 s, 20 % mix) and a 1176-style compressor on the output. The trick: record the riff twice, once with
-each tone. Vitrium has no acoustic simulator and no output compressor, so those are left out; the whammy's shallow
-mode becomes the pitch pedal's detune, in scene B. The knob values are estimates from the photos.
+reverb (about 4.3 s, 20 % mix) and a 1176-style compressor on the output (Black 76: ratio 4, input a little under
+half, attack and release near the middle). The trick: record the riff twice, once with each tone. In Vitrium: the
+acoustic simulator is the drive pedal's acoustic mode, first in the chain (then the pitch pedal, then the
+compressor); the whammy's Shallow setting (a shallow detune) is the pitch pedal's detune at 95 % mix, in scene B; the
+output compressor is the studio FET rack unit (December 2026 update). The knob values are estimates from the photos.
 
 ## Added later (second band list)
 
