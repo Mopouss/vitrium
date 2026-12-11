@@ -243,8 +243,8 @@ const PRE = [
       { k: 'pos', label: 'Pedál', min: 0, max: 10, def: 10, dec: 1, onlyIn: ['whammy'] }, // whammy foot position (expression pedal)
       { k: 'mix', label: 'Mix', min: 0, max: 100, def: 50, dec: 0, unit: ' %' }] },
   { id: 'drive', title: 'Drive', cls: 'p-drive',
-    modes: [['boost', 'Boost'], ['od', 'Overdrive'], ['klon', 'Transparent OD'], ['dist', 'Distortion'], ['metal', 'Metal'], ['fuzz', 'Fuzz'], ['muff', 'Sustain fuzz'], ['octfuzz', 'Octave fuzz']],
-    knobs: [K10('drive', 'Drive', 3), K10('tone', 'Tone'), K10('level', 'Level', 6)] },
+    modes: [['boost', 'Boost'], ['od', 'Overdrive'], ['klon', 'Transparent OD'], ['dist', 'Distortion'], ['metal', 'Metal'], ['fuzz', 'Fuzz'], ['muff', 'Sustain fuzz'], ['octfuzz', 'Octave fuzz'], ['acoustic', 'Akustická gitara']],
+    knobs: [{ ...K10('drive', 'Drive', 3), byMode: { acoustic: 'Telo' } }, { ...K10('tone', 'Tone'), byMode: { acoustic: 'Výšky' } }, K10('level', 'Level', 6)] },
 ];
 const POST = [
   { id: 'eq', title: 'EQ', cls: 'p-eq', eq: true, knobs: [{ k: 'level', label: 'Level', min: -12, max: 12, def: 0, unit: ' dB' }] },

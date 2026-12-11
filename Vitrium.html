@@ -3834,7 +3834,7 @@ const NAM = (() => {
 
 // ---------------- pedals + amplifier (mono) ----------------
 // gate -> compressor -> wah/filter -> pitch -> [4x oversampled: drive -> preamp -> power amp] -> output EQ
-const DRIVE_MODES = { boost: 0, od: 1, dist: 2, fuzz: 3, klon: 4, metal: 5, muff: 6, octfuzz: 7 };
+const DRIVE_MODES = { boost: 0, od: 1, dist: 2, fuzz: 3, klon: 4, metal: 5, muff: 6, octfuzz: 7, acoustic: 8 };
 // NAM capture level: the page measures each model on Vitrium's reference playing (NAM.measure) and the amp brings that
 // to NAM_REF, the median level of the circuit amps on the same playing at Gain 5 / Level 5 (tests/test_nam.mjs checks it).
 // A model without a measurement gets its file's loudness brought to -18 dB, like "normalize" in the NAM plugin.
@@ -4029,6 +4029,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.dcIn = new OnePole(); this.dcIn.set(12, fs);
     this.dHP = new OnePole(); this.dLP1 = new OnePole(); this.dLP2 = new OnePole(); this.dLP3 = new OnePole(); this.dHP2 = new OnePole();
     this.dGBW = new OnePole(); this.dDC = new OnePole(); this.dShelf = new Biquad(); this.dMid = new Biquad();
+    this.aq = [0, 1, 2, 3, 4, 5, 6].map(() => new Biquad()); // acoustic simulator: a fixed chain of filters
     this.gEnv = 0; this.gGain = 1; this.gHold = 0; this.gTarget = 1; this.gateOn = false;
     this.nr = new NoiseReducer(fs);
     this.cEnv = 0;
@@ -4163,6 +4164,20 @@ class AmpProcessor extends AudioWorkletProcessor {
       this.dLP1.set(900, fo); this.dLP3.set(1300, fo);
       this.kBlend = tn;
       this.dLvT = db2g((lv - 5) * 3 - 12);
+    } else if (this.dMode === 8) { // acoustic simulator: no clipping, the magnetic pickup's sound bent toward an acoustic
+      // body: the air and top resonances of a dreadnought (around 100 and 200 Hz; Drive = Body raises them), the
+      // boxy low mids and the pickup's own resonance taken out, and the string zing above 4 kHz that a pickup does
+      // not hear (Tone = top). A general approximation, not a model of one guitar.
+      const q = this.aq;
+      q[0].set('hp', fo, 75, 0.71);
+      q[1].set('peak', fo, 102, 2.2, 1 + dr * 0.9);
+      q[2].set('peak', fo, 205, 1.6, 0.5 + dr * 0.5);
+      q[3].set('peak', fo, 620, 0.8, -7);
+      q[4].set('peak', fo, 2600, 1.3, -4.5);
+      q[5].set('high', fo, 4500, 0.7, 3 + tn * 11);
+      q[6].set('lp', fo, 16000, 0.71);
+      this.dGT = 1;
+      this.dLvT = db2g((lv - 5) * 3 - 1.5);
     } else { // octave fuzz: full-wave rectification adds the octave above
       this.dGT = db2g(16 + dr * 3);
       this.dHP.set(150, fo); this.dDC.set(30, fo);
@@ -4263,6 +4278,9 @@ class AmpProcessor extends AudioWorkletProcessor {
       const s2 = fastTanh(this.dHP2.hp(s1) * this.dG2);
       const lo = this.dLP1.lp(s2), hi = s2 - this.dLP3.lp(s2);
       v = lo * (1 - this.kBlend) + hi * this.kBlend * 1.6;
+    } else if (m === 8) {
+      const q = this.aq;
+      v = q[6].run(q[5].run(q[4].run(q[3].run(q[2].run(q[1].run(q[0].run(v)))))));
     } else {
       const h = fastTanh(this.dHP.hp(v) * this.dG);
       const r = this.dDC.hp(h < 0 ? -h : h);
@@ -6364,6 +6382,7 @@ const I18N = (() => {
     'Scéna {s}: zatiaľ kópia zvuku – zmeň v nej, čo chceš, a ulož predvoľbu.': 'Scene {s}: a copy of the sound for now – change what you like in it and save the preset.',
     'Cesta signálu': 'Signal chain', 'IR súbor': 'IR file', 'Bez boxu': 'No cab', 'Klik ukáže túto časť': 'Click to show this part',
     'Klik ukáže pedál, ťahaním ho presunieš inam v reťazci (alebo Alt + ← / →)': 'Click to show the pedal, drag it to move it elsewhere in the chain (or Alt + ← / →)',
+    'Akustická gitara': 'Acoustic guitar', 'Telo': 'Body',
     'Whammy (pedálom)': 'Whammy (by foot)', 'Whammy (pedál Pitch sa zapne v režime Whammy)': 'Whammy (the Pitch pedal turns on in whammy mode)',
     'Stopa 1': 'Take 1', 'Stopa 2 – whammy': 'Take 2 – whammy',
     'Názov scény {s}': 'Name of scene {s}', 'Napríklad Rytmika, Sólo alebo Refrén.': 'For example Rhythm, Solo or Chorus.',
@@ -9042,8 +9061,8 @@ const PRE = [
       { k: 'pos', label: 'Pedál', min: 0, max: 10, def: 10, dec: 1, onlyIn: ['whammy'] }, // whammy foot position (expression pedal)
       { k: 'mix', label: 'Mix', min: 0, max: 100, def: 50, dec: 0, unit: ' %' }] },
   { id: 'drive', title: 'Drive', cls: 'p-drive',
-    modes: [['boost', 'Boost'], ['od', 'Overdrive'], ['klon', 'Transparent OD'], ['dist', 'Distortion'], ['metal', 'Metal'], ['fuzz', 'Fuzz'], ['muff', 'Sustain fuzz'], ['octfuzz', 'Octave fuzz']],
-    knobs: [K10('drive', 'Drive', 3), K10('tone', 'Tone'), K10('level', 'Level', 6)] },
+    modes: [['boost', 'Boost'], ['od', 'Overdrive'], ['klon', 'Transparent OD'], ['dist', 'Distortion'], ['metal', 'Metal'], ['fuzz', 'Fuzz'], ['muff', 'Sustain fuzz'], ['octfuzz', 'Octave fuzz'], ['acoustic', 'Akustická gitara']],
+    knobs: [{ ...K10('drive', 'Drive', 3), byMode: { acoustic: 'Telo' } }, { ...K10('tone', 'Tone'), byMode: { acoustic: 'Výšky' } }, K10('level', 'Level', 6)] },
 ];
 const POST = [
   { id: 'eq', title: 'EQ', cls: 'p-eq', eq: true, knobs: [{ k: 'level', label: 'Level', min: -12, max: 12, def: 0, unit: ' dB' }] },
