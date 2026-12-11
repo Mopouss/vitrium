@@ -95,12 +95,13 @@ const DEFAULT = {
   mod: { on: false, mode: 'chorus', rate: 0.8, depth: 5, mix: 5 },
   delay: { on: false, mode: 'stereo', time: 380, feedback: 30, mix: 25, tone: 6 },
   reverb: { on: true, mode: 'hall', decay: 1.8, predelay: 15, tone: 6, mix: 15 },
+  scomp: { on: false, input: 4, output: 0, attack: 0.2, release: 300, ratio: '4', mix: 100 }, // studio compressor (rack.js)
   looper: { level: 100 },
   master: { volume: -8 },
   scenes: { cur: 0, list: [], names: [] }, // scenes of the preset (see sceneGo)
   order: { pre: ['comp', 'wah', 'pitch', 'drive'], post: ['eq', 'doubler', 'mod', 'delay', 'reverb'] }, // pedal order (see movePedal)
 };
-const PRESET_KEYS = ['gate', 'comp', 'wah', 'pitch', 'drive', 'amp', 'amp2', 'cab', 'eq', 'doubler', 'mod', 'delay', 'reverb', 'order'];
+const PRESET_KEYS = ['gate', 'comp', 'wah', 'pitch', 'drive', 'amp', 'amp2', 'cab', 'eq', 'doubler', 'mod', 'delay', 'reverb', 'scomp', 'order'];
 
 //@PRESETS@ (factory presets live in src/presets.js; build.py puts them here)
 
@@ -113,7 +114,7 @@ function migrate(obj) {
 // and every knob; the amp model, NAM capture, cab and the gate threshold (it follows the input) stay for the whole
 // preset. The sound on screen is always the current scene; switching only changes parameters, so it has no gap and
 // delay / reverb tails ring on (spillover).
-const SCENE_N = 4, SCENE_L = ['A', 'B', 'C', 'D'], SCENE_KEYS = ['gate', 'comp', 'wah', 'pitch', 'drive', 'amp', 'amp2', 'eq', 'doubler', 'mod', 'delay', 'reverb'];
+const SCENE_N = 4, SCENE_L = ['A', 'B', 'C', 'D'], SCENE_KEYS = ['gate', 'comp', 'wah', 'pitch', 'drive', 'amp', 'amp2', 'eq', 'doubler', 'mod', 'delay', 'reverb', 'scomp'];
 function sceneSnap(src) {
   const o = {}; SCENE_KEYS.forEach((k) => { o[k] = clone(src[k]); });
   delete o.amp.model; delete o.amp.nam; delete o.amp2.model; delete o.gate.thresh;
@@ -1032,7 +1033,7 @@ function buildUI() {
   rowAmp.append(buildAmp());
   rowCab.append(buildCab());
   POST.forEach((d) => rowPost.append(buildPedal(d)));
-  rowPost.append(buildLooper(), buildMaster());
+  rowPost.append(buildRack(), buildLooper(), buildMaster());
   refreshers.push(placePedals);
   buildChainStrip();
   $('#chSel').addEventListener('change', (e) => { state.io.channel = e.target.value; changed(false); applyChannel(); });
@@ -2073,11 +2074,11 @@ async function decodeIR() {
 }
 
 // ---------------- meters ----------------
-const mtr = { inPk: 0, out: 0, clipT: 0, lim: 0, gr: 0, gate: 1 };
+const mtr = { inPk: 0, out: 0, clipT: 0, lim: 0, gr: 0, gate: 1, sgr: 0 };
 function onMeter(src, d) {
   if (!d || d.type !== 'meter') return;
   if (src === 'amp') { if (running) trackInput(d.inPk); if (calRun) calRun.pk = Math.max(calRun.pk, d.inPk); mtr.inPk = Math.max(mtr.inPk, d.inPk); if (d.inPk >= 0.98) mtr.clipT = performance.now(); mtr.gr = Math.max(mtr.gr * 0.85, d.gr); mtr.gate = d.gate; }
-  else { mtr.out = Math.max(mtr.out, d.pkL, d.pkR); if (d.lim) mtr.lim = performance.now(); if (d.loop) loopInfo = d.loop; }
+  else { mtr.out = Math.max(mtr.out, d.pkL, d.pkR); if (d.lim) mtr.lim = performance.now(); if (d.sgr) mtr.sgr = Math.max(mtr.sgr, d.sgr); if (d.loop) loopInfo = d.loop; }
 }
 const toW = (pk) => Math.max(0, Math.min(100, (20 * Math.log10(pk + 1e-9) + 60) / 60 * 100));
 function meterLoop() {
@@ -2086,6 +2087,7 @@ function meterLoop() {
   $('#mOut').style.width = toW(mtr.out) + '%';
   $('#clipIn').classList.toggle('on', now - mtr.clipT < 1200);
   const lim = $('#limLed'); if (lim) lim.classList.toggle('on', now - mtr.lim < 300);
+  rackMeter();
   mtr.inPk *= 0.88; mtr.out *= 0.88;
   if (pedalInfo.comp) pedalInfo.comp.textContent = running && state.comp.on ? tr('stláča −{x} dB', { x: mtr.gr.toFixed(1) }) : '';
   if (pedalInfo.gate) pedalInfo.gate.textContent = running && state.gate.on ? tr(mtr.gate > 0.5 ? 'otvorený' : 'zavretý') : '';
@@ -2328,6 +2330,7 @@ function setupPresets() {
 //@SETLIST@
 //@BROWSE@
 //@PEDALART@
+//@RACK@
 //@CHAIN@
 // the header in one row: if the buttons would wrap (a longer language, a narrow window), make it tight (CSS .top.tight).
 // Measured without .tight first; watched only for width changes of the header and of what .tight does not touch.

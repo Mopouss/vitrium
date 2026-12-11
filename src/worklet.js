@@ -541,7 +541,7 @@ class AmpProcessor extends AudioWorkletProcessor {
 }
 
 // ---------------- effects after the cabinet (stereo out) ----------------
-// EQ -> doubler -> modulation -> delay -> reverb -> looper -> master volume + safety limiter
+// EQ -> doubler -> modulation -> delay -> reverb -> studio compressor -> looper -> master volume + safety limiter
 const EQ_F = [100, 200, 400, 800, 1600, 3200, 6400];
 const FDN_MS = [31.7, 37.1, 40.3, 44.1, 50.2, 56.9, 61.0, 68.9];
 const AP_MS = [4.77, 3.59, 12.73, 9.30];
@@ -603,6 +603,10 @@ class FxProcessor extends AudioWorkletProcessor {
     this.vol = 0; this.volT = 0;
     this.flip = 1e-18;
     this.meterN = 0; this.pkL = 0; this.pkR = 0; this.lim = 0;
+    // studio compressor (FET style, after the reverb): fixed threshold, Input sets how hard it works
+    this.scOn = 0; this.scOnT = 0; this.scEnv = 0; this.scIn = 1; this.scOut = 1; this.scMix = 1; this.scSlope = 0.75; this.scKnee = 6;
+    this.scAtk = 0.5; this.scRel = 0.001; this.scSat = 1; this.scGr = 0; this.scGrPk = 0; this.scB = fastTanh(0.04);
+    this.scAvg = 0; this.scSlow = 1 - Math.exp(-1 / (0.8 * fs)); // automatic makeup: follows the reduction over about a second
 
     this.p = null; this.dirty = false;
     if (options && options.processorOptions && options.processorOptions.params) { this.p = options.processorOptions.params; this.dirty = true; }
@@ -635,6 +639,18 @@ class FxProcessor extends AudioWorkletProcessor {
     this.modMix = clamp(num(md.mix, 5), 0, 10) / 10;
     // ring modulator: the Rate knob (0.05..8 Hz) picks the carrier, 30 Hz .. 2 kHz
     this.ringInc = 30 * Math.pow(2000 / 30, clamp(Math.log(this.modRate / 0.05) / Math.log(160), 0, 1)) / fs;
+
+    // studio compressor: Input (0-10) drives a fixed threshold; the Input gain and, slowly, most of the average reduction
+    // are given back, so Input changes how hard it compresses, not how loud it is; Ratio 4 / 8 / 12 / 20 / all (all buttons in: a near-limiter with a wide knee and more grit);
+    // Attack 0.02-0.8 ms and Release 50-1100 ms as on the classic FET units, the release slowing down when it works hard
+    const sc = p.scomp || {}, scR = { 4: 4, 8: 8, 12: 12, 20: 20, all: 30 }[sc.ratio] || 4;
+    this.scOnT = sc.on ? 1 : 0;
+    const scInDb = (clamp(num(sc.input, 4), 0, 10) - 3) * 4;
+    this.scIn = db2g(scInDb); this.scOut = db2g(clamp(num(sc.output, 0), -20, 20) - scInDb);
+    this.scSlope = 1 - 1 / scR; this.scKnee = sc.ratio === 'all' ? 14 : 6; this.scSat = sc.ratio === 'all' ? 1.6 : 1;
+    this.scAtk = 1 - Math.exp(-1 / (clamp(num(sc.attack, 0.2), 0.02, 0.8) * 0.001 * fs));
+    this.scRel = 1 - Math.exp(-1 / (clamp(num(sc.release, 300), 50, 1100) * 0.001 * fs));
+    this.scMix = clamp(num(sc.mix, 100), 0, 100) / 100;
 
     const dl = p.delay || {};
     this.dlMode = DELAY_MODES[dl.mode] !== undefined ? DELAY_MODES[dl.mode] : 0;
@@ -823,6 +839,24 @@ class FxProcessor extends AudioWorkletProcessor {
         }
       }
 
+      // studio compressor
+      this.scOn += sm * (this.scOnT - this.scOn);
+      if (this.scOn > 1e-4) {
+        const xl = L * this.scIn, xr = R * this.scIn, a = Math.max(xl < 0 ? -xl : xl, xr < 0 ? -xr : xr);
+        let env = this.scEnv;
+        env += (a > env ? this.scAtk : this.scRel / (1 + this.scGr * 0.08)) * (a - env);
+        this.scEnv = env;
+        const over = 20 * Math.log10(env + 1e-9) + 18, k = this.scKnee; // threshold -18 dBFS after the input gain
+        const gr = over <= -k / 2 ? 0 : over >= k / 2 ? over * this.scSlope : this.scSlope * (over + k / 2) * (over + k / 2) / (2 * k);
+        this.scGr = gr; if (gr > this.scGrPk) this.scGrPk = gr;
+        this.scAvg += this.scSlow * (gr - this.scAvg);
+        const g = Math.pow(10, (0.9 * this.scAvg - gr) / 20), s = this.scSat;
+        let yl = xl * g, yr = xr * g; // a FET stage and output transformer: soft, slightly uneven at high levels
+        yl = (fastTanh(yl * s * 0.8 + 0.04) - this.scB) / (0.8 * s); yr = (fastTanh(yr * s * 0.8 + 0.04) - this.scB) / (0.8 * s);
+        const w = this.scOn, m = this.scMix;
+        L += w * ((L * (1 - m) + yl * this.scOut * m) - L); R += w * ((R * (1 - m) + yr * this.scOut * m) - R);
+      }
+
       // looper (records everything above, plays it back under the live signal)
       const lm = this.lMode;
       if (lm !== 0 && lm !== 4) {
@@ -848,9 +882,9 @@ class FxProcessor extends AudioWorkletProcessor {
       if (aR > this.pkR) this.pkR = aR;
     }
     if (++this.meterN >= 8) {
-      this.port.postMessage({ type: 'meter', pkL: Math.min(1, this.pkL), pkR: Math.min(1, this.pkR), lim: this.lim,
+      this.port.postMessage({ type: 'meter', pkL: Math.min(1, this.pkL), pkR: Math.min(1, this.pkR), lim: this.lim, sgr: this.scOnT ? this.scGrPk : 0,
         loop: { m: this.lMode, len: this.lLen / fs, pos: this.lPos / fs, max: this.lMax / fs } });
-      this.meterN = 0; this.pkL = 0; this.pkR = 0; this.lim = 0;
+      this.meterN = 0; this.pkL = 0; this.pkR = 0; this.lim = 0; this.scGrPk = 0;
     }
     return true;
   }
@@ -942,7 +976,7 @@ class FxProcessor extends AudioWorkletProcessor {
   apc(f) { const t = Math.tan(Math.PI * f / this.fs); return (t - 1) / (t + 1); }
 
   resetAll() {
-    this.lowCut.reset(); this.highCut.reset();
+    this.lowCut.reset(); this.highCut.reset(); this.scEnv = 0; this.scGr = 0; this.scAvg = 0;
     this.eq.forEach((b) => b.reset()); this.eqR.forEach((b) => b.reset()); this.mBufR.buf.fill(0);
     this.dbBuf.buf.fill(0); this.dbLP.y = 0;
     this.mBuf.buf.fill(0); this.dlL.buf.fill(0); this.dlR.buf.fill(0); this.pre.buf.fill(0);

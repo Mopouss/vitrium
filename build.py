@@ -77,6 +77,7 @@ def read_app_file(name):
         code = splice(code, "//@TUNER@", "tuner.js")  # tuner modes: strobe, all strings at once
         code = splice(code, "//@BROWSE@", "browse.js")  # preset browser, favourites, undo / redo, compare
         code = splice(code, "//@PEDALART@", "pedalart.js")  # pedal looks by genre (art, paint, finish, knobs)
+        code = splice(code, "//@RACK@", "rack.js")  # studio compressor rack unit
         code = splice(code, "//@CHAIN@", "chain.js")  # signal chain strip above the pedals
         # the version shown in Settings = the desktop app's version (app/package.json)
         import json

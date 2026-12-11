@@ -14,6 +14,7 @@ function flowItems() {
   return [{ id: 'in', end: true, title: tr('Vstup') }, ped('gate', ''), ...orderOf('pre').map((id) => ped(id, 'pre')),
     { id: 'amp', title: flowAmpName(state.amp.model) + (!state.amp2.on ? '' : state.amp2.model === state.amp.model ? ' ×2' : ' + ' + flowAmpName(state.amp2.model)), big: true, on: true },
     { id: 'cab', title: cabShort, full: cabName, big: true, on: cab.mode !== 'off' }, ...orderOf('post').map((id) => ped(id, 'post')),
+    { id: 'scomp', title: tr('FET komp.'), on: !!state.scomp.on, sw: true, key: 'scomp' },
     { id: 'looper', title: 'Looper', on: true }, { id: 'out', end: true, title: tr('Výstup') }];
 }
 function flowJump(id) {
@@ -93,7 +94,7 @@ function flowMarkSeen() {
 }
 function buildChainStrip() {
   const amp = $('#rowAmp .amp'), cab = $('#rowCab').firstElementChild, master = $('#rowPost .master');
-  Object.assign(flowPlace, pedalEls, { in: pedalEls.gate, amp, cab, looper: $('#rowPost .looper'), out: master });
+  Object.assign(flowPlace, pedalEls, { in: pedalEls.gate, amp, cab, scomp: $('#rack'), looper: $('#rowPost .looper'), out: master });
   flowEl = el('nav', 'flow'); flowEl.id = 'flow'; flowEl.setAttribute('aria-label', tr('Cesta signálu'));
   $('main.chain').prepend(flowEl);
   flowEl.addEventListener('wheel', (e) => { // a too narrow window: the mouse wheel scrolls the strip sideways
