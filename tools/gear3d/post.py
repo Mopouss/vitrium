@@ -114,3 +114,7 @@ print('CSS  slices {} fill / widths {}'.format(' '.join(str(sl[k]) for k in side
 for k in ('black', 'cream', 'chrome', 'red', 'gold'):
     save(soft_shadow(load(f'knob_{k}.png')), f'knob_{k}.webp')
 save(soft_shadow(load('footswitch.png')), 'fs.webp')
+
+# ---- the speaker of the cab panel (gear.py speaker()): kept square, cone r = 122 of 400 units ----
+if (OUT / 'speaker.png').exists():
+    save(load('speaker.png'), 'speaker.webp', q=86)

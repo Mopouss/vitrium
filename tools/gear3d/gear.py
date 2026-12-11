@@ -402,5 +402,99 @@ def amphead():
     print('AMP', W, H, D, B)
 
 
+# ---------------- 5. a guitar speaker, seen straight into the cone (the cab panel puts it behind the mic markers) ----
+# Units here are the page's speaker units: cone edge r = 122 (the mic positions are in cone radii), frame r = 152.5
+# (1.25 x the cone, as rs / rc of the cabs in cabsim.js). Vitrium's own design: a stamped steel frame, a gasket, a
+# cloth surround with rolls, a dark paper cone with a few ribs and a felt dust cap.
+# Rendered brighter than the pedals: GEAR_LIGHT=0.26 blender ... -P tools/gear3d/gear.py -- speaker
+def revolve(name, prof, segs=256, mat=None):
+    """A surface of revolution around Z from a profile [(r, z), ...] (inside to outside)."""
+    me = bpy.data.meshes.new(name); bm = bmesh.new()
+    rings = []
+    for k in range(segs):
+        a = 2 * math.pi * k / segs; ca, sa = math.cos(a), math.sin(a)
+        rings.append([bm.verts.new((r * ca, r * sa, z)) for r, z in prof])
+    for k in range(segs):
+        r0, r1 = rings[k], rings[(k + 1) % segs]
+        for j in range(len(prof) - 1): bm.faces.new((r0[j], r0[j + 1], r1[j + 1], r1[j]))
+    bm.normal_update(); bm.to_mesh(me); bm.free()
+    ob = link(bpy.data.objects.new(name, me))
+    if mat: ob.data.materials.append(mat)
+    for f in ob.data.polygons: f.use_smooth = True
+    return ob
+
+
+def paper(name, col, rough, scale, strength, radial=False):
+    """Paper / felt: a fine noise bump; radial adds the long fibres of a pressed cone."""
+    m = material(name, col, rough=rough)
+    nt = m.node_tree; p = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = 8
+    nt.links.new(tc.outputs['Object'], n.inputs['Vector'])
+    h = n.outputs['Fac']
+    if radial:  # stretch the noise along the radius: fibres
+        mp = nt.nodes.new('ShaderNodeMapping'); nt.links.new(tc.outputs['Object'], mp.inputs['Vector'])
+        sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sep.inputs['Vector'])
+        ang = nt.nodes.new('ShaderNodeMath'); ang.operation = 'ARCTAN2'
+        nt.links.new(sep.outputs['Y'], ang.inputs[0]); nt.links.new(sep.outputs['X'], ang.inputs[1])
+        n2 = nt.nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 1.0; n2.inputs['Detail'].default_value = 6
+        cmb = nt.nodes.new('ShaderNodeCombineXYZ')
+        mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = 140
+        nt.links.new(ang.outputs[0], mul.inputs[0]); nt.links.new(mul.outputs[0], cmb.inputs['X'])
+        rlen = nt.nodes.new('ShaderNodeVectorMath'); rlen.operation = 'LENGTH'; nt.links.new(tc.outputs['Object'], rlen.inputs[0])
+        sm = nt.nodes.new('ShaderNodeMath'); sm.operation = 'MULTIPLY'; sm.inputs[1].default_value = 0.02
+        nt.links.new(rlen.outputs['Value'], sm.inputs[0]); nt.links.new(sm.outputs[0], cmb.inputs['Y'])
+        nt.links.new(cmb.outputs['Vector'], n2.inputs['Vector'])
+        mix = nt.nodes.new('ShaderNodeMath'); mix.operation = 'ADD'
+        nt.links.new(n.outputs['Fac'], mix.inputs[0]); nt.links.new(n2.outputs['Fac'], mix.inputs[1])
+        h = mix.outputs[0]
+    b = nt.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value = strength; b.inputs['Distance'].default_value = 0.4
+    nt.links.new(h, b.inputs['Height']); nt.links.new(b.outputs['Normal'], p.inputs['Normal'])
+    return m
+
+
+def speaker():
+    sc = reset()
+    sc.cycles.samples = 160
+    steel = material('frame', (0.05, 0.05, 0.055), rough=0.42, metal=0.7, bump=0.08, bump_scale=0.9)
+    gasket = paper('gasket', (0.025, 0.025, 0.025), 0.92, 1.2, 0.25)
+    cloth = paper('cloth', (0.05, 0.05, 0.052), 0.62, 2.5, 0.35)
+    cone = paper('cone', (0.085, 0.08, 0.072), 0.78, 0.9, 0.7, radial=True)
+    felt = paper('felt', (0.11, 0.11, 0.115), 0.98, 3.0, 0.9)
+    bolt = material('bolt', (0.5, 0.5, 0.53), rough=0.5, metal=1.0)
+    # the frame: a flat flange with a raised lip at its inner edge, 8 holes; a gasket ring on top
+    revolve('flange', [(134, 1.0), (136, 4.5), (139, 5.0), (142, 3.2), (152.5, 3.0), (152.5, 0.0)], mat=steel)
+    revolve('gasket', [(140.5, 5.2), (141, 6.4), (150, 6.4), (150.5, 5.2)], mat=gasket)
+    for k in range(8):
+        a = math.radians(22.5 + 45 * k); x, y = 146 * math.cos(a), 146 * math.sin(a)
+        if k % 2 == 0:  # a bolt head with a washer in every other hole
+            w = cylinder(f'washer{k}', 6.2, 0.8, 7.2, verts=48, mat=bolt, loc=(x, y)); bevel(w, 0.3, 2)
+            h = cylinder(f'bolt{k}', 4.6, 2.6, 9.8, r_top=4.3, verts=6, mat=bolt, loc=(x, y)); bevel(h, 0.5, 3, 60)
+        else:  # an empty hole: a dark disc into the gasket
+            cylinder(f'hole{k}', 3.4, 0.6, 6.6, verts=32, mat=material(f'hole{k}', (0.004, 0.004, 0.004), rough=1.0), loc=(x, y))
+    # the surround: cloth with a big roll and two small ones, from the cone edge to the frame lip
+    prof = []
+    for i in range(61):
+        t = i / 60; r = 122 + t * 13
+        z = 4.2 * math.sin(math.pi * min(1, t * 1.7)) if t < 0.59 else 1.4 * abs(math.sin(math.pi * (t - 0.59) / 0.205))
+        prof.append((r, -1.2 + z))
+    revolve('surround', prof, mat=cloth)
+    # the cone: deeper toward the middle, three ribs near the edge
+    prof = []
+    for i in range(121):
+        r = 36 + 86 * i / 120
+        z = -34 * (1 - (r - 36) / 86) ** 1.15 - 1.2
+        for rr in (100, 107, 114): z += 1.8 * math.exp(-((r - rr) / 1.8) ** 2)
+        prof.append((r, z))
+    revolve('cone', prof, mat=cone)
+    # the dust cap: a felt dome
+    prof = [(36 * math.sin(math.pi / 2 * i / 24), -35.2 + 11.5 * math.cos(math.pi / 2 * i / 24)) for i in range(25)]
+    revolve('cap', prof, mat=felt)
+    revolve('capedge', [(35.2, -35.6), (36.8, -34.4), (37.6, -35.4)], mat=felt)
+    lights(1.0)
+    camera(sc, 400.0, 400.0, px_per_mm=1.6, target=(0, 0, 0), tilt=0)
+    render(sc, os.path.join(OUT, 'speaker.png'))
+
+
 what = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['enclosure', 'knobs', 'footswitch']
 for w in what: globals()[w]()

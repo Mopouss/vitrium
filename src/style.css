@@ -707,6 +707,14 @@ svg.cabview, svg.spkview { width: 100%; height: auto; display: block; background
 .cabview .spk:hover { stroke: rgba(255, 255, 255, .35); }
 .cabview .spk.sel { stroke: var(--accent); }
 .cabview .dot { stroke: rgba(0, 0, 0, .6); stroke-width: 6; }
+/* rendered look (drawCab: tolex box, grille cloth, the Blender speaker under a clickable ring) */
+.cabview.real .box { fill: url(#cabTolex); stroke: rgba(0, 0, 0, .7); stroke-width: 6; }
+.cabview.real .grill { fill: url(#cabGrille); stroke: rgba(0, 0, 0, .55); stroke-width: 4; }
+.cabview.real .shadeb { fill: url(#cabShade); pointer-events: none; }
+.cabview.real .shade { fill: none; pointer-events: none; stroke: rgba(255, 255, 255, .08); stroke-width: 3; }
+.cabview.real .spk { fill: transparent; stroke: transparent; stroke-width: 9; }
+.cabview.real .spk:hover { stroke: rgba(255, 255, 255, .45); }
+.cabview.real .spk.sel { stroke: var(--accent); }
 .spkview .cone { stroke: #2b2c31; stroke-width: 2; }
 .spkview .surround { fill: none; stroke: #2e2f35; stroke-width: 16; }
 .spkview .frame { fill: none; stroke: rgba(255, 255, 255, .14); stroke-width: 6; }

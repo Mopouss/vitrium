@@ -26,7 +26,7 @@ function textOpt(text, value) { const o = document.createElement('option'); o.te
 // text given here is translated (tr returns it unchanged when there is no translation); for text that comes
 // from outside (device names, preset names) use textContent / textOpt instead – it must never become HTML
 function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = typeof html === 'string' ? tr(html) : html; return e; }
-function sv(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function sv(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
 
 // ---------------- amps ----------------
 // ordered from clean to the highest gain
@@ -859,6 +859,21 @@ function buildCab() {
 
 function cabChanged() { changed(true); drawCab(); requestIR(false); }
 
+// the rendered looks of the cab panel (tools/gear3d: speaker(); the tolex and grille cloth of the amp head, so the cab
+// matches the amp). Data URLs come from the CSS variables build.py makes; dark / gothic themes keep the flat drawing.
+const gearUrl = (name, from = document.documentElement) => {
+  const v = getComputedStyle(from).getPropertyValue(name).trim(), m = /^url\((["']?)(.*)\1\)$/.exec(v);
+  return m ? m[2] : '';
+};
+let cabLookKey = '';
+function cabLook() {
+  const th = document.documentElement.dataset.theme, amp = $('.amp');
+  if (th === 'dark' || th === 'gothic' || !amp) return null;
+  const cs = getComputedStyle(amp), tolex = cs.getPropertyValue('--tolex').trim() || '#141416';
+  return { tolex, grain: gearUrl('--tgrain', amp), grille: gearUrl('--grille', amp) };
+}
+refreshers.push(() => { const L = cabLook(), k = L ? L.tolex + L.grain.length + L.grille.length : ''; if (k !== cabLookKey) drawCab(); });
+
 function drawCab() {
   if (!cabView) return;
   const C = CabSim, cab = C.CABINETS[state.cab.cab] || C.CABINETS['4x12'];
@@ -867,11 +882,31 @@ function drawCab() {
   const cw = cab.w * k, ch = cab.h * k, W = Math.max(cw, ch), H = ch, ox = (W - cw) / 2, gm = 34 * sc;
   cabView.setAttribute('viewBox', `0 0 ${W} ${H}`);
   cabView.innerHTML = '';
+  const L = cabLook(), spkImg = L && gearUrl('--gear-speaker');
+  cabLookKey = L ? L.tolex + L.grain.length + L.grille.length : '';
+  cabView.classList.toggle('real', !!L);
+  if (L) { // tolex box, grille cloth baffle (tiles in cab units: about the size they have on the amp head)
+    const defs = sv('defs', {}, cabView), pat = (id, url, t, col) => {
+      const p = sv('pattern', { id, patternUnits: 'userSpaceOnUse', width: t, height: t }, defs);
+      if (col) sv('rect', { width: t, height: t, fill: col }, p);
+      if (url) sv('image', { href: url, width: t, height: t, preserveAspectRatio: 'none' }, p);
+    };
+    pat('cabTolex', L.grain, 300 * sc, L.tolex); pat('cabGrille', L.grille, 190 * sc);
+    const sh = sv('linearGradient', { id: 'cabShade', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    sv('stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': 0.1 }, sh); sv('stop', { offset: 0.35, 'stop-color': '#000', 'stop-opacity': 0 }, sh);
+    sv('stop', { offset: 1, 'stop-color': '#000', 'stop-opacity': 0.35 }, sh);
+  }
   sv('rect', { class: 'box', x: ox + 4, y: 4, width: cw - 8, height: ch - 8, rx: 26 * sc }, cabView);
   sv('rect', { class: 'grill', x: ox + gm, y: gm, width: cw - 2 * gm, height: ch - 2 * gm, rx: 12 * sc }, cabView);
+  if (L) {
+    sv('rect', { class: 'shade', x: ox + gm, y: gm, width: cw - 2 * gm, height: ch - 2 * gm, rx: 12 * sc }, cabView);
+    sv('rect', { class: 'shadeb', x: ox + 4, y: 4, width: cw - 8, height: ch - 8, rx: 26 * sc }, cabView);
+  }
   const cx = W / 2, cy = H / 2, rs = (cab.rs || 0.15) * k, rc = (cab.rc || C.R_CONE) * k;
   const micSpk = activeMic === 'room' ? -1 : curMic().spk;
   cab.spk.forEach((s, i) => {
+    // the render: frame r = 152.5 of a 400-unit square, so the frame lands on rs
+    if (spkImg) { const iw = rs * 400 / 152.5; sv('image', { href: spkImg, x: cx + s[0] * k - iw / 2, y: cy - s[1] * k - iw / 2, width: iw, height: iw, 'pointer-events': 'none' }, cabView); }
     const c = sv('circle', { class: 'spk' + (i === micSpk ? ' sel' : ''), cx: cx + s[0] * k, cy: cy - s[1] * k, r: rs }, cabView);
     c.addEventListener('click', () => { if (activeMic === 'room') return; curMic().spk = i; cabChanged(); refreshAll(); });
     sv('title', {}, c).textContent = tr(cab.labels[i]);
@@ -888,11 +923,15 @@ function drawCab() {
 function drawSpk() {
   if (!spkView) return;
   spkView.innerHTML = '';
-  sv('circle', { class: 'frame', cx: 0, cy: 0, r: 172 }, spkView);
-  sv('circle', { class: 'surround', cx: 0, cy: 0, r: 132 }, spkView);
-  sv('circle', { class: 'cone', cx: 0, cy: 0, r: 122, fill: 'url(#coneFill)' }, spkView);
-  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; sv('line', { x1: 38 * Math.cos(a), y1: 38 * Math.sin(a), x2: 118 * Math.cos(a), y2: 118 * Math.sin(a), stroke: '#202020', 'stroke-width': 1 }, spkView); }
-  sv('circle', { class: 'cap', cx: 0, cy: 0, r: 33 }, spkView);
+  const spkImg = gearUrl('--gear-speaker');
+  if (spkImg) sv('image', { href: spkImg, x: -200, y: -200, width: 400, height: 400, 'pointer-events': 'none' }, spkView); // cone r = 122, as the mic positions
+  else {
+    sv('circle', { class: 'frame', cx: 0, cy: 0, r: 172 }, spkView);
+    sv('circle', { class: 'surround', cx: 0, cy: 0, r: 132 }, spkView);
+    sv('circle', { class: 'cone', cx: 0, cy: 0, r: 122, fill: 'url(#coneFill)' }, spkView);
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; sv('line', { x1: 38 * Math.cos(a), y1: 38 * Math.sin(a), x2: 118 * Math.cos(a), y2: 118 * Math.sin(a), stroke: '#202020', 'stroke-width': 1 }, spkView); }
+    sv('circle', { class: 'cap', cx: 0, cy: 0, r: 33 }, spkView);
+  }
   if (activeMic === 'room') {
     const t = sv('text', { class: 'hint', x: 0, y: 190 }, spkView); t.textContent = tr('Room mikrofón: {d} m od boxu', { d: state.cab.room.dist.toFixed(1) });
     micPosTxt.textContent = tr('Room mikrofón stojí v miestnosti pred boxom.');
