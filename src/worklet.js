@@ -213,6 +213,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.pSub = false; this.sub = new OctaveDivider(fs);
     this.pHarm = false; this.track = new PitchTrack(fs); this.hKey = 0; this.hSteps = 2; this.hNote = -1; this.hR = 1; this.hRT = 1;
     this.hGl = 1 - Math.exp(-1 / (0.012 * fs)); // the harmony voice glides to a new interval in about 12 ms
+    this.wR = this.wRT = 1; this.pWham = false; // whammy: ratio now / target
 
     this.flip = 1e-18;
     this.meterN = 0; this.inPk = 0; this.outPk = 0; this.grPk = 0;
@@ -266,15 +267,19 @@ class AmpProcessor extends AudioWorkletProcessor {
     // pitch: octave down/up, both, fifth, own interval, detune (two voices ±9 cents)
     const ps = p.pitch || {};
     this.pMixT = ps.on ? clamp(num(ps.mix, 50), 0, 100) / 100 : 0;
-    const iv = Math.round(clamp(num(ps.interval, 7), -12, 12)), st = (n) => Math.pow(2, n / 12);
+    const iv = Math.round(clamp(num(ps.interval, 7), -24, 24)), st = (n) => Math.pow(2, n / 12);
     let ra = 0.5, rb = 1, two = false;
     if (ps.mode === 'octup') ra = 2;
     else if (ps.mode === 'dual') { ra = 0.5; rb = 2; two = true; }
     else if (ps.mode === 'fifth') ra = st(7);
     else if (ps.mode === 'shift') ra = st(iv);
     else if (ps.mode === 'detune') { ra = Math.pow(2, 9 / 1200); rb = Math.pow(2, -9 / 1200); two = true; }
+    // whammy: the foot position (Pedál 0-10) sweeps the shift from none (heel) to the Interval (toe), with a short glide
+    const wham = ps.mode === 'whammy';
+    if (wham) { this.wRT = st(iv * clamp(num(ps.pos, 10), 0, 10) / 10); if (!this.pWham) this.wR = this.wRT; ra = this.wR; }
+    this.pWham = wham;
     this.psA.ratio = ra; this.psB.ratio = rb; this.pTwo = two;
-    this.pDown = ps.mode === 'octdown' || ps.mode === undefined || (ps.mode === 'shift' && iv < 0);
+    this.pDown = ps.mode === 'octdown' || ps.mode === undefined || ((ps.mode === 'shift' || wham) && iv < 0);
     this.pSub = ps.mode === 'bass'; // "bass from guitar": analog-style octave divider instead of the shifter
     const harm = ps.mode === 'harmony'; // harmony in a key: the interval follows the played note along the scale
     if (harm && !this.pHarm) { this.track.reset(); this.hNote = -1; this.hR = this.hRT = 1; }
@@ -383,7 +388,7 @@ class AmpProcessor extends AudioWorkletProcessor {
           if (this.hNote < 0 || Math.abs(m - this.hNote) > 0.6) { this.hNote = Math.round(m); this.hRT = Math.pow(2, harmonySemis(this.hNote, this.hKey, this.hSteps) / 12); }
         }
         this.hR += this.hGl * (this.hRT - this.hR); this.psA.ratio = this.hR;
-      }
+      } else if (this.pWham) { this.wR += this.hGl * (this.wRT - this.wR); this.psA.ratio = this.wR; }
       w = this.psA.run(x);
       if (this.pTwo) w = 0.6 * (w + this.psB.run(x));
       if (this.pDown) w = this.pLp.lp(w);

@@ -67,9 +67,16 @@ function midiBuiltins() {
   // expression pedal: volume after everything (not saved), wah that switches itself on and off at the heel
   midiTarget('v:vol', { kind: 'val', group: 'Expression pedál', label: 'Volume pedál', set: (x) => { Midi.vol = x < 0.004 ? 0 : Math.pow(x, 2.5); sendParams(); } });
   midiTarget('v:wah', { kind: 'val', group: 'Expression pedál', label: 'Wah (sám sa zapne)', set: midiWah });
+  midiTarget('v:whammy', { kind: 'val', group: 'Expression pedál', label: 'Whammy (pedál Pitch sa zapne v režime Whammy)', set: midiWhammy });
   // dual amp: B on / off, and Mix A-B on a pedal (a morph from one amp to the other)
   midiTarget('sw:amp2', { kind: 'sw', group: 'Zosilňovač', label: 'Dva zosilňovače', run: () => { state.amp2.on = !state.amp2.on; changed(true); refreshAll(); return tr('Dva zosilňovače') + ' ' + tr(state.amp2.on ? 'zap.' : 'vyp.'); } });
   midiTarget('v:ampmix', { kind: 'val', group: 'Expression pedál', label: 'Mix zosilňovačov A–B', set: (x) => { state.amp2.mix = Math.round(x * 100); changed(false); midiRefresh(); } });
+}
+function midiWhammy(x) { // an expression pedal as the whammy foot: the Pitch pedal switches to whammy mode and on
+  state.pitch.pos = Math.round(x * 1000) / 100;
+  if (state.pitch.mode !== 'whammy' || !state.pitch.on) { state.pitch.mode = 'whammy'; state.pitch.on = true; changed(false); midiRefresh(); }
+  else changed(false);
+  const k = MIDI_T.get('k:pitch.pos'); if (k) k.render();
 }
 function midiWah(x) {
   state.wah.pedal = Math.round(x * 1000) / 100; changed(false);

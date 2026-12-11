@@ -98,16 +98,32 @@ for (const fs of [48000, 44100]) {
   const w0 = await pg.evaluate(() => [...document.querySelectorAll('.pedal')].map((p) => Math.round(p.getBoundingClientRect().width)).join());
   await pg.selectOption('.pedal.p-pitch select', 'harmony');
   const k1 = await knobs(), opt = await pg.evaluate(() => document.querySelector('.pedal.p-pitch select').selectedOptions[0].textContent);
-  ok1(opt === 'Harmony in key' && JSON.stringify(k1) === JSON.stringify([['Interval', '+5th', false], ['Key', 'C major', false], ['Mix', '50 %', false]]), 'page: Harmony in key – the interval reads as a step in the key, the key knob is live', { opt, k1 });
+  ok1(opt === 'Harmony in key' && JSON.stringify(k1) === JSON.stringify([['Interval', '+5th', false], ['Key', 'C major', false], ['Pedal', '10.0', true], ['Mix', '50 %', false]]), 'page: Harmony in key – the interval reads as a step in the key, the key knob is live', { opt, k1 });
   await pg.evaluate(() => { const s = window.Vitrium.getState(); s.pitch.interval = -3; s.pitch.key = 21; }); await pg.selectOption('.pedal.p-pitch select', 'shift'); await pg.selectOption('.pedal.p-pitch select', 'harmony');
   const k2 = await knobs();
   ok1(k2[0][1] === '−3rd' && k2[1][1] === 'A minor', 'page: −3 semitones = a third down, key 21 = A minor', k2);
   await pg.selectOption('.pedal.p-pitch select', 'shift');
   const k3 = await knobs(), w1 = await pg.evaluate(() => [...document.querySelectorAll('.pedal')].map((p) => Math.round(p.getBoundingClientRect().width)).join());
   ok1(k3[0][1] === '-3 st' && k3[1][2] === true, 'page: back in Custom shift the interval is semitones again, the key knob fades', k3);
-  ok1(w0 === w1, 'page: the pedals keep their widths whatever the mode', { w0, w1 });
+  await pg.selectOption('.pedal.p-pitch select', 'whammy');
+  const k4 = await knobs(), vis4 = await pg.evaluate(() => [...document.querySelectorAll('.pedal.p-pitch .knob')].filter((k) => k.offsetParent).map((k) => k.querySelector('.k-lbl').textContent));
+  const w2 = await pg.evaluate(() => [...document.querySelectorAll('.pedal')].map((p) => Math.round(p.getBoundingClientRect().width)).join());
+  ok1(vis4.join() === 'Interval,Pedal,Mix' && k4[2][1] === '10.0', 'page: Whammy shows Interval, the foot position and Mix', { vis4, k4 });
+  ok1(w0 === w1 && w1 === w2, 'page: the pedals keep their widths whatever the mode', { w0, w1, w2 });
   ok1(errors.length === 0, 'page: no errors', errors.slice(0, 3));
   await browser.close();
+}
+// ---- whammy: the foot position sweeps the shift from none (heel) to the Interval (toe) ----
+{
+  const n = Math.round(0.6 * FS), x = new Float32Array(n);
+  for (let i = 0; i < n; i++) x[i] = 0.25 * Math.sin(2 * Math.PI * 220 * i / FS);
+  const res = [];
+  for (const [iv, pos, want] of [[12, 0, 220], [12, 5, 220 * Math.SQRT2], [12, 10, 440], [24, 10, 880], [-12, 10, 110]]) {
+    const y = runAmp(ampParams({ on: true, mode: 'whammy', interval: iv, pos, mix: 100 }), x);
+    const a = Math.round(0.2 * FS), b = n, eW = energyAt(y, want, a, b), eDry = iv && pos ? energyAt(y, 220, a, b) : 0;
+    res.push({ iv, pos, want: Math.round(want), ratioDb: eDry ? +(10 * Math.log10(eW / eDry)).toFixed(1) : null, ok: !eDry || eW > 8 * eDry });
+  }
+  check('whammy: heel = no shift, half way = half the interval, toe = the interval (±1 and 2 octaves)', res.every((r) => r.ok), res);
 }
 function ok1(c, what, info) { check(what, c, info); }
 console.log(fails ? `${fails} harmony check(s) failed` : 'ALL OK');

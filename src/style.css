@@ -523,6 +523,8 @@ body.app .flow { top: 46px; } /* under the window's own title bar */
 .pedal.drop-before::after { left: -9px; }
 .pedal.drop-after::after { right: -9px; }
 .pedal.k4 { flex: 1.3 1 262px; }
+.pedal.p-pitch.k4 { flex: 1 1 210px; } /* 4 knobs, but at most 3 show in a mode: the size of a 3-knob pedal */
+.pedal.p-pitch .knob.dim { display: none; }
 .pedal.k1 { flex: 1 1 190px; }
 .pedal.k2 { flex: 1 1 150px; }
 .pedal .ptitle { font-family: var(--serif); font-weight: 400; font-size: 22px; line-height: 1.05; color: #fff; text-align: center; }

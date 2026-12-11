@@ -89,7 +89,7 @@ const DEFAULT = {
     room: { on: false, level: -12, size: 'medium', dist: 2 },
   },
   wah: { on: false, mode: 'wah', pedal: 5, q: 6, rate: 1, mix: 100 },
-  pitch: { on: false, mode: 'octdown', interval: 7, key: 0, mix: 50 },
+  pitch: { on: false, mode: 'octdown', interval: 7, key: 0, pos: 10, mix: 50 },
   eq: { on: false, bands: [0, 0, 0, 0, 0, 0, 0], level: 0 },
   doubler: { on: false, width: 80, time: 18 },
   mod: { on: false, mode: 'chorus', rate: 0.8, depth: 5, mix: 5 },
@@ -236,10 +236,11 @@ const PRE = [
       { k: 'rate', label: 'Tempo', min: 0.05, max: 8, def: 1, dec: 2, unit: ' Hz', log: true, onlyIn: ['autofilter'] },
       { k: 'mix', label: 'Mix', min: 0, max: 100, def: 100, dec: 0, unit: ' %' }] },
   { id: 'pitch', title: 'Pitch / oktáva', cls: 'p-pitch',
-    modes: [['octdown', 'Oktáva dole'], ['bass', 'Basa z gitary'], ['octup', 'Oktáva hore'], ['dual', 'Obe oktávy'], ['fifth', 'Kvinta +7'], ['shift', 'Vlastný posun'], ['detune', 'Detune (zdvojenie)'], ['harmony', 'Harmónia v tónine']],
-    knobs: [{ k: 'interval', label: 'Interval', min: -12, max: 12, def: 7, step: 1, onlyIn: ['shift', 'harmony'],
+    modes: [['octdown', 'Oktáva dole'], ['bass', 'Basa z gitary'], ['octup', 'Oktáva hore'], ['dual', 'Obe oktávy'], ['fifth', 'Kvinta +7'], ['shift', 'Vlastný posun'], ['detune', 'Detune (zdvojenie)'], ['harmony', 'Harmónia v tónine'], ['whammy', 'Whammy (pedálom)']],
+    knobs: [{ k: 'interval', label: 'Interval', min: -24, max: 24, def: 7, step: 1, onlyIn: ['shift', 'harmony', 'whammy'],
         fmt: (v) => (state.pitch.mode === 'harmony' ? harmName(v) : (v > 0 ? '+' : '') + Math.round(v) + tr(' pt')) },
       { k: 'key', label: 'Tónina', min: 0, max: 23, def: 0, step: 1, fmt: keyName, onlyIn: ['harmony'] },
+      { k: 'pos', label: 'Pedál', min: 0, max: 10, def: 10, dec: 1, onlyIn: ['whammy'] }, // whammy foot position (expression pedal)
       { k: 'mix', label: 'Mix', min: 0, max: 100, def: 50, dec: 0, unit: ' %' }] },
   { id: 'drive', title: 'Drive', cls: 'p-drive',
     modes: [['boost', 'Boost'], ['od', 'Overdrive'], ['klon', 'Transparent OD'], ['dist', 'Distortion'], ['metal', 'Metal'], ['fuzz', 'Fuzz'], ['muff', 'Sustain fuzz'], ['octfuzz', 'Octave fuzz']],
@@ -385,7 +386,7 @@ function buildPedal(d) {
   const kb = el('div', 'knobs');
   d.knobs.forEach((k) => {
     const kn = makeKnob(k, () => state[d.id][k.k], (v) => setParam(d.id, k.k, v), 's', { id: 'k:' + d.id + '.' + k.k, group: d.title,
-      qset: d.id === 'wah' && k.k === 'pedal' ? (v) => { state.wah.pedal = v; changed(false); } : null }); // a pedal moved by foot is no edit
+      qset: (d.id === 'wah' && k.k === 'pedal') || (d.id === 'pitch' && k.k === 'pos') ? (v) => { state[d.id][k.k] = v; changed(false); } : null }); // a pedal moved by foot is no edit
     if (k.byMode || k.onlyIn) refreshers.push(() => { // label follows the mode; knobs that do nothing in this mode fade out
       const mode = state[d.id].mode;
       if (k.byMode) { const lab = tr((k.byMode[mode]) || k.label); kn.querySelector('.k-lbl').textContent = lab; kn.setAttribute('aria-label', lab); }

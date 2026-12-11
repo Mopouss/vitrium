@@ -221,6 +221,7 @@ const I18N = (() => {
     'Scéna {s}: zatiaľ kópia zvuku – zmeň v nej, čo chceš, a ulož predvoľbu.': 'Scene {s}: a copy of the sound for now – change what you like in it and save the preset.',
     'Cesta signálu': 'Signal chain', 'IR súbor': 'IR file', 'Bez boxu': 'No cab', 'Klik ukáže túto časť': 'Click to show this part',
     'Klik ukáže pedál, ťahaním ho presunieš inam v reťazci (alebo Alt + ← / →)': 'Click to show the pedal, drag it to move it elsewhere in the chain (or Alt + ← / →)',
+    'Whammy (pedálom)': 'Whammy (by foot)', 'Whammy (pedál Pitch sa zapne v režime Whammy)': 'Whammy (the Pitch pedal turns on in whammy mode)',
     'Stopa 1': 'Take 1', 'Stopa 2 – whammy': 'Take 2 – whammy',
     'Názov scény {s}': 'Name of scene {s}', 'Napríklad Rytmika, Sólo alebo Refrén.': 'For example Rhythm, Solo or Chorus.',
     'Scéna {s} – klik prepne, dvojklik premenuje, pravý klik priradí MIDI': 'Scene {s} – click switches, double-click renames, right-click assigns MIDI',
