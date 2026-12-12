@@ -166,13 +166,20 @@ function arcPath(a0, a1, r = 25) {
   const [x0, y0] = pt(a0), [x1, y1] = pt(a1);
   return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
 }
+// knob labels too long for the 56 px under a knob in some languages: the same kind of short form the Slovak labels use
+// (Rezon., Opakov.); the full word stays in the tooltip and in aria-label
+const KNOB_SHORT = {
+  'Vzdálenost': 'Vzdál.', 'Zpětná vazba': 'Zp. vazba',
+  'Inclinación': 'Inclin.', 'Corte de graves': 'Corte gr.', 'Nivel del IR': 'Nivel IR', 'Profundidad': 'Profund.', 'Realimentación': 'Realim.',
+  'Narastanie': 'Narast.', 'Nachylenie': 'Nachyl.', 'Obcięcie basu': 'Obc. basu', 'Przesunięcie': 'Przesun.', 'Głębokość': 'Głęb.', 'Sprzężenie': 'Sprzęż.',
+  'Velocidade': 'Veloc.', 'Geschwindigkeit': 'Geschw.', 'Profundidade': 'Profund.', 'Deslocamento': 'Desloc.', 'Realimentação': 'Realim.' };
 function makeKnob(d, get, set, size, mid) { // mid = { id, group }: the knob can be driven by MIDI (midi.js)
   const w = el('div', 'knob ' + (size || ''));
   w.tabIndex = 0; w.setAttribute('role', 'slider'); w.setAttribute('aria-label', tr(d.label));
   if (d.title) w.title = tr(d.title);
   w.innerHTML = `<svg viewBox="0 0 64 64"><path class="k-trk" d="${arcPath(-135, 135)}"/><path class="k-val"/>` +
     `<circle class="k-cap" cx="32" cy="32" r="18"/><line class="k-ptr" x1="32" y1="32" x2="32" y2="18"/></svg>` +
-    `<div class="k-lbl">${tr(d.label)}</div><div class="k-v"></div>`;
+    `<div class="k-lbl"${KNOB_SHORT[tr(d.label)] ? ` title="${tr(d.label)}"` : ''}>${KNOB_SHORT[tr(d.label)] || tr(d.label)}</div><div class="k-v"></div>`;
   const valP = w.querySelector('.k-val'), ptr = w.querySelector('.k-ptr'), vt = w.querySelector('.k-v');
   const toN = (v) => d.log ? Math.log(v / d.min) / Math.log(d.max / d.min) : (v - d.min) / (d.max - d.min);
   const fromN = (t) => {
@@ -401,7 +408,7 @@ function buildPedal(d) {
       qset: (d.id === 'wah' && k.k === 'pedal') || (d.id === 'pitch' && k.k === 'pos') ? (v) => { state[d.id][k.k] = v; changed(false); } : null }); // a pedal moved by foot is no edit
     if (k.byMode || k.onlyIn) refreshers.push(() => { // label follows the mode; knobs that do nothing in this mode fade out
       const mode = state[d.id].mode;
-      if (k.byMode) { const lab = tr((k.byMode[mode]) || k.label); kn.querySelector('.k-lbl').textContent = lab; kn.setAttribute('aria-label', lab); }
+      if (k.byMode) { const lab = tr((k.byMode[mode]) || k.label), kl = kn.querySelector('.k-lbl'); kl.textContent = KNOB_SHORT[lab] || lab; kl.title = KNOB_SHORT[lab] ? lab : ''; kn.setAttribute('aria-label', lab); }
       if (k.onlyIn) kn.classList.toggle('dim', !k.onlyIn.includes(mode));
     });
     kb.append(kn);
