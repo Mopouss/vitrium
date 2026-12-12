@@ -114,6 +114,11 @@ const HELP = [
     ke: 'octave harmonizer harmony whammy pitch shift bass from guitar detune', steps: [
       ['Pedál Pitch / oktáva má režimy: oktávy, basa z gitary, harmónia v tónine, detune aj whammy.', { s: '.pedal.p-pitch' }],
       ['Režim vyberieš v zozname na pedáli.', { s: '.pedal.p-pitch' }]] },
+  { id: 'synth', t: 'Synth – gitara ako syntezátor', k: 'synth syntezator syntak elektronicky zvuk stvorcova vlna osemdesiatky retro synthwave',
+    ke: 'synth synthesizer guitar synth square wave 80s retro synthwave', steps: [
+      ['Na pedáli Pitch / oktáva vyber režim Synth (lead) alebo Synth (basa).', { s: '.pedal.p-pitch' }],
+      ['Filter nastaví, či je zvuk tmavý alebo jasný, Sweep, ako veľmi sa filter otvorí pri každom údere.', { s: '.pedal.p-pitch' }],
+      ['Synth hrá najlepšie po jednom tóne; akordy znejú skôr ako fuzz.', { s: '.pedal.p-pitch' }]] },
   { id: 'acoustic', t: 'Akustická gitara z elektrickej', k: 'akusticka gitara akustik akustika elektricka znie ako akusticka simulator', ke: 'acoustic guitar simulator electric sound like acoustic', steps: [
       ['Na pedáli Drive vyber režim Akustická gitara.', { s: '.pedal.p-drive' }],
       ['Zosilňovač daj čistý (napríklad Jazz Clean); Telo a Výšky dolaď podľa sluchu.', { s: '#rowAmp' }]] },

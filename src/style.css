@@ -574,7 +574,7 @@ body.app .flow { top: 46px; } /* under the window's own title bar */
 .pedal.drop-before::after { left: -9px; }
 .pedal.drop-after::after { right: -9px; }
 .pedal.k4 { flex: 1.3 1 262px; }
-.pedal.p-pitch.k4 { flex: 1 1 210px; } /* 4 knobs, but at most 3 show in a mode: the size of a 3-knob pedal */
+.pedal.p-pitch { flex: 1 1 210px; } /* 6 knobs, but at most 3 show in a mode: the size of a 3-knob pedal */
 .pedal.p-pitch .knob.dim { display: none; }
 .pedal.p-gate.k3 { flex: 1 1 150px; } /* gate / swell: 3 knobs, 2 show in a mode: the size of the old 2-knob gate */
 .pedal.p-gate .knob.dim { display: none; }

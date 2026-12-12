@@ -126,3 +126,7 @@
     'Na pedáli Gate / swell vyber režim Swell (nábeh) a zapni ho.': 'On the Gate / swell pedal pick the Swell (fade-in) mode and switch it on.',
     'Každý tón začne potichu a zosilnie – Nábeh nastaví, ako dlho to trvá, Prah, ako citlivo spozná nový úder.': 'Every note starts quiet and swells up – Attack sets how long it takes, Thresh how easily a new pick is noticed.',
     'S delayom a reverbom za ním vzniknú ambientné plochy.': 'With delay and reverb after it you get ambient pads.',
+    'Synth – gitara ako syntezátor': 'Synth – guitar as a synthesizer',
+    'Na pedáli Pitch / oktáva vyber režim Synth (lead) alebo Synth (basa).': 'On the Pitch / octave pedal pick the Synth (lead) or Synth (bass) mode.',
+    'Filter nastaví, či je zvuk tmavý alebo jasný, Sweep, ako veľmi sa filter otvorí pri každom údere.': 'Filter sets how dark or bright the sound is, Sweep how far the filter opens on every pick.',
+    'Synth hrá najlepšie po jednom tóne; akordy znejú skôr ako fuzz.': 'The synth works best one note at a time; chords sound more like a fuzz.',

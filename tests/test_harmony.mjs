@@ -98,7 +98,7 @@ for (const fs of [48000, 44100]) {
   const w0 = await pg.evaluate(() => [...document.querySelectorAll('.pedal')].map((p) => Math.round(p.getBoundingClientRect().width)).join());
   await pg.selectOption('.pedal.p-pitch select', 'harmony');
   const k1 = await knobs(), opt = await pg.evaluate(() => document.querySelector('.pedal.p-pitch select').selectedOptions[0].textContent);
-  ok1(opt === 'Harmony in key' && JSON.stringify(k1) === JSON.stringify([['Interval', '+5th', false], ['Key', 'C major', false], ['Pedal', '10.0', true], ['Mix', '50 %', false]]), 'page: Harmony in key – the interval reads as a step in the key, the key knob is live', { opt, k1 });
+  ok1(opt === 'Harmony in key' && JSON.stringify(k1) === JSON.stringify([['Interval', '+5th', false], ['Key', 'C major', false], ['Pedal', '10.0', true], ['Filter', '5.0', true], ['Sweep', '5.0', true], ['Mix', '50 %', false]]), 'page: Harmony in key – the interval reads as a step in the key, the key knob is live', { opt, k1 });
   await pg.evaluate(() => { const s = window.Vitrium.getState(); s.pitch.interval = -3; s.pitch.key = 21; }); await pg.selectOption('.pedal.p-pitch select', 'shift'); await pg.selectOption('.pedal.p-pitch select', 'harmony');
   const k2 = await knobs();
   ok1(k2[0][1] === '−3rd' && k2[1][1] === 'A minor', 'page: −3 semitones = a third down, key 21 = A minor', k2);

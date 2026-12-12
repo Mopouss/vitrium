@@ -386,3 +386,61 @@ class OctaveDivider {
     return this.tone.run(f * this.s * this.g);
   }
 }
+
+// guitar synth (pitch pedal modes 'synth' / 'synthbass'): the analog "square-up" way – the note, low-passed just above
+// its pitch (PitchTrack only steers that filter), drives a comparator with hysteresis, so the square follows the string
+// with no latency and no wrong notes; a flip-flop gives the octave below. Steps are band-limited (polyBLEP, one sample
+// late). The squares take the string's envelope, then a resonant low-pass opens on every pick and closes as it decays.
+class GuitarSynth {
+  constructor(fs) {
+    this.fs = fs;
+    this.hp = new OnePole(); this.hp.set(60, fs);
+    this.l1 = new Biquad(); this.l2 = new Biquad(); this.setLp(700);
+    this.svf = new SVF();
+    const c = (t) => 1 - Math.exp(-1 / (t * fs));
+    this.eA = c(0.002); this.eR = c(0.07); this.yR = c(0.03); this.swA = c(0.004); this.swR = c(0.35);
+    this.pkDec = Math.exp(-1 / (2.5 * fs)); this.gA = c(0.003);
+    this.set(false, 5, 5);
+    this.reset();
+  }
+  setLp(fc) { this.fc = fc; this.l1.set('lp', this.fs, fc, 0.5412); this.l2.set('lp', this.fs, fc, 1.3066); }
+  set(bass, filter, sweep) {
+    this.aSq = bass ? 0.35 : 1; this.aSub = bass ? 1 : 0.4; this.out = bass ? 0.37 : 0.48; // about the dry guitar's level
+    this.base = 160 * Math.pow(25, clamp(filter, 0, 10) / 10); // Filter 0-10: 160 Hz .. 4 kHz
+    this.oct = clamp(sweep, 0, 10) * 0.45; // Sweep: how far each pick opens the filter, up to 4.5 octaves
+  }
+  reset() {
+    this.hp.y = 0; this.l1.reset(); this.l2.reset(); this.svf.reset();
+    this.env = 0; this.eY = 0; this.py = 0; this.s = 1; this.sub = 1; this.held = 0; this.sw = 0; this.pk = 0; this.g = 0; this.cnt = 0; this.cf = 0;
+  }
+  run(x, f) {
+    if (++this.cnt >= 64) { // the pre-filter rides just above the played note (so one flip per period)
+      this.cnt = 0;
+      const want = f > 0 ? clamp(1.3 * f, 90, 1500) : 700;
+      if (Math.abs(want - this.fc) > 0.04 * this.fc) this.setLp(this.fc + 0.6 * (want - this.fc));
+    }
+    const h = this.hp.hp(x), y = this.l2.run(this.l1.run(h));
+    const a = h < 0 ? -h : h, ay = y < 0 ? -y : y;
+    this.env += (a > this.env ? this.eA : this.eR) * (a - this.env);
+    this.eY += (ay > this.eY ? this.eA : this.yR) * (ay - this.eY);
+    const th = 0.2 * this.eY + 1e-5;
+    let J = 0, frac = 0, JS = 0;
+    if (this.s < 0 && y > th) { J = 2 * this.aSq; frac = (th - this.py) / (y - this.py + 1e-12); this.s = 1; this.sub = -this.sub; JS = 2 * this.aSub * this.sub; }
+    else if (this.s > 0 && y < -th) { J = -2 * this.aSq; frac = (-th - this.py) / (y - this.py - 1e-12); this.s = -1; }
+    this.py = y;
+    let cur = this.s * this.aSq + this.sub * this.aSub, prev = this.held;
+    const jj = J + JS;
+    if (jj !== 0) { const d = 1 - clamp(frac, 0, 1); prev += 0.5 * jj * d * d; cur -= 0.5 * jj * (1 - d) * (1 - d); }
+    this.held = cur;
+    // silence below about -66 dB (no chatter on hiss); the squares follow the string's level
+    const gT = this.env > 5e-4 ? 1 : 0;
+    this.g += this.gA * (gT - this.g);
+    let v = prev * this.env * this.g;
+    // the filter: opens with each pick (fast level against its recent peak), closes as the note dies
+    this.sw += (a > this.sw ? this.swA : this.swR) * (a - this.sw);
+    this.pk = this.sw > this.pk ? this.sw : this.pk * this.pkDec;
+    if (++this.cf >= 16) { this.cf = 0; this.svf.set(this.base * Math.pow(2, this.oct * this.sw / (this.pk + 1e-9)), this.fs, 3.2); }
+    this.svf.run(v);
+    return this.out * this.svf.lp;
+  }
+}

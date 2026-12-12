@@ -215,7 +215,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     // pitch shifter
     this.psA = new PitchShifter(fs, 46); this.psB = new PitchShifter(fs, 46);
     this.pMix = 0; this.pMixT = 0; this.pTwo = false; this.pDown = true; this.pLp = new OnePole(); this.pLp.set(3500, fs);
-    this.pSub = false; this.sub = new OctaveDivider(fs);
+    this.pSub = false; this.sub = new OctaveDivider(fs); this.pSyn = false; this.syn = new GuitarSynth(fs);
     this.pHarm = false; this.track = new PitchTrack(fs); this.hKey = 0; this.hSteps = 2; this.hNote = -1; this.hR = 1; this.hRT = 1;
     this.hGl = 1 - Math.exp(-1 / (0.012 * fs)); // the harmony voice glides to a new interval in about 12 ms
     this.wR = this.wRT = 1; this.pWham = false; // whammy: ratio now / target
@@ -292,6 +292,9 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.psA.ratio = ra; this.psB.ratio = rb; this.pTwo = two;
     this.pDown = ps.mode === 'octdown' || ps.mode === undefined || ((ps.mode === 'shift' || wham) && iv < 0);
     this.pSub = ps.mode === 'bass'; // "bass from guitar": analog-style octave divider instead of the shifter
+    const syn = ps.mode === 'synth' || ps.mode === 'synthbass'; // guitar synth: square-up + octave below + filter sweep
+    if (syn && !this.pSyn) { this.syn.reset(); this.track.reset(); }
+    this.pSyn = syn; this.syn.set(ps.mode === 'synthbass', num(ps.filter, 5), num(ps.sweep, 5));
     const harm = ps.mode === 'harmony'; // harmony in a key: the interval follows the played note along the scale
     if (harm && !this.pHarm) { this.track.reset(); this.hNote = -1; this.hR = this.hRT = 1; }
     this.pHarm = harm; this.hKey = Math.round(clamp(num(ps.key, 0), 0, 23)); this.hSteps = harmSteps(num(ps.interval, 7));
@@ -405,6 +408,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.pMix += sm * (this.pMixT - this.pMix);
     let w;
     if (this.pSub) w = this.sub.run(x);
+    else if (this.pSyn) w = this.syn.run(x, this.track.run(x));
     else {
       if (this.pHarm) {
         const f = this.track.run(x);
@@ -560,7 +564,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     [this.dShelf, this.dMid].forEach((b) => b.reset());
     this.A.reset(); this.B.reset();
     [this.dcIn, this.dHP, this.dHP2, this.dLP1, this.dLP2, this.dLP3, this.dGBW, this.dDC, this.pLp].forEach((o) => { o.y = 0; });
-    this.os.reset(); this.os2.reset(); this.wSvf.reset(); this.psA.reset(); this.psB.reset(); this.sub.reset(); this.track.reset(); this.hNote = -1;
+    this.os.reset(); this.os2.reset(); this.wSvf.reset(); this.psA.reset(); this.psB.reset(); this.sub.reset(); this.syn.reset(); this.track.reset(); this.hNote = -1;
     this.cEnv = 0; this.gEnv = 0; this.wEnv = 0; this.swE = 0; this.swHist.fill(0);
   }
 }

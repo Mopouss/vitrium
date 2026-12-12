@@ -89,7 +89,7 @@ const DEFAULT = {
     room: { on: false, level: -12, size: 'medium', dist: 2 },
   },
   wah: { on: false, mode: 'wah', pedal: 5, q: 6, rate: 1, mix: 100 },
-  pitch: { on: false, mode: 'octdown', interval: 7, key: 0, pos: 10, mix: 50 },
+  pitch: { on: false, mode: 'octdown', interval: 7, key: 0, pos: 10, filter: 5, sweep: 5, mix: 50 },
   eq: { on: false, bands: [0, 0, 0, 0, 0, 0, 0], level: 0 },
   doubler: { on: false, width: 80, time: 18 },
   freeze: { on: false, mix: 80, attack: 120, release: 1500 },
@@ -239,11 +239,13 @@ const PRE = [
       { k: 'rate', label: 'Tempo', min: 0.05, max: 8, def: 1, dec: 2, unit: ' Hz', log: true, onlyIn: ['autofilter'] },
       { k: 'mix', label: 'Mix', min: 0, max: 100, def: 100, dec: 0, unit: ' %' }] },
   { id: 'pitch', title: 'Pitch / oktáva', cls: 'p-pitch',
-    modes: [['octdown', 'Oktáva dole'], ['bass', 'Basa z gitary'], ['octup', 'Oktáva hore'], ['dual', 'Obe oktávy'], ['fifth', 'Kvinta +7'], ['shift', 'Vlastný posun'], ['detune', 'Detune (zdvojenie)'], ['harmony', 'Harmónia v tónine'], ['whammy', 'Whammy (pedálom)']],
+    modes: [['octdown', 'Oktáva dole'], ['bass', 'Basa z gitary'], ['octup', 'Oktáva hore'], ['dual', 'Obe oktávy'], ['fifth', 'Kvinta +7'], ['shift', 'Vlastný posun'], ['detune', 'Detune (zdvojenie)'], ['harmony', 'Harmónia v tónine'], ['whammy', 'Whammy (pedálom)'], ['synth', 'Synth (lead)'], ['synthbass', 'Synth (basa)']],
     knobs: [{ k: 'interval', label: 'Interval', min: -24, max: 24, def: 7, step: 1, onlyIn: ['shift', 'harmony', 'whammy'],
         fmt: (v) => (state.pitch.mode === 'harmony' ? harmName(v) : (v > 0 ? '+' : '') + Math.round(v) + tr(' pt')) },
       { k: 'key', label: 'Tónina', min: 0, max: 23, def: 0, step: 1, fmt: keyName, onlyIn: ['harmony'] },
       { k: 'pos', label: 'Pedál', min: 0, max: 10, def: 10, dec: 1, onlyIn: ['whammy'] }, // whammy foot position (expression pedal)
+      { ...K10('filter', 'Filter', 5), onlyIn: ['synth', 'synthbass'] }, // guitar synth: base of the resonant low-pass
+      { ...K10('sweep', 'Sweep', 5), onlyIn: ['synth', 'synthbass'] }, // how far each pick opens it
       { k: 'mix', label: 'Mix', min: 0, max: 100, def: 50, dec: 0, unit: ' %' }] },
   { id: 'drive', title: 'Drive', cls: 'p-drive',
     modes: [['boost', 'Boost'], ['od', 'Overdrive'], ['klon', 'Transparent OD'], ['dist', 'Distortion'], ['metal', 'Metal'], ['fuzz', 'Fuzz'], ['muff', 'Sustain fuzz'], ['octfuzz', 'Octave fuzz'], ['acoustic', 'Akustická gitara']],

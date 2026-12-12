@@ -23,6 +23,7 @@ const CASES = [
   ['akustická gitara', 'acoustic'], ['kompresor', 'comp'], ['looper', 'looper'], ['zmeniť jazyk', 'look'],
   ['aktualizácia', 'update'], ['vst plugin do reaperu', 'vst'],
   ['ako spravím nábeh hlasitosti ako husle', 'swell'], ['volume swell', 'swell'], ['slow gear', 'swell'],
+  ['chcem znieť ako syntezátor', 'synth'], ['guitar synth', 'synth'],
   ['I want to play a solo over a backing track', 'solo'], ['where is the tuner', 'tuner'], ['how do I record a song', 'studio'],
   ['slow down a song', 'slow'], ['no sound', 'start'], ['change language', 'look'], ['midi footswitch', 'midi'],
 ];
