@@ -10,7 +10,9 @@ function flowAmpName(m) { if (m === 'nam') return 'NAM capture'; const a = AMP_L
 function flowItems() {
   const C = CabSim.CABINETS, cab = state.cab, cabName = cab.mode === 'ir' ? tr('IR súbor') : cab.mode === 'off' ? tr('Bez boxu')
     : tr((C[cab.cab] || {}).name || cab.cab), cabShort = cab.mode === 'sim' ? (cabName.match(/^\d+x\d+/) || [cabName])[0] : cabName;
-  const ped = (id, row) => ({ id, row, title: tr(PEDAL_TITLE[id]), on: !!state[id].on, sw: true });
+  // long pedal names get a short one here (the full name is in the tooltip), so the whole chain fits one row
+  const short = { pitch: 'Pitch', mod: 'Mod.' };
+  const ped = (id, row) => ({ id, row, title: tr(short[id] || PEDAL_TITLE[id]), full: short[id] ? tr(PEDAL_TITLE[id]) : '', on: !!state[id].on, sw: true });
   return [{ id: 'in', end: true, title: tr('Vstup') }, ped('gate', ''), ...orderOf('pre').map((id) => ped(id, 'pre')),
     { id: 'amp', title: flowAmpName(state.amp.model) + (!state.amp2.on ? '' : state.amp2.model === state.amp.model ? ' ×2' : ' + ' + flowAmpName(state.amp2.model)), big: true, on: true },
     { id: 'cab', title: cabShort, full: cabName, big: true, on: cab.mode !== 'off' }, ...orderOf('post').map((id) => ped(id, 'post')),

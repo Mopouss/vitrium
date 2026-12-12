@@ -8,7 +8,7 @@ const DRIVE_MODES = { boost: 0, od: 1, dist: 2, fuzz: 3, klon: 4, metal: 5, muff
 // A model without a measurement gets its file's loudness brought to -18 dB, like "normalize" in the NAM plugin.
 const NAM_REF = -16.8;
 // pedal order (state.order): ids -> codes; unknown ids are dropped, missing ones keep their standard place at the end
-const PRE_IDS = ['comp', 'wah', 'pitch', 'drive'], POST_IDS = ['eq', 'doubler', 'mod', 'delay', 'reverb'];
+const PRE_IDS = ['comp', 'wah', 'pitch', 'drive'], POST_IDS = ['eq', 'doubler', 'mod', 'delay', 'reverb', 'freeze'];
 function orderCodes(list, ids) {
   const out = [];
   if (Array.isArray(list)) for (const id of list) { const c = ids.indexOf(id); if (c >= 0 && !out.includes(c)) out.push(c); }
@@ -540,8 +540,131 @@ class AmpProcessor extends AudioWorkletProcessor {
   }
 }
 
+// ---------------- freeze (sustainer): holds the sound of the moment it is switched on, the player plays over it ----------------
+// The last second is kept in a ring all the time. On switching on, the stretch after the loudest moment (the pick attack)
+// is analysed (Hann frames, N = ~85 ms, hop N/4): each bin keeps its average level and its own frequency (the phase step
+// between the last two frames). Playing it back is a phase vocoder that only advances the phases, so every partial rings
+// on steadily at the same loudness. It starts from the last frame's own phases (neighbouring bins of one partial stay in
+// step, so nothing cancels); R is the same sound turned by 90 degrees (wide, same level). Both sides come out of one
+// inverse FFT (L real, R imaginary). Mix / attack / release.
+class Freeze {
+  constructor(fs) {
+    let n = 1; while (n < 1.2 * fs) n <<= 1;
+    this.fs = fs; this.ring = new Float32Array(n); this.mask = n - 1; this.w = 0;
+    const N = fs > 50000 ? 8192 : 4096, H = N >> 2;
+    this.N = N; this.H = H; this.cap = new Float32Array(Math.round(0.9 * fs));
+    this.win = new Float32Array(N); for (let t = 0; t < N; t++) this.win[t] = 0.5 - 0.5 * Math.cos(2 * Math.PI * t / N);
+    const nb = (N >> 1) + 1;
+    this.dph = new Float64Array(nb); // per bin: its phase step per hop, then its phasor z (zr, zi) and the turn per hop (rc, rs)
+    this.zr = new Float64Array(nb); this.zi = new Float64Array(nb); this.rc = new Float64Array(nb); this.rs = new Float64Array(nb); this.nf = 0;
+    this.re = new Float64Array(N); this.im = new Float64Array(N); this.are = new Float64Array(N); this.aim = new Float64Array(N);
+    this.apw = new Float64Array(nb); this.aph = new Float64Array(nb); this.nfr = 0; this.afr = 0; this.af0 = 0; this.ast = 0;
+    this.nzr = new Float64Array(nb); this.nzi = new Float64Array(nb); this.nrc = new Float64Array(nb); this.nrs = new Float64Array(nb);
+    this.cos = new Float64Array(N >> 1); this.sin = new Float64Array(N >> 1);
+    for (let k = 0; k < N >> 1; k++) { this.cos[k] = Math.cos(2 * Math.PI * k / N); this.sin[k] = -Math.sin(2 * Math.PI * k / N); }
+    this.rev = new Uint32Array(N); for (let k = 0, b = Math.log2(N); k < N; k++) { let r = 0; for (let q = 0; q < b; q++) r |= ((k >> q) & 1) << (b - 1 - q); this.rev[k] = r; }
+    this.accL = new Float32Array(N); this.accR = new Float32Array(N); this.pos = 0; this.cnt = 0;
+    this.on = false; this.has = false; this.lvl = 0; this.mix = 0.8; this.atk = 0.01; this.rel = 0.001; this.seed = 12345;
+    this.oL = 0; this.oR = 0;
+    // warm up (here, not on the audio thread later): the first real switch-on would otherwise run cold code
+    for (let r = 0; r < 4; r++) { this.capture(); for (let g = 0; g < 400 && this.nfr > 0; g++) this.analyse(); this.has = true; for (let g = 0; g < 8; g++) this.frame(); }
+    this.has = false; this.accL.fill(0); this.accR.fill(0); this.pos = 0; this.cnt = 0; this.nf = 0;
+  }
+  rnd() { this.seed = (this.seed * 1664525 + 1013904223) >>> 0; return this.seed / 4294967296; }
+  set(on, mix, atkMs, relMs) {
+    if (on && !this.on) this.capture();
+    this.on = on; this.mix = mix;
+    this.atk = 1 - Math.exp(-4.6 / (Math.max(5, atkMs) * 0.001 * this.fs)); // reaches 99 % in the set time
+    this.rel = 1 - Math.exp(-4.6 / (Math.max(20, relMs) * 0.001 * this.fs));
+  }
+  fft(re, im, inv) { // in place, radix 2; inv = inverse without the 1 / N
+    const N = this.N, rev = this.rev;
+    for (let k = 0; k < N; k++) { const r = rev[k]; if (r > k) { let t = re[k]; re[k] = re[r]; re[r] = t; t = im[k]; im[k] = im[r]; im[r] = t; } }
+    for (let len = 2; len <= N; len <<= 1) {
+      const half = len >> 1, step = N / len;
+      for (let s = 0; s < N; s += len) for (let k = 0; k < half; k++) {
+        const c = this.cos[k * step], sn = inv ? -this.sin[k * step] : this.sin[k * step], a = s + k, b = a + half;
+        const tr = re[b] * c - im[b] * sn, ti = re[b] * sn + im[b] * c;
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+      }
+    }
+  }
+  capture() { // copy what just rang and plan the analysis; the frames are analysed one per 128 samples (analyse())
+    const n = this.cap.length, m = this.mask, N = this.N, H = this.H, cap = this.cap;
+    for (let i = 0; i < n; i++) cap[i] = this.ring[(this.w - n + i) & m];
+    // skip the pick attack: start 30 ms after the loudest 10 ms block, if at least 2 frames are left
+    const B = Math.round(0.01 * this.fs); let best = 0, bi = 0;
+    for (let b = 0; b + B <= n; b += B) { let e = 0; for (let i = b; i < b + B; i++) e += cap[i] * cap[i]; if (e > best) { best = e; bi = b; } }
+    let c0 = bi + 3 * B; if (n - c0 < N + H) c0 = Math.max(0, n - N - H);
+    this.nfr = Math.min(8, 1 + Math.floor((n - N - c0) / H)); this.afr = 0; this.ast = 0; this.af0 = n - N - (this.nfr - 1) * H;
+    this.apw.fill(0);
+  }
+  analyse() { // one small step of the analysis per 128 samples (window + FFT, then the bins in chunks, then the set-up),
+    // so switching on never costs a long block; after the last step the new sound takes over (the overlap-add blends it in)
+    const N = this.N, H = this.H, nb = (N >> 1) + 1, re = this.are, im = this.aim, CH = 512, st = this.ast;
+    if (this.afr < this.nfr) {
+      if (st === 0) {
+        const cap = this.cap, win = this.win, f0 = this.af0 + this.afr * H;
+        for (let t = 0; t < N; t++) { re[t] = cap[f0 + t] * win[t]; im[t] = 0; }
+        this.fft(re, im, false); this.ast = 1; return;
+      }
+      const first = this.afr === 0, pw = this.apw, prev = this.aph, dph = this.dph, k1 = Math.min(nb, st * CH);
+      for (let k = (st - 1) * CH; k < k1; k++) {
+        const a = re[k], b = im[k], ph = Math.atan2(b, a);
+        pw[k] += a * a + b * b;
+        if (!first) { // the bin's own frequency: phase step over one hop, around the bin centre
+          const e = 2 * Math.PI * k * H / N; let d = ph - prev[k] - e; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
+          dph[k] = e + d;
+        }
+        prev[k] = ph;
+      }
+      if (k1 < nb) { this.ast = st + 1; return; }
+      this.ast = 0; if (++this.afr < this.nfr) return;
+    }
+    // set-up of the new phasors (the old sound keeps playing until the last chunk)
+    const ok = this.afr >= 2, pw = this.apw, prev = this.aph, dph = this.dph, k0 = this.ast * CH, k1 = Math.min(nb, k0 + CH);
+    const nzr = this.nzr, nzi = this.nzi, nrc = this.nrc, nrs = this.nrs;
+    for (let k = k0; k < k1; k++) {
+      const mg = ok ? Math.sqrt(pw[k] / this.afr) : 0;
+      nzr[k] = mg * Math.cos(prev[k]); nzi[k] = mg * Math.sin(prev[k]); nrc[k] = Math.cos(dph[k]); nrs[k] = Math.sin(dph[k]);
+    }
+    if (k1 < nb) { this.ast++; return; }
+    this.nfr = 0; this.ast = 0;
+    this.zr.set(nzr); this.zi.set(nzi); this.rc.set(nrc); this.rs.set(nrs);
+    if (!this.has) { this.accL.fill(0); this.accR.fill(0); this.pos = 0; this.cnt = 0; }
+    this.has = ok;
+  }
+  frame() { // one hop of the held sound, both sides, overlap-added into accL / accR
+    // each bin's phasor turns by its own step (no trig per hop). L = z, R = i z (90 degrees on); packed as L + i R into one
+    // inverse FFT, the positive bins cancel and the negative ones are 2 conj(z): real part = L, imaginary part = R
+    const N = this.N, nb = (N >> 1) + 1, re = this.re, im = this.im, win = this.win, zr = this.zr, zi = this.zi, rc = this.rc, rs = this.rs;
+    const fix = ++this.nf % 512 === 0; // rounding makes |z| creep over many minutes: hold it every 512 hops
+    for (let k = 0; k < nb; k++) {
+      const a = zr[k], b = zi[k]; let x = a * rc[k] - b * rs[k], y = a * rs[k] + b * rc[k];
+      if (fix) { const m0 = Math.hypot(a, b), m1 = Math.hypot(x, y); if (m1 > 0) { x *= m0 / m1; y *= m0 / m1; } }
+      zr[k] = x; zi[k] = y;
+      if (k === 0 || k === nb - 1) { re[k] = x; im[k] = -y; }
+      else { re[k] = 0; im[k] = 0; re[N - k] = 2 * x; im[N - k] = -2 * y; }
+    }
+    this.fft(re, im, true);
+    const g = 1 / (N * 1.5), pos = this.pos, aL = this.accL, aR = this.accR, M = N - 1; // 1 / N of the inverse; Hann x Hann at 75 % sums to 1.5
+    for (let t = 0; t < N; t++) { const w = win[t] * g, q = (pos + t) & M; aL[q] += re[t] * w; aR[q] += im[t] * w; }
+  }
+  run(x) { // x = what reaches the pedal; sets oL / oR (the held sound only, already times level and mix)
+    this.ring[this.w] = x; this.w = (this.w + 1) & this.mask;
+    if (this.nfr > 0 && (this.w & 127) === 0) this.analyse();
+    this.lvl += (this.on ? this.atk * (1 - this.lvl) : -this.rel * this.lvl);
+    if ((this.lvl < 1e-5 && !this.on) || !this.has) { if (!this.on) this.lvl = 0; this.oL = 0; this.oR = 0; return; }
+    if (this.cnt === 0) this.frame();
+    if (++this.cnt >= this.H) this.cnt = 0;
+    const p = this.pos, k = this.lvl * this.mix;
+    this.oL = this.accL[p] * k; this.oR = this.accR[p] * k; this.accL[p] = 0; this.accR[p] = 0;
+    this.pos = (p + 1) & (this.N - 1);
+  }
+}
+
 // ---------------- effects after the cabinet (stereo out) ----------------
-// EQ -> doubler -> modulation -> delay -> reverb -> studio compressor -> looper -> master volume + safety limiter
+// EQ -> doubler -> modulation -> delay -> reverb -> freeze (any order) -> studio compressor -> looper -> master volume + safety limiter
 const EQ_F = [100, 200, 400, 800, 1600, 3200, 6400];
 const FDN_MS = [31.7, 37.1, 40.3, 44.1, 50.2, 56.9, 61.0, 68.9];
 const AP_MS = [4.77, 3.59, 12.73, 9.30];
@@ -607,6 +730,7 @@ class FxProcessor extends AudioWorkletProcessor {
     this.scOn = 0; this.scOnT = 0; this.scEnv = 0; this.scIn = 1; this.scOut = 1; this.scMix = 1; this.scSlope = 0.75; this.scKnee = 6;
     this.scAtk = 0.5; this.scRel = 0.001; this.scSat = 1; this.scGr = 0; this.scGrPk = 0; this.scB = fastTanh(0.04);
     this.scAvg = 0; this.scSlow = 1 - Math.exp(-1 / (0.8 * fs)); // automatic makeup: follows the reduction over about a second
+    this.frz = new Freeze(fs);
 
     this.p = null; this.dirty = false;
     if (options && options.processorOptions && options.processorOptions.params) { this.p = options.processorOptions.params; this.dirty = true; }
@@ -626,6 +750,8 @@ class FxProcessor extends AudioWorkletProcessor {
     this.postOrd = postOrder(p.order && p.order.post);
     this.eqLv = db2g(clamp(num(eq.level, 0), -24, 24));
 
+    const fz = p.freeze || {};
+    this.frz.set(!!fz.on, clamp(num(fz.mix, 80), 0, 100) / 100, clamp(num(fz.attack, 120), 5, 3000), clamp(num(fz.release, 1500), 20, 8000));
     const db = p.doubler || {};
     this.dbWT = db.on ? clamp(num(db.width, 80), 0, 100) / 100 : 0;
     this.dbT = clamp(num(db.time, 18), 5, 40) * 0.001 * fs;
@@ -752,7 +878,7 @@ class FxProcessor extends AudioWorkletProcessor {
       // the pedals after the cab in the player's order; L / R are the same until a stereo effect has run (st)
       let L = m, R = m, st = false;
       const po = this.postOrd;
-      for (let e = 0; e < 5; e++) {
+      for (let e = 0; e < 6; e++) {
         const c = po[e];
         if (c === 0) { // EQ
           if (this.eqOn > 1e-4) {
@@ -803,6 +929,9 @@ class FxProcessor extends AudioWorkletProcessor {
             else { this.dlL.write(il + fl); this.dlR.write(ir + fr); }
             L += yl * this.dlWet; R += yr * this.dlWet; st = true;
           } else if (this.dlCut) { this.dlL.buf.fill(0); this.dlR.buf.fill(0); this.dlTL.y = 0; this.dlTR.y = 0; this.dlCut = false; }
+        } else if (c === 5) { // freeze: the held sound on top of what is played
+          const fz = this.frz; fz.run(st ? 0.5 * (L + R) : L);
+          if (fz.lvl > 0) { L += fz.oL; R += fz.oR; st = true; }
         } else { // reverb
           if (this.rvIn > 1e-4 || this.rvWet > 1e-4) {
             let inp2 = this.rvHP.hp((L + R) * 0.5) * this.rvIn;

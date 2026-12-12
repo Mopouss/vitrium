@@ -11,7 +11,7 @@
 //   bloom  - botanical line drawings (stems, leaves, flowers), wave-scale pattern, soft ripples
 // Every artwork is generated here as SVG from a few numbers (Vitrium's own, nothing copied); it is printed on the
 // enclosure (::before of .pedal) under the rendered light, so the lacquer's sheen goes over the ink.
-const PEDAL_ORDER = ['p-gate', 'p-comp', 'p-wah', 'p-pitch', 'p-drive', 'p-eq', 'p-dbl', 'p-mod', 'p-delay', 'p-rev', 'p-loop'];
+const PEDAL_ORDER = ['p-gate', 'p-comp', 'p-wah', 'p-pitch', 'p-drive', 'p-eq', 'p-dbl', 'p-mod', 'p-delay', 'p-rev', 'p-loop', 'p-frz'];
 const PA = (() => {
   const uri = (s) => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
   const rnd = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -211,6 +211,7 @@ const PA = (() => {
       L('#a9a8a3', 'matte', 'black', 1, 'skull', 'rgba(20,20,20,.82)'),
       L('#430a0e', 'hammer', 'cream', 0, 'engrave', 'rgba(222,212,190,.55)'),
       L('#18181a', 'matte', 'red', 0, 'contour', 'rgba(222,212,190,.35)'),
+      L('#c9ccd0', 'matte', 'black', 1, 'contour', 'rgba(18,22,30,.78)', null, { hills: 1, levels: 14 }), // freeze
     ],
     metal: [
       L('#121214', 'hammer', 'chrome', 0, 'rays', 'rgba(242,194,48,.85)', null, { n: 22 }),
@@ -224,6 +225,7 @@ const PA = (() => {
       L('#141518', 'matte', 'red', 0, 'skull', 'rgba(238,238,240,.9)', '#d8131e'),
       L('#123a6b', 'flake', 'chrome', 0, 'bolt', 'rgba(240,244,250,.92)', 'rgba(20,210,255,.8)'),
       L('#18181a', 'hammer', 'red', 0, 'halftone', 'rgba(255,90,20,.8)'),
+      L('#0d2a3a', 'flake', 'chrome', 0, 'halftone', 'rgba(120,220,255,.8)'), // freeze
     ],
     modern: [
       L('#1c1e22', 'matte', 'chrome', 0, 'grid', 'rgba(0,229,255,.75)'),
@@ -237,6 +239,7 @@ const PA = (() => {
       L('#0d1f1a', 'matte', 'chrome', 0, 'rings', 'rgba(0,255,170,.5)', 'rgba(0,255,170,.35)', { step: 4 }),
       L('#16181e', 'lacquer', 'chrome', 0, 'contour', 'rgba(0,229,255,.6)'),
       L('#24262b', 'matte', 'black', 0, 'grid', 'rgba(170,255,0,.6)'),
+      L('#e8eef3', 'lacquer', 'black', 1, 'grid', 'rgba(20,120,200,.55)'), // freeze
     ],
     rock: [
       L('#e6dfcb', 'hammer', 'black', 1, 'sunset', 'rgba(196,40,30,.9)', 'rgba(240,170,40,.95)'),
@@ -250,6 +253,7 @@ const PA = (() => {
       L('#1f6b4a', 'lacquer', 'cream', 0, 'rings', 'rgba(240,232,210,.65)'),
       L('#16336b', 'flake', 'gold', 0, 'sunset', 'rgba(244,190,60,.9)', 'rgba(230,90,60,.9)'),
       L('#8a1f1f', 'lacquer', 'cream', 0, 'waves', 'rgba(240,232,210,.7)'),
+      L('#2f5f7a', 'lacquer', 'cream', 0, 'waves', 'rgba(230,240,245,.7)'), // freeze
     ],
     bloom: [
       L('#e8e1d2', 'lacquer', 'gold', 1, 'botanic', 'rgba(70,100,70,.85)', 'rgba(214,92,120,.85)'),
@@ -263,6 +267,7 @@ const PA = (() => {
       L('#f0c9a8', 'lacquer', 'gold', 1, 'scales', 'rgba(255,255,255,.85)'),
       L('#c3e0d0', 'lacquer', 'cream', 1, 'botanic', 'rgba(60,110,90,.8)', 'rgba(240,160,60,.9)'),
       L('#ead9ef', 'matte', 'gold', 1, 'waves', 'rgba(150,110,170,.6)', null, { thick: 0.16, gap: 6, amp: 3 }),
+      L('#d6e9f5', 'lacquer', 'cream', 1, 'botanic', 'rgba(60,100,140,.75)', 'rgba(120,170,220,.9)'), // freeze
     ],
   };
   // the name on the box, lettered the way the genre would letter it (the line height stays, so nothing moves)

@@ -92,6 +92,7 @@ const DEFAULT = {
   pitch: { on: false, mode: 'octdown', interval: 7, key: 0, pos: 10, mix: 50 },
   eq: { on: false, bands: [0, 0, 0, 0, 0, 0, 0], level: 0 },
   doubler: { on: false, width: 80, time: 18 },
+  freeze: { on: false, mix: 80, attack: 120, release: 1500 },
   mod: { on: false, mode: 'chorus', rate: 0.8, depth: 5, mix: 5 },
   delay: { on: false, mode: 'stereo', time: 380, feedback: 30, mix: 25, tone: 6 },
   reverb: { on: true, mode: 'hall', decay: 1.8, predelay: 15, tone: 6, mix: 15 },
@@ -99,9 +100,9 @@ const DEFAULT = {
   looper: { level: 100 },
   master: { volume: -8 },
   scenes: { cur: 0, list: [], names: [] }, // scenes of the preset (see sceneGo)
-  order: { pre: ['comp', 'wah', 'pitch', 'drive'], post: ['eq', 'doubler', 'mod', 'delay', 'reverb'] }, // pedal order (see movePedal)
+  order: { pre: ['comp', 'wah', 'pitch', 'drive'], post: ['eq', 'doubler', 'mod', 'delay', 'reverb', 'freeze'] }, // pedal order (see movePedal)
 };
-const PRESET_KEYS = ['gate', 'comp', 'wah', 'pitch', 'drive', 'amp', 'amp2', 'cab', 'eq', 'doubler', 'mod', 'delay', 'reverb', 'scomp', 'order'];
+const PRESET_KEYS = ['gate', 'comp', 'wah', 'pitch', 'drive', 'amp', 'amp2', 'cab', 'eq', 'doubler', 'mod', 'delay', 'reverb', 'freeze', 'scomp', 'order'];
 
 //@PRESETS@ (factory presets live in src/presets.js; build.py puts them here)
 
@@ -114,7 +115,7 @@ function migrate(obj) {
 // and every knob; the amp model, NAM capture, cab and the gate threshold (it follows the input) stay for the whole
 // preset. The sound on screen is always the current scene; switching only changes parameters, so it has no gap and
 // delay / reverb tails ring on (spillover).
-const SCENE_N = 4, SCENE_L = ['A', 'B', 'C', 'D'], SCENE_KEYS = ['gate', 'comp', 'wah', 'pitch', 'drive', 'amp', 'amp2', 'eq', 'doubler', 'mod', 'delay', 'reverb', 'scomp'];
+const SCENE_N = 4, SCENE_L = ['A', 'B', 'C', 'D'], SCENE_KEYS = ['gate', 'comp', 'wah', 'pitch', 'drive', 'amp', 'amp2', 'eq', 'doubler', 'mod', 'delay', 'reverb', 'freeze', 'scomp'];
 function sceneSnap(src) {
   const o = {}; SCENE_KEYS.forEach((k) => { o[k] = clone(src[k]); });
   delete o.amp.model; delete o.amp.nam; delete o.amp2.model; delete o.gate.thresh;
@@ -265,6 +266,11 @@ const POST = [
     knobs: [{ k: 'decay', label: 'Dĺžka', min: 0.3, max: 10, def: 1.8, dec: 1, unit: ' s', log: true },
       { k: 'predelay', label: 'Predelay', min: 0, max: 200, def: 15, dec: 0, unit: ' ms' },
       K10('tone', 'Tone', 6), { k: 'mix', label: 'Mix', min: 0, max: 100, def: 15, dec: 0, unit: ' %' }] },
+  // freeze: switching it on holds the sound of that moment (worklet Freeze); the footswitch is the hold
+  { id: 'freeze', title: 'Freeze', cls: 'p-frz', knobs: [
+    { k: 'mix', label: 'Mix', min: 0, max: 100, def: 80, dec: 0, unit: ' %' },
+    { k: 'attack', label: 'Nábeh', min: 5, max: 3000, def: 120, dec: 0, unit: ' ms', log: true },
+    { k: 'release', label: 'Doznenie', min: 20, max: 8000, def: 1500, dec: 0, unit: ' ms', log: true }] },
 ];
 const PEDAL_TITLE = Object.fromEntries([...PRE, ...POST].map((d) => [d.id, d.title]));
 const EQ_LABELS = ['100', '200', '400', '800', '1.6k', '3.2k', '6.4k'];
@@ -275,7 +281,7 @@ const pedalInfo = {};
 // The pedals before the amp (all but the gate, which listens to the input) and after the cab go in any order: drag
 // a pedal by its name, or focus the name and press Alt + left / right. The order belongs to the preset (state.order);
 // the sound engine follows it (preOrder / postOrder in worklet.js).
-const ORDER_IDS = { pre: ['comp', 'wah', 'pitch', 'drive'], post: ['eq', 'doubler', 'mod', 'delay', 'reverb'] };
+const ORDER_IDS = { pre: ['comp', 'wah', 'pitch', 'drive'], post: ['eq', 'doubler', 'mod', 'delay', 'reverb', 'freeze'] };
 const pedalEls = {};
 let pedalDrag = null;
 function orderOf(row) {
