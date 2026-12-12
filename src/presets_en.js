@@ -271,8 +271,6 @@
     "Lo-fi čistý (tremolo)": "Lo-fi clean (tremolo)",
     "Teplý, mierne tmavý čistý zvuk s tremolom a páskovým delayom – lo-fi a dream pop.":
       "A warm, slightly dark clean sound with tremolo and a tape delay – lo-fi and dream pop.",
-    'Podporiť Vitrium': 'Support Vitrium',
-    'Vitrium je celé zadarmo. Ak ti pomáha a chceš, môžeš dobrovoľne podporiť jeho vývoj.': 'Vitrium is completely free. If it helps you and you want to, you can support its development – entirely optional.',
     // ---- band presets, round 2
     "Machine Head – Burn My Eyes (štýl)": "Machine Head – Burn My Eyes (style)",
     "Robb Flynn o svojom zvuku: neupravený Peavey 5150 (prezývka „Bubba“), ktorý používa odjakživa, spolu s Marshallom; podľa Peavey ho mal už pri nahrávaní Burn My Eyes. Gitara Gibson Explorer s EMG, Davidian je v drop B. Tu 5150 s ostrými výškami a tesnými basmi – dobre na flažolety.":
