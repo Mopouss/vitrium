@@ -183,7 +183,7 @@ function plUi() {
   cb.title = tr('Akordy skladby – len odhad: s čistou gitarou alebo klavírom a basou väčšinou sedia, v hustom mixe so skreslenými gitarami sa často pomýli dur a mol. Rozoznáva durové a molové akordy.')
     + (K ? '\n' + tr('Tónina (odhad): {k}', { k: chName(K.root, K.minor, PLY.pitch).replace(/m$/, '') + ' ' + tr(K.minor ? 'mol' : 'dur') }) + (PLY.ch.tuning ? ' · ' + tr('naladenie {c} centov', { c: (PLY.ch.tuning > 0 ? '+' : '') + PLY.ch.tuning }) : '') : '');
   cb.setAttribute('aria-label', tr('Akordy (odhad)'));
-  plChordShow();
+  plChordShow(); trnStatus(); // the speed trainer card (src/trainer.js) follows the song
 }
 // one frame of the waveform, the A-B section, the playhead and the time; runs on while the song plays or a drag is on
 function plKick() { if (!PLY.raf) PLY.raf = requestAnimationFrame(plFrame); }

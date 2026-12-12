@@ -147,3 +147,8 @@
     'Vyber tóninu, stupnicu a ladenie; zlaté body sú základný tón, Noty / Intervaly prepína popisy.': 'Pick the key, the scale and the tuning; gold dots are the root, Notes / Intervals switches the labels.',
     'Podľa skladby vezme tóninu z akordov pesničky v prehrávači.': 'From the song takes the key from the chords of the song in the player.',
     'Keď je zvuk zapnutý, tón, ktorý zahráš, sa rozsvieti na hmatníku a povie, či je v stupnici.': 'With the sound on, the note you play lights up on the fretboard and says whether it is in the scale.',
+    'Tréner rýchlosti (postupne zrýchľovať)': 'Speed trainer (get faster step by step)',
+    'Otvor prehrávač, načítaj pesničku a ťahaním po vlne označ ťažký úsek.': 'Open the player, load a song and drag on the waveform to mark the hard part.',
+    'Klikni na schodíky vedľa Rýchlosti – otvorí sa Tréner rýchlosti.': 'Click the little stairs next to Speed – the Speed trainer opens.',
+    'Nastav začiatok (napríklad 70 %), krok, po koľkých kolách zrýchliť a cieľ, potom Štart.': 'Set the start (for example 70 %), the step, after how many passes to speed up and the target, then Start.',
+    'Slučka sa opakuje a sama sa zrýchľuje, kým nedosiahne cieľ; Stop ju zastaví.': 'The loop repeats and speeds up by itself until it reaches the target; Stop ends it.',

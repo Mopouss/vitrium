@@ -40,6 +40,12 @@ const HELP = [
       ['Otvor prehrávač a načítaj pesničku.', { player: 1, s: '#plOpen' }],
       ['Rýchlosť spomalí pesničku bez zmeny ladenia, Tónina ju posunie o poltóny.', { player: 1, s: '#player' }],
       ['Ťahaním po vlne označíš úsek a Slučka ho bude opakovať dookola.', { player: 1, s: '#plLoop' }]] },
+  { id: 'trainer', t: 'Tréner rýchlosti (postupne zrýchľovať)', k: 'trener rychlosti postupne zrychlovat zrychluje rychlejsie dostat do tempa nacvicit rychly riff solo rychlost budovat stupnovat',
+    ke: 'speed trainer gradually faster build up speed tempo practice fast riff ramp', steps: [
+      ['Otvor prehrávač, načítaj pesničku a ťahaním po vlne označ ťažký úsek.', { player: 1, s: '#plWave' }],
+      ['Klikni na schodíky vedľa Rýchlosti – otvorí sa Tréner rýchlosti.', { player: 1, s: '#plTrain' }],
+      ['Nastav začiatok (napríklad 70 %), krok, po koľkých kolách zrýchliť a cieľ, potom Štart.', { player: 1, s: '#plTrain' }],
+      ['Slučka sa opakuje a sama sa zrýchľuje, kým nedosiahne cieľ; Stop ju zastaví.', { player: 1, s: '#plSpeed' }]] },
   { id: 'chords', t: 'Zistiť akordy a tóninu pesničky', k: 'akordy tonina pesnicky zistit rozpoznat akord stupnica aka tonina', ke: 'chords key detect recognize song scale which key', steps: [
       ['Otvor prehrávač a načítaj pesničku.', { player: 1, s: '#plOpen' }],
       ['Klikni na Akordy – názvy akordov sa ukážu nad vlnou a pri nich aj tónina.', { player: 1, s: '#plChords' }]] },

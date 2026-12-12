@@ -116,7 +116,8 @@ function fbSetup() {
   const neck = sv('svg', { id: 'fbNeck', class: 'fb-neck', role: 'img', 'aria-label': tr('Hmatník') });
   p.append(bar, neck);
   document.body.append(p);
-  const btn = el('button', 'small-btn pl-scales', 'Stupnice'); btn.id = 'plScales'; btn.type = 'button';
+  const btn = el('button', 'small-btn pl-scales', '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M2 7h20M2 12h20M2 17h20M7 5v14M13 5v14M19 5v14"/><circle cx="10" cy="12" r="2.2" fill="currentColor"/><circle cx="16" cy="7" r="2.2" fill="currentColor"/><circle cx="16" cy="17" r="2.2" fill="currentColor"/></svg>');
+  btn.append(el('span', 'pl-sclbl', 'Stupnice')); btn.setAttribute('aria-label', tr('Stupnice')); btn.id = 'plScales'; btn.type = 'button';
   btn.title = tr('Hmatník so stupnicou – kde na krku sú tóny tóniny'); btn.setAttribute('aria-controls', 'fbPanel'); btn.setAttribute('aria-expanded', 'false');
   btn.addEventListener('click', () => fbShow());
   $('#plChords').after(btn);
