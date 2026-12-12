@@ -122,3 +122,7 @@
     'Opýtať sa': 'Ask',
     'Napríklad „chcem hrať sólo s podkladom“ · funguje bez internetu': 'For example "I want to play a solo over a backing track" · works offline',
     'Rozbaliť pomocníka': 'Open the helper',
+    'Swell – nábeh hlasitosti (ako husle)': 'Swell – volume fade-in (like a violin)',
+    'Na pedáli Gate / swell vyber režim Swell (nábeh) a zapni ho.': 'On the Gate / swell pedal pick the Swell (fade-in) mode and switch it on.',
+    'Každý tón začne potichu a zosilnie – Nábeh nastaví, ako dlho to trvá, Prah, ako citlivo spozná nový úder.': 'Every note starts quiet and swells up – Attack sets how long it takes, Thresh how easily a new pick is noticed.',
+    'S delayom a reverbom za ním vzniknú ambientné plochy.': 'With delay and reverb after it you get ambient pads.',

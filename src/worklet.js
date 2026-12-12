@@ -199,6 +199,10 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.dGBW = new OnePole(); this.dDC = new OnePole(); this.dShelf = new Biquad(); this.dMid = new Biquad();
     this.aq = [0, 1, 2, 3, 4, 5, 6].map(() => new Biquad()); // acoustic simulator: a fixed chain of filters
     this.gEnv = 0; this.gGain = 1; this.gHold = 0; this.gTarget = 1; this.gateOn = false;
+    // swell (gate pedal mode 'swell'): every new pick attack starts the volume from 0 and raises it over swT; the gain rides
+    // with the gate's, i.e. after the amp (a volume pedal after the distortion), so it swells evenly even at high gain
+    this.swOn = false; this.swPh = 1; this.swG = 1; this.swE = 0; this.swArm = true; this.swWait = 0;
+    this.swHist = new Float32Array(6); this.swHi = 0; this.swCnt = 0; // the level every 32 samples, the last ~4 ms
     this.nr = new NoiseReducer(fs);
     this.cEnv = 0;
     this.inG = 1; this.inGT = 1;
@@ -244,6 +248,12 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.gHoldN = Math.round(0.04 * fs);
     this.gAtk = 1 - Math.exp(-1 / (0.0008 * fs));
     this.gRel = 1 - Math.exp(-1 / (Math.max(5, num(g.release, 80)) * 0.001 * fs));
+    const swOn = this.gateOn && g.mode === 'swell';
+    if (swOn && !this.swOn) { this.swPh = 0; this.swG = 0; this.swArm = false; }
+    this.swOn = swOn;
+    this.swStep = 1 / (clamp(num(g.swell, 600), 30, 4000) * 0.001 * fs);
+    this.swDec = Math.exp(-1 / (0.03 * fs)); // peak follower: jumps up at once, falls over 30 ms (rides over a low E period)
+    this.swDn = 1 - Math.exp(-1 / (0.0008 * fs)); this.swMinN = Math.round(0.07 * fs);
 
     this.preOrd = preOrder(p.order && p.order.pre);
     this.drvLast = this.preOrd[3] === 3;
@@ -495,6 +505,21 @@ class AmpProcessor extends AudioWorkletProcessor {
       } else this.gTarget = 1;
       if (this.nr.on) x = this.nr.run(x); // hiss and hum down band by band, before anything distorts them
       this.gGain += (this.gTarget > this.gGain ? this.gAtk : this.gRel) * (this.gTarget - this.gGain);
+      let gg = this.gGain;
+      if (this.swOn) { // a new attack = the level jumps by 40 % or more within ~4 ms (also over a note that still rings)
+        const a = x < 0 ? -x : x;
+        this.swE = a > this.swE ? a : this.swE * this.swDec;
+        const old = this.swHist[this.swHi];
+        if (++this.swCnt >= 32) { this.swCnt = 0; this.swHist[this.swHi] = this.swE; this.swHi = (this.swHi + 1) % 6; }
+        if (this.swWait > 0) this.swWait--;
+        if (this.swArm && this.swWait === 0 && this.swE > 1.4 * old + 0.3 * this.gClose && this.swE > 0.6 * this.gOpen) {
+          this.swPh = 0; this.swArm = false; this.swWait = this.swMinN;
+        } else if (!this.swArm && this.swE < 1.15 * old + 0.3 * this.gClose) this.swArm = true;
+        if (this.swPh < 1) { this.swPh += this.swStep; if (this.swPh > 1) this.swPh = 1; }
+        const t = this.swPh * this.swPh; // slow start, like a foot on a volume pedal
+        this.swG += (t < this.swG ? this.swDn : 0.5) * (t - this.swG); // down in ~4 ms (no click), up as the curve says
+        gg *= this.swG;
+      }
 
       const po = this.preOrd;
       for (let e = 0; e < 4; e++) {
@@ -507,8 +532,8 @@ class AmpProcessor extends AudioWorkletProcessor {
 
       const up = this.os.up(x);
       for (let k = 0; k < L; k++) { let v = up[k]; if (dl && this.dMix > 1e-4) { const w = this.drive(v); v += this.dMix * (w - v); } ob[k] = v; }
-      oA[i] = A.run(ob, i, this.gGain, sm);
-      if (bRun) oB[i] = B.run(ob, i, this.gGain, sm);
+      oA[i] = A.run(ob, i, gg, sm);
+      if (bRun) oB[i] = B.run(ob, i, gg, sm);
     }
     if (A.engId === 'nam') A.namPost(oA, n);
     if (bRun && B.engId === 'nam') B.namPost(oB, n);
@@ -536,7 +561,7 @@ class AmpProcessor extends AudioWorkletProcessor {
     this.A.reset(); this.B.reset();
     [this.dcIn, this.dHP, this.dHP2, this.dLP1, this.dLP2, this.dLP3, this.dGBW, this.dDC, this.pLp].forEach((o) => { o.y = 0; });
     this.os.reset(); this.os2.reset(); this.wSvf.reset(); this.psA.reset(); this.psB.reset(); this.sub.reset(); this.track.reset(); this.hNote = -1;
-    this.cEnv = 0; this.gEnv = 0; this.wEnv = 0;
+    this.cEnv = 0; this.gEnv = 0; this.wEnv = 0; this.swE = 0; this.swHist.fill(0);
   }
 }
 

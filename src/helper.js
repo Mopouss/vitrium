@@ -105,6 +105,11 @@ const HELP = [
   { id: 'freeze', t: 'Freeze – podržať akord', k: 'freeze podrzat akord drzat ton ambient pad nekonecny sustain', ke: 'freeze hold chord sustain ambient pad infinite', steps: [
       ['Zahraj akord a zapni pedál Freeze – akord ostane znieť a ty nad ním hráš.', { s: '.pedal.p-frz' }],
       ['Nábeh a Doznenie nastavia, ako pomaly sa zvuk objaví a zmizne.', { s: '.pedal.p-frz' }]] },
+  { id: 'swell', t: 'Swell – nábeh hlasitosti (ako husle)', k: 'swell nabeh hlasitosti hlasitost postupne narastanie zosilnovanie husle slow gear ambient plynulo pomaly volume pedal bez uderu',
+    ke: 'swell volume swell fade in violin slow gear ambient no attack', steps: [
+      ['Na pedáli Gate / swell vyber režim Swell (nábeh) a zapni ho.', { s: '.pedal.p-gate' }],
+      ['Každý tón začne potichu a zosilnie – Nábeh nastaví, ako dlho to trvá, Prah, ako citlivo spozná nový úder.', { s: '.pedal.p-gate' }],
+      ['S delayom a reverbom za ním vzniknú ambientné plochy.', { s: '.pedal.p-delay' }]] },
   { id: 'pitch', t: 'Oktáva, harmonizér, whammy, basa z gitary', k: 'oktava harmonizer harmonia whammy pitch basa gitary nizsie vyssie detune kvinta',
     ke: 'octave harmonizer harmony whammy pitch shift bass from guitar detune', steps: [
       ['Pedál Pitch / oktáva má režimy: oktávy, basa z gitary, harmónia v tónine, detune aj whammy.', { s: '.pedal.p-pitch' }],

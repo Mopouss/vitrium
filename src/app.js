@@ -76,7 +76,7 @@ const DEFAULT = {
   io: { inputId: '', outputId: '', channel: 'L', liveApi: '', liveIn: '', liveOut: '', liveInName: '', liveOutName: '', liveFrames: 0, directSeen: false, setupShown: false, keepAwake: true, spill: true },
   ui: { glow: true, scale: 100, theme: 'glass' },
   input: { gain: 0, nr: 5 },
-  gate: { on: true, thresh: -62, release: 80 },
+  gate: { on: true, thresh: -62, release: 80, mode: 'gate', swell: 600 },
   comp: { on: false, sustain: 4, attack: 10, level: 0 },
   drive: { on: false, mode: 'od', drive: 3, tone: 5, level: 6 },
   amp: { model: 'brit800', gain: 5, bass: 5, mid: 5, treble: 5, presence: 5, depth: 4, master: 5, level: 5, pa: 'auto', geq: [0, 0, 0, 0, 0], nam: '' }, // nam: id of the NAM model
@@ -227,9 +227,10 @@ const harmName = (v) => { v = Math.round(Math.max(-12, Math.min(12, v))); const 
   return (st > 0 ? '+' : st < 0 ? '−' : '') + tr(HARM_NAMES[Math.abs(st)]); };
 const HARM_NAMES = ['prima', 'sekunda', 'tercia', 'kvarta', 'kvinta', 'sexta', 'septima', 'oktáva'];
 const PRE = [
-  { id: 'gate', title: 'Noise gate', cls: 'p-gate', knobs: [
+  { id: 'gate', title: 'Gate / swell', cls: 'p-gate', modes: [['gate', 'Noise gate'], ['swell', 'Swell (nábeh)']], knobs: [ // swell = each note fades in (gain after the amp)
     { k: 'thresh', label: 'Prah', min: -90, max: -20, def: -62, dec: 0, unit: ' dB' },
-    { k: 'release', label: 'Doznie', min: 10, max: 400, def: 80, dec: 0, unit: ' ms', log: true }] },
+    { k: 'release', label: 'Doznie', min: 10, max: 400, def: 80, dec: 0, unit: ' ms', log: true, onlyIn: ['gate'] },
+    { k: 'swell', label: 'Nábeh', min: 30, max: 4000, def: 600, dec: 0, unit: ' ms', log: true, onlyIn: ['swell'] }] },
   { id: 'comp', title: 'Kompresor', cls: 'p-comp', knobs: [
     K10('sustain', 'Sustain', 4), { k: 'attack', label: 'Attack', min: 1, max: 50, def: 10, dec: 0, unit: ' ms', log: true },
     { k: 'level', label: 'Level', min: -12, max: 12, def: 0, unit: ' dB' }] },
