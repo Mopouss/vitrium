@@ -2377,6 +2377,7 @@ function setupPresets() {
 //@PEDALART@
 //@RACK@
 //@CHAIN@
+//@HELPER@
 // the header in one row: if the buttons would wrap (a longer language, a narrow window), make it tight (CSS .top.tight).
 // Measured without .tight first; watched only for width changes of the header and of what .tight does not touch.
 function fitTop() {
@@ -2417,6 +2418,7 @@ function init() {
   midiSetup();
   slSetup(); tunSetup();
   brSetup();
+  setupHelper();
   requestIR(true);
   $('#powerBtn').addEventListener('click', () => (running || Live.retrying ? powerOff() : powerOn()));
   if (LIVE) {

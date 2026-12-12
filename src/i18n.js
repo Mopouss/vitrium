@@ -337,6 +337,7 @@ const I18N = (() => {
     about: 'Vitrium – guitar amp & effects. Runs entirely on your computer, nothing is sent to the internet – it only connects to GitHub when you click Check for updates. Open source under the GNU GPL v3 – changed versions must stay open. Fonts Instrument Serif and Instrument Sans (SIL Open Font License).',
     'Nahrávať': 'Record', 'Zastaviť nahrávanie': 'Stop recording', 'Nahrá to, čo počuješ, do súboru WAV': 'Records what you hear to a WAV file',
     //@STUDIO_EN@ (English texts of the studio and the tabs live in src/studio_en.js)
+    //@HELPER_EN@ (English texts of the helper live in src/helper_en.js)
     'Nahrávka uložená: {name} ({t})': 'Recording saved: {name} ({t})', 'Ukázať v priečinku': 'Show in folder', 'Nahrávanie': 'Recording',
     'Otvoriť priečinok s nahrávkami': 'Open the recordings folder', 'Nahrávky (WAV, 24 bit) sa ukladajú do: {dir}': 'Recordings (WAV, 24-bit) are saved to: {dir}',
     'V prehliadači sa nahrávka po zastavení stiahne ako súbor WAV.': 'In the browser the recording downloads as a WAV file when you stop it.',

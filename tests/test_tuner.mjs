@@ -116,7 +116,7 @@ try {
   await win.screenshot({ path: path.join(shots, 'tuner_poly.png') });
   // the harmonizer on the pitch pedal (its DSP is checked in test_harmony): the pedal in the app
   await win.selectOption('.pedal.p-pitch select', 'harmony');
-  const hk = await win.evaluate(() => [...document.querySelectorAll('.pedal.p-pitch .k-v')].map((e) => e.textContent));
+  const hk = await win.evaluate(() => [...document.querySelectorAll('.pedal.p-pitch .knob:not(.dim) .k-v')].map((e) => e.textContent));
   ok(hk.join() === '+5th,C major,50 %', 'app: the pitch pedal in Harmony in key', hk);
   await (await win.$('.pedal.p-pitch')).screenshot({ path: path.join(shots, 'harmony_pedal_app.png') });
   await win.click('[data-a4="1"]'); await win.click('[data-a4="1"]');

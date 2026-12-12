@@ -65,6 +65,7 @@ def read_app_file(name):
     if name == "i18n.js":
         code = splice(code, "//@PRESETS_EN@", "presets_en.js")
         code = splice(code, "//@STUDIO_EN@", "studio_en.js")  # English texts of the studio and the tabs
+        code = splice(code, "//@HELPER_EN@", "helper_en.js")  # English texts of the helper
         code = code.replace("  //@LANGS@", "  const LANG_DATA = " + lang_data() + ";", 1)  # cs, de, es, pl, pt (src/lang/*.tsv)
     if name == "app.js":
         code = splice(code, "//@PRESETS@", "presets.js")
@@ -79,6 +80,7 @@ def read_app_file(name):
         code = splice(code, "//@PEDALART@", "pedalart.js")  # pedal looks by genre (art, paint, finish, knobs)
         code = splice(code, "//@RACK@", "rack.js")  # studio compressor rack unit
         code = splice(code, "//@CHAIN@", "chain.js")  # signal chain strip above the pedals
+        code = splice(code, "//@HELPER@", "helper.js")  # helper "S čím ti pomôžem?" (? in the header, F1)
         # the version shown in Settings = the desktop app's version (app/package.json)
         import json
         version = json.loads((ROOT / "app" / "package.json").read_text(encoding="utf-8"))["version"]
