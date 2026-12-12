@@ -62,12 +62,17 @@ function trnShow(on) {
   on = on === undefined ? p.hidden : !!on;
   p.hidden = !on; $('#plTrain').setAttribute('aria-expanded', String(on));
   if (on) {
-    const r = $('#plTrain').getBoundingClientRect(), w = p.offsetWidth;
-    p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
-    p.style.bottom = (innerHeight - r.top + 14) + 'px';
+    popPlace(p, $('#plTrain'));
     trnSync(); trnStatus();
   }
 }
+function popPlace(p, btn) { // a card from the player bar: over its button, above the bar – or above the fretboard when that is open
+  if (!p || p.hidden || !btn) return;
+  const r = btn.getBoundingClientRect(), w = p.offsetWidth, fb = $('#fbPanel'), top = fb && !fb.hidden ? fb.getBoundingClientRect().top : $('#player').getBoundingClientRect().top;
+  p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  p.style.bottom = (innerHeight - top + 10) + 'px';
+}
+function popPlaceAll() { popPlace($('#trPop'), $('#plTrain')); popPlace($('#jamPop'), $('#plJam')); }
 function trnSetup() {
   const b = el('button', 'pl-btn pl-train', '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 19h4v-4h4v-4h4V7h4V3"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15 3h4v4"/></svg>');
   b.id = 'plTrain'; b.type = 'button'; b.title = tr('Tréner rýchlosti – slučka sa postupne zrýchľuje');

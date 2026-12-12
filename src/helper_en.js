@@ -152,3 +152,8 @@
     'Klikni na schodíky vedľa Rýchlosti – otvorí sa Tréner rýchlosti.': 'Click the little stairs next to Speed – the Speed trainer opens.',
     'Nastav začiatok (napríklad 70 %), krok, po koľkých kolách zrýchliť a cieľ, potom Štart.': 'Set the start (for example 70 %), the step, after how many passes to speed up and the target, then Start.',
     'Slučka sa opakuje a sama sa zrýchľuje, kým nedosiahne cieľ; Stop ju zastaví.': 'The loop repeats and speeds up by itself until it reaches the target; Stop ends it.',
+    'Jam – hrať do slučky a hľadať nápady': 'Jam – play over a loop and find ideas',
+    'Otvor prehrávač a klikni na Jam na vlnovke.': 'Open the player and click Jam on the waveform.',
+    'Vyber štýl, tóninu a tempo a daj Hrať – Vitrium zahrá slučku s bicími, basou a klávesmi.': 'Pick the style, key and tempo and press Play – Vitrium plays a loop with drums, bass and keys.',
+    'Iný nápad dá nové akordy a rytmus, Prekvap ma vyberie náhodný štýl; hmatník ukáže stupnicu, ktorá sedí.': 'Another idea gives new chords and a new groove, Surprise me picks a random style; the fretboard shows the scale that fits.',
+    'Do Štúdia pošle akordy do Sprievodnej kapely, kde z nich spravíš pesničku.': 'To the Studio sends the chords to the Backing band, where you turn them into a song.',

@@ -117,6 +117,7 @@ ok(await page.evaluate(() => /Moja B/.test(document.querySelector('.sl-song:nth-
 await page.click('#slDel'); await askOk();
 ok((await data()).lists.length === 0, 'setlist deleted');
 await page.setInputFiles('#slImpFile', { name: 'set.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(exp)) });
+await page.waitForFunction(() => { const x = JSON.parse(localStorage.getItem('gitamp.setlists.v1') || 'null'); return x && x.lists.length === 1 && document.querySelector('.sl-song:nth-child(2) .sl-preset'); }, null, { timeout: 5000 }).catch(() => {}); // the file is read asynchronously
 d = await data();
 ok(d.lists.length === 1 && d.lists[0].songs.length === 2 && await page.evaluate(() => [...document.querySelector('#presetSel').options].some((o) => o.textContent === 'Moja B')), 'import: the setlist and its own preset are back');
 ok(await page.evaluate(() => document.querySelector('.sl-song:nth-child(2) .sl-preset').selectedOptions[0].textContent === 'Moja B'), 'the song finds its preset again by name');

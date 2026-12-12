@@ -40,6 +40,12 @@ const HELP = [
       ['Otvor prehrávač a načítaj pesničku.', { player: 1, s: '#plOpen' }],
       ['Rýchlosť spomalí pesničku bez zmeny ladenia, Tónina ju posunie o poltóny.', { player: 1, s: '#player' }],
       ['Ťahaním po vlne označíš úsek a Slučka ho bude opakovať dookola.', { player: 1, s: '#plLoop' }]] },
+  { id: 'jam', t: 'Jam – hrať do slučky a hľadať nápady', k: 'jam jamovat jammovat slucka akord dookola hrat do toho improvizacia inspiracia napad vlastna sprievod drone',
+    ke: 'jam loop chord play along improvise inspiration idea own song backing drone', steps: [
+      ['Otvor prehrávač a klikni na Jam na vlnovke.', { player: 1, s: '#plJam' }],
+      ['Vyber štýl, tóninu a tempo a daj Hrať – Vitrium zahrá slučku s bicími, basou a klávesmi.', { player: 1, jam: 1, s: '#jamGo' }],
+      ['Iný nápad dá nové akordy a rytmus, Prekvap ma vyberie náhodný štýl; hmatník ukáže stupnicu, ktorá sedí.', { player: 1, jam: 1, s: '#jamIdea' }],
+      ['Do Štúdia pošle akordy do Sprievodnej kapely, kde z nich spravíš pesničku.', { player: 1, jam: 1, s: '#jamPop' }]] },
   { id: 'trainer', t: 'Tréner rýchlosti (postupne zrýchľovať)', k: 'trener rychlosti postupne zrychlovat zrychluje rychlejsie dostat do tempa nacvicit rychly riff solo rychlost budovat stupnovat',
     ke: 'speed trainer gradually faster build up speed tempo practice fast riff ramp', steps: [
       ['Otvor prehrávač, načítaj pesničku a ťahaním po vlne označ ťažký úsek.', { player: 1, s: '#plWave' }],
@@ -223,6 +229,7 @@ async function helpDo(a) {
   if (a.player && $('#playerBtn').getAttribute('aria-expanded') !== 'true') $('#playerBtn').click();
   if (a.tuner && $('#tuner').hidden) $('#tunerBtn').click();
   if (a.fb && !FB.open) fbShow(true);
+  if (a.jam && $('#jamPop').hidden) jamShow(true);
   if (a.set) { openSettings(true); helpFold(true); }
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const sel = a.set || a.s, e = sel && helpSpot(sel);

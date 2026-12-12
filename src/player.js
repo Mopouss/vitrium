@@ -86,11 +86,19 @@ async function plLoad(file) {
   if (!file) return;
   plMsg(tr('Načítavam {name}…', { name: file.name }));
   try {
-    const rate = LIVE ? ((Live.info && Live.info.rate) || Live.rate || 48000) : (ctx ? ctx.sampleRate : 48000);
+    const rate = plRate();
     const ab = await new OfflineAudioContext(2, 1, rate).decodeAudioData(await file.arrayBuffer());
     const n = ab.length, L = ab.getChannelData(0), R = ab.numberOfChannels > 1 ? ab.getChannelData(1) : L;
     if (!n) throw new Error(tr('prázdny súbor'));
     if (8 * n > PL_MAXB) throw new Error(tr('najviac {min} min', { min: Math.floor(PL_MAXB / 8 / ab.sampleRate / 60) }));
+    await plLoadPcm(file.name, L, R, ab.sampleRate);
+  } catch (e) { plMsg(tr('Tento súbor neviem prečítať ({err}).', { err: e.message }), true); }
+}
+const plRate = () => (LIVE ? ((Live.info && Live.info.rate) || Live.rate || 48000) : (ctx ? ctx.sampleRate : 48000)); // the rate a song is decoded / made at
+// a song as samples (a decoded file, or a Jam loop with its chords already known: ch = { key, segs })
+async function plLoadPcm(name, L, R, rate, ch) {
+  {
+    const n = L.length, ab = { sampleRate: rate };
     if (PLY.play) plPlay(false);
     const pk = new Float32Array(PL_PEAKS), per = n / PL_PEAKS; let top = 1e-4;
     for (let k = 0; k < PL_PEAKS; k++) {
@@ -107,12 +115,12 @@ async function plLoad(file) {
       PLY.end = r.end;
       PLY.L = PLY.R = PLY.D = null;
     } else { PLY.L = L; PLY.R = R; PLY.D = plDecimate(L, R); }
-    Object.assign(PLY, { name: file.name, rate: ab.sampleRate, len: n, peaks: pk, pos: 0, at: performance.now(), play: false, loop: false, a: 0, b: 0 });
+    Object.assign(PLY, { name, rate: ab.sampleRate, len: n, peaks: pk, pos: 0, at: performance.now(), play: false, loop: false, a: 0, b: 0 });
     if (LIVE) plSend({ speed: PLY.speed, pitch: PLY.pitch, vol: PLY.vol, loop: false, a: 0, b: 0 });
     else plSendSong();
-    plChordsRun(L, R, ab.sampleRate);
+    if (ch) { PLY.chId++; PLY.ch = ch; PLY.chBusy = false; } else plChordsRun(L, R, ab.sampleRate);
     plMsg(''); plUi(); plKick();
-  } catch (e) { plMsg(tr('Tento súbor neviem prečítať ({err}).', { err: e.message }), true); }
+  }
 }
 
 // chords: found once per song on their own thread; shown in the bar (now + next) and over the waveform
@@ -133,9 +141,12 @@ function plChordShow() {
   if (!PLY.chOn || !PLY.len) { $('#plChNow').textContent = tr('Akordy'); $('#plChNext').textContent = ''; return; }
   if (!PLY.ch) { $('#plChNow').textContent = PLY.chBusy ? '…' : '–'; $('#plChNext').textContent = ''; return; }
   const S = PLY.ch.segs, i = plChordAt(plNow() / PLY.rate);
-  const s = S[i]; let j = i + 1; while (S[j] && S[j].root === (s && s.root) && S[j].minor === (s && s.minor)) j++;
-  $('#plChNow').textContent = s ? chName(s.root, s.minor, PLY.pitch) : '–';
-  $('#plChNext').textContent = S[j] ? '→ ' + chName(S[j].root, S[j].minor, PLY.pitch) : '';
+  const s = S[i], same = (x) => x && s && x.root === s.root && x.minor === s.minor && (x.q || '') === (s.q || '');
+  let j = i + 1; while (same(S[j])) j++;
+  const nx = S[j] || (PLY.loop && PLY.ch.jam && !same(S[0]) ? S[0] : null); // a Jam loop starts over
+  const nm = (x) => (x.name && !PLY.pitch ? x.name : chName(x.root, x.minor, PLY.pitch) + (x.q || '')); // a Jam chord comes spelled in its key
+  $('#plChNow').textContent = s ? nm(s) : '–';
+  $('#plChNext').textContent = nx ? '→ ' + nm(nx) : '';
 }
 function plPlay(on) {
   if (!PLY.len) return;
@@ -183,7 +194,7 @@ function plUi() {
   cb.title = tr('Akordy skladby – len odhad: s čistou gitarou alebo klavírom a basou väčšinou sedia, v hustom mixe so skreslenými gitarami sa často pomýli dur a mol. Rozoznáva durové a molové akordy.')
     + (K ? '\n' + tr('Tónina (odhad): {k}', { k: chName(K.root, K.minor, PLY.pitch).replace(/m$/, '') + ' ' + tr(K.minor ? 'mol' : 'dur') }) + (PLY.ch.tuning ? ' · ' + tr('naladenie {c} centov', { c: (PLY.ch.tuning > 0 ? '+' : '') + PLY.ch.tuning }) : '') : '');
   cb.setAttribute('aria-label', tr('Akordy (odhad)'));
-  plChordShow(); trnStatus(); // the speed trainer card (src/trainer.js) follows the song
+  plChordShow(); trnStatus(); jamStatus(); // the speed trainer and Jam cards follow the song
 }
 // one frame of the waveform, the A-B section, the playhead and the time; runs on while the song plays or a drag is on
 function plKick() { if (!PLY.raf) PLY.raf = requestAnimationFrame(plFrame); }
@@ -226,8 +237,9 @@ function plDraw() {
     const fsz = Math.round(10 * dpr), sec = PLY.len / PLY.rate; let lastX = -1e9;
     g.font = `600 ${fsz}px "Instrument Sans", "Segoe UI", sans-serif`; g.textBaseline = 'top';
     PLY.ch.segs.forEach((s, i) => {
-      if (s.root < 0 || (i && PLY.ch.segs[i - 1].root === s.root && PLY.ch.segs[i - 1].minor === s.minor)) return;
-      const x0 = s.t0 / sec * w, name = chName(s.root, s.minor, PLY.pitch), tw = g.measureText(name).width;
+      const pv = i && PLY.ch.segs[i - 1];
+      if (s.root < 0 || (pv && pv.root === s.root && pv.minor === s.minor && (pv.q || '') === (s.q || ''))) return;
+      const x0 = s.t0 / sec * w, name = s.name && !PLY.pitch ? s.name : chName(s.root, s.minor, PLY.pitch) + (s.q || ''), tw = g.measureText(name).width;
       g.fillStyle = 'rgba(255, 213, 143, .55)'; g.fillRect(Math.round(x0), 0, Math.max(1, Math.round(dpr)), Math.round(4 * dpr));
       if (x0 - lastX < tw + 6 * dpr) return;
       g.fillStyle = 'rgba(0, 0, 0, .55)'; g.fillRect(x0 + 2 * dpr, dpr, tw + 4 * dpr, fsz + 2 * dpr);

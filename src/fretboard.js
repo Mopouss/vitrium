@@ -26,6 +26,7 @@ const fbSave = () => LS.set(K_FB, JSON.stringify({ root: FB.root, scale: FB.scal
 function fbDraw() { // the neck as SVG: strings low (bottom) to high (top), like looking down at the guitar
   const svg = $('#fbNeck'); if (!svg) return;
   const notes = fbTuning()[2], S = notes.length, set = fbScale()[2];
+  const NM = keySpell(FB.root, set.includes(3) && !set.includes(4)); // Gb in Bb minor, F# in D major
   const W = 1240, H = 34 + S * 26, x0 = 64, nutW = 6, fw = (W - x0 - 10) / (FB_FRETS + 0.5);
   const fx = (f) => (f === 0 ? x0 - 22 : x0 + nutW + (f - 0.5) * fw), sy = (s) => 18 + (S - 1 - s) * 26;
   const parts = [];
@@ -44,7 +45,7 @@ function fbDraw() { // the neck as SVG: strings low (bottom) to high (top), like
       const inS = set.includes(iv), here = FB.midi >= 0 && m % 12 === FB.midi % 12, exact = here && m === FB.midi;
       if (!inS && !here) continue;
       const cls = 'fb-dot' + (iv === 0 ? ' root' : '') + (inS ? '' : ' out') + (here ? ' now' : '') + (exact ? ' exact' : '');
-      const lab = FB.label === 'iv' ? FB_IV[iv] : CH_NAMES[m % 12];
+      const lab = FB.label === 'iv' ? FB_IV[iv] : NM[m % 12];
       parts.push(`<g class="${cls}"><circle cx="${fx(f)}" cy="${y}" r="11"/><text x="${fx(f)}" y="${y + 4}">${lab}</text></g>`);
     }
   }
@@ -54,7 +55,7 @@ function fbDraw() { // the neck as SVG: strings low (bottom) to high (top), like
   if (FB.midi < 0) now.textContent = running ? tr('Zahraj tón – ukáže sa na hmatníku.') : tr('Zapni zvuk a tón, ktorý zahráš, sa ukáže na hmatníku.');
   else {
     const iv = (((FB.midi - FB.root) % 12) + 12) % 12, inS = set.includes(iv);
-    now.textContent = tr('Hráš {n} – {r}', { n: CH_NAMES[FB.midi % 12], r: tr(inS ? (iv === 0 ? 'základný tón' : 'v stupnici') : 'mimo stupnice') });
+    now.textContent = tr('Hráš {n} – {r}', { n: NM[FB.midi % 12], r: tr(inS ? (iv === 0 ? 'základný tón' : 'v stupnici') : 'mimo stupnice') });
   }
   now.classList.toggle('out', FB.midi >= 0 && !set.includes((((FB.midi - FB.root) % 12) + 12) % 12));
 }
@@ -90,6 +91,7 @@ function fbShow(on) {
   const b = $('#plScales'); if (b) { b.classList.toggle('on', FB.open); b.setAttribute('aria-expanded', String(FB.open)); }
   clearInterval(FB.timer); FB.timer = 0; FB.midi = -1; FB.hist = [];
   if (FB.open) { fbSync(); fbDraw(); FB.timer = setInterval(fbTick, 90); }
+  popPlaceAll(); // the trainer / Jam cards move above it (or back down)
 }
 function fbSetup() {
   fbLoad();
@@ -97,7 +99,7 @@ function fbSetup() {
   const bar = el('div', 'fb-bar');
   bar.append(el('h3', null, 'Hmatník'));
   const root = el('select'); root.id = 'fbRoot'; root.setAttribute('aria-label', tr('Tónina'));
-  CH_NAMES.forEach((n, i) => { const o = el('option', null, n); o.value = String(i); root.append(o); });
+  KEY_OPTS.forEach((n, i) => { const o = el('option', null, n); o.value = String(i); root.append(o); });
   const sc = el('select'); sc.id = 'fbScale'; sc.setAttribute('aria-label', tr('Stupnica'));
   FB_SCALES.forEach(([id, name]) => { const o = el('option', null, name); o.value = id; sc.append(o); });
   const tu = el('select'); tu.id = 'fbTune'; tu.setAttribute('aria-label', tr('Ladenie'));
