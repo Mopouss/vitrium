@@ -160,7 +160,7 @@ const HELP = [
       ['V Nastaveniach klikni na Nainštalovať VST3 plugin.', { set: '#vstSec' }],
       ['V DAW potom nájdeš plugin Vitrium; aplikácia Vitrium pri tom musí bežať.'] ] },
 ];
-const HELP_POPULAR = ['solo', 'words', 'start', 'tuner', 'studio', 'find'];
+const HELP_POPULAR = ['solo', 'jam', 'words', 'start', 'tuner', 'studio', 'find'];
 const HELP_STOP = new Set(('a aj ako alebo by bol co chcem chces chcel chcela ci da dat do ho ich je jej k ke ked kde ktory ku ma mam mi moj moja moje mozem na nie o od po pre pri sa si so som su ta tak to tu v vo z za ze zo pocas uz este len ' +
   'the an and or to how do does i want where can my me is are of in on with for please what which it into ' +
   'jak chci kde muzu mit ich wie wo ich mochte kann mein ein eine und der die das como quiero donde puedo mi el la los las un una y de en para jak gdzie chce moge moj jest e um uma onde posso meu o os').split(' '));
@@ -335,7 +335,9 @@ function helpShow(on) {
   if (on) helpEl.querySelector('.hp-q').focus(); else $('#helpBtn').focus();
 }
 function setupHelper() {
-  const b = el('button', 'small-btn icon-btn hp-btn', '?'); b.id = 'helpBtn'; b.type = 'button';
+  const b = el('button', 'small-btn hp-btn'); b.id = 'helpBtn'; b.type = 'button'; // a speech bubble with ? + the word, so it reads as help at first sight
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.8 7.9a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 1.8-2.2 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="13.9" r="1.1" fill="currentColor"/></svg><span></span>';
+  b.querySelector('span').textContent = tr('Pomocník');
   b.title = tr('Pomocník – kde čo nájdeš (F1)'); b.setAttribute('aria-label', tr('Pomocník')); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'helpPanel');
   b.addEventListener('click', () => helpShow());
   $('#setBtn').before(b);

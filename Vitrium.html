@@ -193,10 +193,18 @@ body.app .wrap { padding-top: 46px; }
 .top.tight { column-gap: 8px; }
 .top.tight .actions { gap: 6px; }
 .top.tight .actions .small-btn { padding-left: 11px; padding-right: 11px; }
-.top.tight #setBtn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.top.tight:not(.wrapped) #setBtn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (min-width: 641px) {
   .top.tight .meters { grid-template-columns: auto 110px auto; }
   .top.tight .meter i { background-size: 110px 100%; }
+}
+/* tighter (still too wide): shorter meters, slimmer buttons; then nohelp / nojam = those two as icons – before the actions drop to a second row */
+.top.tighter { column-gap: 6px; }
+.top.tighter .actions { gap: 5px; }
+.top.tighter .actions .small-btn { padding-left: 9px; padding-right: 9px; }
+@media (min-width: 641px) {
+  .top.tighter .meters { grid-template-columns: auto 72px auto; }
+  .top.tighter .meter i { background-size: 72px 100%; }
 }
 .icon-btn { display: inline-flex; align-items: center; gap: 7px; }
 
@@ -444,7 +452,12 @@ body.gig-on #tuner:not([hidden]) { position: fixed; z-index: 901; left: 50%; top
   background: var(--accent); color: #111; box-shadow: var(--shadow); }
 .hp-side.min .hp-tab { display: grid; }
 .hp-tab:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
-.hp-btn { font-weight: 700; font-size: 15px; line-height: 17px; align-self: stretch; justify-content: center; min-width: 36px; }
+.hp-btn, .jam-hbtn { display: inline-flex; align-items: center; gap: 6px; align-self: stretch; justify-content: center; }
+.hp-btn svg, .jam-hbtn svg { flex: none; }
+.jam-hbtn { color: #ffd58f; border-color: rgba(255, 213, 143, .5); }
+.jam-hbtn:hover { border-color: #ffd58f; }
+.jam-hbtn.on { background: #ffd58f; color: #111; border-color: transparent; }
+.top.nojam #jamBtn > span, .top.nohelp #helpBtn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .actions > #setBtn { align-self: stretch; } /* icon only in the tight header: as tall as the other buttons */
 .hp-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
 .help-spot { outline: 3px solid var(--accent) !important; outline-offset: 3px; border-radius: var(--r-sm); animation: helpSpot 1.1s ease-in-out 3; }
@@ -12554,6 +12567,7 @@ function plShow(on) {
   PLY.open = on; $('#player').hidden = !on; document.body.classList.toggle('pl-open', on);
   $('#playerBtn').classList.toggle('on', on); $('#playerBtn').setAttribute('aria-expanded', on);
   if (!on && PLY.play) plPlay(false);
+  if (!on) { if (typeof jamShow === 'function') jamShow(false); const t = $('#trPop'); if (t) t.hidden = true; } // its cards go with it
   plKick();
 }
 
@@ -14146,7 +14160,7 @@ const HELP = [
       ['V Nastaveniach klikni na Nainštalovať VST3 plugin.', { set: '#vstSec' }],
       ['V DAW potom nájdeš plugin Vitrium; aplikácia Vitrium pri tom musí bežať.'] ] },
 ];
-const HELP_POPULAR = ['solo', 'words', 'start', 'tuner', 'studio', 'find'];
+const HELP_POPULAR = ['solo', 'jam', 'words', 'start', 'tuner', 'studio', 'find'];
 const HELP_STOP = new Set(('a aj ako alebo by bol co chcem chces chcel chcela ci da dat do ho ich je jej k ke ked kde ktory ku ma mam mi moj moja moje mozem na nie o od po pre pri sa si so som su ta tak to tu v vo z za ze zo pocas uz este len ' +
   'the an and or to how do does i want where can my me is are of in on with for please what which it into ' +
   'jak chci kde muzu mit ich wie wo ich mochte kann mein ein eine und der die das como quiero donde puedo mi el la los las un una y de en para jak gdzie chce moge moj jest e um uma onde posso meu o os').split(' '));
@@ -14321,7 +14335,9 @@ function helpShow(on) {
   if (on) helpEl.querySelector('.hp-q').focus(); else $('#helpBtn').focus();
 }
 function setupHelper() {
-  const b = el('button', 'small-btn icon-btn hp-btn', '?'); b.id = 'helpBtn'; b.type = 'button';
+  const b = el('button', 'small-btn hp-btn'); b.id = 'helpBtn'; b.type = 'button'; // a speech bubble with ? + the word, so it reads as help at first sight
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.8 7.9a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 1.8-2.2 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="13.9" r="1.1" fill="currentColor"/></svg><span></span>';
+  b.querySelector('span').textContent = tr('Pomocník');
   b.title = tr('Pomocník – kde čo nájdeš (F1)'); b.setAttribute('aria-label', tr('Pomocník')); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'helpPanel');
   b.addEventListener('click', () => helpShow());
   $('#setBtn').before(b);
@@ -14871,12 +14887,20 @@ function jamSync() {
 function jamShow(on) {
   const p = $('#jamPop'); if (!p) return;
   on = on === undefined ? p.hidden : !!on;
+  if (on && !PLY.open) plShow(true); // from the header: open the player first
   p.hidden = !on; $('#plJam').setAttribute('aria-expanded', String(on));
+  const hb = $('#jamBtn'); if (hb) { hb.setAttribute('aria-expanded', String(on)); hb.classList.toggle('on', on); }
   if (on) {
     jamSync(); jamStatus(); popPlace(p, $('#plJam')); $('#jamGo').focus();
   }
 }
 function jamSetup() {
+  // a Jam button in the header (always visible) + a small chip on the player's waveform
+  const hb = el('button', 'small-btn jam-hbtn'); hb.id = 'jamBtn'; hb.type = 'button';
+  hb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M17 3.5l3 3-3 3M4 11.5v-1a4 4 0 0 1 4-4h12M7 20.5l-3-3 3-3M20 12.5v1a4 4 0 0 1-4 4H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jam</span>';
+  hb.title = tr('Jam – Vitrium zahrá slučku v tónine a ty do nej hráš'); hb.setAttribute('aria-expanded', 'false'); hb.setAttribute('aria-controls', 'jamPop');
+  hb.addEventListener('click', () => jamShow());
+  $('#playerBtn').before(hb);
   const chip = el('button', 'pl-jam', 'Jam'); chip.id = 'plJam'; chip.type = 'button';
   chip.title = tr('Jam – Vitrium zahrá slučku v tónine a ty do nej hráš'); chip.setAttribute('aria-expanded', 'false'); chip.setAttribute('aria-controls', 'jamPop');
   chip.addEventListener('click', (e) => { e.stopPropagation(); jamShow(); });
@@ -14934,9 +14958,12 @@ function jamSetup() {
 function fitTop() {
   const top = $('.top'), act = $('.actions'), pw = $('#powerBtn'), sb = $('#setBtn');
   if (!top || !act || !pw) return;
-  top.classList.remove('tight');
-  const wraps = act.offsetTop > pw.offsetTop + pw.offsetHeight / 2;
-  top.classList.toggle('tight', wraps);
+  const steps = ['tight', 'tighter', 'nohelp', 'nojam']; // 1) Nastavenia as its gear, smaller gaps 2) shorter meters 3) Pomocník as its icon 4) Jam as its icon
+  top.classList.remove(...steps, 'wrapped');
+  const under = () => act.offsetTop > pw.offsetTop + pw.offsetHeight / 2, wraps = under();
+  for (const c of steps) { if (!under()) break; top.classList.add(c); }
+  // still on a second row: that row has room, so the words come back
+  if (under()) { top.classList.remove('nohelp', 'nojam'); top.classList.add('wrapped'); }
   if (sb) { if (wraps) sb.title = sb.textContent.trim(); else sb.removeAttribute('title'); }
 }
 function fitTopSetup() {

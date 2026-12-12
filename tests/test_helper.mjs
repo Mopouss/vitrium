@@ -64,7 +64,7 @@ if (!process.argv.includes('--no-app')) {
   const last = '.hp-msg.last .hp-card.open';
   await page.keyboard.press('F1');
   await page.waitForSelector('#helpPanel:not([hidden])');
-  ok(await page.locator('.hp-hello .hp-chip').count() === 6, 'greeting shows 6 popular topics');
+  ok(await page.locator('.hp-hello .hp-chip').count() === 7, 'greeting shows 7 popular topics (Jam among them)');
   const box = await page.locator('#helpPanel').boundingBox(), vw = await page.evaluate(() => innerWidth);
   ok(box && box.x + box.width >= vw - 30 && box.height > 500, 'panel sits on the right, full height ' + JSON.stringify(box) + ' vw ' + vw);
   ok(await page.evaluate(() => !document.querySelector('.scrim.open')), 'no backdrop over the page');

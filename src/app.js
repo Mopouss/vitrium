@@ -2390,9 +2390,12 @@ function setupPresets() {
 function fitTop() {
   const top = $('.top'), act = $('.actions'), pw = $('#powerBtn'), sb = $('#setBtn');
   if (!top || !act || !pw) return;
-  top.classList.remove('tight');
-  const wraps = act.offsetTop > pw.offsetTop + pw.offsetHeight / 2;
-  top.classList.toggle('tight', wraps);
+  const steps = ['tight', 'tighter', 'nohelp', 'nojam']; // 1) Nastavenia as its gear, smaller gaps 2) shorter meters 3) Pomocník as its icon 4) Jam as its icon
+  top.classList.remove(...steps, 'wrapped');
+  const under = () => act.offsetTop > pw.offsetTop + pw.offsetHeight / 2, wraps = under();
+  for (const c of steps) { if (!under()) break; top.classList.add(c); }
+  // still on a second row: that row has room, so the words come back
+  if (under()) { top.classList.remove('nohelp', 'nojam'); top.classList.add('wrapped'); }
   if (sb) { if (wraps) sb.title = sb.textContent.trim(); else sb.removeAttribute('title'); }
 }
 function fitTopSetup() {

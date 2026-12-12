@@ -313,12 +313,20 @@ function jamSync() {
 function jamShow(on) {
   const p = $('#jamPop'); if (!p) return;
   on = on === undefined ? p.hidden : !!on;
+  if (on && !PLY.open) plShow(true); // from the header: open the player first
   p.hidden = !on; $('#plJam').setAttribute('aria-expanded', String(on));
+  const hb = $('#jamBtn'); if (hb) { hb.setAttribute('aria-expanded', String(on)); hb.classList.toggle('on', on); }
   if (on) {
     jamSync(); jamStatus(); popPlace(p, $('#plJam')); $('#jamGo').focus();
   }
 }
 function jamSetup() {
+  // a Jam button in the header (always visible) + a small chip on the player's waveform
+  const hb = el('button', 'small-btn jam-hbtn'); hb.id = 'jamBtn'; hb.type = 'button';
+  hb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M17 3.5l3 3-3 3M4 11.5v-1a4 4 0 0 1 4-4h12M7 20.5l-3-3 3-3M20 12.5v1a4 4 0 0 1-4 4H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jam</span>';
+  hb.title = tr('Jam – Vitrium zahrá slučku v tónine a ty do nej hráš'); hb.setAttribute('aria-expanded', 'false'); hb.setAttribute('aria-controls', 'jamPop');
+  hb.addEventListener('click', () => jamShow());
+  $('#playerBtn').before(hb);
   const chip = el('button', 'pl-jam', 'Jam'); chip.id = 'plJam'; chip.type = 'button';
   chip.title = tr('Jam – Vitrium zahrá slučku v tónine a ty do nej hráš'); chip.setAttribute('aria-expanded', 'false'); chip.setAttribute('aria-controls', 'jamPop');
   chip.addEventListener('click', (e) => { e.stopPropagation(); jamShow(); });

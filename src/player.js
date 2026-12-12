@@ -176,6 +176,7 @@ function plShow(on) {
   PLY.open = on; $('#player').hidden = !on; document.body.classList.toggle('pl-open', on);
   $('#playerBtn').classList.toggle('on', on); $('#playerBtn').setAttribute('aria-expanded', on);
   if (!on && PLY.play) plPlay(false);
+  if (!on) { if (typeof jamShow === 'function') jamShow(false); const t = $('#trPop'); if (t) t.hidden = true; } // its cards go with it
   plKick();
 }
 
