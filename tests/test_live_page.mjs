@@ -391,10 +391,10 @@ try {
   await page.click('#langSw button[data-l="sk"]');
   await page.waitForFunction(() => window.Vitrium && window.Vitrium.lang() === 'sk' && window.Vitrium.liveConnected(), null, { timeout: 10000 });
   const sk = await page.evaluate(() => ({ power: document.querySelector('#powerBtn').textContent, pedals: [...document.querySelectorAll('.pedal .ptitle')].map((e) => e.textContent),
-    help: document.querySelector('details.help li').textContent, status: document.querySelector('#status').textContent }));
+    help: [...document.querySelectorAll('details.help li')].map((e) => e.textContent).join(' | '), status: document.querySelector('#status').textContent }));
   const clippedSk = await labelsClipped();
   check('Slovak UI: every knob label and title fits (in every mode)', clippedSk.length === 0, clippedSk.join(', '));
-  check('SK button switches everything to Slovak (and is remembered)', sk.power === 'Zapnúť' && sk.pedals.includes('Kompresor') && /^Zapojenie/.test(sk.help) && /pripravený/.test(sk.status), `${sk.power} • ${sk.status}`);
+  check('SK button switches everything to Slovak (and is remembered)', sk.power === 'Zapnúť' && sk.pedals.includes('Kompresor') && /Zapojenie:/.test(sk.help) && /Pomocník/.test(sk.help) && /pripravený/.test(sk.status), `${sk.power} • ${sk.status}`);
   await openSettings();
   await page.click('#langSw button[data-l="en"]');
   await page.waitForFunction(() => window.Vitrium && window.Vitrium.lang() === 'en', null, { timeout: 10000 });

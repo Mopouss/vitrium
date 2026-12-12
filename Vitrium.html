@@ -14313,7 +14313,8 @@ function helpBands(q) {
   const out = [];
   FACTORY.forEach((p, i) => {
     const band = helpNorm(String(p.name).split(' – ')[0]);
-    if (band.length < 3 || generic.has(band) || !nq.includes(' ' + band + ' ')) return;
+    const hit = nq.includes(' ' + band + ' ') || (band.includes(' ') && band.replace(/ /g, '').length >= 4 && nq.replace(/ /g, '').includes(band.replace(/ /g, ''))); // AC/DC as "acdc"
+    if (band.length < 3 || generic.has(band) || !hit) return;
     out.push({ band: String(p.name).split(' – ')[0], i, name: p.name });
   });
   return out.slice(0, 6);

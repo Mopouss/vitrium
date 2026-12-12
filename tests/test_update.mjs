@@ -88,7 +88,13 @@ async function launch() {
   await win.waitForFunction(() => window.Vitrium && window.Vitrium.liveConnected(), null, { timeout: 20000 });
   return { app, win };
 }
-const openSet = async (win) => { if (!(await win.evaluate(() => document.querySelector('#settings').classList.contains('open')))) await win.click('#setBtn'); await sleep(400); };
+// Settings may open by themselves on a first start (right between the check and the click): then the click is not needed
+const openSet = async (win) => {
+  const isOpen = () => win.evaluate(() => document.querySelector('#settings').classList.contains('open'));
+  if (!(await isOpen())) await win.click('#setBtn', { timeout: 4000 }).catch(() => {});
+  await win.waitForFunction(() => document.querySelector('#settings').classList.contains('open'), null, { timeout: 6000 });
+  await sleep(400);
+};
 const state = (win) => win.evaluate(() => ({ msg: document.querySelector('#updMsg').textContent, install: !document.querySelector('#updInstall').hidden,
   restart: !document.querySelector('#updRestart').hidden, get: !document.querySelector('#updGet').hidden && !document.querySelector('#updGetRow').hidden,
   ver: document.querySelector('#verTxt').textContent, marker: !!document.querySelector('#updMarker') }));

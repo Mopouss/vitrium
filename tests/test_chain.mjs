@@ -25,7 +25,7 @@ const domOrder = (row) => page.evaluate((row) => [...document.querySelectorAll(r
 const dirty = () => page.textContent('#pDirty');
 
 await page.evaluate(() => window.Vitrium.selectPreset('f:1'));
-ok(JSON.stringify((await st()).order) === JSON.stringify({ pre: ['comp', 'wah', 'pitch', 'drive'], post: ['eq', 'doubler', 'mod', 'delay', 'reverb'] }), 'factory preset: standard order');
+ok(JSON.stringify((await st()).order) === JSON.stringify({ pre: ['comp', 'wah', 'pitch', 'drive'], post: ['eq', 'doubler', 'mod', 'delay', 'reverb', 'freeze'] }), 'factory preset: standard order');
 ok(JSON.stringify(await domOrder('#rowPre')) === JSON.stringify(['p-gate', 'p-comp', 'p-wah', 'p-pitch', 'p-drive']), 'pedals on screen in that order', await domOrder('#rowPre'));
 
 // drag the Drive by its name in front of the Wah
@@ -38,17 +38,17 @@ ok(JSON.stringify((await page.evaluate(() => window.Vitrium.workletParams())).or
 // the gate cannot be dragged and other rows do not take the pedal
 ok(await page.evaluate(() => !document.querySelector('.p-gate .ptitle').draggable), 'the noise gate stays first (not draggable)');
 await page.dragAndDrop('.p-comp .ptitle', '.p-delay', { targetPosition: { x: 20, y: 120 } });
-ok(JSON.stringify((await st()).order.post) === JSON.stringify(['eq', 'doubler', 'mod', 'delay', 'reverb']), 'a pedal before the amp does not land after the cab');
+ok(JSON.stringify((await st()).order.post) === JSON.stringify(['eq', 'doubler', 'mod', 'delay', 'reverb', 'freeze']), 'a pedal before the amp does not land after the cab');
 
 // keyboard: Alt + arrows on the focused name
 await page.focus('.p-rev .ptitle');
 await page.keyboard.press('Alt+ArrowLeft'); await page.keyboard.press('Alt+ArrowLeft');
 s = await st();
-ok(JSON.stringify(s.order.post) === JSON.stringify(['eq', 'doubler', 'reverb', 'mod', 'delay']), 'Alt + left twice: reverb before the modulation', s.order.post);
+ok(JSON.stringify(s.order.post) === JSON.stringify(['eq', 'doubler', 'reverb', 'mod', 'delay', 'freeze']), 'Alt + left twice: reverb before the modulation', s.order.post);
 ok(await page.evaluate(() => document.activeElement === document.querySelector('.p-rev .ptitle')), 'focus stays on the moved pedal');
 await page.keyboard.press('Alt+ArrowRight');
-ok(JSON.stringify((await st()).order.post) === JSON.stringify(['eq', 'doubler', 'mod', 'reverb', 'delay']), 'Alt + right: one step back');
-ok(JSON.stringify(await domOrder('#rowPost')) === JSON.stringify(['p-eq', 'p-dbl', 'p-mod', 'p-rev', 'p-delay']), 'post row on screen follows', await domOrder('#rowPost'));
+ok(JSON.stringify((await st()).order.post) === JSON.stringify(['eq', 'doubler', 'mod', 'reverb', 'delay', 'freeze']), 'Alt + right: one step back');
+ok(JSON.stringify(await domOrder('#rowPost')) === JSON.stringify(['p-eq', 'p-dbl', 'p-mod', 'p-rev', 'p-delay', 'p-frz']), 'post row on screen follows', await domOrder('#rowPost'));
 ok(await page.evaluate(() => { const r = document.querySelector('#rowPost'); return r.lastElementChild.classList.contains('master') && r.children[r.children.length - 2].classList.contains('looper'); }), 'looper and volume stay at the end');
 await page.screenshot({ path: path.join(here, 'out', 'chain_order.png') });
 
@@ -59,7 +59,7 @@ await page.evaluate(() => window.Vitrium.selectPreset('f:2'));
 ok(JSON.stringify((await domOrder('#rowPre'))) === JSON.stringify(['p-gate', 'p-comp', 'p-wah', 'p-pitch', 'p-drive']), 'factory preset: standard order on screen again');
 await page.evaluate((v) => window.Vitrium.selectPreset(v), uVal);
 s = await st();
-ok(JSON.stringify(s.order) === JSON.stringify({ pre: ['comp', 'drive', 'wah', 'pitch'], post: ['eq', 'doubler', 'mod', 'reverb', 'delay'] }), 'own preset brings its order back', s.order);
+ok(JSON.stringify(s.order) === JSON.stringify({ pre: ['comp', 'drive', 'wah', 'pitch'], post: ['eq', 'doubler', 'mod', 'reverb', 'delay', 'freeze'] }), 'own preset brings its order back', s.order);
 ok(JSON.stringify(await domOrder('#rowPre')) === JSON.stringify(['p-gate', 'p-comp', 'p-drive', 'p-wah', 'p-pitch']), 'and the screen too');
 await page.click('#pDel'); await page.click('#dlgOk');
 
