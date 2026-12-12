@@ -3,6 +3,7 @@
     'Pripoj gitaru do zvukovky (alebo do vstupu počítača) a nasaď si slúchadlá.': 'Plug the guitar into your audio interface (or the computer\'s input) and put on headphones.',
     'Klikni na Zapnúť hore v hlavičke.': 'Click Power on at the top.',
     'V Nastaveniach vyber zvukovku a vstup, na ktorom je gitara.': 'In Settings, pick your audio interface and the input the guitar is on.',
+    'Nič nepočuješ? Skontroluj Výstup – musia to byť tvoje slúchadlá alebo reproduktory, nie monitor (HDMI).': 'Hear nothing? Check the Output – it has to be your headphones or speakers, not a monitor (HDMI).',
     'Tlačidlo Nastaviť vstup ti pomôže nastaviť správnu hlasitosť gitary.': 'The Set input button helps you set the right guitar level.',
     'Naladiť gitaru (ladička)': 'Tune the guitar (tuner)',
     'Klikni na Ladička v hlavičke.': 'Click Tuner at the top.',

@@ -13,7 +13,8 @@ const ok = (c, m) => { if (!c) errors.push(m); };
 const CASES = [
   ['chcem hrať sólo s pozadím', 'solo'], ['chcem hrat solo s pozadim', 'solo'], ['ako mam hrat k pesnicke', 'solo'],
   ['kde je ladička', 'tuner'], ['ako naladim gitaru', 'tuner'], ['ladicak', 'tuner'],
-  ['nepočujem nič', 'start'], ['nejde zvuk', 'start'], ['ako nahrám pesničku s bicími a basou', 'studio'],
+  ['nepočujem nič', 'start'], ['nejde zvuk', 'start'], ['žiaden zvuk keď zapnem jam', 'start'], ['zvuk ide do monitora', 'start'],
+  ['ako zapnem wah', 'fx'], ['chcem cvičiť rýchlosť', 'trainer'], ['autotune', 'studio'], ['ako nahrám pesničku s bicími a basou', 'studio'],
   ['chcem nahrat co hram', 'rec'], ['spomaliť skladbu', 'slow'], ['akú tóninu má pesnička', 'chords'],
   ['bubeník', 'drums'], ['sprievodna kapela', 'band'], ['písať taby', 'tabs'], ['uložiť ako mp3', 'export'],
   ['zvuk ako metallica', 'find'], ['ako uložím svoj zvuk', 'save'], ['vrátiť späť', 'undo'], ['scény', 'scenes'],
@@ -120,6 +121,15 @@ if (!process.argv.includes('--no-app')) {
   ok(await page.locator(last).getAttribute('data-id') === 'tuner', 'Slovak page: typo still finds the tuner');
   await ask('chcem hrať sólo s pozadím');
   ok(await page.locator(last).getAttribute('data-id') === 'solo', 'Slovak page: solo');
+  // a band in the question: its factory presets, a click loads one
+  await ask('chcem zvuk ako nirvana');
+  const bc = await page.evaluate(() => { const c = [...document.querySelectorAll('.hp-bands')].pop(); return c ? [...c.querySelectorAll('.hp-chip')].map((x) => x.textContent) : []; });
+  ok(bc.length >= 1 && bc.every((t) => t.startsWith('Nirvana')), 'band question offers its presets: ' + bc.join(' | '));
+  if (bc.length) { await page.locator('.hp-bands .hp-chip').last().click(); await page.waitForTimeout(300); }
+  const cur = await page.evaluate(() => document.querySelector('#presetSel').selectedOptions[0].textContent);
+  ok(cur === bc[bc.length - 1], 'a click on it loads it: ' + cur);
+  await ask('ako nahram basu');
+  ok(!(await page.evaluate(() => document.querySelector('.hp-msg.last .hp-bands'))), 'a plain word (basa) is not taken for a band');
   if (shot) await page.screenshot({ path: shot.slice(7) });
   ok(!perr.length, 'page errors: ' + perr.join(' | '));
   await app.close();

@@ -7,11 +7,12 @@
 // Actions: v = view (amp / studio / tabs), s = element to light up, set = element inside Settings, player = open the
 // practice player first, tuner = open the tuner first, dock = studio dock tab [, library tab].
 const HELP = [
-  { id: 'start', t: 'Ako začať – zapnúť zvuk', k: 'zacat zapnut zvuk nejde nehra nic nepocujem ticho start spustit prve spustenie zvukovka vstup sluchadla pripojit gitaru nefunguje',
-    ke: 'start begin turn on sound no sound silent hear nothing first audio interface input connect guitar headphones not working', steps: [
+  { id: 'start', t: 'Ako začať – zapnúť zvuk', k: 'zacat zapnut zapnem zvuk nejde nehra nic nepocujem ticho ziaden ziadny start spustit prve spustenie zvukovka vstup vystup sluchadla reproduktory repraky monitor hdmi pripojit gitaru nefunguje',
+    ke: 'start begin turn on sound no sound silent hear nothing first audio interface input output speakers monitor hdmi connect guitar headphones not working', steps: [
       ['Pripoj gitaru do zvukovky (alebo do vstupu počítača) a nasaď si slúchadlá.'],
       ['Klikni na Zapnúť hore v hlavičke.', { s: '#powerBtn' }],
       ['V Nastaveniach vyber zvukovku a vstup, na ktorom je gitara.', { set: '#inSel' }],
+      ['Nič nepočuješ? Skontroluj Výstup – musia to byť tvoje slúchadlá alebo reproduktory, nie monitor (HDMI).', { set: '#outSel' }],
       ['Tlačidlo Nastaviť vstup ti pomôže nastaviť správnu hlasitosť gitary.', { set: '#calBtn' }]] },
   { id: 'words', t: 'Meniť zvuk slovami', k: 'zmenit upravit zvuk slovami povedat aky zvuk chcem asistent nastavit zvuk lepsie',
     ke: 'change tone sound words describe tone assistant', steps: [
@@ -46,7 +47,7 @@ const HELP = [
       ['Vyber štýl, tóninu a tempo a daj Hrať – Vitrium zahrá slučku s bicími, basou a klávesmi.', { player: 1, jam: 1, s: '#jamGo' }],
       ['Iný nápad dá nové akordy a rytmus, Prekvap ma vyberie náhodný štýl; hmatník ukáže stupnicu, ktorá sedí.', { player: 1, jam: 1, s: '#jamIdea' }],
       ['Do Štúdia pošle akordy do Sprievodnej kapely, kde z nich spravíš pesničku.', { player: 1, jam: 1, s: '#jamPop' }]] },
-  { id: 'trainer', t: 'Tréner rýchlosti (postupne zrýchľovať)', k: 'trener rychlosti postupne zrychlovat zrychluje rychlejsie dostat do tempa nacvicit rychly riff solo rychlost budovat stupnovat',
+  { id: 'trainer', t: 'Tréner rýchlosti (postupne zrýchľovať)', k: 'trener rychlosti postupne zrychlovat zrychluje rychlejsie dostat do tempa nacvicit cvicit rychly riff solo rychlost budovat stupnovat',
     ke: 'speed trainer gradually faster build up speed tempo practice fast riff ramp', steps: [
       ['Otvor prehrávač, načítaj pesničku a ťahaním po vlne označ ťažký úsek.', { player: 1, s: '#plWave' }],
       ['Klikni na schodíky vedľa Rýchlosti – otvorí sa Tréner rýchlosti.', { player: 1, s: '#plTrain' }],
@@ -59,7 +60,7 @@ const HELP = [
       ['Klikni na Nahrávať v hlavičke a hraj; druhým kliknutím nahrávanie zastavíš.', { s: '#recBtn' }],
       ['Nahrávka sa uloží ako WAV; priečinok otvoríš v Nastaveniach.', { set: '#recDirBtn' }],
       ['Na pesničku z viacerých stôp (bicie, basa, hlas…) použi Štúdio.', { v: 'studio' }]] },
-  { id: 'studio', t: 'Nahrať pesničku v Štúdiu (viac stôp)', k: 'studio pesnicka nahrat stopy stopa viac stop skladat vlastnu pesnicku multitrack daw hlas spev klavesy',
+  { id: 'studio', t: 'Nahrať pesničku v Štúdiu (viac stôp)', k: 'studio pesnicka nahrat stopy stopa viac stop skladat vlastnu pesnicku multitrack daw hlas spev klavesy autotune metronom',
     ke: 'studio song multitrack tracks compose own song daw record vocals keys', steps: [
       ['Prepni hore na Štúdio.', { v: 'studio' }],
       ['Tlačidlom + Stopa pridáš gitaru, basu, hlas, klávesy alebo bicie.', { v: 'studio', s: '#stAddTrack' }],
@@ -123,7 +124,7 @@ const HELP = [
   { id: 'latency', t: 'Oneskorenie (latencia) a praskanie', k: 'oneskorenie latencia meska zvukovka asio buffer sekanie praskanie vypadky lag', ke: 'latency lag audio interface asio buffer crackle dropouts', steps: [
       ['V Nastaveniach vyber zvukovku – ASIO má najmenšie oneskorenie.', { set: '#apiSel' }],
       ['Menší buffer = menšie oneskorenie; ak zvuk praská, daj väčší.', { set: '#bufSel' }]] },
-  { id: 'fx', t: 'Delay, reverb a ďalšie efekty', k: 'efekty efekt delay echo reverb ozvena chorus flanger phaser tremolo modulacia priestor', ke: 'effects delay echo reverb chorus flanger phaser tremolo modulation space', steps: [
+  { id: 'fx', t: 'Delay, reverb a ďalšie efekty', k: 'efekty efekt delay echo reverb ozvena chorus flanger phaser tremolo modulacia priestor wah kvakadlo filter', ke: 'effects delay echo reverb chorus flanger phaser tremolo modulation space wah filter', steps: [
       ['Efekty za reproboxom sú v riadku pod ním: EQ, doubler, modulácia, delay, reverb a freeze.', { s: '#rowPost' }],
       ['Pedál zapneš jeho nožným spínačom; delay má aj tlačidlo Tap na tempo.', { s: '.pedal.p-delay' }]] },
   { id: 'freeze', t: 'Freeze – podržať akord', k: 'freeze podrzat akord drzat ton ambient pad nekonecny sustain', ke: 'freeze hold chord sustain ambient pad infinite', steps: [
@@ -266,13 +267,35 @@ function helpChips(ids) {
   ids.forEach((id) => { const h = helpById(id), b = el('button', 'hp-chip', h.t); b.type = 'button'; b.addEventListener('click', () => helpAsk(tr(h.t), id)); chips.append(b); });
   return chips;
 }
+// a band in the question ("zvuk ako Nirvana"): its factory presets, one click loads them (FACTORY is in the page only)
+function helpBands(q) {
+  if (typeof FACTORY === 'undefined') return [];
+  const nq = ' ' + helpNorm(q) + ' ', generic = helpBands.generic || (helpBands.generic = new Set(HELP.flatMap((h) => helpWords(h.k))));
+  const out = [];
+  FACTORY.forEach((p, i) => {
+    const band = helpNorm(String(p.name).split(' – ')[0]);
+    if (band.length < 3 || generic.has(band) || !nq.includes(' ' + band + ' ')) return;
+    out.push({ band: String(p.name).split(' – ')[0], i, name: p.name });
+  });
+  return out.slice(0, 6);
+}
+function helpBandCard(list) {
+  const c = el('div', 'hp-card open hp-bands');
+  c.append(el('div', 'hp-head', tr('Zvuky v štýle {band} – klikni a hneď hrá:', { band: [...new Set(list.map((x) => x.band))].join(', ') })));
+  const chips = el('div', 'hp-chips hp-bchips');
+  list.forEach((x) => { const b = el('button', 'hp-chip', tr(x.name)); b.type = 'button'; b.addEventListener('click', () => { selectPreset('f:' + x.i); chips.querySelectorAll('.hp-chip').forEach((y) => y.classList.toggle('on', y === b)); }); chips.append(b); });
+  c.append(chips);
+  return c;
+}
 function helpAsk(q, id) { // a question from the box (or a chip = a topic id); answers with the best topics
   q = q.trim(); if (!q) return;
   helpSay(document.createTextNode(q), true);
   const tp = id ? [] : toneParse(q);
   if (tp.length) { helpSay(helpTone(tp)).classList.add('last'); helpLast(); return; }
-  const r = id ? [{ id }] : helpFind(q), ans = el('div', 'hp-ans');
-  if (!r.length) {
+  const bands = id ? [] : helpBands(q);
+  let r = id ? [{ id }] : helpFind(q); const ans = el('div', 'hp-ans');
+  if (bands.length) { ans.append(helpBandCard(bands)); r = r.filter((x) => x.id !== 'find'); if (!r.length) r = [{ id: 'find' }]; ans.append(el('div', 'hp-note', 'Možno hľadáš aj:')); r.slice(0, 2).forEach((x) => ans.append(helpCard(helpById(x.id), false))); }
+  else if (!r.length) {
     ans.append(el('div', 'hp-note', 'Tomu som nerozumel. Skús to povedať inak, alebo vyber z týchto tém:'), helpChips(HELP.map((h) => h.id)));
   } else {
     ans.append(helpCard(helpById(r[0].id), true));
