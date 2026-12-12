@@ -351,7 +351,9 @@ function vslider(label, get, set, min, max, name) {
   r.addEventListener('input', () => { set(+r.value); show(+r.value); });
   r.addEventListener('dblclick', () => { r.value = 0; r.dispatchEvent(new Event('input')); });
   c.append(val, r);
-  if (name) c.append(el('span', 'eqn', name));
+  // the band's frequency under the fader, as on real graphic EQ pedals; its name (Spodok, Hutnosť…) is in the tooltip –
+  // the names did not fit a 32 px column in every language (they broke mid-word)
+  if (name) c.title = r.title;
   c.append(el('span', 'eqhz', label));
   refreshers.push(() => { r.value = get(); show(get()); });
   return c;
@@ -2038,6 +2040,14 @@ function fillLiveDevices() {
   if (want) apiSel.value = want.id;
   fillLiveDevSel();
 }
+// an output that goes to a monitor or a TV (HDMI / DisplayPort of the graphics card): often no speakers there – the most common "no sound"
+function outIsScreen(name) { return /NVIDIA High Definition Audio|AMD High Definition Audio|Intel\(R\) Display Audio|Display Audio|HDMI|DisplayPort/i.test(name || ''); }
+function outHint() {
+  const h = $('#outHint'), sel = $('#outSel'); if (!h || !sel) return;
+  const o = sel.options[sel.selectedIndex], show = LIVE && $('#outWrap').style.display !== 'none' && o && outIsScreen(o.textContent);
+  h.hidden = !show;
+  if (show) h.textContent = tr('Tento výstup ide do monitora alebo televízora (HDMI / DisplayPort). Ak máš slúchadlá alebo reproduktory v zvukovke či v počítači, vyber ich tu.');
+}
 function fillLiveDevSel() {
   const api = Live.apis.find((a) => a.id === $('#apiSel').value);
   const inSel = $('#inSel'), outSel = $('#outSel'), bufSel = $('#bufSel');
@@ -2066,6 +2076,7 @@ function fillLiveDevSel() {
   const sizes = asio ? [32, 64, 128, 256, 512] : direct ? [0, 240, 480] : [480, 960], def = asio ? 128 : direct ? 0 : 480, rate = Live.rate || 48000;
   sizes.forEach((n) => { const o = el('option', null, n === 0 ? 'najkratší (3 ms)' : `${n} (${(1000 * n / rate).toFixed(1)} ms)`); o.value = String(n); bufSel.append(o); });
   bufSel.value = String(sizes.includes(state.io.liveFrames) ? state.io.liveFrames : def);
+  outHint();
 }
 
 // ---------------- user IR file ----------------
@@ -2441,7 +2452,7 @@ function init() {
     const restart = () => { if (running) livePowerOn(); };
     $('#apiSel').addEventListener('change', (e) => { state.io.liveApi = e.target.value; changed(false); fillLiveDevSel(); restart(); });
     $('#inSel').addEventListener('change', (e) => { state.io.liveIn = e.target.value; rememberDevNames(); changed(false); restart(); });
-    $('#outSel').addEventListener('change', (e) => { state.io.liveOut = e.target.value; rememberDevNames(); changed(false); restart(); });
+    $('#outSel').addEventListener('change', (e) => { state.io.liveOut = e.target.value; rememberDevNames(); changed(false); outHint(); restart(); });
     $('#bufSel').addEventListener('change', (e) => { state.io.liveFrames = +e.target.value; changed(false); restart(); });
     status('Pripájam sa k zvukovému enginu…');
     liveConnect();
@@ -2480,6 +2491,7 @@ init();
 // hooks for automated tests (harmless in normal use)
 //@STUDIO@
 window.Vitrium = {
+  outIsScreen, outHint, // the monitor / HDMI output warning (tests)
   lang: () => I18N.lang, liveConnected: () => Live.connected,
   DEFAULT, FACTORY, PRESET_KEYS, AMP_LIST, factoryState, workletParams, mergeDeep, clone, yin, loadWorklet,
   workletSource: () => $('#worklet-src').textContent,

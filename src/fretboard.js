@@ -27,7 +27,8 @@ function fbDraw() { // the neck as SVG: strings low (bottom) to high (top), like
   const svg = $('#fbNeck'); if (!svg) return;
   const notes = fbTuning()[2], S = notes.length, set = fbScale()[2];
   const NM = keySpell(FB.root, set.includes(3) && !set.includes(4)); // Gb in Bb minor, F# in D major
-  const W = 1240, H = 34 + S * 26, x0 = 64, nutW = 6, fw = (W - x0 - 10) / (FB_FRETS + 0.5);
+  // the neck is at most 230 px tall (.fb-neck): on a wide window it gets longer frets instead of empty sides
+  const H = 34 + S * 26, cw = svg.clientWidth || 0, W = Math.max(1240, Math.round(cw * H / 230)), x0 = 64, nutW = 6, fw = (W - x0 - 10) / (FB_FRETS + 0.5);
   const fx = (f) => (f === 0 ? x0 - 22 : x0 + nutW + (f - 0.5) * fw), sy = (s) => 18 + (S - 1 - s) * 26;
   const parts = [];
   parts.push(`<rect class="fb-wood" x="${x0}" y="6" width="${W - x0 - 4}" height="${H - 20}" rx="4"/>`);
@@ -95,6 +96,7 @@ function fbShow(on) {
 }
 function fbSetup() {
   fbLoad();
+  let rz = 0; window.addEventListener('resize', () => { if (!FB.open) return; clearTimeout(rz); rz = setTimeout(fbDraw, 120); });
   const p = el('section', 'fbpanel'); p.id = 'fbPanel'; p.hidden = true; p.setAttribute('aria-label', tr('Hmatník so stupnicami'));
   const bar = el('div', 'fb-bar');
   bar.append(el('h3', null, 'Hmatník'));

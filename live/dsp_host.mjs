@@ -282,7 +282,11 @@ export class LiveChain {
     this.pL = new Float32Array(0); this.pR = new Float32Array(0);
     this.onMeter = null;
     this.amp.port.postMessage = (m) => { if (this.onMeter) this.onMeter('amp', m); };
-    this.fx.port.postMessage = (m) => { if (this.onMeter) this.onMeter('fx', m); };
+    this.plPk = 0; // the practice player's peak since the last meter: the Output meter shows the song too (it is mixed after the FX)
+    this.fx.port.postMessage = (m) => {
+      if (m && m.type === 'meter' && this.plPk) { if (this.plPk > m.pkL) m.pkL = this.plPk; if (this.plPk > m.pkR) m.pkR = this.plPk; this.plPk = 0; }
+      if (this.onMeter) this.onMeter('fx', m);
+    };
     this.sim = new Convolver(fs, 2.3);
     this.user = new Convolver(fs, 1.1);
     this.k = 1 - Math.exp(-1 / (0.01 * fs)); // like setTargetAtTime(…, 0.01)
@@ -337,7 +341,9 @@ export class LiveChain {
     const L = this.pL, R = this.pR; L.fill(0, 0, n); R.fill(0, 0, n);
     p.mix(L, R, n);
     if (!p.running) return;
-    for (let i = 0; i < n; i++) { out[i * outCh] += L[i]; if (outCh > 1) out[i * outCh + 1] += R[i]; }
+    let pk = this.plPk;
+    for (let i = 0; i < n; i++) { const l = L[i], r = R[i]; out[i * outCh] += l; if (outCh > 1) out[i * outCh + 1] += r; const a = Math.max(l < 0 ? -l : l, r < 0 ? -r : r); if (a > pk) pk = a; }
+    this.plPk = pk;
   }
   // own amp capture (reamp): the capture signal goes out of the sound card into the user's amp and the amp's answer is
   // recorded at the same sample index, so the two line up with a fixed delay (the round trip). sh = { ctl, x, y }

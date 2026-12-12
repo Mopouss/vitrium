@@ -73,7 +73,7 @@ function keySpell(root, minor) {
   const flat = minor ? [2, 7, 0, 5, 10, 3].includes(root) : [5, 10, 3, 8, 1].includes(root);
   return flat ? ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'] : ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 }
-const KEY_OPTS = ['C', 'C# / Db', 'D', 'Eb', 'E', 'F', 'F# / Gb', 'G', 'Ab', 'A', 'Bb', 'B']; // key pickers (Jam, fretboard): both names where both are used
+const KEY_OPTS = ['C', 'C# / Db', 'D', 'D# / Eb', 'E', 'F', 'F# / Gb', 'G', 'G# / Ab', 'A', 'A# / Bb', 'B']; // key pickers (Jam, fretboard): both names where both are used
 let jamNames = CH_NAMES; // set per loop by jamMake
 const jamChordName = (c) => jamNames[c.root] + c.q;
 const jamMinorQ = (q) => q === 'm' || q === 'm7' || q === 'madd9';
@@ -91,6 +91,7 @@ function jamSynth(N, fs, rnd) {
   };
   const filt = (k0) => { let x1 = 0, x2 = 0, y1 = 0, y2 = 0; const f = (x) => { const k = f.k, y = k[0] * x + k[1] * x1 + k[2] * x2 - k[3] * y1 - k[4] * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; }; f.k = k0; return f; }; // f.k can change while it runs
   const add = (buf, start, i, v) => { buf[(((start + i) % N) + N) % N] += v; }; // a hit a little before 0 rings at the loop's end
+  const nz = (j) => noise[((j % fs) + fs) % fs]; // the noise table, also for a hit a little before 0 (a negative index read NaN: silence)
   const S = (t) => Math.round(t * fs);
   const blep = (t, dt) => { if (t < dt) { t /= dt; return t + t - t * t - 1; } if (t > 1 - dt) { t = (t - 1) / dt; return t * t + t + t + 1; } return 0; };
   const tables = {}; // one cycle of the organ / e-piano tones
@@ -111,15 +112,15 @@ function jamSynth(N, fs, rnd) {
     },
     snare(t, v) {
       const s0 = S(t), n = S(0.28), bp = filt(biq('bp', 1900, 0.7)), o = (s0 * 7) % fs;
-      for (let i = 0; i < n; i++) { const u = i / fs, x = (Math.sin(2 * Math.PI * 186 * u) * Math.exp(-u * 24) * 0.5 + bp(noise[(o + i) % fs]) * Math.exp(-u * 15) * 1.6) * v * 0.6; add(L, s0, i, x * 0.95); add(R, s0, i, x); }
+      for (let i = 0; i < n; i++) { const u = i / fs, x = (Math.sin(2 * Math.PI * 186 * u) * Math.exp(-u * 24) * 0.5 + bp(nz(o + i)) * Math.exp(-u * 15) * 1.6) * v * 0.6; add(L, s0, i, x * 0.95); add(R, s0, i, x); }
     },
     rim(t, v) {
       const s0 = S(t), n = S(0.05), bp = filt(biq('bp', 2600, 3));
-      for (let i = 0; i < n; i++) { const u = i / fs, x = bp(noise[(s0 + i) % fs]) * Math.exp(-u * 90) * v * 1.4; add(L, s0, i, x); add(R, s0, i, x); }
+      for (let i = 0; i < n; i++) { const u = i / fs, x = bp(nz(s0 + i)) * Math.exp(-u * 90) * v * 1.4; add(L, s0, i, x); add(R, s0, i, x); }
     },
     hat(t, v, open) {
       const s0 = S(t), n = S(open ? 1.4 : 0.07), hp = filt(biq('hp', open ? 5200 : 7500, 0.7)), o = (s0 * 13) % fs;
-      for (let i = 0; i < n; i++) { const u = i / fs, x = hp(noise[(o + i) % fs]) * Math.exp(-u * (open ? 2.6 : 65)) * v * (open ? 0.28 : 0.34); add(L, s0, i, x * 0.8); add(R, s0, i, x); }
+      for (let i = 0; i < n; i++) { const u = i / fs, x = hp(nz(o + i)) * Math.exp(-u * (open ? 2.6 : 65)) * v * (open ? 0.28 : 0.34); add(L, s0, i, x * 0.8); add(R, s0, i, x); }
     },
     bass(t, dur, m, v) {
       const s0 = S(t), on = S(dur), n = on + S(0.05), f = hz(m), dt = f / fs, lp = filt(biq('lp', 1180, 0.9)); let ph = 0, sub = 0;
@@ -268,6 +269,15 @@ function jamStatus(t) {
   const go = $('#jamGo'); if (go) { const on = jamLoaded() && PLY.play; go.textContent = tr(on ? 'Stop' : 'Hrať'); go.classList.toggle('on', on); }
   const st = $('#jamStudio'); if (st) st.hidden = !jamStudio() || !jamLoaded();
   const chip = $('#plJam'); if (chip) chip.classList.toggle('on', jamLoaded());
+  // where the sound goes: no sound is most often the wrong output (a monitor without speakers…)
+  const out = $('#jamOut');
+  if (out) {
+    const info = LIVE && running && Live.info;
+    out.hidden = !info;
+    if (info) out.textContent = tr('Zvuk ide do: {dev} – ak nič nepočuješ, vyber v Nastaveniach iný výstup.', { dev: tr(info.outName) })
+      + (outIsScreen(info.outName) ? ' ' + tr('Je to monitor (HDMI) – ten často nemá reproduktory.') : '');
+    out.classList.toggle('warn', !!info && outIsScreen(info.outName));
+  }
 }
 async function jamGo(newSeed, play = true) { // play = start it (a change while paused keeps it paused)
   if (JAM.busy) { JAM.again = { newSeed: JAM.again && JAM.again.newSeed || newSeed, play }; return; } // after this one is done
@@ -284,12 +294,18 @@ async function jamGo(newSeed, play = true) { // play = start it (a change while 
     if (PLY.speed !== 1 && !TRN.on) trnSpeed(100);
     PLY.chOn = true; plSave();
     plSetLoop(true, 0, PLY.len);
+    if (play && !running) await jamPower(); // Hrať with the sound off: switch it on first
     if (running && play) plPlay(true);
     if (JAM.fb) { FB.root = JAM.key; FB.scale = r.scale; fbSave(); if (FB.open) { fbSync(); fbDraw(); } else fbShow(true); }
     JAM.busy = false;
     jamStatus(running ? '' : tr('Slučka je pripravená – zapni zvuk (Zapnúť) a daj Hrať.'));
   } catch (e) { JAM.busy = false; jamStatus(tr('Slučku sa nepodarilo pripraviť ({err}).', { err: e.message })); }
   if (JAM.again) { const a = JAM.again; JAM.again = null; jamGo(a.newSeed, a.play); }
+}
+async function jamPower() { // the sound is off: press Zapnúť and wait for it (a device problem shows its own message)
+  const pw = $('#powerBtn'); if (!pw || running) return;
+  jamStatus(tr('Zapínam zvuk…')); pw.click();
+  for (let i = 0; i < 100 && !running; i++) await new Promise((r) => setTimeout(r, 100));
 }
 function jamSoon() { // a change while the Jam plays: the same idea in the new key / style / tempo
   jamSave();
@@ -360,7 +376,7 @@ function jamSetup() {
   const st = el('div', 'tr-status'); st.id = 'jamStatus'; st.setAttribute('aria-live', 'polite');
   const btns = el('div', 'jam-btns');
   const go = el('button', 'small-btn tr-go', 'Hrať'); go.id = 'jamGo'; go.type = 'button';
-  go.addEventListener('click', () => { if (jamLoaded() && PLY.play) { plPlay(false); jamStatus(); } else if (jamLoaded() && JAM.last) { plPlay(true); jamStatus(); } else jamGo(false); });
+  go.addEventListener('click', async () => { if (jamLoaded() && PLY.play) { plPlay(false); jamStatus(); } else if (jamLoaded() && JAM.last) { await jamPower(); plPlay(true); jamStatus(); } else jamGo(false); });
   const idea = el('button', 'small-btn', 'Iný nápad'); idea.id = 'jamIdea'; idea.type = 'button'; idea.title = tr('Iný sled akordov a rytmus v tom istom štýle');
   idea.addEventListener('click', () => jamGo(true));
   const surp = el('button', 'small-btn', 'Prekvap ma'); surp.id = 'jamSurprise'; surp.type = 'button'; surp.title = tr('Náhodný štýl, tónina a tempo');
@@ -373,7 +389,8 @@ function jamSetup() {
   btns.append(go, idea, surp);
   const stu = el('button', 'small-btn jam-studio', 'Do Štúdia'); stu.id = 'jamStudio'; stu.type = 'button'; stu.hidden = true; stu.title = tr('Akordy tejto slučky do Sprievodnej kapely v Štúdiu');
   stu.addEventListener('click', jamToStudio);
-  p.append(rows, st, btns, stu);
+  const jo = el('div', 'jam-out'); jo.id = 'jamOut'; jo.hidden = true;
+  p.append(rows, st, jo, btns, stu);
   document.body.append(p);
   p.addEventListener('keydown', (e) => { if (e.key === 'Escape') { jamShow(false); chip.focus(); } });
   addEventListener('resize', popPlaceAll);

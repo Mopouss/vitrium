@@ -54,6 +54,10 @@ for (let sd = 1; sd <= 6; sd++) {
   const bbm = J.jamMake({ style: 'rock', key: 10, minor: true, bpm: 100, seed: sd, rate: 8000 }), dM = J.jamMake({ style: 'pop', key: 2, minor: false, bpm: 100, seed: sd, rate: 8000 });
   ok(bbm.chords.every((c) => !c.name.includes('#')) && dM.chords.every((c) => !/^[A-G]b/.test(c.name)), 'names follow the key: flats in Bb minor, sharps in D major', [bbm.prog, dM.prog]);
 }
+// every seed of every style plays (a hit jittered before 0 once read the noise table at a negative index: NaN = silence)
+const silent = [];
+for (const style of Object.keys(J.JAM_STYLES)) for (let sd = 0; sd < 30; sd++) { const r = J.jamMake({ style, key: 4, minor: sd % 2 === 1, bpm: 120, seed: sd, rate: 8000 }); let pk = 0; for (const v of r.L) { if (!Number.isFinite(v)) { pk = -1; break; } pk = Math.max(pk, Math.abs(v)); } if (!(pk > 0.05)) silent.push(style + ':' + sd); }
+ok(!silent.length, 'every seed 0-29 of every style makes sound', silent.slice(0, 12));
 const same = J.jamMake({ style: 'rock', key: 2, minor: false, bpm: 110, seed: 42, rate: 22050 }), again = J.jamMake({ style: 'rock', key: 2, minor: false, bpm: 110, seed: 42, rate: 22050 });
 ok(same.L.length === again.L.length && same.L.every((v, i) => v === again.L[i]), 'the same seed makes the same loop');
 const ideas = new Set(); for (let s = 1; s <= 8; s++) ideas.add(J.jamMake({ style: 'rock', key: 2, minor: false, bpm: 110, seed: s * 977, rate: 8000 }).prog.join(' '));
@@ -76,16 +80,24 @@ if (!process.argv.includes('--no-app')) {
   await page.waitForTimeout(700);
   if (await page.evaluate(() => !document.querySelector('#settings').hidden)) { await page.click('#setClose'); await page.waitForTimeout(300); }
   await app.evaluate(({ BrowserWindow }) => { const b = BrowserWindow.getAllWindows().find((x) => /\?live/.test(x.webContents.getURL())); b.setContentSize(1500, 900); });
-  await page.click('#powerBtn');
-  await page.waitForFunction(() => window.Vitrium.isRunning(), null, { timeout: 10000 });
-  await page.click('#playerBtn'); await page.waitForTimeout(300);
-  await page.click('#plJam'); await page.waitForTimeout(200);
+  // the sound is still off: the header's Jam button opens the player + the card, Hrať switches the sound on by itself
+  ok(await page.evaluate(() => !window.Vitrium.isRunning()), 'app: starts with the sound off');
+  await page.click('#jamBtn'); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => !document.querySelector('#player').hidden && document.querySelector('#jamBtn').getAttribute('aria-expanded') === 'true'), 'app: the header Jam button opens the player and the card');
   const pop = await page.evaluate(() => { const r = document.querySelector('#jamPop').getBoundingClientRect(), b = document.querySelector('#player').getBoundingClientRect(); return { shown: !document.querySelector('#jamPop').hidden, above: r.bottom <= b.top, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 }; });
   ok(pop.shown && pop.above && pop.inside, 'app: the card opens above the bar', pop);
   await page.selectOption('#jamStyle', 'rock'); await page.selectOption('#jamKey', '9'); await page.selectOption('#jamMode', 'min');
   await page.click('#jamGo');
-  await page.waitForFunction(() => { const p = window.Vitrium.player(); return p.ch && p.ch.jam && p.play && p.loop; }, null, { timeout: 10000 });
+  await page.waitForFunction(() => { const p = window.Vitrium.player(); return p.ch && p.ch.jam && p.play && p.loop; }, null, { timeout: 20000 });
+  ok(await page.evaluate(() => window.Vitrium.isRunning()), 'app: Hrať switched the sound on');
   await page.waitForTimeout(1200);
+  const outLine = await page.evaluate(() => { const o = document.querySelector('#jamOut'); return o && !o.hidden ? o.textContent : ''; });
+  ok(/^Zvuk ide do: .+/.test(outLine), 'app: the card says where the sound goes', outLine);
+  // the Output meter shows the song: mute the amp, the meter still moves while the Jam plays
+  await page.click('#muteBtn'); await page.waitForTimeout(900);
+  const mw = await page.evaluate(() => parseFloat(document.querySelector('#mOut').style.width) || 0);
+  await page.click('#muteBtn');
+  ok(mw > 20, 'app: the Output meter shows the Jam (amp muted)', mw);
   const st = await page.evaluate(() => { const p = window.Vitrium.player(); return { name: p.name, segs: p.ch.segs.length, now: document.querySelector('#plChNow').textContent, go: document.querySelector('#jamGo').textContent, status: document.querySelector('#jamStatus').textContent, fb: !document.querySelector('#fbPanel').hidden, fbRoot: document.querySelector('#fbRoot').value, fbScale: document.querySelector('#fbScale').value, a: p.a, b: p.b, len: p.len }; });
   ok(/^Jam · Rock · A mol/.test(st.name) && st.segs >= 8 && st.a === 0 && st.b === st.len, 'app: a looping Jam song with its chords', st);
   ok(/^(Am|F|G|C|Dm|Em|E|D)/.test(st.now) && st.go === 'Stop' && /^Akordy: /.test(st.status), 'app: the current chord shows, the card says Stop and the chords', st);
@@ -104,8 +116,10 @@ if (!process.argv.includes('--no-app')) {
   await page.waitForTimeout(1500);
   const sp = await page.evaluate(() => { const p = window.Vitrium.player(); return { jam: p.ch && p.ch.jam, play: p.play, style: document.querySelector('#jamStyle').value }; });
   ok(sp.jam && sp.play, 'app: Prekvap ma plays a new Jam', sp);
-  await page.click('#jamIdea'); await page.waitForTimeout(1500);
-  ok(await page.evaluate(() => window.Vitrium.player().play && window.Vitrium.player().ch.jam), 'app: Iný nápad plays');
+  const n1 = await page.evaluate(() => window.Vitrium.player().chId);
+  await page.click('#jamIdea'); // a slow style from Prekvap ma (a 12-bar blues at 60 BPM = 48 s) takes a moment to make and load
+  const idea = await page.waitForFunction((n) => { const p = window.Vitrium.player(); return p.chId !== n && p.play && p.ch.jam; }, n1, { timeout: 15000 }).then(() => true).catch(() => false);
+  ok(idea, 'app: Iný nápad plays', await page.evaluate(() => { const p = window.Vitrium.player(); return { play: p.play, name: p.name }; }));
   const shot = process.argv.find((a) => a.startsWith('--shot='));
   if (shot) await page.screenshot({ path: shot.slice(7) });
   await page.click('#jamGo'); await page.waitForTimeout(300);
@@ -124,6 +138,14 @@ if (!process.argv.includes('--no-app')) {
     const s2 = await page.evaluate(() => ({ studio: !document.querySelector('#studioView')?.hidden, ta: [...document.querySelectorAll('.dk-band textarea')].map((t) => t.value)[0] }));
     ok(s2.ta === prog, 'app: the backing band gets the Jam chords', { s2, prog });
   }
+  // an output to a monitor over HDMI (often no speakers) gets a warning in Settings
+  const scr = await page.evaluate(() => {
+    const V = window.Vitrium, sel = document.querySelector('#outSel'), o = document.createElement('option'); o.value = '99'; o.textContent = 'VG270 S (NVIDIA High Definition Audio)'; sel.append(o);
+    const names = ['VG270 S (NVIDIA High Definition Audio)', 'Intel(R) Display Audio', 'Reproduktory (Realtek(R) Audio)', 'Speakers (Focusrite USB Audio)'].map(V.outIsScreen);
+    const was = sel.value; sel.value = '99'; V.outHint(); const shown = !document.querySelector('#outHint').hidden;
+    sel.value = was; o.remove(); V.outHint(); return { names, shown, after: !document.querySelector('#outHint').hidden };
+  });
+  ok(scr.names.join() === 'true,true,false,false' && scr.shown && !scr.after, 'app: a monitor (HDMI) output is pointed out', scr);
   ok(!perr.length, 'app: page errors ' + perr.join(' | '));
   await app.close();
   console.log('app:', errors.length ? 'FAIL' : 'OK');

@@ -214,6 +214,7 @@ body.app .settings { top: 46px; }
 .settings .io select { width: 240px; max-width: 62%; }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 9px 0; font-size: 13px; color: var(--text); }
 .set-note { font-size: 12.5px; color: var(--muted); margin: 6px 0 4px; line-height: 1.45; }
+.set-note.warn-note { color: #fbbf24; }
 .midimaps { margin: 8px 0 4px; display: grid; gap: 6px; }
 .midimap { display: grid; grid-template-columns: 76px 1fr auto auto; align-items: center; gap: 8px; font-size: 12.5px; padding: 5px 8px;
   border: 1px solid var(--stroke); border-radius: var(--r-sm); background: rgba(0, 0, 0, .18); }
@@ -244,7 +245,7 @@ body.noglow { --tintA: #2a2c33; --tintB: #1b1c22; }
 /* ---------- presets ---------- */
 /* preset bar: a glass card tinted like the amp, the preset name large, its group above it */
 .presets {
-  display: grid; grid-template-columns: minmax(min(640px, 100%), 1fr) auto; align-items: center; gap: 10px 18px; /* the bar keeps room, the action buttons wrap */
+  display: grid; grid-template-columns: minmax(min(600px, 100%), 1fr) auto; align-items: center; gap: 10px 18px; /* the bar keeps room, the action buttons wrap */
   margin: 14px 0 16px; padding: 12px 14px 12px 12px; border-radius: var(--r-lg); border: 1px solid var(--stroke);
   background: var(--sheen),
     linear-gradient(120deg, color-mix(in srgb, var(--tintA) 20%, transparent), color-mix(in srgb, var(--tintB) 14%, transparent) 55%, transparent),
@@ -278,12 +279,14 @@ body.noglow { --tintA: #2a2c33; --tintB: #1b1c22; }
 .p-group.scenes button.empty { color: var(--faint); }
 .scn-lbl { align-self: center; padding: 0 6px 0 9px; font-size: 11.5px; color: var(--faint); }
 @media (max-width: 1200px) { .scn-lbl { display: none; } }
-.p-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.p-actions { display: grid; grid-template-columns: auto auto; justify-content: end; justify-items: end; gap: 8px; }
+.p-actions > .p-group:first-child { grid-column: 1 / -1; } /* Uložiť … Zmazať on top, Export / Setlist under it: the preset name gets the room */
 .p-group { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid var(--stroke); }
 .p-group button {
   border: 0; background: transparent; color: var(--text); padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
   transition: background-color .15s, color .15s, transform .15s var(--ease);
 }
+.p-actions .p-group button { white-space: nowrap; }
 .p-group button:hover:not(:disabled) { background: rgba(255, 255, 255, .13); }
 .p-group button:active:not(:disabled) { transform: scale(.96); }
 .p-group button:disabled { opacity: .35; cursor: default; }
@@ -295,7 +298,7 @@ body.noglow { --tintA: #2a2c33; --tintB: #1b1c22; }
   flex: none; white-space: nowrap; font-size: 11.5px; padding: 3px 10px; border-radius: 999px;
   background: rgba(255, 181, 71, .14); border: 1px solid rgba(255, 181, 71, .35);
 }
-@media (max-width: 900px) { .presets { grid-template-columns: 1fr; } .p-actions { justify-content: flex-start; } }
+@media (max-width: 900px) { .presets { grid-template-columns: 1fr; } .p-actions { justify-content: start; justify-items: start; } }
 /* small dialog (preset name, delete) */
 .dlg {
   width: min(400px, calc(100vw - 40px)); padding: 20px 22px; border-radius: var(--r-lg); border: 1px solid var(--stroke-2); color: var(--text);
@@ -749,6 +752,7 @@ body.app .flow { top: 46px; } /* under the window's own title bar */
 .eqb.up .eqv { color: #7dd3fc; } .eqb.down .eqv { color: #f9a8d4; }
 .eqb .eqn { color: rgba(255, 255, 255, .92); font-size: 10px; font-weight: 550; overflow-wrap: anywhere; }
 .eqb .eqhz { font-size: 10px; color: rgba(255, 255, 255, .5); }
+.pedal.p-eq .eqb .eqhz { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, .85); font-variant-numeric: tabular-nums; }
 .eqb input[type=range] {
   -webkit-appearance: none; appearance: none; writing-mode: vertical-lr; direction: rtl;
   width: 30px; height: 100px; margin: 0; background: transparent; cursor: ns-resize;
@@ -1752,6 +1756,8 @@ body.fb-open .wrap { padding-bottom: 290px; }
 .jam-row select { width: 100%; min-width: 0; padding: 5px 26px 5px 10px; }
 .jam-row.jam-key { grid-template-columns: 116px 1fr 1fr; }
 .jam-tempo { grid-template-columns: 116px 26px 1fr 26px; }
+.jam-out { margin: 2px 0 8px; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+.jam-out.warn { color: #fbbf24; }
 .jampop .tr-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jam-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
 .jam-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
