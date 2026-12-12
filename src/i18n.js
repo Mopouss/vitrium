@@ -424,6 +424,7 @@ const I18N = (() => {
     'EQ nastavený podľa nahrávky – ulož si to ako vlastnú predvoľbu.': 'EQ set from the recording – save it as your own preset.',
     'Test (bez zvukovky)': 'Test (no sound card)', 'Testovací vstup – umelá gitara': 'Test input – synthetic guitar',
     // ---- help (HTML)
+    help0: '<b>Stuck?</b> Click <i>Helper</i> at the top (or F1) and write in your own words what you want to do – it shows you where it is. To play along there is <i>Jam</i> (a loop in the key you choose) and the song player ♫; whole songs are recorded in the <i>Studio</i>.',
     help1: '<b>Wiring:</b> guitar → sound card (USB interface with a “Hi-Z”/“Instrument” input) → PC. The microphone input of the PC works too, but with more noise.',
     help2: '<b>Headphones!</b> If your input is a laptop microphone and you play through speakers, it will start to howl (feedback).',
     help3: '<b>Input level:</b> strum hard – the Input meter should reach yellow and the red dot must not light up. The amps are computed like real circuits, so the input level matters: a weak input = less distortion. Adjust it with the <i>Input</i> knob.',
