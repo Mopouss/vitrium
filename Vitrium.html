@@ -13126,10 +13126,11 @@ function slGigRender() {
   $('#gigPos').textContent = tr('{i} / {n}', { i: i + 1, n: L.songs.length });
   $('#gigTitle').textContent = s.title || slRefName(s.preset) || tr('Pesnička {n}', { n: i + 1 });
   const S = state.scenes, has = S.list.some((x, j) => j !== S.cur && x);
-  const sound = [slRefName(s.preset) || tr('bez predvoľby')];
+  const pn = slRefName(s.preset), title = $('#gigTitle').textContent;
+  const sound = pn && pn === title ? [] : [pn || tr('bez predvoľby')]; // the song named after its preset: no second copy of the name
   if (has || S.cur) sound.push(tr('scéna {s}', { s: sceneLabel(S.cur) }));
   if (s.bpm > 0) sound.push(tr('{bpm} BPM, delay {d} = {ms} ms', { bpm: s.bpm, d: slDivLabel(s.div), ms: Math.round(state.delay.time) }));
-  $('#gigSound').textContent = sound.join('  ·  ');
+  $('#gigSound').textContent = sound.join('  ·  '); $('#gigSound').hidden = !sound.length;
   $('#gigNotes').textContent = s.notes; $('#gigNotes').hidden = !s.notes;
   $('#gigNext').textContent = nx ? tr('Ďalej: {t}', { t: nx.title || slRefName(nx.preset) }) : tr('Posledná pesnička');
   $('#gigPrev').disabled = i === 0; $('#gigNextBtn').disabled = !nx;
