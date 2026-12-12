@@ -27,7 +27,14 @@ const HELP = [
       ['Otvor prehrávač tlačidlom s nôtou v hlavičke.', { s: '#playerBtn' }],
       ['Klikni na Otvoriť skladbu… a vyber pesničku z počítača (MP3, WAV…).', { player: 1, s: '#plOpen' }],
       ['Tlačidlo Akordy zistí tóninu a akordy – podľa tóniny vieš, v akej stupnici hrať sólo.', { player: 1, s: '#plChords' }],
+      ['Tlačidlo Stupnice ukáže na hmatníku, kde sú tóny tóniny; Podľa skladby nastaví tóninu z akordov.', { player: 1, s: '#plScales' }],
       ['Na sólo vyber zvuk s väčším skreslením a delayom – v prehliadači predvolieb hľadaj napríklad „sólo“.', { s: '#pFind' }]] },
+  { id: 'scales', t: 'Stupnice na hmatníku', k: 'stupnica stupnice hmatnik krk pentatonika blues mol dur kde su tony modus dorska mixolydicka pražce prazce pozicia',
+    ke: 'scale scales fretboard neck pentatonic blues minor major mode notes key where frets', steps: [
+      ['Otvor prehrávač a klikni na Stupnice – nad ním sa ukáže hmatník.', { player: 1, s: '#plScales' }],
+      ['Vyber tóninu, stupnicu a ladenie; zlaté body sú základný tón, Noty / Intervaly prepína popisy.', { player: 1, fb: 1, s: '#fbScale' }],
+      ['Podľa skladby vezme tóninu z akordov pesničky v prehrávači.', { player: 1, fb: 1, s: '#fbSong' }],
+      ['Keď je zvuk zapnutý, tón, ktorý zahráš, sa rozsvieti na hmatníku a povie, či je v stupnici.', { player: 1, fb: 1, s: '#fbNeck' }]] },
   { id: 'slow', t: 'Spomaliť pesničku alebo zmeniť tóninu', k: 'spomalit pomalsie rychlost tempo tonina transponovat slucka opakovat cast naucit riff zrychlit',
     ke: 'slow down slower speed tempo key transpose loop repeat part learn riff faster', steps: [
       ['Otvor prehrávač a načítaj pesničku.', { player: 1, s: '#plOpen' }],
@@ -209,6 +216,7 @@ async function helpDo(a) {
   if (a.dock && typeof dkOpen === 'function') dkOpen(a.dock[0], a.dock[1]);
   if (a.player && $('#playerBtn').getAttribute('aria-expanded') !== 'true') $('#playerBtn').click();
   if (a.tuner && $('#tuner').hidden) $('#tunerBtn').click();
+  if (a.fb && !FB.open) fbShow(true);
   if (a.set) { openSettings(true); helpFold(true); }
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const sel = a.set || a.s, e = sel && helpSpot(sel);
