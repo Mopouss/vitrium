@@ -21,6 +21,14 @@ const HISTORY = 80;
 const KINDS = ['guitar', 'bass', 'voice', 'drums', 'keys', 'fx', 'audio'];
 const ENGINE_KIND = { drums: 'drums', keys: 'keys' }; // everything else plays audio clips
 const KIND_NAME = { guitar: ['Gitara', 'Guitar'], bass: ['Basa', 'Bass'], voice: ['Hlas', 'Vocals'], drums: ['Bicie', 'Drums'], keys: ['Klávesy', 'Keys'], fx: ['Efekty', 'Effects'], audio: ['Zvuk', 'Audio'] };
+// the other page languages (cs, de, es, pl, pt): names of new tracks and of the first project
+const KIND_NAME_X = {
+  cs: { guitar: 'Kytara', bass: 'Baskytara', voice: 'Zpěv', drums: 'Bicí', keys: 'Klávesy', fx: 'Efekty', audio: 'Zvuk' },
+  de: { guitar: 'Gitarre', bass: 'Bass', voice: 'Gesang', drums: 'Schlagzeug', keys: 'Keyboard', fx: 'Effekte', audio: 'Audio' },
+  es: { guitar: 'Guitarra', bass: 'Bajo', voice: 'Voz', drums: 'Batería', keys: 'Teclados', fx: 'Efectos', audio: 'Audio' },
+  pl: { guitar: 'Gitara', bass: 'Bas', voice: 'Wokal', drums: 'Perkusja', keys: 'Klawisze', fx: 'Efekty', audio: 'Audio' },
+  pt: { guitar: 'Guitarra', bass: 'Baixo', voice: 'Voz', drums: 'Bateria', keys: 'Teclados', fx: 'Efeitos', audio: 'Áudio' } };
+const FIRST_PROJ_X = { cs: 'Můj první projekt', de: 'Mein erstes Projekt', es: 'Mi primer proyecto', pl: 'Mój pierwszy projekt', pt: 'O meu primeiro projeto' };
 const DLY_DIV = { '1/4': 1, '1/8': 0.5, '1/8d': 0.75, '1/16': 0.25, '1/4t': 2 / 3, '1/2': 2 };
 const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
@@ -165,7 +173,8 @@ export function createStudio(opts) {
   const T = (sk, en) => (opts.lang && opts.lang() === 'sk' ? sk : en);
   const projDir = (name = dirName) => path.join(root, name);
   const rateNow = () => { const S = opts.stream(); return S ? S.rate : (proj && proj.rate) || 48000; };
-  const kindName = (k) => T(KIND_NAME[k][0], KIND_NAME[k][1]);
+  const lx = () => (opts.lang ? opts.lang() : 'sk');
+  const kindName = (k) => (KIND_NAME_X[lx()] ? KIND_NAME_X[lx()][k] : T(KIND_NAME[k][0], KIND_NAME[k][1]));
 
   function blank(name) {
     return { v: 2, name, rate: 48000, bpm: 120, beats: 4, metro: true, countIn: true, metroVol: 0.5, latComp: 0, cursor: 0, zoom: 60,
@@ -237,7 +246,7 @@ export function createStudio(opts) {
     const all = listProjects();
     if (last && all.includes(last)) open(last);
     else if (all.length) open(all[0]);
-    else open(T('Môj prvý projekt', 'My first project'), true);
+    else open(FIRST_PROJ_X[lx()] || T('Môj prvý projekt', 'My first project'), true);
   }
 
   // ---------------- what the audio thread plays ----------------
