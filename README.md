@@ -88,6 +88,14 @@ more of latency – use the app there.
   the key and how far the recording is off concert pitch (in cents); the names follow the key knob. It is an
   estimate, computed on your computer: with clean guitar or piano and bass it is mostly right, in a dense mix with
   distorted guitars the roots usually are but major and minor often get mixed up. It knows major and minor chords only.
+  **Scales** shows the fretboard with a scale in the song's key (or one you pick) and lights up the note you play; the
+  **speed trainer** plays the loop a little faster every few passes until it reaches your target.
+- **Jam:** the Jam button in the header makes a backing loop on the spot – drums, bass and keys in 7 styles (rock,
+  blues, metal, funk, pop, calm, drone on one chord), in the key and tempo you choose – and you play over it. "Another
+  idea" makes a new one, "To the Studio" sends its chords to the backing band. Everything is synthesized by Vitrium.
+- **Helper:** the Helper button (or F1) opens a panel where you write in your own words what you want ("play a solo
+  over a song", "tune the guitar", "sound like Nirvana") and it shows you where it is in Vitrium; "warmer", "less bass"
+  or "too fizzy" changes the sound directly, with Undo. Works offline, no AI model.
 - **Capture your own amp (app):** with the NAM amp picked, "Capture my amp…" records your real amp, pedal or preamp
   through the audio interface and learns a NAM model of it on your own computer – no internet, no account. Vitrium
   plays its own 2.5-minute test signal (sync chirps, sweeps, noise, plucked-string playing) into the amp, records the
@@ -109,12 +117,15 @@ more of latency – use the app there.
 - **Before the amp:** noise gate, compressor, wah (pedal / auto-wah / auto filter), pitch (octave down, bass from guitar,
   octave up, both octaves, fifth, custom shift, detune, harmony in key – the second voice follows the scale: in C major a
   third above C is E, above D it is F; one note at a time, chords confuse it), drive with 8 types (boost, overdrive, transparent OD, distortion, metal,
-  fuzz, sustain fuzz, octave fuzz).
+  fuzz, sustain fuzz, octave fuzz). Also: **swell** on the gate pedal (each note fades in, like a violin), **whammy**
+  (a foot position bends the pitch up to two octaves), a **guitar synth** (synth and synth bass, no wrong notes and no
+  added latency) and an **acoustic simulator** on the drive pedal (an electric guitar that sounds like an acoustic).
 - **After the amp:** 7-band EQ, doubler, modulation with 10 types (chorus, flanger, phaser, tremolo, vibrato, vibe,
   rotary speaker, auto-pan, ring mod, killswitch stutter), delay with 5 types (digital, ping-pong, analog, tape, reverse) and tap tempo,
-  reverb with 5 types (room, hall, plate, spring, shimmer).
+  reverb with 5 types (room, hall, plate, spring, shimmer), **freeze** (holds the chord you just played as a pad to
+  play over) and a FET-style **studio compressor** in a rack after the reverb.
 - **Looper:** up to 60 s in stereo – record, play, overdub more layers, stop, clear.
-- **147 presets** in groups – thrash, heavy and power metal, black/death/doom, DSBM, modern and nu metal, rock and
+- **149 presets** in groups – thrash, heavy and power metal, black/death/doom, DSBM, modern and nu metal, rock and
   blues, grunge and indie, clean and ambient, bass, leads – plus an *Empty* preset with everything off. No bass? *Bass
   from guitar* plays your guitar an octave lower through a bass amp. Band styles are approximations checked against
   interviews and rig rundowns; each says what is documented and what is estimated. The sources for every band preset

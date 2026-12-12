@@ -68,7 +68,9 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
 - **Pedále pred zosilňovačom:** noise gate, kompresor, wah (pedál / auto-wah / auto filter), pitch (oktáva dole,
   basa z gitary, oktáva hore, obe oktávy, kvinta, vlastný posun, detune, harmónia v tónine – druhý hlas ide po stupnici:
   v C dur je tercia nad C tón E, nad D tón F; vždy jeden tón, akordy ho pomýlia), drive s 8 typmi (Boost, Overdrive, Transparent OD,
-  Distortion, Metal, Fuzz, Sustain fuzz, Octave fuzz)
+  Distortion, Metal, Fuzz, Sustain fuzz, Octave fuzz). K tomu **swell** na gate pedáli (každý tón nabehne ako husle),
+  **whammy** (pozícia pedálu posunie tón až o dve oktávy), **gitarový synth** (synth a synth basa, bez chybných tónov a bez
+  oneskorenia) a **akustický simulátor** na drive pedáli (elektrická gitara znie ako akustická)
 - **16 gitarových a 5 basových zosilňovačov** počítaných zo súčiastok (elektrónky 12AX7/12AT7/12AY7, tónová korekcia,
   koncový stupeň), od čistých po high-gain: Jazz Clean (tranzistorový), US Clean, Tweed, Brit Chime, Brit Crunch,
   Boutique OD, Citrus, Brit 800, Brit Hot Rod, Super Lead, Cali Mark (s 5-pásmovým EQ), Cali Recto, Solid Metal
@@ -91,9 +93,10 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
   Keď zvolíš basový zosilňovač, box aj mikrofón sa samé prepnú na basové (pri gitarovom späť).
 - **Efekty za zosilňovačom:** 7-pásmový EQ, Doubler, Modulácia s 10 typmi (chorus, flanger, phaser, tremolo, vibrato,
   vibe, rotačný reproduktor, auto-pan, ring mod, killswitch – rytmické sekanie), Delay s 5 typmi (digitálny, ping-pong, analógový, páskový,
-  reverzný) a TAP, Reverb s 5 typmi (izba, sála, plate, pružinový, shimmer)
+  reverzný) a TAP, Reverb s 5 typmi (izba, sála, plate, pružinový, shimmer), **Freeze** (podrží akord, ktorý si práve
+  zahral, ako podklad, do ktorého hráš) a **štúdiový kompresor** v štýle FET v racku za reverbom
 - **Looper** do 60 s: nahrávanie, prehrávanie, dohrávanie ďalších vrstiev, stop, vymazanie.
-- **147 predvolieb** v skupinách: thrash, heavy a power metal, black/death/doom, DSBM, moderný a nu metal, rock a
+- **149 predvolieb** v skupinách: thrash, heavy a power metal, black/death/doom, DSBM, moderný a nu metal, rock a
   blues, grunge a indie, čisté a ambient, basa, sóla – plus *Prázdny* (všetko vypnuté). Nemáš basu? *Basa z gitary*
   zahrá tvoju gitaru o oktávu nižšie cez basový zosilňovač. Štýly kapiel sú priblíženia podľa verejne dostupných
   informácií (rozhovory, rozbory aparatúr), popis pri každej hovorí, čo je overené a čo odhad. Zdroje ku každej
@@ -166,6 +169,14 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
   centov je nahrávka mimo ladenia; mená sa posúvajú s gombíkom Tónina. Je to len odhad, ráta sa v tvojom počítači: pri
   čistej gitare alebo klavíri s basou väčšinou sedí, v hustom mixe so skreslenými gitarami základný tón zvyčajne sedí,
   ale dur a mol sa často pomýlia. Pozná iba durové a molové akordy.
+  **Stupnice** ukážu hmatník so stupnicou v tónine skladby (alebo vo vybranej) a rozsvietia tón, ktorý hráš;
+  **tréner rýchlosti** hrá slučku každých pár opakovaní o kúsok rýchlejšie, až kým nedosiahne tvoj cieľ.
+- **Jam:** tlačidlo Jam v hlavičke vytvorí slučku na mieste – bicie, basa a klávesy v 7 štýloch (rock, blues, metal,
+  funk, pop, pokojné, drone na jednom akorde), v tónine a tempe, ktoré si vyberieš – a ty do nej hráš. „Iný nápad“
+  vytvorí novú, „Do Štúdia“ pošle jej akordy sprievodnej kapele. Všetko syntetizuje Vitrium samo.
+- **Pomocník:** tlačidlo Pomocník (alebo F1) otvorí panel, kam napíšeš vlastnými slovami, čo chceš („hrať sólo
+  s pesničkou“, „naladiť gitaru“, „zvuk ako Nirvana“), a ukáže ti, kde to vo Vitriu je; „teplejšie“, „menej basov“
+  alebo „znie to plechovo“ rovno upraví zvuk, s tlačidlom Vrátiť späť. Funguje bez internetu, bez AI modelu.
 - **Nahraj svoj zosilňovač (aplikácia):** pri zosilňovači NAM tlačidlo „Nahrať môj zosilňovač…“ nahrá tvoj skutočný
   zosilňovač, pedál alebo predzosilňovač cez zvukovku a naučí sa z neho model NAM priamo v tvojom počítači – bez
   internetu a bez účtu. Vitrium pustí do zosilňovača vlastný 2,5-minútový testovací signál (synchronizačné chirpy,
