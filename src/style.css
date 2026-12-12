@@ -81,6 +81,7 @@ select option, select optgroup { background: #17181d; color: #f2f2f5; }
 .seg button { border: 0; background: transparent; color: var(--muted); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; transition: background-color .2s var(--ease), color .2s; }
 .seg button:hover { color: var(--text); }
 .seg button.sel { background: rgba(255, 255, 255, .92); color: #111; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.seg.lang { flex-shrink: 1; min-width: 0; } .seg.lang button { padding: 4px 9px; } /* seven languages fit the Settings column */
 /* iOS-style switches */
 .chk input[type=checkbox], .tinfo input[type=checkbox] {
   appearance: none; -webkit-appearance: none; flex: 0 0 auto; margin: 0; position: relative; cursor: pointer;

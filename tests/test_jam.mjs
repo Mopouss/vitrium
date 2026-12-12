@@ -137,6 +137,10 @@ if (!process.argv.includes('--no-app')) {
     await page.click('#jamStudio'); await page.waitForTimeout(800);
     const s2 = await page.evaluate(() => ({ studio: !document.querySelector('#studioView')?.hidden, ta: [...document.querySelectorAll('.dk-band textarea')].map((t) => t.value)[0] }));
     ok(s2.ta === prog, 'app: the backing band gets the Jam chords', { s2, prog });
+    // the Jam stops (the band plays in the Studio), the fretboard closes, an empty project takes the Jam tempo
+    await page.waitForTimeout(700);
+    const s3 = await page.evaluate(() => ({ play: window.Vitrium.player().play, fb: !document.querySelector('#fbPanel').hidden, bpm: +document.querySelector('#stBpm').value, jam: +document.querySelector('#jamBpm').textContent.replace(/\D/g, '') }));
+    ok(!s3.play && !s3.fb && s3.bpm === s3.jam, 'app: Do Štúdia pauses the Jam, closes the fretboard, the empty project takes the Jam tempo', s3);
   }
   // an output to a monitor over HDMI (often no speakers) gets a warning in Settings
   const scr = await page.evaluate(() => {

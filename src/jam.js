@@ -317,8 +317,15 @@ function jamToStudio() {
   if (!JAM.last || !jamStudio()) return;
   BAND.chords = JAM.last.prog.join(' | '); BAND.style = JAM_BAND[JAM.style] || 'rock'; BAND.key = CH_NAMES[JAM.key]; BAND.minor = JAM.minor;
   jamShow(false);
+  if (PLY.play) plPlay(false); // the band is going to play in the Studio – two loops at once would clash
+  if (typeof fbShow === 'function' && FB.open) fbShow(false); // the fretboard would cover the tracks
   stShowView('studio'); dkOpen('lib', 'band');
-  if (typeof stMsg === 'function') stMsg(tr('Akordy z Jamu sú v Sprievodnej kapele – klikni na Vytvoriť kapelu. Tempo je z projektu ({bpm} BPM v Jame).', { bpm: JAM.bpm }));
+  // an empty project takes the Jam's tempo; one with clips keeps its own (its takes are in that tempo)
+  const P = Studio.st && Studio.st.proj, empty = P && !P.clips.length;
+  if (empty && P.bpm !== JAM.bpm) stCmd('set', { bpm: JAM.bpm });
+  if (typeof stMsg === 'function') stMsg(empty
+    ? tr('Akordy z Jamu sú v Sprievodnej kapele – klikni na Vytvoriť kapelu. Tempo projektu je teraz {bpm} BPM ako v Jame.', { bpm: JAM.bpm })
+    : tr('Akordy z Jamu sú v Sprievodnej kapele – klikni na Vytvoriť kapelu. Tempo je z projektu ({bpm} BPM v Jame).', { bpm: JAM.bpm }));
 }
 function jamSync() {
   const q = (id) => $('#' + id);
