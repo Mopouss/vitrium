@@ -13,6 +13,11 @@ const HELP = [
       ['Klikni na Zapnúť hore v hlavičke.', { s: '#powerBtn' }],
       ['V Nastaveniach vyber zvukovku a vstup, na ktorom je gitara.', { set: '#inSel' }],
       ['Tlačidlo Nastaviť vstup ti pomôže nastaviť správnu hlasitosť gitary.', { set: '#calBtn' }]] },
+  { id: 'words', t: 'Meniť zvuk slovami', k: 'zmenit upravit zvuk slovami povedat aky zvuk chcem asistent nastavit zvuk lepsie',
+    ke: 'change tone sound words describe tone assistant', steps: [
+      ['Napíš sem, aký zvuk chceš – napríklad „teplejšie“, „menej basov“, „viac skreslenia“ alebo „znie to plechovo“.'],
+      ['Pomocník ukáže, ktoré gombíky posunie; tlačidlom Použiť to zapneš, Vrátiť späť to zruší.'],
+      ['„Ešte trochu“ zopakuje poslednú zmenu jemnejšie.']] },
   { id: 'tuner', t: 'Naladiť gitaru (ladička)', k: 'ladicka naladit ladenie ladit struny rozladena tuner drop stroboskop', ke: 'tune tuner tuning strings drop strobe', steps: [
       ['Klikni na Ladička v hlavičke.', { s: '#tunerBtn' }],
       ['Brnkni jednu strunu – ladička ukáže, či je nízko alebo vysoko.', { tuner: 1, s: '#tuner' }],
@@ -136,7 +141,7 @@ const HELP = [
       ['V Nastaveniach klikni na Nainštalovať VST3 plugin.', { set: '#vstSec' }],
       ['V DAW potom nájdeš plugin Vitrium; aplikácia Vitrium pri tom musí bežať.'] ] },
 ];
-const HELP_POPULAR = ['solo', 'start', 'tuner', 'studio', 'find', 'midi'];
+const HELP_POPULAR = ['solo', 'words', 'start', 'tuner', 'studio', 'find'];
 const HELP_STOP = new Set(('a aj ako alebo by bol co chcem chces chcel chcela ci da dat do ho ich je jej k ke ked kde ktory ku ma mam mi moj moja moje mozem na nie o od po pre pri sa si so som su ta tak to tu v vo z za ze zo pocas uz este len ' +
   'the an and or to how do does i want where can my me is are of in on with for please what which it into ' +
   'jak chci kde muzu mit ich wie wo ich mochte kann mein ein eine und der die das como quiero donde puedo mi el la los las un una y de en para jak gdzie chce moge moj jest e um uma onde posso meu o os').split(' '));
@@ -243,6 +248,8 @@ function helpChips(ids) {
 function helpAsk(q, id) { // a question from the box (or a chip = a topic id); answers with the best topics
   q = q.trim(); if (!q) return;
   helpSay(document.createTextNode(q), true);
+  const tp = id ? [] : toneParse(q);
+  if (tp.length) { helpSay(helpTone(tp)).classList.add('last'); helpLast(); return; }
   const r = id ? [{ id }] : helpFind(q), ans = el('div', 'hp-ans');
   if (!r.length) {
     ans.append(el('div', 'hp-note', 'Tomu som nerozumel. Skús to povedať inak, alebo vyber z týchto tém:'), helpChips(HELP.map((h) => h.id)));
@@ -251,12 +258,25 @@ function helpAsk(q, id) { // a question from the box (or a chip = a topic id); a
     if (r.length > 1) { ans.append(el('div', 'hp-note', 'Možno hľadáš aj:')); r.slice(1).forEach((x) => ans.append(helpCard(helpById(x.id), false))); }
   }
   helpSay(ans).classList.add('last');
-  helpEl.querySelectorAll('.hp-msg.last').forEach((m, i, all) => { if (i < all.length - 1) m.classList.remove('last'); });
+  helpLast();
+}
+function helpLast() { helpEl.querySelectorAll('.hp-msg.last').forEach((m, i, all) => { if (i < all.length - 1) m.classList.remove('last'); }); }
+function helpTone(tp) { // the answer to "teplejšie": what moves, Použiť / Vrátiť späť
+  const ch = tonePlan(tp), ans = el('div', 'hp-ans'), c = el('div', 'hp-card open hp-tone');
+  c.append(el('div', 'hp-head', 'Upravím zvuk'));
+  if (!ch.length) { c.append(el('div', 'hp-note hp-tnote', 'Tieto gombíky sú už na doraze – skús to opísať inak.')); ans.append(c); return ans; }
+  const ul = el('ul', 'hp-steps hp-tlist'); ch.forEach((x) => ul.append(el('li', null, toneLine(x)))); c.append(ul);
+  const row = el('div', 'hp-trow'), b = el('button', 'small-btn hp-apply', 'Použiť'); b.type = 'button';
+  let done = false;
+  b.addEventListener('click', () => { toneApply(ch, done); done = !done; b.textContent = tr(done ? 'Vrátiť späť' : 'Použiť'); b.classList.toggle('done', done); });
+  row.append(b, el('span', 'hp-note', 'Napíš „ešte trochu“, ak chceš viac.')); c.append(row);
+  ans.append(c);
+  return ans;
 }
 function helpHello() {
   const log = helpEl.querySelector('.hp-log'); log.innerHTML = '';
   const h = el('div', 'hp-hello');
-  h.append(el('div', 'hp-hi', 'Ahoj! Napíš vlastnými slovami, čo chceš urobiť, a ukážem ti, kde to vo Vitriu nájdeš.'), el('div', 'hp-note', 'Časté otázky'), helpChips(HELP_POPULAR));
+  h.append(el('div', 'hp-hi', 'Ahoj! Napíš vlastnými slovami, čo chceš urobiť, a ukážem ti, kde to vo Vitriu nájdeš.'), el('div', 'hp-hi', 'Zvuk vieš meniť aj slovami – napríklad „teplejšie“ alebo „menej basov“.'), el('div', 'hp-note', 'Časté otázky'), helpChips(HELP_POPULAR));
   log.append(h);
 }
 function helpBuild() {

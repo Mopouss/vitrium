@@ -80,6 +80,7 @@ def read_app_file(name):
         code = splice(code, "//@PEDALART@", "pedalart.js")  # pedal looks by genre (art, paint, finish, knobs)
         code = splice(code, "//@RACK@", "rack.js")  # studio compressor rack unit
         code = splice(code, "//@CHAIN@", "chain.js")  # signal chain strip above the pedals
+        code = splice(code, "//@TONEWORDS@", "tonewords.js")  # tone in words for the helper ("teplejšie", "menej basov")
         code = splice(code, "//@HELPER@", "helper.js")  # helper "S čím ti pomôžem?" (? in the header, F1)
         # the version shown in Settings = the desktop app's version (app/package.json)
         import json
