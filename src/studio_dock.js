@@ -162,7 +162,7 @@ function dkFx(id, part, key, v, ph) {
   dkSend('fx' + id + (part || '') + key, 'track-set', { id, fx: part ? { [part]: { [key]: v } } : { [key]: v } }, ph);
 }
 const dkPct = (v) => Math.round(v) + ' %';
-const dkHz = (v) => (v >= 1000 ? (Math.round(v / 100) / 10).toString().replace('.', ',') + ' kHz' : Math.round(v) + ' Hz');
+const dkHz = (v) => (v >= 1000 ? (Math.round(v / 100) / 10).toString() + ' kHz' : Math.round(v) + ' Hz');
 const dkDbS = (v) => (v > 0 ? '+' : '') + (Math.round(v * 10) / 10).toString().replace('-', '−') + ' dB';
 function dkHit(lane, vel) { const t = stTrack(Studio.selTrack); const d = t && t.kind === 'drums' ? t : Studio.st.proj.tracks.find((x) => x.kind === 'drums'); if (d) { stLive(d.id, 'hit', lane, vel); dkPadFlash(lane); } }
 

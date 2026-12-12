@@ -223,7 +223,10 @@ try {
   check("a track's ⋯ menu opens", tm.length >= 4, tm.join(' | '));
   await scan('track menu');
   await menuClose();
-  const cm = await menu(() => win.mouse.click(box.x + (moved + 0.5) * z - x0, laneY(0), { button: 'right' }));
+  // measure again right before the click: playback may have scrolled the lanes and the take may have moved since
+  const at = await win.evaluate(() => { const S = VitriumStudio.S, k = S.st.proj.clips.find((c) => c.track === S.st.proj.tracks[0].id) || S.st.proj.clips[0]; return { z: S.zoom, x0: document.querySelector('#stLanes').scrollLeft, start: k.start, len: k.len || 1 }; });
+  const box2 = await win.locator('#stCanvas').boundingBox();
+  const cm = await menu(() => win.mouse.click(box2.x + (at.start + Math.min(0.5, at.len / 2)) * at.z - at.x0, box2.y + geo.ST_RULER + geo.ST_LANE / 2, { button: 'right' }));
   check('right click on the take opens its menu', cm.length >= 4, cm.join(' | '));
   await scan('take menu');
   await menuClose();

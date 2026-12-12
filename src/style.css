@@ -214,6 +214,7 @@ body.app .settings { top: 46px; }
 .settings .io label { justify-content: space-between; font-size: 13px; }
 .settings .io select { width: 240px; max-width: 62%; }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 9px 0; font-size: 13px; color: var(--text); }
+#midiPc { width: 190px; min-width: 0; } /* its longest option would push the label into three lines */
 .set-note { font-size: 12.5px; color: var(--muted); margin: 6px 0 4px; line-height: 1.45; }
 .set-note.warn-note { color: #fbbf24; }
 .midimaps { margin: 8px 0 4px; display: grid; gap: 6px; }
@@ -1641,6 +1642,7 @@ body:is(.v-studio, .v-tabs) :is(.presets, main.chain, details.help) { display: n
 .tb-foot { min-height: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; }
 .tb-msg { margin: 0; font-size: 12.5px; color: var(--muted); }
 .tb-msg.err { color: var(--led); }
+.tb-foot:has(.tb-msg:not(:empty)) .tb-keys { flex-basis: 100%; } /* a hint takes its own line: the keys do not break in two */
 .tb-keys { flex: 1; margin: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; font-size: 11px; color: var(--faint); }
 
 /* ---------- studio and tabs in the Dark look ---------- */
