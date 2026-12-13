@@ -237,6 +237,9 @@ Gombík pod pedálom ho zapne/vypne. **Pravý klik = priradiť MIDI ovládač.**
   (licencia MIT; rovnaké poradie váh aj výpočty). Export do MP3 používa LAME (https://lame.sourceforge.net) cez
   lamejs 1.2.1 od Alexa Zhukova (https://github.com/zhuker/lamejs), licencia GNU LGPL 3.0, nezmenený v
   `live/lame_mp3.mjs`. Kóder FLAC (`live/flac.mjs`) je vlastný kód Vitria.
+  Nahraté nástroje Jamu (`src/jam_bank.js`, robí ho `tools/jam_bank.mjs`) majú všetky licenciu CC0 1.0: bicie z Big Rusty
+  Drums od Karoryfer Samples, basa z Bass Guitar YR od Andreu Biasiora (FreePats), gitara z Electric Guitar FSBS direct
+  (FreePats), zahraná cez zosilňovač a reprobox Vitria.
 - Mac a Linux: aplikácia (engine s nízkym oneskorením, štúdio, taby, nahrávanie zosilňovača, VST3) je zatiaľ len pre
   Windows – engine používa zvuk Windows (WASAPI, ASIO) a systémové volania Windows a na Macu nebol nikdy zostavený ani
   otestovaný. Na Macu beží len samotná stránka `Vitrium.html` v aktuálnom Chrome alebo Edge (s dlhším oneskorením

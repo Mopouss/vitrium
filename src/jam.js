@@ -85,6 +85,7 @@ const jamMinorQ = (q) => q === 'm' || q === 'm7' || q === 'madd9';
 const jamShowQ = (q) => (q === 'm' ? '' : q === 'm7' ? '7' : q === 'madd9' ? 'add9' : q); // what follows chName's "m"
 
 // --- the synthesizer: everything is written into ring buffers (index mod N), so tails wrap around to the start ---
+//@JAMBANK@
 function jamSynth(N, fs, rnd) {
   // every sound is modelled on a real instrument, synthesized here: a drum kit in a small room (drum bus DL/DR),
   // a plucked electric bass (Karplus-Strong string), and a keys bus (KL/KR: Hammond organ with key click and Leslie,
@@ -124,7 +125,7 @@ function jamSynth(N, fs, rnd) {
     }
   };
   return {
-    L, R, KL, KR,
+    L, R, KL, KR, DL, DR,
     kick(t, v) { // a felt beater on a 22" bass drum: the head's pitch drops as it settles, a click from the beater
       const s0 = S(t), n = S(0.5), click = filt(biq('bp', 3200, 0.8)), thump = filt(biq('lp', 220, 0.7)); let ph = 0;
       for (let i = 0; i < n; i++) {
@@ -259,6 +260,60 @@ function jamSynth(N, fs, rnd) {
   };
 }
 
+// recorded instruments (src/jam_bank.js, all CC0): when the bank is decoded, the drum kit, the bass and the two rhythm
+// guitars are real recordings – a sampled kit (velocity layers, round robins), a sampled bass guitar, and power chords
+// played on a real guitar through Vitrium's own amp and cab; organ, e-piano, piano and pad stay synthesized
+let jamBankP = null, jamBankRate = 0;
+function jamBankGet(rate) { // -> Promise of { data, idx } at this rate (decoded once), or null without the bank
+  if (typeof JAM_BANK === 'undefined') return Promise.resolve(null);
+  if (jamBankP && jamBankRate === rate) return jamBankP;
+  jamBankRate = rate;
+  jamBankP = (async () => {
+    try {
+      const bin = Uint8Array.from(atob(JAM_BANK.ogg), (c) => c.charCodeAt(0));
+      const buf = await new OfflineAudioContext(1, 1, rate).decodeAudioData(bin.buffer);
+      return jamBankAt(buf.getChannelData(0), rate);
+    } catch (e) { console.warn('Jam: recorded instruments not available', e); return null; }
+  })();
+  return jamBankP;
+}
+function jamBankAt(data, rate, idx0 = JAM_BANK.idx, rate0 = JAM_BANK.rate) { // the index in samples at this rate
+  const k = rate / rate0, idx = {};
+  for (const n in idx0) idx[n] = [Math.round(idx0[n][0] * k), Math.floor(idx0[n][1] * k)];
+  return { data, idx };
+}
+function jamSampled(sy, bank, fs, N, rnd, style) {
+  const D = bank.data, S = (t) => Math.round(t * fs), rr = () => (rnd() < 0.5 ? 1 : 2);
+  const play = (name, t, g, pan, opt = {}) => { // one sample onto the drum bus (wraps around the loop like the synth's hits)
+    const e = bank.idx[name]; if (!e) return false;
+    const [a, len] = e, r = opt.rate || 1, s0 = S(t), on = opt.dur ? Math.min(len / r, S(opt.dur)) : len / r, rel = S(opt.rel || 0.03), n = Math.min(Math.floor(len / r) - 1, Math.floor(on + rel));
+    const gl = g * (1 - pan) * 0.5, gr = g * (1 + pan) * 0.5, DL = sy.DL, DR = sy.DR;
+    for (let i = 0; i < n; i++) {
+      const p = i * r, j = p | 0, f = p - j, x = D[a + j] + (D[a + j + 1] - D[a + j]) * f, env = i < on ? 1 : 1 - (i - on) / rel, k = (((s0 + i) % N) + N) % N;
+      DL[k] += x * env * gl; DR[k] += x * env * gr;
+    }
+    return true;
+  };
+  const KIT = 5; // the kit's level next to the synthesized keys
+  const layer = (v, ls) => ls[Math.min(ls.length - 1, Math.floor(v * ls.length * 0.999))];
+  const heavy = style === 'metal' || style === 'rock';
+  sy.kick = (t, v) => play(`kick${layer(v, [5, 9, 14])}_${rr()}`, t, KIT * (0.75 + 0.25 * v), 0);
+  sy.snare = (t, v) => (v >= 0.95 && heavy ? play(`rims6_${rr()}`, t, KIT * 0.8, 0.05) : play(`snare${layer(v, [4, 7, 10])}_${rr()}`, t, KIT * (0.7 + 0.3 * v), 0.05));
+  sy.rim = (t, v) => play(`stick3_${rr()}`, t, KIT * (0.5 + 0.5 * v), 0.05);
+  sy.hat = (t, v, open) => (open ? play(`hato5_${rr()}`, t, KIT * 0.6, 0.35) : play(`hatc${layer(v, [3, 5, 8])}_${rr()}`, t, KIT * (0.45 + 0.35 * v), 0.35));
+  sy.crash = (t, v) => play(`crash5_${rr()}`, t, KIT * (0.55 + 0.3 * v), -0.4);
+  const bk = style === 'metal' || style === 'rock' || style === 'funk' ? 'bp' : 'bf', btop = bk === 'bp' ? 40 : 39;
+  sy.bass = (t, dur, m, v) => { // the note itself, or the one an octave down played twice as fast
+    let s = m, r = 1; while (s > btop) { s -= 12; r *= 2; } while (s < 28) { s += 12; r /= 2; }
+    play(bk + s, t, 1.25 * v, 0, { rate: r, dur, rel: 0.05 });
+  };
+  sy.guitar = (t, dur, notes, v, mute, side) => { // the two takes: left = take 0, right = take 1
+    const r = Math.max(40, Math.min(51, notes[0]));
+    play(`${style === 'metal' ? 'gm' : 'gr'}${mute ? 'm' : 'o'}${r}_${side < 0 ? 0 : 1}`, t, 1.35 * v, side * 0.8, { dur: mute ? Math.max(dur, 0.12) : dur, rel: mute ? 0.04 : 0.06 });
+  };
+  return sy;
+}
+
 function jamVoice(c, prev) { // chord tones around middle C, close to the chord before
   const ivs = JAM_Q[c.q] || JAM_Q[''];
   let pick = null, cost = 1e9;
@@ -283,7 +338,7 @@ function jamMake(o) {
   const reps = prog.length >= 8 ? 1 : Math.ceil(8 / prog.length), bars = [];
   for (let r = 0; r < reps; r++) bars.push(...prog);
   const steps = st.swing ? 12 : 16, beat = 60 / bpm, bar = 4 * beat, step = bar / steps, N = Math.round(bars.length * bar * fs);
-  const sy = jamSynth(N, fs, rnd), drums = st.drums && jamPick(rnd, JAM_DRUMS[st.drums]), bassP = jamPick(rnd, JAM_BASS[st.bass]), keysP = st.keys ? jamPick(rnd, JAM_KEYS[st.keys]) : '', gtrP = st.gtr ? jamPick(rnd, JAM_GTR[st.gtr]) : '';
+  const sy = o.bank ? jamSampled(jamSynth(N, fs, rnd), o.bank, fs, N, rnd, o.style) : jamSynth(N, fs, rnd), drums = st.drums && jamPick(rnd, JAM_DRUMS[st.drums]), bassP = jamPick(rnd, JAM_BASS[st.bass]), keysP = st.keys ? jamPick(rnd, JAM_KEYS[st.keys]) : '', gtrP = st.gtr ? jamPick(rnd, JAM_GTR[st.gtr]) : '';
   const sounds = JAM_SOUND[st.keys] || [], vel = (ch) => (ch === '0' || ch === undefined ? 0 : (+ch) / 9);
   const chords = [], flat = [];
   bars.forEach((b, bi) => b.forEach((c, ci) => { const t0 = bi * bar + ci * bar / b.length; flat.push({ ...c, t0, t1: t0 + bar / b.length, bar: bi }); }));
@@ -325,7 +380,7 @@ function jamMake(o) {
       if (k === 'X') {
         const dur = span(keysP, i) * step * (st.keys === 'stabs' || st.keys === 'comp' ? 0.6 : 0.97), notes = voices[ci];
         sounds.forEach((snd) => {
-          if (snd === 'organ') sy.keys('organ', t, dur, [notes[0] - 12, ...notes], sounds.length > 1 ? 0.45 : 0.9); // under the piano: softer
+          if (snd === 'organ') sy.keys('organ', t, dur, [notes[0] - 12, ...notes], sounds.length > 1 ? 0.45 : st.gtr ? 0.55 : 0.9); // under the piano or the guitars: softer
           else if (snd === 'piano') sy.keys('piano', t + human(), dur, notes, 0.9);
           else if (snd === 'ep') sy.keys('ep', t + human(), dur, notes, 0.9);
           else if (snd === 'pad' && Math.abs(t - c.t0) < step / 2) sy.keys('pad', t, (c.t1 - c.t0) * 0.97, st.keys === 'darkpad' || st.keys === 'drone' ? [notes[0] - 12, notes[0] - 5, notes[0]] : notes, sounds.length > 1 && sounds[0] === 'ep' ? 0.5 : 0.8); // once per chord
@@ -387,7 +442,8 @@ async function jamGo(newSeed, play = true) { // play = start it (a change while 
   JAM.busy = true; jamStatus(tr('Pripravujem slučku…'));
   await new Promise((r) => setTimeout(r, 30)); // let the card show it before the work
   try {
-    const r = jamMake({ style: JAM.style, key: JAM.key, minor: JAM.minor, bpm: JAM.bpm, seed: JAM.seed, rate: plRate() });
+    const bank = await jamBankGet(plRate()); // the recorded instruments, decoded the first time
+    const r = jamMake({ style: JAM.style, key: JAM.key, minor: JAM.minor, bpm: JAM.bpm, seed: JAM.seed, rate: plRate(), bank });
     JAM.last = r;
     const st = JAM_STYLES[JAM.style];
     const name = tr('Jam · {st} · {k} {m} · {bpm} BPM', { st: tr(st.n), k: keySpell(JAM.key, JAM.minor)[JAM.key], m: tr(JAM.minor ? 'mol' : 'dur'), bpm: JAM.bpm });

@@ -301,4 +301,7 @@ The name **Vitrium** and the V logo are not part of that license: changed versio
 Fonts: Instrument Serif and Instrument Sans (SIL Open Font License, `src/fonts`). NAM support (`src/dsp_nam.js`) is
 Vitrium's own code written after the MIT-licensed NeuralAmpModelerCore by Steven Atkinson (same weight order and maths).
 MP3 export uses LAME (https://lame.sourceforge.net) through lamejs 1.2.1 by Alex Zhukov (https://github.com/zhuker/lamejs),
-GNU LGPL 3.0, kept unchanged in `live/lame_mp3.mjs`. The FLAC encoder (`live/flac.mjs`) is Vitrium's own code. A Slovak guide is in [CITAJ.md](CITAJ.md).
+GNU LGPL 3.0, kept unchanged in `live/lame_mp3.mjs`. The FLAC encoder (`live/flac.mjs`) is Vitrium's own code.
+The Jam's recorded instruments (`src/jam_bank.js`, made by `tools/jam_bank.mjs`) are all CC0 1.0: drums from Big Rusty Drums by
+Karoryfer Samples, bass from Bass Guitar YR by Andrea Biasior (FreePats), guitar from Electric Guitar FSBS direct (FreePats),
+played through Vitrium's own amp and cab. A Slovak guide is in [CITAJ.md](CITAJ.md).

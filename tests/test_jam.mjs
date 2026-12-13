@@ -116,6 +116,9 @@ if (!process.argv.includes('--no-app')) {
   await page.waitForFunction((n) => { const p = window.Vitrium.player(); return p.name !== n && p.play; }, n0, { timeout: 10000 }).catch(() => {});
   const sp = await page.evaluate(() => { const p = window.Vitrium.player(); return { jam: p.ch && p.ch.jam, play: p.play, style: document.querySelector('#jamStyle').value }; });
   ok(sp.jam && sp.play, 'app: Prekvap ma plays a new Jam', sp);
+  // the recorded instruments (src/jam_bank.js) decode in the app: every part there, the stream as long as the index says
+  const jb = await page.evaluate(() => window.Vitrium.jamBank());
+  ok(jb && jb.n > 140 && jb.len >= jb.kick[0] && jb.len > 200 * 44100, 'app: the recorded drums, bass and guitars are decoded', jb);
   const n1 = await page.evaluate(() => window.Vitrium.player().chId);
   await page.click('#jamIdea'); // a slow style from Prekvap ma (a 12-bar blues at 60 BPM = 48 s) takes a moment to make and load
   const idea = await page.waitForFunction((n) => { const p = window.Vitrium.player(); return p.chId !== n && p.play && p.ch.jam; }, n1, { timeout: 15000 }).then(() => true).catch(() => false);

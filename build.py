@@ -84,6 +84,7 @@ def read_app_file(name):
         code = splice(code, "//@FRETBOARD@", "fretboard.js")  # fretboard with scales above the practice player
         code = splice(code, "//@TRAINER@", "trainer.js")  # speed trainer of the practice player
         code = splice(code, "//@JAM@", "jam.js")  # Jam: a loop made on the spot for the practice player
+        code = splice(code, "//@JAMBANK@", "jam_bank.js")  # its recorded instruments (tools/jam_bank.mjs)
         code = splice(code, "//@HELPER@", "helper.js")  # helper "S čím ti pomôžem?" (? in the header, F1)
         # the version shown in Settings = the desktop app's version (app/package.json)
         import json
