@@ -1185,7 +1185,9 @@ class RecProcessor extends AudioWorkletProcessor {
 // Used in the browser (PlayerProcessor) and in the app's engine (live/dsp_host.mjs; ctl, L, R and D can live in
 // SharedArrayBuffers written by another thread). ctl: the slots of PL; the page or the engine writes PLAY, SPEED,
 // PITCH, VOL, LOOP, A, B, RATE; POS + a SEEK bump to jump; the player writes POS while it plays and bumps END at the end.
-const PL = { PLAY: 0, POS: 1, SPEED: 2, PITCH: 3, VOL: 4, LOOP: 5, A: 6, B: 7, LEN: 8, SEEK: 9, END: 10, RATE: 11 };
+// JAT > 0: once the song reaches frame JAT it goes on from JTO (the Jam's parts switch on a bar line, sample-exact); the
+// player clears JAT then, and the loop waits while a jump is pending.
+const PL = { PLAY: 0, POS: 1, SPEED: 2, PITCH: 3, VOL: 4, LOOP: 5, A: 6, B: 7, LEN: 8, SEEK: 9, END: 10, RATE: 11, JAT: 12, JTO: 13 };
 class PracticePlayer {
   constructor(fs) {
     this.fs = fs;
@@ -1203,7 +1205,7 @@ class PracticePlayer {
   setSong(L, R, D, ctl) {
     if (ctl) this.c = ctl;
     this.L = L; this.R = R || L; this.D = D; this.len = L ? L.length : 0;
-    this.c[PL.LEN] = this.len; this.seek = this.c[PL.SEEK]; this.nom = this.c[PL.POS] || 0; this.stop();
+    this.c[PL.LEN] = this.len; this.c[PL.JAT] = 0; this.seek = this.c[PL.SEEK]; this.nom = this.c[PL.POS] || 0; this.stop();
   }
   static decimate(L, R) { // 4x: mean of 4 mono samples
     const n = L.length >> 2, D = new Float32Array(n);
@@ -1244,8 +1246,9 @@ class PracticePlayer {
     const p = Math.pow(2, Math.max(-12, Math.min(12, c[PL.PITCH] || 0)) / 12) * rr;
     const sp = Math.max(0.25, Math.min(2, c[PL.SPEED] || 1)) * rr;
     // the loop: past B, the song goes on from A (the grain overlap cross-fades the seam)
-    const A = c[PL.A], B = c[PL.B];
-    if (c[PL.LOOP] > 0 && B > A + N && this.nom >= B) { this.nom = A + (this.nom - B) % (B - A); this.jump = true; }
+    const A = c[PL.A], B = c[PL.B], J = c[PL.JAT];
+    if (J > 0 && this.nom >= J) { this.nom = Math.max(0, Math.min(this.len - 1, (c[PL.JTO] || 0) + (this.nom - J))); c[PL.JAT] = 0; this.jump = true; }
+    else if (!(J > 0) && c[PL.LOOP] > 0 && B > A + N && this.nom >= B) { this.nom = A + (this.nom - B) % (B - A); this.jump = true; }
     if (this.nom >= this.len) { // the end: stop, back to the start (or A); only the last grain's tail fades out
       c[PL.PLAY] = 0; c[PL.END] = (c[PL.END] || 0) + 1; this.nom = this.pos = c[PL.LOOP] > 0 && B > A ? A : 0; c[PL.POS] = this.nom; this.jump = true;
       for (let k = 0; k < H; k++) { this.qL[k] = aL[k]; this.qR[k] = aR[k]; aL[k] = aL[k + H]; aR[k] = aR[k + H]; aL[k + H] = 0; aR[k + H] = 0; }
@@ -1261,7 +1264,7 @@ class PracticePlayer {
   mix(oL, oR, n) {
     const c = this.c;
     if (!this.len || !this.L) return;
-    if (c[PL.SEEK] !== this.seek) { this.seek = c[PL.SEEK]; this.nom = Math.max(0, Math.min(this.len, c[PL.POS] || 0)); this.stop(); this.g = 0; }
+    if (c[PL.SEEK] !== this.seek) { this.seek = c[PL.SEEK]; this.nom = Math.max(0, Math.min(this.len, c[PL.POS] || 0)); c[PL.JAT] = 0; this.stop(); this.g = 0; }
     let on = c[PL.PLAY] > 0;
     if (!on && !this.running) return;
     if (on && !this.running) { this.running = true; this.g = 0; }

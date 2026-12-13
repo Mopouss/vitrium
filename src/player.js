@@ -39,7 +39,7 @@ function plMsg(t, warn) {
 }
 
 // controls: in the browser straight to the node, in the app one request at a time with everything changed since
-const PL_KEYS = { play: 'PLAY', speed: 'SPEED', pitch: 'PITCH', vol: 'VOL', loop: 'LOOP', a: 'A', b: 'B' };
+const PL_KEYS = { play: 'PLAY', speed: 'SPEED', pitch: 'PITCH', vol: 'VOL', loop: 'LOOP', a: 'A', b: 'B', jto: 'JTO', jat: 'JAT' };
 const plPend = {};
 function plSend(c) {
   if (!LIVE) {
@@ -108,9 +108,10 @@ async function plLoadPcm(name, L, R, rate, ch) {
     }
     for (let k = 0; k < PL_PEAKS; k++) pk[k] /= top;
     if (LIVE) {
-      const f = new Float32Array(2 * n);
-      for (let i = 0; i < n; i++) { f[2 * i] = L[i]; f[2 * i + 1] = R[i]; }
-      const r = await livePost(`/api/player/load?rate=${ab.sampleRate}`, f, true);
+      // 16-bit: half the bytes (a page → engine upload runs at only ~12 MB/s, and a song or a Jam is minutes long)
+      const f = new Int16Array(2 * n), q = (x) => (x > 1 ? 32767 : x < -1 ? -32767 : Math.round(x * 32767) || 0);
+      for (let i = 0; i < n; i++) { f[2 * i] = q(L[i]); f[2 * i + 1] = q(R[i]); }
+      const r = await livePost(`/api/player/load?rate=${ab.sampleRate}&fmt=s16`, f, true);
       if (!r.ok) throw new Error(r.error || tr('neznáma chyba'));
       PLY.end = r.end;
       PLY.L = PLY.R = PLY.D = null;

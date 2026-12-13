@@ -1769,6 +1769,12 @@ body.fb-open .wrap { padding-bottom: 290px; }
 .jam-btns .small-btn { justify-content: center; padding: 7px 6px; white-space: nowrap; }
 .jam-btns .tr-go { width: auto; }
 .jam-studio { width: 100%; justify-content: center; margin-top: 6px; }
+.jam-parts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line, rgba(255,255,255,.08)); }
+.jam-parts[hidden], .jam-parts .small-btn[hidden] { display: none; }
+.jam-parts .small-btn { flex: 1 1 auto; justify-content: center; padding: 6px 8px; white-space: nowrap; position: relative; }
+.jam-parts .small-btn.on { border-color: var(--accent); color: var(--accent); }
+.jam-parts .small-btn.now::after { content: ''; position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.jam-parts .jam-fill { border-style: dashed; }
 .jam-studio[hidden] { display: none; }
 .pl-scales.on { border-color: var(--accent); color: var(--accent); }
 .player {

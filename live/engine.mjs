@@ -199,11 +199,11 @@ export function startEngine(opts = {}) {
   const lastIR = { sim: null, user: null }; // { f: Float32Array, rate }
   // practice player: the song (decoded by the page) and its controls in SharedArrayBuffers, read by the audio thread.
   // Slots as PL in src/worklet.js: PLAY 0, POS 1, SPEED 2, PITCH 3, VOL 4, LOOP 5, A 6, B 7, LEN 8, SEEK 9, END 10, RATE 11
-  const PLC = { PLAY: 0, POS: 1, SPEED: 2, PITCH: 3, VOL: 4, LOOP: 5, A: 6, B: 7, LEN: 8, SEEK: 9, END: 10, RATE: 11 };
+  const PLC = { PLAY: 0, POS: 1, SPEED: 2, PITCH: 3, VOL: 4, LOOP: 5, A: 6, B: 7, LEN: 8, SEEK: 9, END: 10, RATE: 11, JAT: 12, JTO: 13 };
   const playerCtl = new SharedArrayBuffer(8 * 16), pc = new Float64Array(playerCtl);
   pc[PLC.SPEED] = 1; pc[PLC.VOL] = 1; pc[PLC.RATE] = 48000;
   let playerSh = null; // { ctl, L, R, D } or null
-  const playerState = () => ({ loaded: !!playerSh, pos: pc[PLC.POS], play: pc[PLC.PLAY], len: pc[PLC.LEN], end: pc[PLC.END], rate: pc[PLC.RATE] });
+  const playerState = () => ({ loaded: !!playerSh, pos: pc[PLC.POS], play: pc[PLC.PLAY], len: pc[PLC.LEN], end: pc[PLC.END], rate: pc[PLC.RATE], loop: pc[PLC.LOOP], a: pc[PLC.A], b: pc[PLC.B], jat: pc[PLC.JAT] });
   // own amp capture (reamp): the capture signal, the recording and their controls, read by the audio thread (see LiveChain.reamp)
   let reampSh = null; // { ctl, x, y, rate } or null
   const reampView = () => ({ I: new Int32Array(reampSh.ctl, 0, 8), F: new Float32Array(reampSh.ctl, 32, 8) });
@@ -774,13 +774,15 @@ export function startEngine(opts = {}) {
           json(res, { ok: true, ...studio.command({ op: 'state' }) });
           return;
         }
-        if (u.pathname === '/api/player/load') { // practice player: interleaved stereo float32 decoded by the page; empty = no song
-          const n = (body.length >> 3), rate = Number(u.searchParams.get('rate')) || 48000;
+        if (u.pathname === '/api/player/load') { // practice player: interleaved stereo float32 (or 16-bit, fmt=s16) decoded by the page; empty = no song
+          const s16 = u.searchParams.get('fmt') === 's16', n = s16 ? body.length >> 2 : body.length >> 3, rate = Number(u.searchParams.get('rate')) || 48000;
           pc[PLC.PLAY] = 0;
           if (!n) playerSh = null;
           else {
             const sh = { ctl: playerCtl, L: new SharedArrayBuffer(4 * n), R: new SharedArrayBuffer(4 * n), D: new SharedArrayBuffer(4 * (n >> 2)) };
-            const f = new Float32Array(2 * n); Buffer.from(f.buffer).set(body.subarray(0, 8 * n));
+            let f;
+            if (s16) { const q = new Int16Array(2 * n); Buffer.from(q.buffer).set(body.subarray(0, 4 * n)); f = new Float32Array(2 * n); for (let i = 0; i < 2 * n; i++) f[i] = q[i] / 32768; }
+            else { f = new Float32Array(2 * n); Buffer.from(f.buffer).set(body.subarray(0, 8 * n)); }
             const L = new Float32Array(sh.L), R = new Float32Array(sh.R), D = new Float32Array(sh.D);
             for (let i = 0; i < n; i++) { const l = f[2 * i], r = f[2 * i + 1]; L[i] = Number.isFinite(l) ? l : 0; R[i] = Number.isFinite(r) ? r : 0; }
             for (let j = 0, i = 0; j < D.length; j++, i += 4) D[j] = 0.125 * (L[i] + L[i + 1] + L[i + 2] + L[i + 3] + R[i] + R[i + 1] + R[i + 2] + R[i + 3]); // as PracticePlayer.decimate
@@ -837,11 +839,13 @@ export function startEngine(opts = {}) {
           json(res, { ok: true, ...reampState() });
           return;
         }
-        if (u.pathname === '/api/player') { // { play, pos (jump), speed, pitch, vol, loop, a, b }
+        if (u.pathname === '/api/player') { // { play, pos (jump), speed, pitch, vol, loop, a, b, jto + jat (jump on reaching jat) }
           const c = JSON.parse(body.toString('utf8') || '{}'), fin = (v) => typeof v === 'number' && Number.isFinite(v);
           if (fin(c.speed)) pc[PLC.SPEED] = Math.max(0.25, Math.min(2, c.speed));
           if (fin(c.pitch)) pc[PLC.PITCH] = Math.max(-12, Math.min(12, c.pitch));
           if (fin(c.vol)) pc[PLC.VOL] = Math.max(0, Math.min(2, c.vol));
+          if (fin(c.jto)) pc[PLC.JTO] = Math.max(0, c.jto); // the target first: the audio thread may look at JAT any time
+          if (fin(c.jat)) pc[PLC.JAT] = Math.max(0, c.jat);
           if (fin(c.a)) pc[PLC.A] = Math.max(0, c.a);
           if (fin(c.b)) pc[PLC.B] = Math.max(0, c.b);
           if ('loop' in c) pc[PLC.LOOP] = c.loop ? 1 : 0;

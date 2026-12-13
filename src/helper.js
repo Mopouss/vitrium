@@ -41,10 +41,11 @@ const HELP = [
       ['Otvor prehrávač a načítaj pesničku.', { player: 1, s: '#plOpen' }],
       ['Rýchlosť spomalí pesničku bez zmeny ladenia, Tónina ju posunie o poltóny.', { player: 1, s: '#player' }],
       ['Ťahaním po vlne označíš úsek a Slučka ho bude opakovať dookola.', { player: 1, s: '#plLoop' }]] },
-  { id: 'jam', t: 'Jam – hrať do slučky a hľadať nápady', k: 'jam jamovat jammovat slucka akord dookola hrat do toho improvizacia inspiracia napad vlastna sprievod drone',
-    ke: 'jam loop chord play along improvise inspiration idea own song backing drone', steps: [
+  { id: 'jam', t: 'Jam – hrať do slučky a hľadať nápady', k: 'jam jamovat jammovat slucka akord dookola hrat do toho improvizacia inspiracia napad vlastna sprievod drone sloha refren break prechod cast piesne shoegaze dsbm nu metal classic rock',
+    ke: 'jam loop chord play along improvise inspiration idea own song backing drone verse chorus break fill song part shoegaze dsbm nu metal classic rock', steps: [
       ['Otvor prehrávač a klikni na Jam na vlnovke.', { player: 1, s: '#plJam' }],
-      ['Vyber štýl, tóninu a tempo a daj Hrať – Vitrium zahrá slučku s bicími, basou a klávesmi.', { player: 1, jam: 1, s: '#jamGo' }],
+      ['Vyber štýl, tóninu a tempo a daj Hrať – Vitrium zahrá celú pieseň s bicími, basou, gitarami a klávesmi.', { player: 1, jam: 1, s: '#jamGo' }],
+      ['Tlačidlá Sloha, Refrén a Break prepnú časť piesne na konci taktu a opakujú ju, Prechod zahrá prechod na bicie, Celá pieseň hrá všetko dokola.', { player: 1, jam: 1, s: '#jamParts' }],
       ['Iný nápad dá nové akordy a rytmus, Prekvap ma vyberie náhodný štýl; hmatník ukáže stupnicu, ktorá sedí.', { player: 1, jam: 1, s: '#jamIdea' }],
       ['Do Štúdia pošle akordy do Sprievodnej kapely, kde z nich spravíš pesničku.', { player: 1, jam: 1, s: '#jamPop' }]] },
   { id: 'trainer', t: 'Tréner rýchlosti (postupne zrýchľovať)', k: 'trener rychlosti postupne zrychlovat zrychluje rychlejsie dostat do tempa nacvicit cvicit rychly riff solo rychlost budovat stupnovat',

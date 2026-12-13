@@ -2513,6 +2513,7 @@ window.Vitrium = {
   toneMatchMine: (x, fs) => { TMS.mine = ToneMatch.averageSpectrum(Float32Array.from(x), fs); TMS.mineEq = state.eq.on ? state.eq.bands.slice() : [0, 0, 0, 0, 0, 0, 0]; tmUpdate(); },
   isLive: () => LIVE, isApp: () => LIVE_APP, liveInfo: () => Live.info, liveStats: () => Live.stats,
   sceneGo, scenes: () => clone(state.scenes), presetParams: () => presetParams(state),
+  jam: () => ({ part: JAM.part, secs: jamSecs(), now: plNow(), bar: JAM.last ? JAM.last.bar * JAM.last.rate : 0 }),
   jamBank: () => jamBankGet(plRate()).then((b) => (b ? { n: Object.keys(b.idx).length, len: b.data.length, kick: b.idx.kick14_1 } : null)), // recorded Jam instruments (tests)
   midiIn: (...bytes) => midiMsg(bytes), midiCfg: () => clone(Midi.cfg), midiVol: () => Midi.vol, midiLearn, midiTargets: () => [...MIDI_T.keys()],
 };

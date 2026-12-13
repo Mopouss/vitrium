@@ -1,5 +1,6 @@
 // Builds src/jam_bank.js: the recorded instruments the Jam plays (all CC0 1.0):
-//   drums  – Big Rusty Drums by Karoryfer Samples (github.com/sfzinstruments/karoryfer.big-rusty-drums)
+//   drums  – Big Rusty Drums by Karoryfer Samples (github.com/sfzinstruments/karoryfer.big-rusty-drums): kick, snare,
+//            hats, crash, ride, three toms
 //   bass   – Bass Guitar YR, picked + finger, by Andrea Biasior / FreePats (github.com/freepats/electric-bass-YR)
 //   guitar – Power Chords Std DI by Carbonthief (files.renoise.com/forum/downloads/Instruments/Carbonthief-Power_Chords_Std_DI):
 //            real sustained and palm-muted power chords E..D#, two takes each (left / right), played through
@@ -36,11 +37,13 @@ const out = []; // [name, Float32Array]
 const put = (name, x) => out.push([name, x]);
 
 // --- drums: close mic + overheads of the same hit, a few velocity layers, two round robins each ---
-const D = path.join(at('drums'), 'drums', 'Samples');
+// the kit's folders: drums/Samples (the first download) and rusty/Samples (toms, ride and overheads fetched later)
+const DR = DLS.flatMap((d) => [path.join(d, 'drums', 'Samples'), path.join(d, 'rusty', 'Samples')]).filter((d) => fs.existsSync(d));
+const rusty = (rel) => { const f = DR.map((d) => path.join(d, rel)).find((f) => fs.existsSync(f)); if (!f) throw new Error('missing ' + rel); return f; };
 const drum = (name, dir, pre, mics, layers, rrs, sec) => {
   const set = [];
   for (const vl of layers) for (const rr of rrs) {
-    const m = mix(mics.map(([mic, g]) => [read(path.join(D, dir, mic, `${pre}_vl${vl}_rr${rr}.flac`)), g]));
+    const m = mix(mics.map(([mic, g]) => [read(rusty(path.join(dir, mic, `${pre}_vl${vl}_rr${rr}.flac`))), g]));
     set.push([`${name}${vl}_${rr}`, m]);
   }
   const at = set.map(([, m]) => onset(m));
@@ -54,6 +57,10 @@ drum('hatc', 'hihat_14/tc', 'ht_tc', [['cl', 1], ['oh', 0.6]], [3, 5, 8], [1, 2]
 drum('hatho', 'hihat_14/ho', 'ht_ho', [['cl', 1], ['oh', 0.6]], [3], [1, 2], 0.7);
 drum('hato', 'hihat_14/open', 'ht_open', [['cl', 1]], [5], [1, 2], 1.3);
 drum('crash', 'crash_17/cr', 'cr', [['cl', 1], ['oh', 0.8]], [5], [1, 2], 3.2);
+drum('ride', 'ride_22/rd', 'rd', [['cl', 1], ['oh', 0.7]], [4, 7, 10], [1, 2], 2.2);
+drum('tom0_', 'tom_14/center', 't14', [['cl', 1], ['oh', 0.6]], [3, 6], [1, 2], 1.2);
+drum('tom1_', 'tom_15/center', 't15', [['cl', 1], ['oh', 0.6]], [3, 6], [1, 2], 1.3);
+drum('tom2_', 'tom_18/center', 't18', [['cl', 1], ['oh', 0.6]], [3, 6], [1, 2], 1.5);
 
 // --- bass: one sample per note E1..E2, picked and finger ---
 const NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
