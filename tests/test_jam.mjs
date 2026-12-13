@@ -112,8 +112,8 @@ if (!process.argv.includes('--no-app')) {
   ok(/· E mol/.test(k2[0]) && k2[1] === '4', 'app: a key change makes it again in E', k2);
   const n0 = await page.evaluate(() => window.Vitrium.player().name);
   await page.click('#jamSurprise');
-  await page.waitForFunction((n) => window.Vitrium.player().name !== n || true, n0, { timeout: 3000 });
-  await page.waitForTimeout(1500);
+  // the loop is computed first (about a second for the richer styles), then it plays
+  await page.waitForFunction((n) => { const p = window.Vitrium.player(); return p.name !== n && p.play; }, n0, { timeout: 10000 }).catch(() => {});
   const sp = await page.evaluate(() => { const p = window.Vitrium.player(); return { jam: p.ch && p.ch.jam, play: p.play, style: document.querySelector('#jamStyle').value }; });
   ok(sp.jam && sp.play, 'app: Prekvap ma plays a new Jam', sp);
   const n1 = await page.evaluate(() => window.Vitrium.player().chId);

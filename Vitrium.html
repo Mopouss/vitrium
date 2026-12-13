@@ -14649,7 +14649,7 @@ function trnSetup() {
 const JAM_Q = { '': [0, 4, 7], m: [0, 3, 7], 5: [0, 7, 12], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], sus2: [0, 2, 7], add9: [0, 4, 7, 14], madd9: [0, 3, 7, 14] };
 // progressions: one token per bar, "deg:quality" (deg = semitones above the key note), "a+b" = two chords in a bar
 const JAM_STYLES = {
-  rock: { n: 'Rock', bpm: [96, 132], drums: 'rock', bass: 'eighth', keys: 'organ', fill: true,
+  rock: { n: 'Rock', bpm: [96, 132], drums: 'rock', bass: 'eighth', keys: 'organ', gtr: 'rock', fill: true,
     maj: ['0 7 9:m 5', '0 5 7 5', '0 10 5 0', '9:m 5 0 7', '0 0 5 7', '0 5 0 7'],
     min: ['0:m 8 3 10', '0:m 10 8 10', '0:m 5:m 10 0:m', '0:m 8 10 0:m', '0:m 3 10 5'],
     scale: { maj: 'pentM', min: 'pentm' } },
@@ -14657,7 +14657,7 @@ const JAM_STYLES = {
     maj: ['0:7 5:7 0:7 0:7 5:7 5:7 0:7 0:7 7:7 5:7 0:7 7:7', '0:7 0:7 0:7 0:7 5:7 5:7 0:7 0:7 7:7 5:7 0:7 7:7'],
     min: ['0:m7 5:m7 0:m7 0:m7 5:m7 5:m7 0:m7 0:m7 8:7 7:7 0:m7 7:7', '0:m7 0:m7 0:m7 0:m7 5:m7 5:m7 0:m7 0:m7 8:7 7:7 0:m7 0:m7'],
     scale: { maj: 'blues', min: 'blues' } },
-  metal: { n: 'Metal', bpm: [100, 176], drums: 'metal', bass: 'eighth8', keys: 'darkpad', fill: true,
+  metal: { n: 'Metal', bpm: [100, 176], drums: 'metal', bass: 'eighth8', keys: '', gtr: 'metal', kick: 0.55, fill: true,
     maj: ['0:5 10:5 5:5 0:5', '0:5 0:5 10:5 5:5', '0:5 3:5 5:5 0:5'],
     min: ['0:5 8:5 10:5 0:5', '0:5 1:5 0:5 10:5', '0:5 0:5 8:5 10:5', '0:5 3:5 8:5 7:5', '0:5 10:5 8:5 7:5'],
     scale: { maj: 'mixo', min: 'minor' } },
@@ -14700,7 +14700,12 @@ const JAM_KEYS = {
   organ: ['X---------------', 'X-------X-------', 'X-----X-------X-'], comp: ['...X-....X-.', '...X-..X-.X-'], stabs: ['......X...X..X..', '..X...X..X....X.', '......X..X.X....'],
   piano: ['X---X---X---X---', 'X-----X-----X---', 'X---X---X-X-X---'], darkpad: ['X---------------'], padarp: ['X---------------'], drone: ['X---------------'],
 };
-const JAM_SOUND = { organ: ['organ'], comp: ['organ'], stabs: ['ep'], piano: ['ep', 'pad'], darkpad: ['pad'], padarp: ['pad', 'arp'], drone: ['pad', 'arpScale'] };
+const JAM_SOUND = { organ: ['organ'], comp: ['piano', 'organ'], stabs: ['ep'], piano: ['piano'], darkpad: ['pad'], padarp: ['pad', 'arp'], drone: ['pad', 'arpScale'] };
+// rhythm guitar (rock, metal): X = open power chord (rings over -), M = palm-muted chug, . rest
+const JAM_GTR = {
+  rock: ['X-------X-----X-', 'X-M-M-M-X-M-M-M-', 'X--MX--MX--MX-M-', 'X-----X-X-----X-'],
+  metal: ['MMMMMMMMX---MMMM', 'MMM.MMM.X---X---', 'M.MMM.MMX---M.MM', 'MMMMX---MMMMX-M-'],
+};
 const jamRng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const jamPick = (rnd, a) => a[Math.floor(rnd() * a.length) % a.length];
 function jamProg(str, key) { // -> bars of [{ root, q }]
@@ -14720,7 +14725,10 @@ const jamShowQ = (q) => (q === 'm' ? '' : q === 'm7' ? '7' : q === 'madd9' ? 'ad
 
 // --- the synthesizer: everything is written into ring buffers (index mod N), so tails wrap around to the start ---
 function jamSynth(N, fs, rnd) {
-  const L = new Float32Array(N), R = new Float32Array(N), KL = new Float32Array(N), KR = new Float32Array(N);
+  // every sound is modelled on a real instrument, synthesized here: a drum kit in a small room (drum bus DL/DR),
+  // a plucked electric bass (Karplus-Strong string), and a keys bus (KL/KR: Hammond organ with key click and Leslie,
+  // FM electric piano, a piano with real string partials, string pad) that gets the reverb
+  const L = new Float32Array(N), R = new Float32Array(N), KL = new Float32Array(N), KR = new Float32Array(N), DL = new Float32Array(N), DR = new Float32Array(N);
   const noise = new Float32Array(fs); for (let i = 0; i < fs; i++) noise[i] = rnd() * 2 - 1;
   const biq = (type, f, q) => { // RBJ biquad coefficients
     const w = 2 * Math.PI * Math.min(f, fs * 0.45) / fs, al = Math.sin(w) / (2 * q), c = Math.cos(w), a0 = 1 + al;
@@ -14732,43 +14740,72 @@ function jamSynth(N, fs, rnd) {
   const add = (buf, start, i, v) => { buf[(((start + i) % N) + N) % N] += v; }; // a hit a little before 0 rings at the loop's end
   const nz = (j) => noise[((j % fs) + fs) % fs]; // the noise table, also for a hit a little before 0 (a negative index read NaN: silence)
   const S = (t) => Math.round(t * fs);
-  const blep = (t, dt) => { if (t < dt) { t /= dt; return t + t - t * t - 1; } if (t > 1 - dt) { t = (t - 1) / dt; return t * t + t + t + 1; } return 0; };
-  const tables = {}; // one cycle of the organ / e-piano tones
+  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const sat = (x) => (x < -3 ? -1 : x > 3 ? 1 : x * (27 + x * x) / (27 + 9 * x * x)); // a cheap tanh
+  let lfo = null; // the Leslie's rotation, one table for the whole loop (every organ note turns with the same horn)
+  const tables = {}; // one cycle of the organ registration
   const table = (name, harm) => {
     if (tables[name]) return tables[name];
-    const T = new Float32Array(2049); let m = 0;
-    for (let i = 0; i <= 2048; i++) { let v = 0; harm.forEach(([h, a]) => { v += a * Math.sin(2 * Math.PI * h * i / 2048); }); T[i] = v; m = Math.max(m, Math.abs(v)); }
-    for (let i = 0; i <= 2048; i++) T[i] /= m;
+    const T = new Float32Array(4097); let m = 0;
+    for (let i = 0; i <= 4096; i++) { let v = 0; harm.forEach(([h, a]) => { v += a * Math.sin(2 * Math.PI * h * i / 4096); }); T[i] = v; m = Math.max(m, Math.abs(v)); }
+    for (let i = 0; i <= 4096; i++) T[i] /= m;
     return (tables[name] = T);
   };
-  const look = (T, ph) => { const x = ph * 2048, i = x | 0, f = x - i; return T[i] + (T[i + 1] - T[i]) * f; };
-  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const look = (T, ph) => { const x = ph * 4096, i = x | 0, f = x - i; return T[i] + (T[i + 1] - T[i]) * f; };
+  // the metal of hi-hats and cymbals: six square waves at inharmonic pitches (like the plates of a real cymbal), plus noise
+  const METAL = [205.3, 304.4, 369.6, 522.7, 540.0, 800.0];
+  const metal = (s0, n, scale, env, v, bpF, hpF, nzMix, gain, spread) => {
+    const ph = METAL.map(() => rnd()), dt = METAL.map((f) => f * scale / fs), bpL = filt(biq('bp', bpF, 0.9)), hpL = filt(biq('hp', hpF, 0.7)), bpR = filt(biq('bp', bpF * 1.04, 0.9)), hpR = filt(biq('hp', hpF, 0.7)), o = (s0 * 13) % fs;
+    for (let i = 0; i < n; i++) {
+      let sq = 0; for (let k = 0; k < 6; k++) { ph[k] += dt[k]; if (ph[k] >= 1) ph[k] -= 1; sq += ph[k] < 0.5 ? 1 : -1; }
+      const e = env(i / fs) * v * gain, a = sq / 6 * (1 - nzMix);
+      add(DL, s0, i, hpL(bpL(a + nz(o + i) * nzMix)) * e * (1 - spread)); add(DR, s0, i, hpR(bpR(a + nz(o + i + 7919) * nzMix)) * e * (1 + spread));
+    }
+  };
   return {
     L, R, KL, KR,
-    kick(t, v) {
-      const s0 = S(t), n = S(0.45); let ph = 0;
-      for (let i = 0; i < n; i++) { const u = i / fs, f = 46 + 95 * Math.exp(-u * 30); ph += f / fs; const x = (Math.sin(2 * Math.PI * ph) * Math.exp(-u * 7) * Math.min(1, u / 0.002) + noise[i % fs] * Math.exp(-u * 500) * 0.25) * v * 0.95; add(L, s0, i, x); add(R, s0, i, x); }
-    },
-    snare(t, v) {
-      const s0 = S(t), n = S(0.28), bp = filt(biq('bp', 1900, 0.7)), o = (s0 * 7) % fs;
-      for (let i = 0; i < n; i++) { const u = i / fs, x = (Math.sin(2 * Math.PI * 186 * u) * Math.exp(-u * 24) * 0.5 + bp(nz(o + i)) * Math.exp(-u * 15) * 1.6) * v * 0.6; add(L, s0, i, x * 0.95); add(R, s0, i, x); }
-    },
-    rim(t, v) {
-      const s0 = S(t), n = S(0.05), bp = filt(biq('bp', 2600, 3));
-      for (let i = 0; i < n; i++) { const u = i / fs, x = bp(nz(s0 + i)) * Math.exp(-u * 90) * v * 1.4; add(L, s0, i, x); add(R, s0, i, x); }
-    },
-    hat(t, v, open) {
-      const s0 = S(t), n = S(open ? 1.4 : 0.07), hp = filt(biq('hp', open ? 5200 : 7500, 0.7)), o = (s0 * 13) % fs;
-      for (let i = 0; i < n; i++) { const u = i / fs, x = hp(nz(o + i)) * Math.exp(-u * (open ? 2.6 : 65)) * v * (open ? 0.28 : 0.34); add(L, s0, i, x * 0.8); add(R, s0, i, x); }
-    },
-    bass(t, dur, m, v) {
-      const s0 = S(t), on = S(dur), n = on + S(0.05), f = hz(m), dt = f / fs, lp = filt(biq('lp', 1180, 0.9)); let ph = 0, sub = 0;
+    kick(t, v) { // a felt beater on a 22" bass drum: the head's pitch drops as it settles, a click from the beater
+      const s0 = S(t), n = S(0.5), click = filt(biq('bp', 3200, 0.8)), thump = filt(biq('lp', 220, 0.7)); let ph = 0;
       for (let i = 0; i < n; i++) {
-        if (!(i & 31)) lp.k = biq('lp', 230 + 950 * Math.exp(-i / fs * 11), 0.9); // the tone closes as the note rings
-        ph += dt; if (ph >= 1) ph -= 1; sub += dt; if (sub >= 1) sub -= 1;
-        const saw = 2 * ph - 1 - blep(ph, dt);
-        const env = Math.min(1, i / (0.004 * fs)) * (i < on ? 1 : Math.max(0, 1 - (i - on) / (0.05 * fs)));
-        const x = (lp(saw) * 0.55 + Math.sin(2 * Math.PI * sub) * 0.6) * env * v * 0.55;
+        const u = i / fs, f = 52 + 60 * Math.exp(-u * 32) + 30 * Math.exp(-u * 9); ph += f / fs;
+        const body = Math.sin(2 * Math.PI * ph) * (1 - Math.exp(-u * 900)) * (0.75 * Math.exp(-u * 11) + 0.25 * Math.exp(-u * 4.5));
+        const x = (sat(body * 1.6) * 0.82 + click(nz(i + 3001)) * Math.exp(-u * 260) * 0.55 + thump(nz(i + 17)) * Math.exp(-u * 60) * 0.6) * v * 0.95;
+        add(DL, s0, i, x); add(DR, s0, i, x);
+      }
+    },
+    snare(t, v) { // a 14" snare: two head modes (they sink a little in pitch) and the rattle of the wires under it
+      const s0 = S(t), n = S(0.4), o = (s0 * 7) % fs, wire = filt(biq('hp', 1500, 0.7)), tone = filt(biq('lp', 3500 + 5500 * v, 0.7)), crack = filt(biq('bp', 2700, 1.2)); let p1 = 0, p2 = 0;
+      for (let i = 0; i < n; i++) {
+        const u = i / fs; p1 += 182 * (1 + 0.12 * Math.exp(-u * 50)) / fs; p2 += 334 * (1 + 0.08 * Math.exp(-u * 50)) / fs;
+        const head = (Math.sin(2 * Math.PI * p1) * 0.6 * Math.exp(-u * 26) + Math.sin(2 * Math.PI * p2) * 0.32 * Math.exp(-u * 34)) * (1 - Math.exp(-u * 1500));
+        const r = nz(o + i), wires = tone(wire(r)) * (Math.exp(-u * 14) * 0.85 + Math.exp(-u * 40) * 0.4) * Math.min(1, u / 0.0012);
+        const x = (head + wires * 1.25 + crack(r) * Math.exp(-u * 70) * 0.7) * v * 0.62;
+        add(DL, s0, i, x * 0.97); add(DR, s0, i, x);
+      }
+    },
+    rim(t, v) { // cross-stick: the stick's wood on the rim, a short knock of the shell
+      const s0 = S(t), n = S(0.09), bp = filt(biq('bp', 1750, 5)), bp2 = filt(biq('bp', 520, 4));
+      for (let i = 0; i < n; i++) { const u = i / fs, r = nz(s0 + i), x = (bp(r) * Math.exp(-u * 75) * 2.2 + bp2(r) * Math.exp(-u * 55) * 1.6) * v * 0.9; add(DL, s0, i, x * 1.05); add(DR, s0, i, x * 0.95); }
+    },
+    hat(t, v, open) { // hi-hat: closed = a short "tss" (louder hits ring longer), open = it sizzles until the next beat
+      const s0 = S(t), n = S(open ? 0.9 : 0.16), d = open ? 6 : 75 - 30 * v;
+      metal(s0, n, 1.0, (u) => Math.min(1, u / 0.0006) * (open ? Math.exp(-u * d) : Math.exp(-u * d) * 0.85 + Math.exp(-u * d * 4) * 0.15), v, 9500, 6800, 0.3, open ? 0.42 : 0.5, 0.18);
+    },
+    crash(t, v) { // a crash cymbal: bright wash with a long tail
+      const s0 = S(t), n = S(2.6);
+      metal(s0, n, 1.35, (u) => Math.min(1, u / 0.0015) * (0.55 * Math.exp(-u * 1.6) + 0.45 * Math.exp(-u * 9)), v, 6000, 3800, 0.55, 0.6, -0.15);
+    },
+    bass(t, dur, m, v) { // a fingered electric bass: a Karplus-Strong string plucked with a soft finger, the tone pot a little down
+      const s0 = S(t), on = S(dur), n = on + S(0.06), f = hz(m), D = fs / f - 0.5, len = Math.ceil(D) + 3, buf = new Float64Array(len);
+      let lp = 0; for (let j = 0; j < len; j++) { lp += (nz(s0 * 3 + j) - lp) * 0.35; buf[j] = lp * 2.2 + Math.sin(2 * Math.PI * j / D) * 0.6; } // finger pluck: soft noise + the fundamental
+      const tone = filt(biq('lp', 1400, 0.7)), body = filt(biq('lp', 90, 0.6)); let w = 0, prev = 0, mute = 1;
+      for (let i = 0; i < n; i++) {
+        let rp = w - D; while (rp < 0) rp += len; const r0 = rp | 0, fr = rp - r0, a = buf[r0 % len], b = buf[(r0 + 1) % len], out = a + (b - a) * fr;
+        if (i >= on) mute *= 0.9985; // the hand mutes the string
+        const loss = (0.9992 - Math.min(0.004, f / 60000)) * mute;
+        buf[w] = (out + prev) * 0.5 * loss; prev = out; w = (w + 1) % len;
+        const env = Math.min(1, i / (0.002 * fs)) * (i < on ? 1 : Math.max(0, 1 - (i - on) / (0.06 * fs)));
+        const x = sat((tone(out) + body(out) * 0.6) * 0.9) * env * v * 0.4;
         add(L, s0, i, x); add(R, s0, i, x);
       }
     },
@@ -14776,21 +14813,80 @@ function jamSynth(N, fs, rnd) {
       const s0 = S(t), on = S(dur), g = v / Math.sqrt(notes.length);
       notes.forEach((m, ni) => {
         const f = hz(m), pan = notes.length > 1 ? (ni / (notes.length - 1)) * 0.6 - 0.3 : 0, gl = Math.cos((pan + 0.5) * Math.PI / 2) * 1.41, gr = Math.sin((pan + 0.5) * Math.PI / 2) * 1.41;
-        if (sound === 'organ') {
-          const T = table('organ', [[0.5, 0.5], [1, 1], [2, 0.65], [3, 0.3], [4, 0.2], [6, 0.08]]), n = on + S(0.07); let ph = rnd();
-          for (let i = 0; i < n; i++) { ph += f * (1 + 0.0025 * Math.sin(2 * Math.PI * 5.8 * i / fs)) / fs; ph -= ph | 0; const env = Math.min(1, i / (0.012 * fs)) * (i < on ? 1 : Math.max(0, 1 - (i - on) / (0.07 * fs))); const x = look(T, ph) * env * g * 0.3; add(KL, s0, i, x * gl); add(KR, s0, i, x * gr); }
-        } else if (sound === 'ep') {
-          const T = table('ep', [[1, 1], [2, 0.35], [3, 0.12], [7, 0.06]]), n = on + S(0.25); let ph = rnd();
-          for (let i = 0; i < n; i++) { const u = i / fs; ph += f / fs; ph -= ph | 0; const bright = Math.exp(-u * 6), env = Math.min(1, i / (0.003 * fs)) * Math.exp(-u * 1.6) * (i < on ? 1 : Math.max(0, 1 - (i - on) / (0.25 * fs))); const x = (look(T, ph) * bright + Math.sin(2 * Math.PI * ph) * (1 - bright)) * env * g * 0.42; add(KL, s0, i, x * gl); add(KR, s0, i, x * gr); }
-        } else { // pad: two detuned saws, soft attack, a low-pass
-          const n = on + S(0.7), d1 = f * 1.004 / fs, d2 = f * 0.996 / fs, l1 = filt(biq('lp', Math.min(2400, f * 5), 0.6)), l2 = filt(biq('lp', Math.min(2400, f * 5), 0.6)); let p1 = rnd(), p2 = rnd();
-          for (let i = 0; i < n; i++) { p1 += d1; p1 -= p1 | 0; p2 += d2; p2 -= p2 | 0; const env = Math.min(1, i / (0.35 * fs)) * (i < on ? 1 : Math.max(0, 1 - (i - on) / (0.7 * fs))); add(KL, s0, i, l1(2 * p1 - 1 - blep(p1, d1)) * env * g * 0.22); add(KR, s0, i, l2(2 * p2 - 1 - blep(p2, d2)) * env * g * 0.22); }
+        if (sound === 'organ') { // tonewheel organ, drawbars 88 8400 010, key click, the Leslie's horn turning (level and pitch wobble, wider in stereo)
+          if (!lfo) { lfo = new Float32Array(N); for (let j = 0; j < N; j++) lfo[j] = Math.sin(2 * Math.PI * 5.7 * j / fs); }
+          const T = table('organ', [[0.5, 0.8], [1.5, 0.8], [1, 1], [2, 0.42], [3, 0.12], [4, 0.1], [8, 0.07]]), n = on + S(0.05), ck = filt(biq('bp', 2400 + (m % 7) * 150, 1.5)); let ph = rnd();
+          for (let i = 0; i < n; i++) {
+            const lz = lfo[(s0 + i) % N]; ph += f * (1 + 0.0018 * lz) / fs; ph -= ph | 0;
+            const env = Math.min(1, i / (0.004 * fs)) * (i < on ? 1 : Math.max(0, 1 - (i - on) / (0.05 * fs)));
+            const click = i < S(0.006) ? ck(nz(s0 + i * 3)) * (1 - i / S(0.006)) * 0.5 : 0;
+            const x = sat((look(T, ph) * env + click) * 1.3) * g * 0.15;
+            add(KL, s0, i, x * gl * (1 + 0.22 * lz)); add(KR, s0, i, x * gr * (1 - 0.22 * lz));
+          }
+        } else if (sound === 'ep') { // tine electric piano (FM): a bell-like attack that mellows into a round tone
+          const n = on + S(0.3), I0 = 0.9 + 1.4 * v, dec = 1.1 + f / 900, vib = (s0 % 997) / 997 * 6.28;
+          for (let i = 0; i < n; i++) {
+            const u = i / fs, w = 2 * Math.PI * f * u, I = I0 * Math.exp(-u * 2.6) + 0.25;
+            const tine = Math.sin(w + 2.2 * Math.exp(-u * 30) * Math.sin(14 * w)) * 0.22 * Math.exp(-u * 9);
+            const env = Math.min(1, i / (0.0015 * fs)) * Math.exp(-u * dec) * (i < on ? 1 : Math.max(0, 1 - (i - on) / (0.3 * fs)));
+            const x = (Math.sin(w + I * Math.sin(w)) + tine) * env * g * 0.38, trem = 1 + 0.12 * Math.sin(2 * Math.PI * 4.5 * u + vib);
+            add(KL, s0, i, x * gl * trem); add(KR, s0, i, x * gr * (2 - trem));
+          }
+        } else if (sound === 'piano') { // acoustic piano: 8 partials stretched like real strings, each dies away faster the higher it is,
+          // two strings a little out of tune with each other (the slow beating), a felt hammer thump, the damper at the key's release
+          const n = on + S(0.35), B = 0.00035 * Math.pow(2, (m - 60) / 24), bright = 0.55 - 0.3 * v, ham = filt(biq('lp', 900, 0.7)), P = [];
+          for (let k = 1; k <= 8; k++) {
+            const fk = k * f * Math.sqrt(1 + B * k * k); if (fk > fs * 0.42) break;
+            const a = Math.pow(k, -1.25) * Math.exp(-(k - 1) * bright), d1 = 2.2 + k * 0.9 + f / 500, d2 = 0.35 + k * 0.22 + f / 1500;
+            for (const det of k <= 3 ? [0.9995, 1.0006] : [1.00005]) { const w = 2 * Math.PI * fk * det / fs, ph = rnd() * 6.28; const am = k <= 3 ? 0.5 : 1; P.push({ c: 2 * Math.cos(w), y1: Math.sin(ph - w), y2: Math.sin(ph - 2 * w), e1: a * am * 0.68, e2: a * am * 0.32, k1: Math.exp(-d1 / fs), k2: Math.exp(-d2 / fs) }); }
+          }
+          for (let i = 0; i < n; i++) {
+            const u = i / fs, damp = i < on ? 1 : Math.exp(-(i - on) / (0.07 * fs)); let s = 0;
+            for (const p of P) { const y = p.c * p.y1 - p.y2; p.y2 = p.y1; p.y1 = y; p.e1 *= p.k1; p.e2 *= p.k2; s += y * (p.e1 + p.e2); } // two-stage decay, kept as running products
+            const x = (s * Math.min(1, i / (0.0012 * fs)) + ham(nz(s0 + i)) * Math.exp(-u * 120) * 0.35) * damp * g * 0.5;
+            add(KL, s0, i, x * gl); add(KR, s0, i, x * gr);
+          }
+        } else { // string pad: four detuned saws per note, slow bow-like attack, a gentle vibrato, low-passed
+          const n = on + S(0.7), dets = [0.9958, 0.9986, 1.0014, 1.0042], ph = dets.map(() => rnd()), lpL = filt(biq('lp', Math.min(3200, f * 6), 0.6)), lpR = filt(biq('lp', Math.min(3200, f * 6), 0.6));
+          for (let i = 0; i < n; i++) {
+            const u = i / fs, vb = 1 + 0.003 * Math.sin(2 * Math.PI * 5 * u) * Math.min(1, u / 0.6); let a = 0, b = 0;
+            for (let k = 0; k < 4; k++) { ph[k] += f * dets[k] * vb / fs; ph[k] -= ph[k] | 0; const s = 2 * ph[k] - 1; if (k & 1) b += s; else a += s; }
+            const env = Math.min(1, i / (0.4 * fs)) * (i < on ? 1 : Math.max(0, 1 - (i - on) / (0.7 * fs)));
+            add(KL, s0, i, lpL(a) * env * g * 0.13); add(KR, s0, i, lpR(b) * env * g * 0.13);
+          }
         }
       });
     },
-    reverb(wet) { // the keys bus through a small room, run twice so the loop's start already has the tail of its end
+    guitar(t, dur, notes, v, mute, side) { // a rhythm guitar track: plucked strings (power chord, or palm-muted chugs) into a high-gain amp
+      // and a 4x12 cabinet; called twice with side -1 / +1 for the usual double-tracked left / right guitars
+      const s0 = S(t), on = S(dur), n = on + S(mute ? 0.03 : 0.06), sum = new Float32Array(n);
+      notes.forEach((m, si) => {
+        const f = hz(m) * (side > 0 ? 1.0015 : 1), D = fs / f - 0.5, len = Math.ceil(D) + 3, buf = new Float64Array(len), off = S(si * 0.004 * (side > 0 ? 1.2 : 1)); // strum: low string first
+        let lp = 0; for (let j = 0; j < len; j++) { lp += (nz(s0 * 5 + j * 3 + si * 911 + (side > 0 ? 4409 : 0)) - lp) * (mute ? 0.3 : 0.75); buf[j] = lp; }
+        let w = 0, prev = 0; const loss = mute ? 0.982 : 0.9988;
+        for (let i = 0; i + off < n; i++) {
+          let rp = w - D; while (rp < 0) rp += len; const r0 = rp | 0, fr = rp - r0, a = buf[r0 % len], b = buf[(r0 + 1) % len], out = a + (b - a) * fr;
+          buf[w] = (out + prev) * 0.5 * loss; prev = out; w = (w + 1) % len; sum[i + off] += out;
+        }
+      });
+      const hp = filt(biq('hp', 140, 0.7)), tight = filt(biq('lp', 7000, 0.7)), c1 = filt(biq('lp', 5200, 0.8)), c2 = filt(biq('lp', 3600, 0.7)), c3 = filt(biq('hp', 85, 0.7)), pan = side * 0.85;
+      for (let i = 0; i < n; i++) {
+        const env = Math.min(1, i / (0.001 * fs)) * (i < on ? 1 : Math.max(0, 1 - (i - on) / (n - on)));
+        const x = c3(c2(c1(sat(tight(hp(sum[i])) * 22)))) * env * v * 0.42;
+        add(DL, s0, i, x * (1 - pan) * 0.5); add(DR, s0, i, x * (1 + pan) * 0.5);
+      }
+    },
+    reverb(wet) { // the kit in a small room (early reflections around the loop) and the keys bus through a plate-like reverb, run twice
+      // so the loop's start already has the tail of its end
+      const taps = [[0.0071, 0.32, -0.6], [0.0113, 0.26, 0.5], [0.0173, 0.2, -0.3], [0.0239, 0.16, 0.7], [0.0311, 0.12, -0.5], [0.0419, 0.08, 0.2]].map(([d, gn, p]) => [S(d), gn, p]);
+      const rl = filt(biq('lp', 5500, 0.7)), rr = filt(biq('lp', 5500, 0.7));
+      for (let i = 0; i < N; i++) {
+        let el = 0, er = 0;
+        for (const [d, gn, p] of taps) { const j = (i - d + N) % N, x = (DL[j] + DR[j]) * 0.5 * gn; el += x * (1 - p) * 0.5; er += x * (1 + p) * 0.5; }
+        L[i] += DL[i] + rl(el) * 0.9; R[i] += DR[i] + rr(er) * 0.9;
+      }
       const sc = fs / 44100, mk = (d) => ({ b: new Float32Array(Math.round(d * sc)), i: 0, z: 0 }), CL = [1116, 1188, 1277, 1356].map(mk), CR = [1139, 1211, 1300, 1379].map(mk), AL = [556, 441].map(mk), AR = [579, 464].map(mk);
-      const comb = (c, x) => { const y = c.b[c.i]; c.z = y * 0.75 + c.z * 0.25; c.b[c.i] = x + c.z * 0.8; c.i = (c.i + 1) % c.b.length; return y; };
+      const comb = (c, x) => { const y = c.b[c.i]; c.z = y * 0.7 + c.z * 0.3; c.b[c.i] = x + c.z * 0.82; c.i = (c.i + 1) % c.b.length; return y; };
       const ap = (a, x) => { const y = a.b[a.i]; a.b[a.i] = x + y * 0.5; a.i = (a.i + 1) % a.b.length; return y - x; };
       for (let pass = 0; pass < 2; pass++) for (let i = 0; i < N; i++) {
         const x = (KL[i] + KR[i]) * 0.07; let yl = 0, yr = 0;
@@ -14826,8 +14922,8 @@ function jamMake(o) {
   const reps = prog.length >= 8 ? 1 : Math.ceil(8 / prog.length), bars = [];
   for (let r = 0; r < reps; r++) bars.push(...prog);
   const steps = st.swing ? 12 : 16, beat = 60 / bpm, bar = 4 * beat, step = bar / steps, N = Math.round(bars.length * bar * fs);
-  const sy = jamSynth(N, fs, rnd), drums = st.drums && jamPick(rnd, JAM_DRUMS[st.drums]), bassP = jamPick(rnd, JAM_BASS[st.bass]), keysP = jamPick(rnd, JAM_KEYS[st.keys]);
-  const sounds = JAM_SOUND[st.keys], vel = (ch) => (ch === '0' || ch === undefined ? 0 : (+ch) / 9);
+  const sy = jamSynth(N, fs, rnd), drums = st.drums && jamPick(rnd, JAM_DRUMS[st.drums]), bassP = jamPick(rnd, JAM_BASS[st.bass]), keysP = st.keys ? jamPick(rnd, JAM_KEYS[st.keys]) : '', gtrP = st.gtr ? jamPick(rnd, JAM_GTR[st.gtr]) : '';
+  const sounds = JAM_SOUND[st.keys] || [], vel = (ch) => (ch === '0' || ch === undefined ? 0 : (+ch) / 9);
   const chords = [], flat = [];
   bars.forEach((b, bi) => b.forEach((c, ci) => { const t0 = bi * bar + ci * bar / b.length; flat.push({ ...c, t0, t1: t0 + bar / b.length, bar: bi }); }));
   flat.forEach((c) => chords.push({ t0: c.t0, t1: c.t1, root: c.root, minor: jamMinorQ(c.q), q: jamShowQ(c.q), name: jamChordName(c) })); // name = spelled in the key
@@ -14844,12 +14940,12 @@ function jamMake(o) {
         const fill = st.fill && last && i >= steps * 0.75;
         if (fill) { const k = (i - steps * 0.75) / (steps * 0.25); sy.snare(t + human(), 0.45 + 0.5 * k); if (i === steps - 1) sy.kick(t, 0.8); }
         else {
-          if (vel(drums.k[i])) sy.kick(t + human(), vel(drums.k[i]));
+          if (vel(drums.k[i])) sy.kick(t + human(), vel(drums.k[i]) * (st.kick || 1)); // double bass: each kick softer
           if (drums.s && vel(drums.s[i])) sy.snare(t + human(), vel(drums.s[i]));
           if (drums.r && vel(drums.r[i])) sy.rim(t + human(), vel(drums.r[i]));
           if (vel(drums.h[i])) sy.hat(t + human(), vel(drums.h[i]), false);
         }
-        if (bi === 0 && i === 0 && st.drums !== 'soft') sy.hat(0, 0.7, true); // a crash as the loop starts again
+        if (bi === 0 && i === 0 && st.drums !== 'soft') sy.crash(0, 0.75); // a crash as the loop starts again
       }
       const b = bassP[i];
       if (b && '.-'.indexOf(b) < 0) {
@@ -14859,11 +14955,17 @@ function jamMake(o) {
         if (b === 'A') m = 28 + ((nx.root - 4 + 12) % 12) + (nx.root === c.root ? 7 : -1);
         sy.bass(t, span(bassP, i) * step * 0.92, m, 0.95);
       }
+      const gc = gtrP[i];
+      if (gc && '.-'.indexOf(gc) < 0) { // the two rhythm guitars: power chord on the chord's root, low on the neck
+        const r = 40 + ((c.root - 4 + 12) % 12), mute = gc === 'M', dur = mute ? Math.min(step * 0.85, 0.17) : span(gtrP, i) * step * 0.96, ns = mute ? [r, r + 7] : [r, r + 7, r + 12];
+        sy.guitar(t + human(), dur, ns, mute ? 0.85 : 1, mute, -1); sy.guitar(t + 0.006 + human(), dur, ns, mute ? 0.85 : 1, mute, 1);
+      }
       const k = keysP[i];
       if (k === 'X') {
         const dur = span(keysP, i) * step * (st.keys === 'stabs' || st.keys === 'comp' ? 0.6 : 0.97), notes = voices[ci];
         sounds.forEach((snd) => {
-          if (snd === 'organ') sy.keys('organ', t, dur, [notes[0] - 12, ...notes], 0.9);
+          if (snd === 'organ') sy.keys('organ', t, dur, [notes[0] - 12, ...notes], sounds.length > 1 ? 0.45 : 0.9); // under the piano: softer
+          else if (snd === 'piano') sy.keys('piano', t + human(), dur, notes, 0.9);
           else if (snd === 'ep') sy.keys('ep', t + human(), dur, notes, 0.9);
           else if (snd === 'pad' && Math.abs(t - c.t0) < step / 2) sy.keys('pad', t, (c.t1 - c.t0) * 0.97, st.keys === 'darkpad' || st.keys === 'drone' ? [notes[0] - 12, notes[0] - 5, notes[0]] : notes, sounds.length > 1 && sounds[0] === 'ep' ? 0.5 : 0.8); // once per chord
         });
