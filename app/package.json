@@ -63,7 +63,17 @@
           "plugin_worker.mjs",
           "flac.mjs",
           "lame_mp3.mjs",
-          "studio_reamp.mjs"
+          "studio_reamp.mjs",
+          "flac_dec.mjs",
+          "studio_rec.mjs"
+        ]
+      },
+      {
+        "from": "../sounds",
+        "to": "sounds",
+        "filter": [
+          "*.flac",
+          "*.json"
         ]
       },
       {

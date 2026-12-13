@@ -200,7 +200,7 @@ const Band = {
       });
       return out;
     };
-    if (o.parts.bass) tracks.push({ kind: 'keys', name: tr('Kapela – basa'), inst: 'synbass', vol: -2, clips: partClips('bass') });
+    if (o.parts.bass) tracks.push({ kind: 'keys', name: tr('Kapela – basa'), inst: 'bass', vol: -2, clips: partClips('bass') });
     if (o.parts.keys) tracks.push({ kind: 'keys', name: tr('Kapela – klávesy'), inst: o.inst || st.inst, vol: -8, clips: partClips('keys') });
     return { tracks, bars: nb, seconds: nb * bar };
   },
@@ -230,7 +230,7 @@ function dkBandPanel() {
   const ri = rep.querySelector('input'); ri.value = BAND.repeats;
   ri.addEventListener('change', () => { BAND.repeats = Math.max(1, Math.min(32, Math.round(+ri.value) || 1)); ri.value = BAND.repeats; check(); });
   const box = (k, label) => { const l = dkEl('label', 'dk-band-part'); l.innerHTML = `<input type="checkbox"> <span>${stEsc(tr(label))}</span>`; const c = l.querySelector('input'); c.checked = BAND[k]; c.addEventListener('change', () => { BAND[k] = c.checked; }); return l; };
-  const instSel = dkSelect({ label: tr('Zvuk kláves'), opts: DK_INST.filter(([k]) => k !== 'synbass').map(([k, n]) => [k, tr(n)]), get: () => BAND.inst || (BAND_STYLES[BAND.style] || BAND_STYLES.rock).inst, set: (v) => { BAND.inst = v; } });
+  const instSel = dkSelect({ label: tr('Zvuk kláves'), opts: DK_INST.filter(([k]) => k !== 'synbass' && k !== 'bass').map(([k, n]) => [k, tr(n)]), get: () => BAND.inst || (BAND_STYLES[BAND.style] || BAND_STYLES.rock).inst, set: (v) => { BAND.inst = v; } });
   const go = dkBtn(tr('Vytvoriť kapelu'), () => dkBandMake(), 'on', tr('Pridá stopy bicích, basy a kláves od miesta prehrávania'));
   go.classList.add('dk-band-go');
   const row1 = dkEl('div', 'dk-band-row'); row1.append(styleSel, keySel, modeSel, sug);

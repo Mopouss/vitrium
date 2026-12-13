@@ -12,9 +12,10 @@ const DK_LANES = ['Kopák', 'Virbel', 'Tlesk', 'Hi-hat zatvorený', 'Hi-hat otvo
 const DK_PAD_SHORT = { 'Hi-hat zatvorený': 'HH', 'Hi-hat otvorený': 'HH otv.' }; // what fits on a small pad
 const DK_LANE_KEY = { K: 0, S: 1, C: 2, H: 3, O: 4, T1: 5, T2: 6, T3: 7, X: 8, R: 9 };
 const DK_KITS = [['rock', 'Rock', 'plný, prirodzený zvuk'], ['metal', 'Metal', 'tvrdý kopák, ostrý virbel'], ['funk', 'Funk', 'suchý a tesný'], ['jazz', 'Jazz', 'mäkký, s ride činelom'], ['electro', 'Electro', 'bicí automat, syntetické zvuky']];
-const DK_INST = [['piano', 'Klavír', 'koncertné krídlo'], ['epiano', 'Elektrické piano', 'mäkké, zvonivé'], ['organ', 'Organ', 'jazzový, s perkusiou'], ['rockorgan', 'Rockový organ', 'plný, drsný'],
+const DK_INST = [['piano', 'Klavír', 'pianíno'], ['epiano', 'Elektrické piano', 'mäkké, zvonivé'], ['organ', 'Organ', 'jazzový, s perkusiou'], ['rockorgan', 'Rockový organ', 'plný, drsný'],
   ['lead', 'Syntezátor – lead', 'sólová linka'], ['synbass', 'Syntezátorová basa', 'hlboká a úderná'], ['pad', 'Pad', 'plochy a akordy'], ['strings', 'Sláčiky', 'sekcia'],
-  ['bells', 'Zvonkohra', 'kovový, zvonivý tón'], ['guitar', 'Akustická gitara', 'brnkaná struna'], ['eguitar', 'Elektrická gitara', 'čistý snímač']];
+  ['bells', 'Zvonkohra', 'kovový, zvonivý tón'], ['guitar', 'Akustická gitara', 'nylonové struny'], ['eguitar', 'Elektrická gitara', 'čistý snímač'],
+  ['bass', 'Basgitara', 'prstami, nahratá'], ['brass', 'Trúbka', 'dlhé tóny'], ['stabs', 'Dychová sekcia', 'krátke údery (funk)'], ['sax', 'Tenor saxofón', 'blues, funk, soul']];
 const DK_FX = [['crash', 'Činel', 'úder na začiatok časti'], ['revcrash', 'Reverzný činel', 'nábeh 1 takt – končí na kurzore'], ['whooshup', 'Whoosh hore', 'prechod nahor'], ['whooshdown', 'Whoosh dole', 'prechod nadol'],
   ['riser', 'Riser (2 takty)', 'stúpanie – vrchol na kurzore'], ['downlifter', 'Downlifter', 'klesanie po vrchole (1 takt)'], ['impact', 'Úder (impact)', 'mohutný úder'], ['subdrop', 'Sub drop', 'hlboký pád basov'],
   ['snareroll', 'Vírenie (2 takty)', 'zrýchľujúci virbel – končí na kurzore'], ['laser', 'Laser', 'syntetický „pew“'], ['chime', 'Zvončeky', 'jemné stúpajúce cinknutie'], ['gong', 'Gong', 'dlhý kovový dozvuk']];

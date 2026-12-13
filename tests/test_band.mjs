@@ -100,7 +100,7 @@ try {
   let p = await proj();
   const [, d, b, k] = p.tracks;
   const bpm = p.bpm, bar = 60 / bpm * p.beats;
-  ok(d.kind === 'drums' && d.kit === 'funk' && b.kind === 'keys' && b.inst === 'synbass' && k.kind === 'keys' && k.inst === 'epiano' && /Band/.test(d.name + b.name + k.name), 'three ordinary tracks: drums (funk kit), synth bass, e-piano', p.tracks.map((t) => `${t.name}:${t.kind}:${t.inst || t.kit || ''}`));
+  ok(d.kind === 'drums' && d.kit === 'funk' && b.kind === 'keys' && b.inst === 'bass' && k.kind === 'keys' && k.inst === 'epiano' && /Band/.test(d.name + b.name + k.name), 'three ordinary tracks: drums (funk kit), bass guitar, e-piano', p.tracks.map((t) => `${t.name}:${t.kind}:${t.inst || t.kit || ''}`));
   const clipsOf = (t) => p.clips.filter((x) => x.track === t.id);
   const end = Math.max(...p.clips.map((x) => x.start + x.len));
   ok(clipsOf(d).length >= 3 && clipsOf(b).length === 2 && clipsOf(k).length === 2 && Math.abs(end - 9 * bar) < 1e-3, 'clips: drum phrases, one bass and keys clip per pass, 9 bars from the playhead', { end, bar });

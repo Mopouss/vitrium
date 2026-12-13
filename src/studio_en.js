@@ -141,11 +141,13 @@
     // drum kits, instruments
     'Rock': 'Rock', 'plný, prirodzený zvuk': 'full, natural sound', 'Metal': 'Metal', 'tvrdý kopák, ostrý virbel': 'hard kick, sharp snare', 'Funk': 'Funk',
     'suchý a tesný': 'dry and tight', 'Jazz': 'Jazz', 'mäkký, s ride činelom': 'soft, with a ride cymbal', 'Electro': 'Electro', 'bicí automat, syntetické zvuky': 'drum machine, synthetic sounds',
-    'Klavír': 'Piano', 'koncertné krídlo': 'concert grand', 'Elektrické piano': 'Electric piano', 'mäkké, zvonivé': 'soft and bell-like', 'Organ': 'Organ',
+    'Klavír': 'Piano', 'pianíno': 'upright piano', 'Elektrické piano': 'Electric piano', 'mäkké, zvonivé': 'soft and bell-like', 'Organ': 'Organ',
     'jazzový, s perkusiou': 'jazz, with percussion', 'Rockový organ': 'Rock organ', 'plný, drsný': 'full and gritty', 'Syntezátor – lead': 'Synth lead', 'sólová linka': 'for solo lines',
     'Syntezátorová basa': 'Synth bass', 'hlboká a úderná': 'deep and punchy', 'Pad': 'Pad', 'plochy a akordy': 'washes and chords', 'Sláčiky': 'Strings', 'sekcia': 'ensemble',
-    'Zvonkohra': 'Bells', 'kovový, zvonivý tón': 'metallic, ringing tone', 'Akustická gitara': 'Acoustic guitar', 'brnkaná struna': 'plucked strings',
+    'Zvonkohra': 'Bells', 'kovový, zvonivý tón': 'metallic, ringing tone', 'Akustická gitara': 'Acoustic guitar', 'nylonové struny': 'nylon strings',
     'Elektrická gitara': 'Electric guitar', 'čistý snímač': 'clean pickup',
+    'Basgitara': 'Bass guitar', 'prstami, nahratá': 'fingered, recorded', 'Trúbka': 'Trumpet', 'dlhé tóny': 'long notes', 'Dychová sekcia': 'Horn section',
+    'krátke údery (funk)': 'short hits (funk)', 'Tenor saxofón': 'Tenor sax', 'blues, funk, soul': 'blues, funk, soul',
     // dock: library
     'Rytmy bicích': 'Drum beats', 'Zvukové efekty': 'Sound effects', '▶ vypočuť · Vložiť = na miesto prehrávania · alebo pretiahni na časovú os': '▶ listen · Insert = at the playhead · or drag onto the timeline',
     'Vložiť': 'Insert', 'prechod': 'fill', 'Vloží rytmus na miesto prehrávania (4 takty, prechod 1 takt) a posunie prehrávanie za neho': 'Inserts the beat at the playhead (4 bars, a fill 1 bar) and moves the playhead past it',

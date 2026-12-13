@@ -7,7 +7,14 @@ import fs from 'fs';
 import path from 'path';
 import { C, EV, StudioMix, makeStudioShared, renderSong } from './studio_mix.mjs';
 import { drainRecRing } from './recorder.mjs';
-import { makeKit, makePiano, makeFx, FX_LIST, KIT_NAMES } from './studio_sounds.mjs';
+import { makeKit as synthKit, makePiano, makeFx, FX_LIST, KIT_NAMES } from './studio_sounds.mjs';
+import { recInstrument, recKit } from './studio_rec.mjs';
+const recKits = new Map();
+const makeKit = (name, rate) => { // the synthesized kit + the recorded one when sounds/ has it
+  const key = name + '@' + rate;
+  if (!recKits.has(key)) { const k = synthKit(name, rate), rec = recKit(name, rate); recKits.set(key, rec ? { ...k, rec, recGain: 1.7 } : k); }
+  return recKits.get(key);
+};
 import { INSTRUMENTS, SCALES, DRUM_LANES, Drums } from './studio_dsp.mjs';
 import { tabStore, tabEvents, tabText, transcribe, cleanTab, blankTab, safeTabName } from './studio_tabs.mjs';
 import { encodeFlacAsync } from './flac.mjs';
@@ -267,11 +274,12 @@ export function createStudio(opts) {
     c[C.IN_CH] = voice ? a.inCh : 2;
   }
   function soundsFor(song, rate) { // drum kits and the piano the song needs (made once per rate)
-    const need = { kits: {}, piano: null };
+    const need = { kits: {}, piano: null, rec: {} };
     let any = false;
     for (const t of song.tracks) {
       if (t.kind === 'drums' && !sent.has('kit:' + t.kit + '@' + rate)) { need.kits[t.kit] = makeKit(t.kit, rate); sent.add('kit:' + t.kit + '@' + rate); any = true; }
       if (t.kind === 'keys' && t.inst === 'piano' && !sent.has('piano@' + rate)) { need.piano = makePiano(rate); sent.add('piano@' + rate); any = true; }
+      if (t.kind === 'keys' && !sent.has('rec:' + t.inst)) { const r = recInstrument(t.inst); sent.add('rec:' + t.inst); if (r) { need.rec[t.inst] = r; any = true; } }
     }
     return any ? need : null;
   }
@@ -617,10 +625,13 @@ export function createStudio(opts) {
   }
   function mixAndWrite(fmt, subst) {
     const rate = rateNow(), song = buildSong(proj, rate, { noReamp: true, subst }), end = songEnd();
-    const kits = {}; let piano = null;
-    for (const t of song.tracks) { if (t.kind === 'drums') kits[t.kit] = makeKit(t.kit, rate); if (t.kind === 'keys' && t.inst === 'piano') piano = makePiano(rate); }
+    const kits = {}, rec = {}; let piano = null;
+    for (const t of song.tracks) {
+      if (t.kind === 'drums') kits[t.kit] = makeKit(t.kit, rate);
+      if (t.kind === 'keys') { if (t.inst === 'piano') piano = makePiano(rate); const r = recInstrument(t.inst); if (r) rec[t.inst] = r; }
+    }
     const tail = 6, frames = Math.ceil((end + tail) * rate);
-    let out = renderSong(song, { kits, piano }, frames, rate);
+    let out = renderSong(song, { kits, piano, rec }, frames, rate);
     // cut the silence after the last echo (but keep at least half a second after the song)
     let last = Math.ceil((end + 0.5) * rate);
     for (let i = frames - 1; i > last; i--) if (Math.abs(out[2 * i]) > 3e-4 || Math.abs(out[2 * i + 1]) > 3e-4) { last = i + Math.round(0.05 * rate); break; }
@@ -783,7 +794,7 @@ export function createStudio(opts) {
     const { ev, stepSec, total } = tabEvents(doc, rate, speed);
     const amp = m.amp !== false;
     const song = { rate, master: 1, rev: proj.rev, dly: { sec: 0.3, fb: 0.2 }, tracks: [{ id: -7, kind: 'keys', idx: 0, toAmp: amp, gl: amp ? 0.42 : 1.2, gr: amp ? 0.42 : 1.2,
-      sr: amp ? 0 : 0.12, sd: 0, fx: {}, tune: null, inst: amp ? 'eguitar' : 'guitar', clips: [], ev }] };
+      sr: amp ? 0 : 0.12, sd: 0, fx: {}, tune: null, inst: doc.tuning === 'bass' ? 'bass' : amp ? 'eguitar' : 'guitar', clips: [], ev }] };
     mode = 'tab';
     const from = Math.max(0, num(m.from, 0, 1e5, 0)), stepF = stepSec * rate, bar = Math.round(stepF * doc.div * doc.beats);
     tab = { doc, song, stepSec, total, from: from * stepSec };

@@ -60,7 +60,7 @@ export class StudioMix {
     this.rL = new Float32Array(MAX_BLOCK); this.rR = new Float32Array(MAX_BLOCK);
     this.dL = new Float32Array(MAX_BLOCK); this.dR = new Float32Array(MAX_BLOCK);
     this.tracks = []; this.ampTracks = []; this.all = []; this.byId = new Map();
-    this.sounds = { kits: {}, piano: null };
+    this.sounds = { kits: {}, piano: null, rec: {} };
     this.rate = 0; this.master = 1;
     this.liveQ = new Float64Array(6 * 512); this.lw = 0; this.lr = 0;
     this.seekSeen = this.c[C.SEEK]; this.wasPlaying = false; this.tail = 1e9; this.pv = null; this.pvPos = 0;
@@ -76,11 +76,12 @@ export class StudioMix {
     if (!s) return;
     if (s.kits) Object.assign(this.sounds.kits, s.kits);
     if (s.piano) this.sounds.piano = s.piano;
+    if (s.rec) Object.assign(this.sounds.rec, s.rec);
     for (const t of this.all) this.instrument(t);
   }
   instrument(t) {
     const d = t.desc;
-    if (d.kind === 'keys') { t.synth = t.synth || new Synth(this.rate); t.synth.setInstrument(d.inst || 'piano', this.sounds.piano); } else t.synth = null;
+    if (d.kind === 'keys') { t.synth = t.synth || new Synth(this.rate); t.synth.setInstrument(d.inst || 'piano', this.sounds.piano, this.sounds.rec[d.inst || 'piano']); } else t.synth = null;
     if (d.kind === 'drums') { t.drums = t.drums || new Drums(); t.drums.setKit(this.sounds.kits[d.kit] || null); } else t.drums = null;
   }
   // the whole song, made by the host: { rate, master, rev: {size, damp}, dly: {sec, fb}, tracks: [...] }

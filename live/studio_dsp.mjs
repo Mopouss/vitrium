@@ -1,8 +1,9 @@
 // ===================== Vitrium Studio – DSP for the audio thread =====================
 // Small allocation-free building blocks used by studio_mix.mjs: filters, the track compressor, the shared
 // reverb and delay, the master limiter, the live pitch corrector ("autotune") and the instrument voices
-// (synths, the sampled piano, a plucked string for guitar and tabs, drum one-shots).
-// All sounds are made here or in studio_sounds.mjs – no third-party samples (GPL-clean).
+// (recorded instruments, synths, the sampled piano, a plucked string for guitar and tabs, drum one-shots).
+// Recorded instruments and kits: CC0 recordings in sounds/ (tools/studio_bank.mjs, loaded by live/studio_rec.mjs);
+// without them the synthesized sounds made here or in studio_sounds.mjs play.
 
 const TAU = 2 * Math.PI;
 const SIN_N = 4096, SIN = new Float32Array(SIN_N + 1);
@@ -274,6 +275,15 @@ export const INSTRUMENTS = {
   bells:   { type: 'fm', gain: 0.4, ratio: 3.5, idx: 2.2, bell: 0, bellRatio: 1, dec: 3.2, rel: 0.9, trem: 0 },
   guitar:  { type: 'ks', gain: 0.75, bright: 0.65, t60: 4.5, rel: 0.12, body: true },  // acoustic
   eguitar: { type: 'ks', gain: 0.9, bright: 0.8, t60: 6, rel: 0.1 },                    // electric (for the amp's input)
+  // recorded only; without sounds/ they fall back to a synth (fb)
+  bass:    { type: 'va', fb: 'synbass' }, brass: { type: 'va', fb: 'lead' }, stabs: { type: 'va', fb: 'lead' }, sax: { type: 'va', fb: 'lead' },
+};
+// recorded versions (sounds/<name>.flac): level next to the synths, release (s); rel 0 = the bank's own
+export const REC_INST = {
+  // (gain = the synth's level: the mean of the RMS and peak ratios measured on chords and lines, so old mixes keep their balance)
+  piano: { gain: 0.71, rel: 0 }, epiano: { gain: 2.29, rel: 0 }, organ: { gain: 2.36, rel: 0 }, rockorgan: { gain: 3.1, rel: 0 },
+  strings: { gain: 0.83, rel: 0 }, bells: { gain: 1.07, rel: 0 }, guitar: { gain: 1.33, rel: 0 }, eguitar: { gain: 1.25, rel: 0 },
+  bass: { gain: 1.27, rel: 0 }, brass: { gain: 1.08, rel: 0 }, stabs: { gain: 1.27, rel: 0 }, sax: { gain: 1.34, rel: 0 },
 };
 const MAXV = 16;
 const KS_N = 8192;
@@ -291,14 +301,20 @@ export class Synth {
     this.kw = new Int32Array(MAXV); this.kd = new Float64Array(MAXV); this.kprev = new Float64Array(MAXV); this.kap = new Float64Array(MAXV); this.krho = new Float64Array(MAXV); this.kmute = new Uint8Array(MAXV);
     this.bendTo = new Float64Array(MAXV); this.bendRate = new Float64Array(MAXV);
     this.sustain = false;
-    this.samples = null;
+    this.samples = null; this.R = null; this.rrc = 0; this.cand = new Int16Array(256);
+    this.bsem = new Float64Array(MAXV); this.btar = new Float64Array(MAXV); this.lpz2 = new Float64Array(MAXV);
     this.body1 = new Biquad(); this.body2 = new Biquad(); this.bodyOn = false;
     this.setInstrument('piano');
   }
-  setInstrument(name, samples) {
+  setInstrument(name, samples, rec) {
     if (samples !== undefined) this.samples = samples;
-    if (this.name === name && this.inst) return;
-    this.name = name; this.inst = INSTRUMENTS[name] || INSTRUMENTS.piano;
+    const R = (REC_INST[name] && rec) || null;
+    if (this.name === name && this.inst && this.R === R) return;
+    this.name = name; this.R = R;
+    let I = INSTRUMENTS[name] || INSTRUMENTS.piano;
+    if (R) I = { type: 'rec', gain: REC_INST[name].gain, rel: REC_INST[name].rel || R.rel || 0.2 };
+    else if (I.fb) I = INSTRUMENTS[I.fb];
+    this.inst = I;
     this.allOff(255, true);
     this.bodyOn = !!this.inst.body;
     if (this.bodyOn) { this.body1.set('pk', 110, 1.2, 5, this.rate); this.body2.set('pk', 2400, 1.0, 2.5, this.rate); }
@@ -319,6 +335,10 @@ export class Synth {
       this.note[v] = note; this.freq[v] = mtof(note); this.bendTo[v] = 0; this.setKs(v, false, vel * 0.25); this.rel[v] = 0; this.relAge[v] = 0;
       return;
     }
+    if (v >= 0 && tech === 1 && I.type === 'rec') { // legato on a recorded string: the ringing note slides to the new pitch
+      this.freq[v] *= Math.pow(2, (note - this.note[v]) / 12); this.note[v] = note; this.bsem[v] = 0; this.btar[v] = 0; this.rel[v] = 0; this.relAge[v] = 0;
+      return;
+    }
     if (v < 0) v = this.alloc();
     this.on[v] = 1; this.src[v] = src; this.rel[v] = 0; this.sus[v] = 0; this.note[v] = note; this.vel[v] = Math.max(0.05, Math.min(1, vel));
     this.age[v] = 0; this.relAge[v] = 0; this.order[v] = ++this.ord; this.stage[v] = 0;
@@ -336,6 +356,21 @@ export class Synth {
       this.freq[v] = Math.pow(2, (note - S.roots[bi]) / 12) * (S.rate / this.rate);
       this.g[v] = 1 - Math.exp(-TAU * (1200 + 11000 * this.vel[v] * this.vel[v]) / this.rate); // brightness by velocity
     } else if (I.type === 'ks') this.setKs(v, true, this.vel[v]);
+    else if (I.type === 'rec') {
+      const R = this.R, Z = R.zones, vv = Math.round(this.vel[v] * 127), cand = this.cand;
+      let nc = 0, bd = 1e9;
+      for (let i = 0; i < Z.length && nc < cand.length; i++) { const z = Z[i]; if (z[0] <= note && note <= z[1] && z[3] <= vv && vv <= z[4]) cand[nc++] = i; }
+      if (!nc) { // outside the recorded range: the nearest note of this layer
+        for (let i = 0; i < Z.length; i++) { const z = Z[i]; if (z[3] <= vv && vv <= z[4]) bd = Math.min(bd, Math.abs(z[2] - note)); }
+        for (let i = 0; i < Z.length && nc < cand.length; i++) { const z = Z[i]; if (z[3] <= vv && vv <= z[4] && Math.abs(z[2] - note) === bd) cand[nc++] = i; }
+      }
+      if (!nc) { this.on[v] = 0; return; }
+      const zi = cand[(this.rrc++) % nc], z = Z[zi];
+      this.sidx[v] = zi; this.spos[v] = z[6];
+      this.freq[v] = Math.pow(2, (note - z[2]) / 12) * (R.rate / this.rate);
+      this.g[v] = R.g * (z[10] || 1) * I.gain * Math.pow(this.vel[v], R.layers > 1 ? 0.9 : 1.6);
+      this.env[v] = 1; this.bsem[v] = 0; this.btar[v] = 0; this.lpz[v] = 0; this.lpz2[v] = 0;
+    }
   }
   setKs(v, excite, vel) {
     const I = this.inst, f = this.freq[v], P = this.rate / f, b = this.ks[v];
@@ -363,7 +398,7 @@ export class Synth {
   }
   bend(string, src, semis, sec) { // tabs: bend the ringing string
     for (let v = 0; v < MAXV; v++) if (this.on[v] && this.kmute[v] >> 1 === string + 1 && this.src[v] === src) {
-      this.bendTo[v] = mtof(this.note[v] + semis); this.bendRate[v] = 1 - Math.exp(-1 / (Math.max(0.01, sec) * this.rate));
+      this.bendTo[v] = mtof(this.note[v] + semis); this.btar[v] = semis; this.bendRate[v] = 1 - Math.exp(-1 / (Math.max(0.01, sec) * this.rate));
     }
   }
   noteOff(note, src = 0) {
@@ -388,7 +423,34 @@ export class Synth {
       const gl = Math.cos((pan + 1) * Math.PI / 4) * Math.SQRT2 * I.gain, gr = Math.sin((pan + 1) * Math.PI / 4) * Math.SQRT2 * I.gain;
       let age = this.age[v], relAge = this.relAge[v], env = this.env[v], dead = false;
       const rel = this.rel[v];
-      if (I.type === 'sample') {
+      if (I.type === 'rec') {
+        const RB = this.R, A = RB.L, B = RB.R, z = RB.zones[this.sidx[v]], end = z[6] + z[7] - 2;
+        const ls = z[8] >= 0 ? z[6] + z[8] : -1, le = z[9] >= 0 ? z[6] + z[9] : -1, two = A !== B;
+        let p = this.spos[v], bs = this.bsem[v], inc = this.freq[v] * Math.pow(2, bs / 12), z1 = this.lpz[v], z2 = this.lpz2[v];
+        const bt = this.btar[v], br = this.bendRate[v], mute = this.kmute[v] & 1, amp = this.g[v];
+        const relK = Math.exp(-dt / Math.max(0.01, I.rel * (note < 48 ? 1.6 : 1))), mk = Math.exp(-dt / 0.16), lpa = mute ? 1 - Math.exp(-TAU * 900 / rate) : 1;
+        for (let i = 0; i < n; i++) {
+          if ((i & 15) === 0 && bs !== bt) { bs += Math.min(1, br * 16) * (bt - bs); if (Math.abs(bt - bs) < 1e-4) bs = bt; inc = this.freq[v] * Math.pow(2, bs / 12); }
+          if (le > 0) { if (p >= le) p -= le - ls; } else if (p >= end) { dead = true; break; }
+          const pi = p | 0, f = p - pi;
+          // 4-point Hermite interpolation (in a loop the points after its end come from its start)
+          const i2 = le > 0 && pi + 1 >= le ? pi + 1 - le + ls : pi + 1, i3 = le > 0 && pi + 2 >= le ? pi + 2 - le + ls : pi + 2;
+          let x0 = A[pi > 0 ? pi - 1 : 0], x1 = A[pi], x2 = A[i2], x3 = A[i3];
+          let c1 = 0.5 * (x2 - x0), c2 = x0 - 2.5 * x1 + 2 * x2 - 0.5 * x3, c3 = 0.5 * (x3 - x0) + 1.5 * (x1 - x2);
+          let yl = ((c3 * f + c2) * f + c1) * f + x1, yr = yl;
+          if (two) {
+            x0 = B[pi > 0 ? pi - 1 : 0]; x1 = B[pi]; x2 = B[i2]; x3 = B[i3];
+            c1 = 0.5 * (x2 - x0); c2 = x0 - 2.5 * x1 + 2 * x2 - 0.5 * x3; c3 = 0.5 * (x3 - x0) + 1.5 * (x1 - x2);
+            yr = ((c3 * f + c2) * f + c1) * f + x1;
+          }
+          if (mute) { z1 += lpa * (yl - z1); z2 += lpa * (yr - z2); yl = z1; yr = z2; if (!rel) env *= mk; }
+          if (rel) { env *= relK; if (env < 1e-4) { dead = true; break; } }
+          const g = amp * env;
+          L[off + i] += yl * g * gl; R[off + i] += yr * g * gr;
+          p += inc;
+        }
+        this.spos[v] = p; this.bsem[v] = bs; this.lpz[v] = z1; this.lpz2[v] = z2;
+      } else if (I.type === 'sample') {
         const S = this.samples, buf = S.bufs[this.sidx[v]], len = buf.length - 1, inc = this.freq[v], a = this.g[v];
         let p = this.spos[v], z = this.lpz[v];
         const relK = Math.exp(-dt / Math.max(0.02, I.rel * (note < 48 ? 1.8 : 1)));
@@ -518,7 +580,7 @@ export class Synth {
       }
       if (rel) relAge += n;
       age += n;
-      if (rel && I.type !== 'sample' && I.type !== 'ks' && relAge > rate * (I.r || I.rel || 0.3) * 8) dead = true;
+      if (rel && I.type !== 'sample' && I.type !== 'ks' && I.type !== 'rec' && relAge > rate * (I.r || I.rel || 0.3) * 8) dead = true;
       this.age[v] = age; this.relAge[v] = relAge; this.env[v] = env;
       if (dead) this.on[v] = 0;
     }
@@ -539,15 +601,24 @@ export class Drums {
     this.kit = null;
     this.lane = new Int16Array(DV).fill(-1); this.pos = new Float64Array(DV); this.gain = new Float64Array(DV); this.delay = new Int32Array(DV); this.fade = new Float64Array(DV);
     this.ord = new Float64Array(DV); this.o = 0;
+    this.bl = new Array(DV).fill(null); this.br = new Array(DV).fill(null); this.rr = 0; // recorded kit: the hit's L / R
   }
   setKit(kit) { this.kit = kit; }
   active() { for (let v = 0; v < DV; v++) if (this.lane[v] >= 0) return true; return false; }
   trigger(lane, vel, delay = 0) {
-    if (!this.kit || !this.kit.bufs[lane]) return;
+    const K = this.kit, rec = K && K.rec && K.rec[lane];
+    if (!K || (!rec && !K.bufs[lane])) return;
     if (lane === 3) for (let v = 0; v < DV; v++) if (this.lane[v] === 4 && this.fade[v] === 0) this.fade[v] = 1; // closed hat chokes the open one
     let v = -1, bo = Infinity;
     for (let q = 0; q < DV; q++) { if (this.lane[q] < 0) { v = q; break; } if (this.ord[q] < bo) { bo = this.ord[q]; v = q; } }
-    this.lane[v] = lane; this.pos[v] = 0; this.gain[v] = Math.pow(Math.max(0.05, Math.min(1, vel)), 1.3); this.delay[v] = delay; this.fade[v] = 0; this.ord[v] = ++this.o;
+    vel = Math.max(0.05, Math.min(1, vel));
+    this.lane[v] = lane; this.pos[v] = 0; this.gain[v] = Math.pow(vel, 1.3); this.delay[v] = delay; this.fade[v] = 0; this.ord[v] = ++this.o;
+    this.bl[v] = null; this.br[v] = null;
+    if (rec) { // the softest recorded layer at least this loud; within a layer the level follows the velocity a little
+      let k = 0; while (k < rec.length - 1 && rec[k].v < vel) k++;
+      const L = rec[k], h = L.rr[(this.rr++) % L.rr.length];
+      this.bl[v] = h[0]; this.br[v] = h[1]; this.gain[v] = Math.max(0.35, Math.min(1, Math.pow(vel / L.v, 0.8))) * (K.recGain || 1);
+    }
   }
   stop() { for (let v = 0; v < DV; v++) if (this.lane[v] >= 0 && this.fade[v] === 0) this.fade[v] = 1; }
   render(L, R, n) {
@@ -556,6 +627,19 @@ export class Drums {
     for (let v = 0; v < DV; v++) {
       const ln = this.lane[v];
       if (ln < 0) continue;
+      if (this.bl[v]) { // recorded hit: stereo, the kit position is in the recording
+        const A = this.bl[v], B = this.br[v], len = A.length, g = this.gain[v];
+        let i = this.delay[v], p = this.pos[v] | 0, fade = this.fade[v];
+        this.delay[v] = Math.max(0, i - n);
+        for (; i < n; i++) {
+          if (p >= len) { this.lane[v] = -1; break; }
+          let a = A[p] * g, b = B[p] * g; p++;
+          if (fade > 0) { a *= fade; b *= fade; fade -= 0.005; if (fade <= 0) { this.lane[v] = -1; break; } }
+          L[i] += a; R[i] += b;
+        }
+        this.pos[v] = p; this.fade[v] = fade;
+        continue;
+      }
       const buf = K.bufs[ln], len = buf.length, p0 = DRUM_PAN[ln], gl = Math.cos((p0 + 1) * Math.PI / 4) * Math.SQRT2 * this.gain[v], gr = Math.sin((p0 + 1) * Math.PI / 4) * Math.SQRT2 * this.gain[v];
       let i = this.delay[v], p = this.pos[v] | 0, fade = this.fade[v];
       this.delay[v] = Math.max(0, i - n);

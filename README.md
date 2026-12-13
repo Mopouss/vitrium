@@ -304,4 +304,9 @@ MP3 export uses LAME (https://lame.sourceforge.net) through lamejs 1.2.1 by Alex
 GNU LGPL 3.0, kept unchanged in `live/lame_mp3.mjs`. The FLAC encoder (`live/flac.mjs`) is Vitrium's own code.
 The Jam's recorded instruments (`src/jam_bank.js`, made by `tools/jam_bank.mjs`) are all CC0 1.0: drums from Big Rusty Drums by
 Karoryfer Samples, bass from Bass Guitar YR by Andrea Biasior (FreePats), guitar from Power Chords Std DI by Carbonthief
-(played through Vitrium's own amp and cab), keys from Upright Piano KW, Rock Organ Emulation and FM Piano 1 (FreePats). A Slovak guide is in [CITAJ.md](CITAJ.md).
+(played through Vitrium's own amp and cab), keys from Upright Piano KW, Rock Organ Emulation and FM Piano 1 (FreePats).
+The studio's and the tabs' recorded instruments (`sounds/`, made by `tools/studio_bank.mjs`, decoded by Vitrium's own
+`live/flac_dec.mjs`) are all CC0 1.0 too: piano, electric piano, both organs, tenor sax, nylon guitar (Spanish Classical
+Guitar) and the clean electric guitar (EGuitar FSBS) from FreePats; strings, trumpet, trombone and glockenspiel from the
+Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE); the bass guitar from Fashionbass and the drum kits
+from Big Rusty Drums by Karoryfer Samples; hand claps from World Percussion (FreePats). A Slovak guide is in [CITAJ.md](CITAJ.md).

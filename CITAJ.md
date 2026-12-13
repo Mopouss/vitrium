@@ -241,6 +241,11 @@ Gombík pod pedálom ho zapne/vypne. **Pravý klik = priradiť MIDI ovládač.**
   Drums od Karoryfer Samples, basa z Bass Guitar YR od Andreu Biasiora (FreePats), gitara z Power Chords Std DI od
   Carbonthiefa (zahraná cez zosilňovač a reprobox Vitria), klávesy z Upright Piano KW, Rock Organ Emulation a FM Piano 1
   (FreePats).
+  Nahraté nástroje štúdia a tabov (`sounds/`, robí ich `tools/studio_bank.mjs`, číta ich vlastný dekóder
+  `live/flac_dec.mjs`) majú tiež všetky licenciu CC0 1.0: klavír, elektrické piano, oba organy, tenor saxofón, nylonová
+  gitara (Spanish Classical Guitar) a čistá elektrická gitara (EGuitar FSBS) z FreePats; sláčiky, trúbka, pozauna
+  a zvonkohra z Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE); basgitara z Fashionbass a súpravy
+  bicích z Big Rusty Drums od Karoryfer Samples; tlieskanie z World Percussion (FreePats).
 - Mac a Linux: aplikácia (engine s nízkym oneskorením, štúdio, taby, nahrávanie zosilňovača, VST3) je zatiaľ len pre
   Windows – engine používa zvuk Windows (WASAPI, ASIO) a systémové volania Windows a na Macu nebol nikdy zostavený ani
   otestovaný. Na Macu beží len samotná stránka `Vitrium.html` v aktuálnom Chrome alebo Edge (s dlhším oneskorením
