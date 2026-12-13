@@ -1,12 +1,15 @@
 // Builds src/jam_bank.js: the recorded instruments the Jam plays (all CC0 1.0):
 //   drums  – Big Rusty Drums by Karoryfer Samples (github.com/sfzinstruments/karoryfer.big-rusty-drums)
 //   bass   – Bass Guitar YR, picked + finger, by Andrea Biasior / FreePats (github.com/freepats/electric-bass-YR)
-//   guitar – Electric Guitar FSBS direct (DI) by FreePats (github.com/freepats/electric-guitar-FSBS-direct): power
-//            chords built from its single notes, played through Vitrium's own chain (LiveChain) with the factory
-//            presets "Classic rock" and "Metallica – Master of Puppets", as a guitarist would record them.
+//   guitar – Power Chords Std DI by Carbonthief (files.renoise.com/forum/downloads/Instruments/Carbonthief-Power_Chords_Std_DI):
+//            real sustained and palm-muted power chords E..D#, two takes each (left / right), played through
+//            Vitrium's own chain (LiveChain) with the factory presets "Classic rock" and "Metallica – Master of Puppets"
+//   keys   – Upright Piano KW (FreePats, Kawai upright), Rock Organ Emulation (FreePats, from setBfree),
+//            FM Piano 1 (FreePats, Yamaha DX7 electric piano from Hexter)
 // Everything is cut, mixed to mono and put one after another into ONE Ogg Opus stream (base64) with an index, so the
 // page decodes it in one call. Run (needs ffmpeg and the downloaded packs):
-//   node tools/jam_bank.mjs <folder with x_guitar, x_bass_pick, x_bass_finger, drums>
+//   node tools/jam_bank.mjs <download folder> [more folders]   (holding drums, x_bass_pick, x_bass_finger, x_pc
+//   (the .xrni unzipped), x_piano, x_organ, x_ep)
 // Copyright (C) 2026 the Vitrium authors. GNU GPL v3 or later (see LICENSE).
 import fs from 'fs';
 import os from 'os';
@@ -17,8 +20,10 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { LiveChain, extractWorkletSource } from '../live/dsp_host.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DL = process.argv[2];
-if (!DL || !fs.existsSync(DL)) { console.error('usage: node tools/jam_bank.mjs <download folder>'); process.exit(1); }
+const DLS = process.argv.slice(2);
+if (!DLS.length || !DLS.every((d) => fs.existsSync(d))) { console.error('usage: node tools/jam_bank.mjs <download folder> [more folders]'); process.exit(1); }
+const at = (sub) => { for (const d of DLS) if (fs.existsSync(path.join(d, sub))) return d; throw new Error('not found: ' + sub); };
+const inner = (sub) => { const d = path.join(at(sub), sub); return path.join(d, fs.readdirSync(d).find((f) => fs.statSync(path.join(d, f)).isDirectory())); };
 const FS = 48000;
 const one = (pat) => { const d = path.dirname(pat), b = path.basename(pat); const hit = fs.readdirSync(d).find((f) => f.startsWith(b)); if (!hit) throw new Error('missing ' + pat); return path.join(d, hit); };
 const read = (f) => { const b = execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', String(FS), '-'], { maxBuffer: 1 << 28 }); return new Float32Array(b.buffer, b.byteOffset, b.length >> 2).slice(); };
@@ -31,7 +36,7 @@ const out = []; // [name, Float32Array]
 const put = (name, x) => out.push([name, x]);
 
 // --- drums: close mic + overheads of the same hit, a few velocity layers, two round robins each ---
-const D = path.join(DL, 'drums', 'Samples');
+const D = path.join(at('drums'), 'drums', 'Samples');
 const drum = (name, dir, pre, mics, layers, rrs, sec) => {
   const set = [];
   for (const vl of layers) for (const rr of rrs) {
@@ -53,7 +58,7 @@ drum('crash', 'crash_17/cr', 'cr', [['cl', 1], ['oh', 0.8]], [5], [1, 2], 3.2);
 // --- bass: one sample per note E1..E2, picked and finger ---
 const NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 for (const [kind, dir] of [['bp', 'x_bass_pick'], ['bf', 'x_bass_finger']]) {
-  const base = fs.readdirSync(path.join(DL, dir))[0], sd = path.join(DL, dir, base, 'samples', kind === 'bp' ? 'pick' : 'finger');
+  const sd = path.join(inner(dir), 'samples', kind === 'bp' ? 'pick' : 'finger');
   for (let m = 28; m <= 40; m++) {
     const f = path.join(sd, (m === 40 ? 'E2' : NOTE[m % 12]) + '.flac'); if (!fs.existsSync(f)) continue; // finger: E1..D#2
     const x = read(f);
@@ -61,36 +66,35 @@ for (const [kind, dir] of [['bp', 'x_bass_pick'], ['bf', 'x_bass_finger']]) {
   }
 }
 
-// --- guitar: power chords from the DI notes, through Vitrium's chain ---
-const gdir = path.join(DL, 'x_guitar'), gbase = fs.readdirSync(gdir)[0], gs = path.join(gdir, gbase, 'samples', 'bridge');
+// --- keys: one sample every few semitones (the Jam resamples to the notes between), mono ---
 const NM = (s) => { const r = /^([A-G]#?)(\d)$/.exec(s); return 12 * (+r[2] + 1) + NOTE.indexOf(r[1]); };
-const di = {}; // midi -> file stem (the louder takes)
-for (const f of fs.readdirSync(gs)) { const r = /^([A-G]#?\d)_s(\d)_(\d\d)\.flac$/.exec(f); if (r) di[NM(r[1])] = `${r[1]}_s${r[2]}`; }
-const diNotes = Object.keys(di).map(Number).sort((a, b) => a - b);
-const diCache = {};
-const diNote = (m, rr) => { // the nearest sampled note, resampled to m
-  const s = diNotes.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a)), key = s + '_' + rr;
-  if (!diCache[key]) { const x = read(path.join(gs, `${di[s]}_0${rr}.flac`)); diCache[key] = x.subarray(onset(x, 0.01)); }
-  const x = diCache[key], r = Math.pow(2, (m - s) / 12), n = Math.floor((x.length - 2) / r), y = new Float32Array(Math.min(n, 4 * FS));
-  for (let i = 0; i < y.length; i++) { const p = i * r, j = p | 0, f = p - j; y[i] = x[j] + (x[j + 1] - x[j]) * f; }
-  return y;
+const keys = (kind, dir, re, pick, sec, fade, range, loop) => {
+  const sd = path.join(inner(dir), 'samples'), have = {};
+  for (const f of fs.readdirSync(sd)) { const r = re.exec(f); if (r) (have[NM(r[1])] = have[NM(r[1])] || []).push([r[2], f]); }
+  for (const m of Object.keys(have).map(Number).sort((x, y) => x - y)) {
+    if (m < range[0] || m > range[1]) continue;
+    const f = pick(have[m]); if (!f) continue;
+    const x = read(path.join(sd, f)), o = onset(x, 0.01);
+    if (!loop) { put(`${kind}${m}`, cut(x, o, sec, fade)); continue; }
+    // organ: attack, then one second that loops without a click (its end crossfaded into its start)
+    const a = Math.round(0.35 * FS), L = Math.round(1.0 * FS), X = Math.round(0.08 * FS), y = new Float32Array(a + L);
+    for (let i = 0; i < a + L; i++) y[i] = x[o + i];
+    for (let i = 0; i < X; i++) { const w = i / X; y[a + i] = x[o + a + i] * w + x[o + a + L + i] * (1 - w); }
+    put(`${kind}${m}`, y); loops[`${kind}${m}`] = a;
+  }
 };
-const chordDI = (r, mute, take) => { // strummed low to high; the two takes use other round robins and a looser hand
-  const ns = mute ? [r, r + 7] : [r, r + 7, r + 12], len = Math.round((mute ? 0.45 : 2.4) * FS), y = new Float32Array(len);
-  ns.forEach((m, si) => {
-    const x = diNote(m, 1 + ((si + take * 2) % 4)), off = Math.round(si * (mute ? 0.0025 : 0.007 + take * 0.003) * FS);
-    let lp1 = 0, lp2 = 0;
-    for (let i = 0; i + off < len && i < x.length; i++) {
-      let v = x[i];
-      if (mute) { // palm on the strings at the bridge: the top dies at once, the note in a moment
-        const a = 0.12; lp1 += (v - lp1) * a; lp2 += (lp1 - lp2) * a; v = lp2 * 1.6 * Math.exp(-i / (0.07 * FS));
-      }
-      y[i + off] += v;
-    }
-  });
-  const g = 0.45 / peak(y); for (let i = 0; i < len; i++) y[i] *= g;
-  return y;
-};
+const loops = {};
+keys('pn', 'x_piano', /^([A-G]#?\d)v([HL])\.flac$/, (l) => (l.find(([v]) => v === 'H') || l[0])[1], 3.0, 0.5, [40, 92]);
+keys('or', 'x_organ', /^([A-G]#?\d)(L)\.wav$/, (l) => l[0][1].replace(/L\.wav$/, 'L.wav'), 0, 0, [38, 92], true);
+keys('ep', 'x_ep', /^([A-G]#?\d)v(\d+)\.flac$/, (l) => (l.find(([v]) => v === '80') || l[0])[1], 2.6, 0.5, [40, 92]);
+
+// --- guitar: the real power chords (DI), through Vitrium's chain ---
+const PC = path.join(at('x_pc'), 'x_pc', 'SampleData'), PCN = ['E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B', 'C', 'C#', 'D', 'D#'];
+const pcFile = (k, mute, take) => { const n = (mute ? 25 : 0) + 2 * k + take; return path.join(PC, `Sample${String(n).padStart(2, '0')} (${PCN[k]} ${take ? 'R' : 'L'}).flac`); };
+const pcRaw = [];
+for (let k = 0; k < 12; k++) for (const mute of [false, true]) for (const take of [0, 1]) { const x = read(pcFile(k, mute, take)); pcRaw.push({ k, mute, take, x: cut(x, onset(x, 0.02), mute ? 0.45 : 2.4, mute ? 0.06 : 0.3) }); }
+const pcG = 0.45 / Math.max(...pcRaw.filter((c) => !c.mute).map((c) => peak(c.x))); // one gain for all: palm mutes keep their level
+const chordDI = (r, mute, take) => { const c = pcRaw.find((q) => q.k === r - 40 && q.mute === mute && q.take === take); return c.x.map((v) => v * pcG); };
 
 const require = createRequire(path.join(root, 'tests', 'test_app.mjs'));
 const { chromium } = require('playwright');
@@ -131,18 +135,18 @@ await browser.close();
 
 // --- one stream + index; each part normalised within its group so the Jam's levels stay as set in jamSynth ---
 const groups = {};
-for (const [n, x] of out) { const g = n.replace(/[\d_]+$/, '').replace(/^(b[pf]|g[rm][om]).*/, '$1'); (groups[g] = groups[g] || []).push(x); }
+for (const [n, x] of out) { const g = n.replace(/[\d_]+$/, '').replace(/^(b[pf]|g[rm]).*/, '$1'); (groups[g] = groups[g] || []).push(x); }
 for (const g in groups) { const p = Math.max(...groups[g].map(peak)); for (const x of groups[g]) for (let i = 0; i < x.length; i++) x[i] *= 0.95 / p; }
 const GAPS = Math.round(0.03 * FS), idx = {};
-let n = GAPS; for (const [name, x] of out) { idx[name] = [n, x.length]; n += x.length + GAPS; }
+let n = GAPS; for (const [name, x] of out) { idx[name] = loops[name] !== undefined ? [n, x.length, loops[name]] : [n, x.length]; n += x.length + GAPS; }
 const all = new Float32Array(n); for (const [name, x] of out) all.set(x, idx[name][0]);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'jambank-')), raw = path.join(tmp, 'a.f32'), ogg = path.join(tmp, 'a.ogg');
 fs.writeFileSync(raw, Buffer.from(all.buffer));
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'f32le', '-ar', String(FS), '-ac', '1', '-i', raw, '-c:a', 'libopus', '-b:a', '48k', '-application', 'audio', ogg]);
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'f32le', '-ar', String(FS), '-ac', '1', '-i', raw, '-c:a', 'libopus', '-b:a', '40k', '-vbr', 'constrained', '-application', 'audio', ogg]);
 const b64 = fs.readFileSync(ogg).toString('base64');
 const js = `// Recorded instruments for the Jam (made by tools/jam_bank.mjs – do not edit). All CC0 1.0: drums Big Rusty Drums
-// (Karoryfer Samples), bass Bass Guitar YR (Andrea Biasior / FreePats), guitar Electric Guitar FSBS direct (FreePats)
-// played through Vitrium's chain. One Ogg Opus stream at ${FS} Hz; idx: name -> [start, length] in samples at ${FS} Hz.
+// (Karoryfer Samples), bass Bass Guitar YR (Andrea Biasior / FreePats), guitar Power Chords Std DI (Carbonthief)
+// played through Vitrium's chain; keys Upright Piano KW, Rock Organ Emulation, FM Piano 1 (FreePats). One Ogg Opus stream at ${FS} Hz; idx: name -> [start, length, loop start (organ)] in samples at ${FS} Hz.
 const JAM_BANK = { rate: ${FS}, idx: ${JSON.stringify(idx)},
   ogg: '${b64}' };
 `;

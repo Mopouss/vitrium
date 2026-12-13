@@ -284,17 +284,28 @@ function jamBankAt(data, rate, idx0 = JAM_BANK.idx, rate0 = JAM_BANK.rate) { // 
 }
 function jamSampled(sy, bank, fs, N, rnd, style) {
   const D = bank.data, S = (t) => Math.round(t * fs), rr = () => (rnd() < 0.5 ? 1 : 2);
-  const play = (name, t, g, pan, opt = {}) => { // one sample onto the drum bus (wraps around the loop like the synth's hits)
+  const play = (name, t, g, pan, opt = {}) => { // one sample onto a bus (wraps around the loop like the synth's hits)
     const e = bank.idx[name]; if (!e) return false;
-    const [a, len] = e, r = opt.rate || 1, s0 = S(t), on = opt.dur ? Math.min(len / r, S(opt.dur)) : len / r, rel = S(opt.rel || 0.03), n = Math.min(Math.floor(len / r) - 1, Math.floor(on + rel));
-    const gl = g * (1 - pan) * 0.5, gr = g * (1 + pan) * 0.5, DL = sy.DL, DR = sy.DR;
+    const [a, len, ls] = e, r = opt.rate || 1, s0 = S(t), loop = ls !== undefined, end = len - 2;
+    const on = opt.dur ? (loop ? S(opt.dur) : Math.min(end / r, S(opt.dur))) : end / r, rel = S(opt.rel || 0.03), n = Math.floor(loop ? on + rel : Math.min(end / r, on + rel));
+    const gl = g * (1 - pan) * 0.5, gr = g * (1 + pan) * 0.5, BL = opt.keys ? sy.KL : sy.DL, BR = opt.keys ? sy.KR : sy.DR;
     for (let i = 0; i < n; i++) {
-      const p = i * r, j = p | 0, f = p - j, x = D[a + j] + (D[a + j + 1] - D[a + j]) * f, env = i < on ? 1 : 1 - (i - on) / rel, k = (((s0 + i) % N) + N) % N;
-      DL[k] += x * env * gl; DR[k] += x * env * gr;
+      let p = i * r; if (loop && p >= end) p = ls + ((p - ls) % (end - ls)); // the organ holds: its last second loops
+      const j = p | 0, f = p - j, x = D[a + j] + (D[a + j + 1] - D[a + j]) * f, env = i < on ? 1 : 1 - (i - on) / rel, k = (((s0 + i) % N) + N) % N;
+      BL[k] += x * env * gl; BR[k] += x * env * gr;
     }
     return true;
   };
-  const KIT = 5; // the kit's level next to the synthesized keys
+  const near = (kind, m) => { let best = null; for (let d = 0; d <= 12 && !best; d++) for (const s of [m - d, m + d]) if (!best && bank.idx[kind + s]) best = s; return best; };
+  const synthKeys = sy.keys, KEY = { piano: ['pn', 0.8, 0.3], organ: ['or', 0.5, 0.1], ep: ['ep', 0.5, 0.35] };
+  sy.keys = (sound, t, dur, notes, v) => { // recorded piano, organ and electric piano; the pad stays synthesized
+    const K = KEY[sound]; if (!K) return synthKeys(sound, t, dur, notes, v);
+    notes.forEach((m, i) => {
+      const s = near(K[0], m); if (s === null) return;
+      play(K[0] + s, t + (sound === 'organ' ? 0 : i * 0.004), K[1] * v, (m - 64) / 40, { rate: Math.pow(2, (m - s) / 12), dur, rel: K[2], keys: true });
+    });
+  };
+  const KIT = 5; // the kit's level next to the keys
   const layer = (v, ls) => ls[Math.min(ls.length - 1, Math.floor(v * ls.length * 0.999))];
   const heavy = style === 'metal' || style === 'rock';
   sy.kick = (t, v) => play(`kick${layer(v, [5, 9, 14])}_${rr()}`, t, KIT * (0.75 + 0.25 * v), 0);
