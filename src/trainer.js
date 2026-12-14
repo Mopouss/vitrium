@@ -72,7 +72,7 @@ function popPlace(p, btn) { // a card from the player bar: over its button, abov
   p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
   p.style.bottom = (innerHeight - top + 10) + 'px';
 }
-function popPlaceAll() { popPlace($('#trPop'), $('#plTrain')); popPlace($('#jamPop'), $('#plJam')); }
+function popPlaceAll() { popPlace($('#trPop'), $('#plTrain')); popPlace($('#jamPop'), $('#plJam')); popPlace($('#stmPop'), $('#plStm')); }
 function trnSetup() {
   const b = el('button', 'pl-btn pl-train', '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 19h4v-4h4v-4h4V7h4V3"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15 3h4v4"/></svg>');
   b.id = 'plTrain'; b.type = 'button'; b.title = tr('Tréner rýchlosti – slučka sa postupne zrýchľuje');

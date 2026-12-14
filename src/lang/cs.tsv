@@ -1583,3 +1583,31 @@ ux5gej	Na konci taktu přejde na sloku a opakuje ji
 klt3z6	Připravuji píseň…
 1vpx5lw	Píseň je připravená – zapni zvuk (Zapnout) a dej Hrát.
 1c9s3rr	Píseň se nepodařilo připravit ({err}).
+i3zeah	Nástroje
+1fgkckg	Nástroje ve skladbě
+qcd9gg	Bez kytary
+2h698v	Jen kytara
+kns6db	Nástroje – ztlum kytaru (nebo zpěv, bicí…) a hraj ji sám
+1y2mqpm	Vitrium rozdělí skladbu na nástroje a ty kterýkoli ztlumíš – třeba kytaru, a zahraješ ji sám.
+19x244l	Potřebuje model Demucs htdemucs_6s (55 MB) od Meta. Je určený jen pro výzkum, proto ho Vitrium nemá v sobě – stáhni si ho a načti. Pak všechno běží jen v tvém počítači.
+spx6oj	Načíst model…
+6cr4u5	Jiný model…
+fjoka9	Rozdělit skladbu
+16iscp5	Otevře stahování v prohlížeči (dl.fbaipublicfiles.com)
+6h2n8r	Kontroluji model…
+ziet6n	Toto není model Demucs (soubor .th).
+gnhttp	Tento model Vitrium neumí použít – potřebuje htdemucs_6s (Hybrid Transformer Demucs).
+14bcd1f	Nepodařilo se ({err}).
+1s8q2en	{s} s
+z7rxr8	{m} min
+1hkxfxx	Rozděluji… {p} % · zbývá asi {t}
+9rryil	Rozděluji… první část bude hotová za chvíli.
+1ilp0rr	Hotových je prvních {t} – ty už můžeš ztlumit.
+iowwmp	Hotovo za {t}. Klikni na nástroj, který chceš ztlumit.
+10wssv0	Skladba ještě není rozdělená. Trvá to asi půl až celou délku skladby, začátek je hotový dřív – skladba může mezitím hrát.
+9hh5l5	Hraje: {n} – klikni a ztlumí se (dvojklik: jen tento nástroj)
+m48g3k	Ztlumeno: {n} – klikni a zase hraje
+1c0p2uk	Skladba bez kytary (ztlumit nástroj)
+hb8e22	Klikni na Nástroje na vlně. Poprvé načti model Demucs – Stáhni model ho stáhne v prohlížeči.
+1ljfwhd	Rozdělit skladbu ji rozloží na bicí, basu, kytaru, zpěv, klavír a ostatní; začátek je hotový dřív.
+e3xr4z	Bez kytary ztlumí kytaru; klik na nástroj ho ztlumí nebo zapne, dvojklik nechá hrát jen ten jeden.

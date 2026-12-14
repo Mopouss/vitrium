@@ -48,6 +48,12 @@ const HELP = [
       ['Tlačidlá Sloha, Refrén a Break prepnú časť piesne na konci taktu a opakujú ju, Prechod zahrá prechod na bicie, Celá pieseň hrá všetko dokola.', { player: 1, jam: 1, s: '#jamParts' }],
       ['Iný nápad dá nové akordy a rytmus, Prekvap ma vyberie náhodný štýl; hmatník ukáže stupnicu, ktorá sedí.', { player: 1, jam: 1, s: '#jamIdea' }],
       ['Do Štúdia pošle akordy do Sprievodnej kapely, kde z nich spravíš pesničku.', { player: 1, jam: 1, s: '#jamPop' }]] },
+  { id: 'stems', t: 'Skladba bez gitary (stlmiť nástroj)', k: 'bez gitary odstranit gitaru stlmit gitaru vypnut gitaru zrusit gitaru nastroje oddelit rozdelit stopy stem spev vokal karaoke bicie basa klavir hrat namiesto gitaristu sam zahrat demucs',
+    ke: 'without guitar no guitar remove guitar mute guitar instruments separate split stems vocals karaoke drums bass piano play instead of the guitarist backing demucs', steps: [
+      ['Otvor prehrávač a načítaj pesničku.', { player: 1, s: '#plOpen' }],
+      ['Klikni na Nástroje na vlnovke. Prvýkrát načítaj model Demucs – Stiahnuť model ho stiahne v prehliadači.', { player: 1, s: '#plStm' }],
+      ['Rozdeliť skladbu ju rozloží na bicie, basu, gitaru, spev, klavír a ostatné; začiatok je hotový skôr.', { player: 1, stm: 1, s: '#stmPop' }],
+      ['Bez gitary stlmí gitaru; klik na nástroj ho stlmí alebo zapne, dvojklik nechá hrať len ten jeden.', { player: 1, stm: 1, s: '#stmPop' }]] },
   { id: 'trainer', t: 'Tréner rýchlosti (postupne zrýchľovať)', k: 'trener rychlosti postupne zrychlovat zrychluje rychlejsie dostat do tempa nacvicit cvicit rychly riff solo rychlost budovat stupnovat',
     ke: 'speed trainer gradually faster build up speed tempo practice fast riff ramp', steps: [
       ['Otvor prehrávač, načítaj pesničku a ťahaním po vlne označ ťažký úsek.', { player: 1, s: '#plWave' }],
@@ -232,6 +238,7 @@ async function helpDo(a) {
   if (a.tuner && $('#tuner').hidden) $('#tunerBtn').click();
   if (a.fb && !FB.open) fbShow(true);
   if (a.jam && $('#jamPop').hidden) jamShow(true);
+  if (a.stm) { if (!$('#stmPop')) { helpSay(el('div', 'hp-note', 'Táto časť je len v aplikácii Vitrium (nie v prehliadači).')); return; } if ($('#stmPop').hidden) stmShow(true); }
   if (a.set) { openSettings(true); helpFold(true); }
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const sel = a.set || a.s, e = sel && helpSpot(sel);

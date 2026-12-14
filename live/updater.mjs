@@ -24,7 +24,7 @@ export const UPDATE_FILES = ['Vitrium.html', 'live/engine.mjs', 'live/dsp_host.m
 // engine files added later travel in "more", which apps 1.0.x ignore. A package with them is made for apps
 // MORE_SINCE+ only (minShell), so a 1.0.x app takes the whole-installer path, which its own check still allows.
 // Newer apps need MORE_FILES and accept further live/*.mjs files there, so adding a file never locks them out.
-export const MORE_FILES = ['live/studio.mjs', 'live/studio_mix.mjs', 'live/studio_dsp.mjs', 'live/studio_sounds.mjs', 'live/studio_tabs.mjs', 'live/plugin_bridge.mjs', 'live/plugin_worker.mjs', 'live/flac.mjs', 'live/lame_mp3.mjs', 'live/studio_reamp.mjs', 'live/flac_dec.mjs', 'live/studio_rec.mjs'];
+export const MORE_FILES = ['live/studio.mjs', 'live/studio_mix.mjs', 'live/studio_dsp.mjs', 'live/studio_sounds.mjs', 'live/studio_tabs.mjs', 'live/plugin_bridge.mjs', 'live/plugin_worker.mjs', 'live/flac.mjs', 'live/lame_mp3.mjs', 'live/studio_reamp.mjs', 'live/flac_dec.mjs', 'live/studio_rec.mjs', 'live/demucs.mjs', 'live/demucs_worker.mjs', 'live/stems.mjs'];
 export const MORE_SINCE = '1.1.0';
 const MORE_RE = /^live\/[a-z0-9_]+\.mjs$/;
 export const packageFiles = (b) => ({ ...b.files, ...(b.more || {}) });

@@ -1583,3 +1583,31 @@ ux5gej	No fim do compasso passa para a estrofe e repete-a
 klt3z6	A preparar a música…
 1vpx5lw	A música está pronta – liga o som (Ligar) e carrega em Tocar.
 1c9s3rr	Não foi possível preparar a música ({err}).
+i3zeah	Instrumentos
+1fgkckg	Instrumentos da música
+qcd9gg	Sem guitarra
+2h698v	Só guitarra
+kns6db	Instrumentos – silencie a guitarra (ou a voz, a bateria…) e toque você mesmo
+1y2mqpm	O Vitrium separa a música em instrumentos e você silencia qualquer um deles – a guitarra, por exemplo, e toca você mesmo.
+19x244l	Precisa do modelo Demucs htdemucs_6s (55 MB) da Meta. Ele é só para pesquisa, por isso o Vitrium não o inclui – baixe-o e carregue-o. Depois tudo roda só no seu computador.
+spx6oj	Carregar o modelo…
+6cr4u5	Outro modelo…
+fjoka9	Separar a música
+16iscp5	Abre o download no navegador (dl.fbaipublicfiles.com)
+6h2n8r	Verificando o modelo…
+ziet6n	Isto não é um modelo Demucs (um arquivo .th).
+gnhttp	O Vitrium não consegue usar este modelo – ele precisa do htdemucs_6s (Hybrid Transformer Demucs).
+14bcd1f	Não deu certo ({err}).
+1s8q2en	{s} s
+z7rxr8	{m} min
+1hkxfxx	Separando… {p} % · faltam cerca de {t}
+9rryil	Separando… a primeira parte fica pronta em instantes.
+1ilp0rr	Os primeiros {t} estão prontos – já dá para silenciá-los.
+iowwmp	Pronto em {t}. Clique no instrumento que quer silenciar.
+10wssv0	A música ainda não está separada. Leva de metade a toda a duração da música; o começo fica pronto antes – a música pode tocar enquanto isso.
+9hh5l5	Tocando: {n} – clique para silenciar (clique duplo: só este instrumento)
+m48g3k	Silenciado: {n} – clique e volta a tocar
+1c0p2uk	Uma música sem a guitarra (silenciar um instrumento)
+hb8e22	Clique em Instrumentos na forma de onda. Na primeira vez, carregue o modelo Demucs – o botão “Baixe o modelo” o baixa no navegador.
+1ljfwhd	Separar a música a divide em bateria, baixo, guitarra, voz, piano e o resto; o começo fica pronto antes.
+e3xr4z	Sem guitarra silencia a guitarra; um clique num instrumento o silencia ou o traz de volta, um clique duplo deixa tocar só esse.

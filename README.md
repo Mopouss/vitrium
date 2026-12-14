@@ -90,6 +90,11 @@ more of latency – use the app there.
   distorted guitars the roots usually are but major and minor often get mixed up. It knows major and minor chords only.
   **Scales** shows the fretboard with a scale in the song's key (or one you pick) and lights up the note you play; the
   **speed trainer** plays the loop a little faster every few passes until it reaches your target.
+  **Instruments (app)** splits the song into drums, bass, guitar, vocals, piano and the rest, so you can mute the
+  guitar (or any part) and play it yourself – the change is heard at once, and the beginning is ready long before the
+  rest. It runs Demucs (htdemucs_6s by Meta) on your own computer with Vitrium's own engine, but the model itself is not
+  included: its weights are licensed for research only, so you download the 55 MB file once and load it (the card has
+  both buttons). On a 6-core PC a 4-minute song takes about two minutes.
 - **Jam:** the Jam button in the header makes a backing loop on the spot – drums, bass and keys in 7 styles (rock,
   blues, metal, funk, pop, calm, drone on one chord), in the key and tempo you choose – and you play over it. "Another
   idea" makes a new one, "To the Studio" sends its chords to the backing band. Everything is synthesized by Vitrium.
@@ -266,6 +271,7 @@ node tests/test_midi.mjs                 # MIDI control: learn, buttons, switche
 node tests/test_chain.mjs                # pedal order and two amps: UI, presets, scenes, MIDI (Chromium)
 node tests/test_player.mjs               # practice player DSP: speed without a change of key, key, A-B loop, end, engine
 node tests/test_player_page.mjs out      # practice player bar in Chromium and in the app (engine plays the song)
+node tests/test_stems.mjs                # instruments of the song: resampler, segments, card; with VITRIUM_DEMUCS=<.th> the split
 node tests/test_chords.mjs out           # chords and key of synthesized songs, the Chords button in Chromium and the app
 node tests/test_harmony.mjs              # harmonizer: pitch tracker, notes in the key, the pedal in the page
 node tests/test_tuner.mjs out            # tuner: all strings at once on synthesized strums, needle / strobe / all strings in the app
@@ -300,6 +306,9 @@ pass on must stay under the GPL, with its source code, so nobody can turn Vitriu
 The name **Vitrium** and the V logo are not part of that license: changed versions must carry another name and logo.
 Fonts: Instrument Serif and Instrument Sans (SIL Open Font License, `src/fonts`). NAM support (`src/dsp_nam.js`) is
 Vitrium's own code written after the MIT-licensed NeuralAmpModelerCore by Steven Atkinson (same weight order and maths).
+The instrument separation (`live/demucs.mjs`) is Vitrium's own code written after the MIT-licensed Demucs by Meta
+(Hybrid Transformer Demucs, same weights and maths); the Demucs model weights are not part of Vitrium (research-only
+license) – each user downloads them from Meta.
 MP3 export uses LAME (https://lame.sourceforge.net) through lamejs 1.2.1 by Alex Zhukov (https://github.com/zhuker/lamejs),
 GNU LGPL 3.0, kept unchanged in `live/lame_mp3.mjs`. The FLAC encoder (`live/flac.mjs`) is Vitrium's own code.
 The Jam's recorded instruments (`src/jam_bank.js`, made by `tools/jam_bank.mjs`) are all CC0 1.0: drums from Big Rusty Drums by

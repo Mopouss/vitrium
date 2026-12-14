@@ -22,6 +22,7 @@ import { WavRecorder, makeRecRing, drainRecRing } from './recorder.mjs';
 import { latestRelease, installUpdate, downloadSetup } from './updater.mjs';
 import { createStudio } from './studio.mjs';
 import { startBridge, BRIDGE } from './plugin_bridge.mjs';
+import { stemsEngine } from './stems.mjs';
 
 export const VERSION = '1.2';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -203,6 +204,8 @@ export function startEngine(opts = {}) {
   const playerCtl = new SharedArrayBuffer(8 * 16), pc = new Float64Array(playerCtl);
   pc[PLC.SPEED] = 1; pc[PLC.VOL] = 1; pc[PLC.RATE] = 48000;
   let playerSh = null; // { ctl, L, R, D } or null
+  // the player song's instruments (Demucs; the model is the user's own file, kept in modelDir)
+  const stems = stemsEngine({ dir: opts.modelDir || (FAKE ? path.join(recDir, '..', 'models') : path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Vitrium', 'models')) });
   const playerState = () => ({ loaded: !!playerSh, pos: pc[PLC.POS], play: pc[PLC.PLAY], len: pc[PLC.LEN], end: pc[PLC.END], rate: pc[PLC.RATE], loop: pc[PLC.LOOP], a: pc[PLC.A], b: pc[PLC.B], jat: pc[PLC.JAT] });
   // own amp capture (reamp): the capture signal, the recording and their controls, read by the audio thread (see LiveChain.reamp)
   let reampSh = null; // { ctl, x, y, rate } or null
@@ -653,6 +656,7 @@ export function startEngine(opts = {}) {
         return;
       }
       if (u.pathname === '/api/player/state') { json(res, playerState()); return; }
+      if (u.pathname === '/api/stems/state') { json(res, { ...stems.state(), song: !!playerSh && stems.song() === playerSh }); return; }
       if (u.pathname === '/api/reamp/state') { json(res, reampState()); return; }
       if (u.pathname === '/api/vst') { json(res, vstState()); return; }
       if (u.pathname === '/api/reamp/take') { // the recording of the amp (raw mono float32, same index as the signal)
@@ -674,7 +678,7 @@ export function startEngine(opts = {}) {
       // only the Vitrium page itself may send commands (custom header = no cross-site form posts)
       if (!originOk(req) || req.headers['x-vitrium'] !== '1') { res.writeHead(403); res.end(); return; }
       let body;
-      try { body = await readBody(req, u.pathname === '/api/studio/import' || u.pathname === '/api/player/load' || u.pathname === '/api/reamp/load' ? 512 << 20 : 16 << 20); } catch (e) { json(res, { ok: false, error: e.message }, 413); return; }
+      try { body = await readBody(req, u.pathname === '/api/studio/import' || u.pathname === '/api/player/load' || u.pathname === '/api/reamp/load' || u.pathname === '/api/stems/model' ? 512 << 20 : 16 << 20); } catch (e) { json(res, { ok: false, error: e.message }, 413); return; }
       try {
         if (u.pathname === '/api/start') {
           const cfg = JSON.parse(body.toString('utf8') || '{}');
@@ -736,12 +740,12 @@ export function startEngine(opts = {}) {
           return;
         }
         if (u.pathname === '/api/record') { const c = JSON.parse(body.toString('utf8') || '{}'); json(res, { ok: true, ...(c.on ? startRecording() : await stopRecording()) }); return; }
-        if (u.pathname === '/api/open') { // only donation / project pages, only https
+        if (u.pathname === '/api/open') { // only donation / project pages and the Demucs model download, only https
           const c = JSON.parse(body.toString('utf8') || '{}');
           let ok = false;
           try {
             const t = new URL(String(c.url));
-            ok = t.protocol === 'https:' && /(^|\.)(ko-fi\.com|buymeacoffee\.com|paypal\.me|paypal\.com|github\.com|patreon\.com|revolut\.me|liberapay\.com)$/.test(t.hostname);
+            ok = t.protocol === 'https:' && (t.hostname === 'dl.fbaipublicfiles.com' && t.pathname.startsWith('/demucs/') || /(^|\.)(ko-fi\.com|buymeacoffee\.com|paypal\.me|paypal\.com|github\.com|patreon\.com|revolut\.me|liberapay\.com)$/.test(t.hostname));
             if (ok) { if (opts.openExternal) opts.openExternal(t.href); else if (process.platform === 'win32') exec(`start "" "${t.href}"`); }
           } catch (e) { ok = false; }
           json(res, { ok }); return;
@@ -777,6 +781,7 @@ export function startEngine(opts = {}) {
         if (u.pathname === '/api/player/load') { // practice player: interleaved stereo float32 (or 16-bit, fmt=s16) decoded by the page; empty = no song
           const s16 = u.searchParams.get('fmt') === 's16', n = s16 ? body.length >> 2 : body.length >> 3, rate = Number(u.searchParams.get('rate')) || 48000;
           pc[PLC.PLAY] = 0;
+          stems.drop();
           if (!n) playerSh = null;
           else {
             const sh = { ctl: playerCtl, L: new SharedArrayBuffer(4 * n), R: new SharedArrayBuffer(4 * n), D: new SharedArrayBuffer(4 * (n >> 2)) };
@@ -838,6 +843,17 @@ export function startEngine(opts = {}) {
           } else if (c.mode === 'stop') I[0] = 0;
           json(res, { ok: true, ...reampState() });
           return;
+        }
+        if (u.pathname === '/api/stems/model') { // the user's Demucs model file (htdemucs_6s .th), checked, then kept
+          json(res, body.length ? await stems.setModel(body, u.searchParams.get('name') || '') : { ok: false, error: 'empty' }); return;
+        }
+        if (u.pathname.startsWith('/api/stems/')) { // run (separate the player's song), gains { gains: [per source] }, stop
+          const c = JSON.parse(body.toString('utf8') || '{}'), op = u.pathname.slice(11);
+          let r = { ok: false, error: 'op' };
+          if (op === 'run') r = stems.run(playerSh, pc[PLC.RATE]);
+          else if (op === 'gains') r = { ok: stems.gains(c.gains, playerSh) };
+          else if (op === 'stop') { stems.stop(); r = { ok: true }; }
+          json(res, { ...r, ...stems.state(), song: !!playerSh && stems.song() === playerSh }); return;
         }
         if (u.pathname === '/api/player') { // { play, pos (jump), speed, pitch, vol, loop, a, b, jto + jat (jump on reaching jat) }
           const c = JSON.parse(body.toString('utf8') || '{}'), fin = (v) => typeof v === 'number' && Number.isFinite(v);

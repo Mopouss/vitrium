@@ -1583,3 +1583,31 @@ ux5gej	Na końcu taktu przechodzi do zwrotki i ją powtarza
 klt3z6	Przygotowuję utwór…
 1vpx5lw	Utwór jest gotowy – włącz dźwięk (Włącz) i naciśnij Graj.
 1c9s3rr	Nie udało się przygotować utworu ({err}).
+i3zeah	Instrumenty
+1fgkckg	Instrumenty w utworze
+qcd9gg	Bez gitary
+2h698v	Tylko gitara
+kns6db	Instrumenty – wycisz gitarę (albo wokal, perkusję…) i zagraj ją sam
+1y2mqpm	Vitrium rozdziela utwór na instrumenty, a ty wyciszasz dowolny z nich – na przykład gitarę, i grasz ją sam.
+19x244l	Potrzebny jest model Demucs htdemucs_6s (55 MB) od Meta. Jest przeznaczony tylko do badań, dlatego Vitrium go nie zawiera – pobierz go i wczytaj. Potem wszystko działa tylko na twoim komputerze.
+spx6oj	Wczytaj model…
+6cr4u5	Inny model…
+fjoka9	Rozdziel utwór
+16iscp5	Otwiera pobieranie w przeglądarce (dl.fbaipublicfiles.com)
+6h2n8r	Sprawdzam model…
+ziet6n	To nie jest model Demucs (plik .th).
+gnhttp	Vitrium nie może użyć tego modelu – potrzebny jest htdemucs_6s (Hybrid Transformer Demucs).
+14bcd1f	Nie udało się ({err}).
+1s8q2en	{s} s
+z7rxr8	{m} min
+1hkxfxx	Rozdzielam… {p} % · zostało około {t}
+9rryil	Rozdzielam… pierwsza część zaraz będzie gotowa.
+1ilp0rr	Gotowe są pierwsze {t} – te możesz już wyciszyć.
+iowwmp	Gotowe w {t}. Kliknij instrument, który chcesz wyciszyć.
+10wssv0	Utwór nie jest jeszcze rozdzielony. Trwa to mniej więcej od połowy do całej długości utworu; początek jest gotowy wcześniej – utwór może w tym czasie grać.
+9hh5l5	Gra: {n} – kliknij, aby wyciszyć (dwuklik: tylko ten instrument)
+m48g3k	Wyciszone: {n} – kliknij, a znów zagra
+1c0p2uk	Utwór bez gitary (wycisz instrument)
+hb8e22	Kliknij Instrumenty na fali. Za pierwszym razem wczytaj model Demucs – Pobierz model ściągnie go w przeglądarce.
+1ljfwhd	Rozdziel utwór dzieli go na perkusję, bas, gitarę, wokal, pianino i resztę; początek jest gotowy wcześniej.
+e3xr4z	Bez gitary wycisza gitarę; kliknięcie instrumentu wycisza go lub włącza, dwuklik zostawia grający tylko ten jeden.

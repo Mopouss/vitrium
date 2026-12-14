@@ -171,6 +171,11 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
   ale dur a mol sa často pomýlia. Pozná iba durové a molové akordy.
   **Stupnice** ukážu hmatník so stupnicou v tónine skladby (alebo vo vybranej) a rozsvietia tón, ktorý hráš;
   **tréner rýchlosti** hrá slučku každých pár opakovaní o kúsok rýchlejšie, až kým nedosiahne tvoj cieľ.
+  **Nástroje (aplikácia)** rozdelia skladbu na bicie, basu, gitaru, spev, klavír a ostatné, takže gitaru (alebo
+  čokoľvek) stlmíš a zahráš ju sám – zmena je počuť hneď a začiatok je hotový dávno pred koncom. Beží na tom Demucs
+  (htdemucs_6s od Meta) v tvojom počítači na vlastnom engine Vitria, samotný model však vo Vitriu nie je: jeho váhy
+  majú licenciu len na výskum, preto si 55 MB súbor raz stiahneš a načítaš (obe tlačidlá sú v okienku). Na 6-jadrovom
+  počítači trvá 4-minútová skladba asi dve minúty.
 - **Jam:** tlačidlo Jam v hlavičke vytvorí slučku na mieste – bicie, basa a klávesy v 7 štýloch (rock, blues, metal,
   funk, pop, pokojné, drone na jednom akorde), v tónine a tempe, ktoré si vyberieš – a ty do nej hráš. „Iný nápad“
   vytvorí novú, „Do Štúdia“ pošle jej akordy sprievodnej kapele. Všetko syntetizuje Vitrium samo.
@@ -237,6 +242,9 @@ Gombík pod pedálom ho zapne/vypne. **Pravý klik = priradiť MIDI ovládač.**
   (licencia MIT; rovnaké poradie váh aj výpočty). Export do MP3 používa LAME (https://lame.sourceforge.net) cez
   lamejs 1.2.1 od Alexa Zhukova (https://github.com/zhuker/lamejs), licencia GNU LGPL 3.0, nezmenený v
   `live/lame_mp3.mjs`. Kóder FLAC (`live/flac.mjs`) je vlastný kód Vitria.
+  Oddeľovanie nástrojov (`live/demucs.mjs`) je vlastný kód Vitria napísaný podľa Demucs od Meta (licencia MIT; Hybrid
+  Transformer Demucs, rovnaké váhy aj výpočty); váhy modelu Demucs do Vitria nepatria (licencia len na výskum) – každý
+  si ich stiahne od Meta sám.
   Nahraté nástroje Jamu (`src/jam_bank.js`, robí ho `tools/jam_bank.mjs`) majú všetky licenciu CC0 1.0: bicie z Big Rusty
   Drums od Karoryfer Samples, basa z Bass Guitar YR od Andreu Biasiora (FreePats), gitara z Power Chords Std DI od
   Carbonthiefa (zahraná cez zosilňovač a reprobox Vitria), klávesy z Upright Piano KW, Rock Organ Emulation a FM Piano 1

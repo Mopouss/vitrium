@@ -120,6 +120,7 @@ async function plLoadPcm(name, L, R, rate, ch) {
     if (LIVE) plSend({ speed: PLY.speed, pitch: PLY.pitch, vol: PLY.vol, loop: false, a: 0, b: 0 });
     else plSendSong();
     if (ch) { PLY.chId++; PLY.ch = ch; PLY.chBusy = false; } else plChordsRun(L, R, ab.sampleRate);
+    stmReset(); // the engine let the old song's instruments go
     plMsg(''); plUi(); plKick();
   }
 }
@@ -177,7 +178,7 @@ function plShow(on) {
   PLY.open = on; $('#player').hidden = !on; document.body.classList.toggle('pl-open', on);
   $('#playerBtn').classList.toggle('on', on); $('#playerBtn').setAttribute('aria-expanded', on);
   if (!on && PLY.play) plPlay(false);
-  if (!on) { if (typeof jamShow === 'function') jamShow(false); const t = $('#trPop'); if (t) t.hidden = true; } // its cards go with it
+  if (!on) { if (typeof jamShow === 'function') jamShow(false); for (const id of ['#trPop', '#stmPop']) { const t = $(id); if (t) t.hidden = true; } } // its cards go with it
   plKick();
 }
 
@@ -196,7 +197,7 @@ function plUi() {
   cb.title = tr('Akordy skladby – len odhad: s čistou gitarou alebo klavírom a basou väčšinou sedia, v hustom mixe so skreslenými gitarami sa často pomýli dur a mol. Rozoznáva durové a molové akordy.')
     + (K ? '\n' + tr('Tónina (odhad): {k}', { k: chName(K.root, K.minor, PLY.pitch).replace(/m$/, '') + ' ' + tr(K.minor ? 'mol' : 'dur') }) + (PLY.ch.tuning ? ' · ' + tr('naladenie {c} centov', { c: (PLY.ch.tuning > 0 ? '+' : '') + PLY.ch.tuning }) : '') : '');
   cb.setAttribute('aria-label', tr('Akordy (odhad)'));
-  plChordShow(); trnStatus(); jamStatus(); // the speed trainer and Jam cards follow the song
+  plChordShow(); trnStatus(); jamStatus(); stmUi(); // the speed trainer, Jam and instrument cards follow the song
 }
 // one frame of the waveform, the A-B section, the playhead and the time; runs on while the song plays or a drag is on
 function plKick() { if (!PLY.raf) PLY.raf = requestAnimationFrame(plFrame); }
@@ -248,6 +249,8 @@ function plDraw() {
       g.fillStyle = '#ffd58f'; g.fillText(name, x0 + 4 * dpr, 2 * dpr); lastX = x0;
     });
   }
+  const sr = typeof STM === 'object' && STM.st && STM.st.song && STM.st.busy ? STM.st.ready : 0;
+  if (sr > 0) { g.fillStyle = 'rgba(126, 220, 160, .8)'; g.fillRect(0, h - Math.ceil(2 * dpr), Math.round(X(Math.min(PLY.len, sr))), Math.ceil(2 * dpr)); } // the part with its instruments ready
   g.fillStyle = '#fff'; g.fillRect(Math.min(w - Math.ceil(dpr), Math.round(xp)), 0, Math.ceil(dpr), h);
 }
 

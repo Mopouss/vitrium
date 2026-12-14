@@ -65,7 +65,10 @@
           "lame_mp3.mjs",
           "studio_reamp.mjs",
           "flac_dec.mjs",
-          "studio_rec.mjs"
+          "studio_rec.mjs",
+          "demucs.mjs",
+          "demucs_worker.mjs",
+          "stems.mjs"
         ]
       },
       {

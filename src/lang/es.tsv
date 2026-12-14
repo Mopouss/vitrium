@@ -1583,3 +1583,31 @@ ux5gej	Al final del compás pasa a la estrofa y la repite
 klt3z6	Preparando la canción…
 1vpx5lw	La canción está lista – activa el sonido (Encender) y pulsa Reproducir.
 1c9s3rr	No se pudo preparar la canción ({err}).
+i3zeah	Instrumentos
+1fgkckg	Instrumentos de la canción
+qcd9gg	Sin guitarra
+2h698v	Solo guitarra
+kns6db	Instrumentos – silencia la guitarra (o la voz, la batería…) y tócala tú
+1y2mqpm	Vitrium separa la canción en sus instrumentos y tú silencias el que quieras – la guitarra, por ejemplo, y la tocas tú.
+19x244l	Necesita el modelo Demucs htdemucs_6s (55 MB) de Meta. Es solo para investigación, por eso Vitrium no lo incluye – descárgalo y cárgalo. Después todo funciona solo en tu ordenador.
+spx6oj	Cargar el modelo…
+6cr4u5	Otro modelo…
+fjoka9	Separar la canción
+16iscp5	Abre la descarga en tu navegador (dl.fbaipublicfiles.com)
+6h2n8r	Comprobando el modelo…
+ziet6n	Esto no es un modelo Demucs (un archivo .th).
+gnhttp	Vitrium no puede usar este modelo – necesita htdemucs_6s (Hybrid Transformer Demucs).
+14bcd1f	No ha funcionado ({err}).
+1s8q2en	{s} s
+z7rxr8	{m} min
+1hkxfxx	Separando… {p} % · faltan unos {t}
+9rryil	Separando… la primera parte estará lista en un momento.
+1ilp0rr	Los primeros {t} ya están listos – ya puedes silenciarlos.
+iowwmp	Listo en {t}. Haz clic en el instrumento que quieras silenciar.
+10wssv0	La canción aún no está separada. Tarda entre la mitad y toda la duración de la canción; el principio está listo antes – la canción puede sonar mientras tanto.
+9hh5l5	Suena: {n} – haz clic para silenciarlo (doble clic: solo este instrumento)
+m48g3k	Silenciado: {n} – haz clic y vuelve a sonar
+1c0p2uk	Una canción sin la guitarra (silenciar un instrumento)
+hb8e22	Haz clic en Instrumentos sobre la onda. La primera vez carga el modelo Demucs – el botón «Descarga el modelo» lo baja en tu navegador.
+1ljfwhd	Separar la canción la divide en batería, bajo, guitarra, voz, piano y el resto; el principio está listo antes.
+e3xr4z	Sin guitarra silencia la guitarra; un clic en un instrumento lo silencia o lo vuelve a activar, un doble clic deja sonar solo ese.

@@ -1583,3 +1583,31 @@ ux5gej	Am Taktende wechselt es zur Strophe und wiederholt sie
 klt3z6	Der Song wird erstellt…
 1vpx5lw	Der Song ist fertig – schalte den Ton ein (Einschalten) und drücke Abspielen.
 1c9s3rr	Der Song konnte nicht erstellt werden ({err}).
+i3zeah	Instrumente
+1fgkckg	Instrumente im Song
+qcd9gg	Ohne Gitarre
+2h698v	Nur Gitarre
+kns6db	Instrumente – schalte die Gitarre (oder Gesang, Schlagzeug…) stumm und spiel sie selbst
+1y2mqpm	Vitrium zerlegt den Song in seine Instrumente und du schaltest jedes davon stumm – zum Beispiel die Gitarre, und spielst sie selbst.
+19x244l	Dafür braucht es das Demucs-Modell htdemucs_6s (55 MB) von Meta. Es ist nur für die Forschung gedacht, deshalb ist es nicht in Vitrium enthalten – lade es herunter und öffne es. Danach läuft alles nur auf deinem Computer.
+spx6oj	Modell laden…
+6cr4u5	Anderes Modell…
+fjoka9	Song zerlegen
+16iscp5	Öffnet den Download im Browser (dl.fbaipublicfiles.com)
+6h2n8r	Prüfe das Modell…
+ziet6n	Das ist kein Demucs-Modell (eine .th-Datei).
+gnhttp	Dieses Modell kann Vitrium nicht verwenden – es braucht htdemucs_6s (Hybrid Transformer Demucs).
+14bcd1f	Das hat nicht geklappt ({err}).
+1s8q2en	{s} s
+z7rxr8	{m} min
+1hkxfxx	Zerlege… {p} % · noch etwa {t}
+9rryil	Zerlege… der erste Teil ist gleich fertig.
+1ilp0rr	Die ersten {t} sind fertig – die kannst du schon stummschalten.
+iowwmp	Fertig in {t}. Klicke auf das Instrument, das du stummschalten willst.
+10wssv0	Der Song ist noch nicht zerlegt. Das dauert etwa die halbe bis ganze Länge des Songs; der Anfang ist früher fertig – der Song kann solange laufen.
+9hh5l5	Spielt: {n} – klicken zum Stummschalten (Doppelklick: nur dieses Instrument)
+m48g3k	Stumm: {n} – klicken und es spielt wieder
+1c0p2uk	Ein Song ohne Gitarre (ein Instrument stummschalten)
+hb8e22	Klicke auf Instrumente auf der Wellenform. Beim ersten Mal lade das Demucs-Modell – der Knopf „Lade das Modell herunter“ holt es im Browser.
+1ljfwhd	Song zerlegen teilt ihn in Schlagzeug, Bass, Gitarre, Gesang, Klavier und den Rest; der Anfang ist früher fertig.
+e3xr4z	Ohne Gitarre schaltet die Gitarre stumm; ein Klick auf ein Instrument schaltet es stumm oder wieder an, ein Doppelklick lässt nur dieses spielen.
