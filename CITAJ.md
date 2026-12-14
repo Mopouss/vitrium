@@ -175,7 +175,10 @@ ho môžeš vnímať ako oneskorenie – ak ti vadí, vypni ho.
   čokoľvek) stlmíš a zahráš ju sám – zmena je počuť hneď a začiatok je hotový dávno pred koncom. Beží na tom Demucs
   (htdemucs_6s od Meta) v tvojom počítači na vlastnom engine Vitria, samotný model však vo Vitriu nie je: jeho váhy
   majú licenciu len na výskum, preto si 55 MB súbor raz stiahneš a načítaš (obe tlačidlá sú v okienku). Na 6-jadrovom
-  počítači trvá 4-minútová skladba asi dve minúty.
+  počítači trvá 4-minútová skladba asi dve minúty. Rozdelená skladba sa zapamätá (bezstratovo, posledných 40 skladieb
+  alebo 2 GB v `%LOCALAPPDATA%\Vitrium\stems`), takže keď ju otvoríš znova, je späť za pár sekúnd; **Uložiť stopy**
+  zapíše každý nástroj – aj mix, ako ho práve počuješ, napríklad bez gitary – ako FLAC alebo WAV do
+  `Hudba\Vitrium\Nástroje\<skladba>`.
 - **Jam:** tlačidlo Jam v hlavičke vytvorí slučku na mieste – bicie, basa a klávesy v 7 štýloch (rock, blues, metal,
   funk, pop, pokojné, drone na jednom akorde), v tónine a tempe, ktoré si vyberieš – a ty do nej hráš. „Iný nápad“
   vytvorí novú, „Do Štúdia“ pošle jej akordy sprievodnej kapele. Všetko syntetizuje Vitrium samo.

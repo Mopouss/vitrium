@@ -94,7 +94,10 @@ more of latency – use the app there.
   guitar (or any part) and play it yourself – the change is heard at once, and the beginning is ready long before the
   rest. It runs Demucs (htdemucs_6s by Meta) on your own computer with Vitrium's own engine, but the model itself is not
   included: its weights are licensed for research only, so you download the 55 MB file once and load it (the card has
-  both buttons). On a 6-core PC a 4-minute song takes about two minutes.
+  both buttons). On a 6-core PC a 4-minute song takes about two minutes. A split song is remembered (losslessly, the
+  last 40 songs or 2 GB in `%LOCALAPPDATA%\Vitrium\stems`), so it comes back in a few seconds when you open it again;
+  **Save the parts** writes each instrument – and the mix as you hear it, e.g. without the guitar – as FLAC or WAV to
+  `Music\Vitrium\Instruments\<song>`.
 - **Jam:** the Jam button in the header makes a backing loop on the spot – drums, bass and keys in 7 styles (rock,
   blues, metal, funk, pop, calm, drone on one chord), in the key and tempo you choose – and you play over it. "Another
   idea" makes a new one, "To the Studio" sends its chords to the backing band. Everything is synthesized by Vitrium.
@@ -271,7 +274,8 @@ node tests/test_midi.mjs                 # MIDI control: learn, buttons, switche
 node tests/test_chain.mjs                # pedal order and two amps: UI, presets, scenes, MIDI (Chromium)
 node tests/test_player.mjs               # practice player DSP: speed without a change of key, key, A-B loop, end, engine
 node tests/test_player_page.mjs out      # practice player bar in Chromium and in the app (engine plays the song)
-node tests/test_stems.mjs                # instruments of the song: resampler, segments, card; with VITRIUM_DEMUCS=<.th> the split
+node tests/test_stems.mjs                # instruments of the song: resampler, segments, card; with VITRIUM_DEMUCS=<.th> the split,
+                                         # the cache (same song again) and Save the parts (FLAC / WAV)
 node tests/test_chords.mjs out           # chords and key of synthesized songs, the Chords button in Chromium and the app
 node tests/test_harmony.mjs              # harmonizer: pitch tracker, notes in the key, the pedal in the page
 node tests/test_tuner.mjs out            # tuner: all strings at once on synthesized strums, needle / strobe / all strings in the app

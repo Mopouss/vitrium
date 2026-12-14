@@ -1764,6 +1764,7 @@ body.fb-open .wrap { padding-bottom: 290px; }
 .stm-quick { display: flex; gap: 6px; margin-bottom: 8px; }
 .stm-quick .small-btn { flex: 1 1 0; justify-content: center; min-width: 0; }
 .stm-quick .small-btn.on { background: var(--accent); color: #111; border-color: transparent; }
+.stm-save select { flex: 0 0 auto; min-width: 86px; font-size: 12.5px; font-weight: 600; } /* the app's own select look (arrow), FLAC / WAV */
 .stm-status { margin: 4px 0 8px; }
 .stm-status.warn { color: var(--warn); }
 .stm-bar { height: 6px; margin: -2px 0 10px; border-radius: 3px; background: rgba(255, 255, 255, .1); overflow: hidden; }

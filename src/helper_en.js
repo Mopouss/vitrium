@@ -152,6 +152,7 @@
     'Klikni na Nástroje na vlnovke. Prvýkrát načítaj model Demucs – Stiahnuť model ho stiahne v prehliadači.': 'Click Instruments on the waveform. The first time, load the Demucs model – Download the model gets it in your browser.',
     'Rozdeliť skladbu ju rozloží na bicie, basu, gitaru, spev, klavír a ostatné; začiatok je hotový skôr.': 'Split the song breaks it into drums, bass, guitar, vocals, piano and the rest; the beginning is ready sooner.',
     'Bez gitary stlmí gitaru; klik na nástroj ho stlmí alebo zapne, dvojklik nechá hrať len ten jeden.': 'No guitar mutes the guitar; a click on an instrument mutes it or brings it back, a double-click leaves only that one playing.',
+    'Rozdelená skladba sa zapamätá – keď ju otvoríš znova, nástroje sa načítajú za pár sekúnd. Uložiť stopy zapíše každý nástroj (a mix, ako práve hrá) ako FLAC alebo WAV do Hudba\\Vitrium\\Nástroje.': 'A split song is remembered – open it again and the instruments load in a few seconds. Save the parts writes each instrument (and the mix as it plays now) as FLAC or WAV to Music\\Vitrium\\Instruments.',
     'Tréner rýchlosti (postupne zrýchľovať)': 'Speed trainer (get faster step by step)',
     'Otvor prehrávač, načítaj pesničku a ťahaním po vlne označ ťažký úsek.': 'Open the player, load a song and drag on the waveform to mark the hard part.',
     'Klikni na schodíky vedľa Rýchlosti – otvorí sa Tréner rýchlosti.': 'Click the little stairs next to Speed – the Speed trainer opens.',

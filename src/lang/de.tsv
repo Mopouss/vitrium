@@ -1611,3 +1611,16 @@ m48g3k	Stumm: {n} – klicken und es spielt wieder
 hb8e22	Klicke auf Instrumente auf der Wellenform. Beim ersten Mal lade das Demucs-Modell – der Knopf „Lade das Modell herunter“ holt es im Browser.
 1ljfwhd	Song zerlegen teilt ihn in Schlagzeug, Bass, Gitarre, Gesang, Klavier und den Rest; der Anfang ist früher fertig.
 e3xr4z	Ohne Gitarre schaltet die Gitarre stumm; ein Klick auf ein Instrument schaltet es stumm oder wieder an, ein Doppelklick lässt nur dieses spielen.
+25kcl5	Lass den Song zuerst zerlegen.
+16m50ub	Mix – stumm: {n}
+n7lf8z	Gespeichert im Ordner {dir}
+1x70o6c	Speichere die Spuren…
+zi0mpm	Dieser Song wurde schon zerlegt – lade ihn aus dem Speicher… {p} %
+8ibf9x	Dieser Song wurde schon zerlegt – er lädt in wenigen Sekunden aus dem Speicher.
+bkhnik	Aus dem Speicher geladen. Klicke auf das Instrument, das du stummschalten willst.
+1gphw56	Behalte ihn auch fürs nächste Mal…
+15dfrf5	Nächstes Mal lädt er sofort.
+ecsn6o	Instrumente laden
+zd4ybt	Spuren speichern
+1pwiead	Speichert jedes Instrument in eine eigene Datei (und den Mix, wie er gerade spielt) in Musik\\Vitrium
+1hffhjk	Ein zerlegter Song wird gemerkt – öffnest du ihn wieder, laden die Instrumente in wenigen Sekunden. „Spuren speichern“ schreibt jedes Instrument (und den Mix, wie er gerade spielt) als FLAC oder WAV nach Musik\\Vitrium\\Instrumente.

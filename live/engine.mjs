@@ -205,6 +205,7 @@ export function startEngine(opts = {}) {
   pc[PLC.SPEED] = 1; pc[PLC.VOL] = 1; pc[PLC.RATE] = 48000;
   let playerSh = null; // { ctl, L, R, D } or null
   // the player song's instruments (Demucs; the model is the user's own file, kept in modelDir)
+  // (the split songs are kept next to it in stems/, so a song comes back in seconds)
   const stems = stemsEngine({ dir: opts.modelDir || (FAKE ? path.join(recDir, '..', 'models') : path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Vitrium', 'models')) });
   const playerState = () => ({ loaded: !!playerSh, pos: pc[PLC.POS], play: pc[PLC.PLAY], len: pc[PLC.LEN], end: pc[PLC.END], rate: pc[PLC.RATE], loop: pc[PLC.LOOP], a: pc[PLC.A], b: pc[PLC.B], jat: pc[PLC.JAT] });
   // own amp capture (reamp): the capture signal, the recording and their controls, read by the audio thread (see LiveChain.reamp)
@@ -656,7 +657,7 @@ export function startEngine(opts = {}) {
         return;
       }
       if (u.pathname === '/api/player/state') { json(res, playerState()); return; }
-      if (u.pathname === '/api/stems/state') { json(res, { ...stems.state(), song: !!playerSh && stems.song() === playerSh }); return; }
+      if (u.pathname === '/api/stems/state') { json(res, stems.state(playerSh)); return; }
       if (u.pathname === '/api/reamp/state') { json(res, reampState()); return; }
       if (u.pathname === '/api/vst') { json(res, vstState()); return; }
       if (u.pathname === '/api/reamp/take') { // the recording of the amp (raw mono float32, same index as the signal)
@@ -793,6 +794,7 @@ export function startEngine(opts = {}) {
             for (let j = 0, i = 0; j < D.length; j++, i += 4) D[j] = 0.125 * (L[i] + L[i + 1] + L[i + 2] + L[i + 3] + R[i] + R[i + 1] + R[i + 2] + R[i + 3]); // as PracticePlayer.decimate
             pc[PLC.RATE] = rate; pc[PLC.POS] = 0; pc[PLC.LOOP] = 0; pc[PLC.A] = 0; pc[PLC.B] = 0; pc[PLC.SEEK]++;
             playerSh = sh;
+            await stems.songLoaded(sh, body.subarray(0, s16 ? 4 * n : 8 * n), rate); // its fingerprint, before the page asks
           }
           if (S && S.chain.setPlayer) S.chain.setPlayer(playerSh);
           json(res, { ok: true, ...playerState() });
@@ -847,13 +849,19 @@ export function startEngine(opts = {}) {
         if (u.pathname === '/api/stems/model') { // the user's Demucs model file (htdemucs_6s .th), checked, then kept
           json(res, body.length ? await stems.setModel(body, u.searchParams.get('name') || '') : { ok: false, error: 'empty' }); return;
         }
-        if (u.pathname.startsWith('/api/stems/')) { // run (separate the player's song), gains { gains: [per source] }, stop
+        if (u.pathname.startsWith('/api/stems/')) { // run { name } (split the player's song), gains { gains: [per source] }, stop,
+          // save { fmt, folder, name, names, mixName } -> Music\Vitrium\<folder>\<name>\, opened when done
           const c = JSON.parse(body.toString('utf8') || '{}'), op = u.pathname.slice(11);
           let r = { ok: false, error: 'op' };
-          if (op === 'run') r = stems.run(playerSh, pc[PLC.RATE]);
+          if (op === 'run') r = await stems.run(playerSh, pc[PLC.RATE], c.name);
           else if (op === 'gains') r = { ok: stems.gains(c.gains, playerSh) };
           else if (op === 'stop') { stems.stop(); r = { ok: true }; }
-          json(res, { ...r, ...stems.state(), song: !!playerSh && stems.song() === playerSh }); return;
+          else if (op === 'save') {
+            const dir = path.join(recDir, stems.safeName(c.folder, 'Nastroje'), stems.safeName(c.name, 'Skladba'));
+            r = await stems.save(playerSh, { dir, fmt: c.fmt, names: Array.isArray(c.names) ? c.names.map(String) : null, mixName: String(c.mixName || ''), title: String(c.name || '') });
+            if (r.ok) { try { reveal(dir); } catch (e) { /* no folder window */ } }
+          }
+          json(res, { ...stems.state(playerSh), ...r }); return; // r last: its error wins
         }
         if (u.pathname === '/api/player') { // { play, pos (jump), speed, pitch, vol, loop, a, b, jto + jat (jump on reaching jat) }
           const c = JSON.parse(body.toString('utf8') || '{}'), fin = (v) => typeof v === 'number' && Number.isFinite(v);

@@ -3,7 +3,9 @@
 // a file that is no model is refused. Electron with the fake sound card: the chip Nástroje on the waveform opens the
 // card, without a model it asks for one, a wrong file is refused; with the real model (env VITRIUM_DEMUCS = path of
 // htdemucs_6s .th, or the copy the app keeps in %LOCALAPPDATA%\Vitrium\models) the song is split, Bez gitary / Len
-// gitara / Všetko set the engine's gains, all on = the original song, a new song lets the parts go; the helper finds it.
+// gitara / Všetko set the engine's gains, all on = the original song; the split song is kept, Uložiť stopy writes each
+// part + the mix as heard (FLAC, WAV) to Music\Vitrium\Nástroje\<song>; a new song lets the parts go, Zrušiť stops a
+// split; the first song opened again comes back from the cache by itself, in seconds; the helper finds it.
 // The model is research-only and never part of Vitrium, so without it those steps are skipped (said at the end).
 // Run: node tests/test_stems.mjs [--shot=file.png]
 import fs from 'node:fs';
@@ -135,6 +137,25 @@ else {
   ok((await stems()).gains.every((g) => g === 1) && !(await page.evaluate(() => document.querySelector('#plStm').classList.contains('on'))), 'Všetko: all on');
   const after = await page.evaluate(() => fetch('/api/player/state').then((r) => r.json()));
   ok(after.len === before.len, 'the song is as long as before', [before.len, after.len]);
+  // kept for next time, then the parts as files
+  await page.waitForFunction(() => /Nabudúce sa načíta hneď/.test(document.querySelector('#stmStatus').textContent), null, { timeout: 60000 });
+  const songLen = (await stems()).len;
+  const cdirs = fs.existsSync(path.join(ud, 'stems')) ? fs.readdirSync(path.join(ud, 'stems')) : [];
+  ok(cdirs.length === 1 && fs.readdirSync(path.join(ud, 'stems', cdirs[0])).filter((f) => f.endsWith('.flac')).length === 6, 'the split song is kept (6 parts) for next time', cdirs);
+  ok(await page.evaluate(() => !document.querySelector('#stmSave').hidden && document.querySelector('#stmFmt').value === 'flac'), 'done: Uložiť stopy, FLAC first');
+  await page.click('#stmNoGtr'); await page.waitForTimeout(300);
+  const saved = async () => { await page.waitForFunction(() => !document.querySelector('#stmSaveGo').disabled, null, { timeout: 120000 }); return page.textContent('#stmStatus'); };
+  await page.click('#stmSaveGo');
+  ok(/Uložené do priečinka/.test(await saved()), 'Uložiť stopy: says where');
+  const outDir = path.join(ud, 'Music', 'Nástroje', 'song'), list = (x) => (fs.existsSync(outDir) ? fs.readdirSync(outDir).filter((f) => f.endsWith(x)) : []);
+  ok(list('.flac').length === 7 && list('.flac').includes('Gitara.flac') && list('.flac').includes('Mix – stlmené Gitara.flac'), 'each instrument + the mix without guitar as FLAC in Music\\Vitrium\\Nástroje\\song', list('.flac'));
+  const { decodeFlac } = await import(pathToFileURL(path.join(root, 'live', 'flac_dec.mjs')).href);
+  const g = list('.flac').includes('Gitara.flac') ? decodeFlac(new Uint8Array(fs.readFileSync(path.join(outDir, 'Gitara.flac')))) : { channels: [[]] };
+  ok(g.channels.length === 2 && songLen > 0 && g.channels[0].length === songLen && g.bps === 16, 'a part file: stereo, 16 bit, as long as the song', [g.channels[0].length, songLen, g.bps]);
+  await page.selectOption('#stmFmt', 'wav'); await page.click('#stmSaveGo'); await saved();
+  const w = list('.wav').includes('Gitara.wav') ? fs.readFileSync(path.join(outDir, 'Gitara.wav')) : Buffer.alloc(44);
+  ok(list('.wav').length === 7 && w.toString('latin1', 0, 4) === 'RIFF' && w.length === 44 + 4 * songLen, 'WAV too', list('.wav'));
+  await page.click('#stmAll'); await page.waitForTimeout(300);
   const shot = process.argv.find((a) => a.startsWith('--shot='));
   if (shot) { await page.click('#stmNoGtr'); await page.waitForTimeout(300); await page.screenshot({ path: shot.slice(7) }); }
   await page.setInputFiles('#plFile', { name: 'song2.wav', mimeType: 'audio/wav', buffer: wav(3) });
@@ -150,9 +171,18 @@ else {
   await page.click('#stmGo'); await page.waitForTimeout(800);
   s = await stems();
   ok(!s.busy && !s.song && /Rozdeliť/.test(await page.textContent('#stmGo')), 'Zrušiť stops it', s);
+  // the first song again: it comes back from the cache by itself
+  await page.setInputFiles('#plFile', { name: 'song.wav', mimeType: 'audio/wav', buffer: wav(9) });
+  const t1 = Date.now();
+  await page.waitForFunction(() => /Načítané z pamäte/.test(document.querySelector('#stmStatus').textContent), null, { timeout: 30000 });
+  s = await stems();
+  ok(s.fromCache && s.song && s.ready === s.len && s.sources.length === 6, `the same song again: from the cache by itself in ${((Date.now() - t1) / 1000).toFixed(1)} s`, s);
+  await page.click('#stmNoGtr'); await page.waitForTimeout(400);
+  s = await stems();
+  ok(s.gains[s.sources.indexOf('guitar')] === 0 && await page.evaluate(() => document.querySelector('#plStm').classList.contains('on')), 'from the cache: Bez gitary works', s.gains);
 }
 await page.keyboard.press('Escape');
-await page.evaluate(() => document.querySelector('#stmGo').focus()); await page.keyboard.press('Escape'); await page.waitForTimeout(100);
+await page.evaluate(() => document.querySelector('#stmPop .tr-head button').focus()); await page.keyboard.press('Escape'); await page.waitForTimeout(100);
 ok(await page.evaluate(() => document.querySelector('#stmPop').hidden), 'Esc closes the card');
 await page.click('#helpBtn');
 await page.fill('.hp-q', 'chcem hrať pesničku bez gitary'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);

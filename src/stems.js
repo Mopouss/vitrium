@@ -2,12 +2,15 @@
 // The chip "Nástroje" on the player's waveform (next to Jam) opens the card #stmPop. The engine splits the song into
 // drums, bass, guitar, vocals, piano and the rest with Demucs (live/stems.mjs, all on this computer); then any of them
 // can be muted while the song plays – the engine rewrites the song in place, so a change is heard at once, and the
-// first part is ready long before the rest. The model file (htdemucs_6s, 55 MB, research-only weights from Meta) is
+// first part is ready long before the rest. A split song is kept (the engine's cache), so it comes back in seconds
+// when it is opened again; "Uložiť stopy" writes the parts (and the mix as it plays) to Music\Vitrium. The model file (htdemucs_6s, 55 MB, research-only weights from Meta) is
 // the user's own: Vitrium never ships it, the engine keeps a copy once loaded.
 // Spliced at //@STEMS@ (shares app.js scope: PLY, LIVE, livePost, popPlace, plMsg, jamLoaded).
 const STM_NAMES = { guitar: 'Gitara', vocals: 'Spev', drums: 'Bicie', bass: 'Basa', piano: 'Klavír', other: 'Ostatné' };
 const STM_URL = 'https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/5c90dfd2-34c22ccb.th';
-const STM = { st: null, timer: 0, gains: {}, busy: '', err: '' };
+const STM = { st: null, timer: 0, gains: {}, busy: '', err: '', note: '', auto: null, fmt: 'flac' };
+const K_STM = 'gitamp.stems.v1';
+try { const o = JSON.parse(LS.get(K_STM) || '{}'); if (o.fmt === 'wav' || o.fmt === 'flac') STM.fmt = o.fmt; } catch (e) { /* defaults */ }
 
 const stmOn = () => !!$('#plStm');
 const stmSources = () => (STM.st && (STM.st.sources || (STM.st.model && STM.st.model.sources))) || [];
@@ -18,13 +21,14 @@ async function stmFetch() {
 }
 function stmPoll() {
   clearTimeout(STM.timer);
-  if (STM.st && STM.st.busy) STM.timer = setTimeout(async () => { await stmFetch(); stmPoll(); }, 600);
+  if (STM.st && (STM.st.busy || STM.st.saving)) STM.timer = setTimeout(async () => { await stmFetch(); stmPoll(); }, 600);
 }
 function stmErr(e) {
   const m = String(e || '');
   if (m === 'notmodel' || m === 'empty') return tr('Toto nie je model Demucs (súbor .th).');
   if (m === 'notht' || m.startsWith('unsupported')) return tr('Tento model Vitrium nevie použiť – potrebuje htdemucs_6s (Hybrid Transformer Demucs).');
   if (m === 'nosong') return tr('Najprv otvor skladbu.');
+  if (m === 'notready') return tr('Najprv nechaj skladbu rozdeliť.');
   return tr('Nepodarilo sa ({err}).', { err: m });
 }
 async function stmOp(op, body) {
@@ -35,7 +39,18 @@ async function stmOp(op, body) {
   } catch (e) { STM.err = stmErr(e.message); }
   stmUi(); stmPoll();
 }
-function stmRun() { STM.gains = {}; STM.err = ''; stmOp('run'); }
+const stmSong = () => String(PLY.name || '').replace(/\.[a-z0-9]{1,5}$/i, '');
+function stmRun() { STM.gains = {}; STM.err = ''; STM.note = ''; stmOp('run', { name: stmSong() }); }
+// the parts as files: Music\Vitrium\<Nástroje>\<song>\<Gitara>.flac …, plus the mix as it plays when something is muted
+async function stmSave() {
+  const srcs = stmSources(), muted = srcs.filter((n) => STM.gains[n] === 0).map((n) => tr(STM_NAMES[n] || n));
+  STM.busy = 'save'; STM.err = ''; STM.note = ''; stmUi();
+  try {
+    const r = await livePost('/api/stems/save', { fmt: STM.fmt, folder: tr('Nástroje'), name: stmSong(), names: srcs.map((n) => tr(STM_NAMES[n] || n)), mixName: tr('Mix – stlmené {n}', { n: muted.join(', ') }) });
+    if (r.ok) STM.note = tr('Uložené do priečinka {dir}', { dir: r.dir }); else STM.err = stmErr(r.error);
+  } catch (e) { STM.err = stmErr(e.message); }
+  STM.busy = ''; stmUi();
+}
 function stmSend() {
   const g = stmSources().map((s) => (STM.gains[s] === 0 ? 0 : 1));
   liveSend('stems', () => livePost('/api/stems/gains', { gains: g }).then((r) => { STM.st = r; stmUi(); }));
@@ -44,7 +59,12 @@ function stmSet(name, on) { STM.gains[name] = on ? 1 : 0; stmSend(); stmUi(); }
 function stmOnly(name) { for (const s of stmSources()) STM.gains[s] = name === null || s === name ? 1 : 0; stmSend(); stmUi(); }
 function stmWithout(name) { for (const s of stmSources()) STM.gains[s] = s === name ? 0 : 1; stmSend(); stmUi(); }
 // a new song in the player: the engine has dropped the old parts
-function stmReset() { if (!stmOn()) return; STM.gains = {}; STM.err = ''; stmFetch(); }
+function stmReset() { if (!stmOn()) return; STM.gains = {}; STM.err = ''; STM.note = ''; STM.auto = null; stmFetch().then(stmAuto); }
+// a song split before comes back from the cache by itself while the card is open (once per song)
+function stmAuto() {
+  const st = STM.st, p = $('#stmPop');
+  if (p && !p.hidden && st && st.cached && !st.song && !st.busy && STM.auto !== PLY.name + PLY.len) { STM.auto = PLY.name + PLY.len; stmRun(); }
+}
 async function stmModel(f) {
   if (!f) return;
   STM.busy = 'model'; STM.err = ''; stmUi();
@@ -60,6 +80,7 @@ function stmUi() {
   const st = STM.st, has = PLY.len > 0, jam = typeof jamLoaded === 'function' && jamLoaded();
   chip.hidden = !has || jam;
   const mine = !!(st && st.song), busy = !!(mine && st.busy), done = !!(mine && !st.busy && st.sources && st.ready >= st.len && st.len);
+  const cached = !!(st && st.cached && !mine);
   const pct = busy && st.total ? Math.floor(100 * st.done / st.total) : 0;
   chip.querySelector('.stm-p').textContent = busy ? pct + ' %' : '';
   chip.classList.toggle('on', mine && stmMuted());
@@ -70,14 +91,20 @@ function stmUi() {
   $('#stmMain').hidden = !model && STM.busy !== 'model';
   let t;
   if (STM.busy === 'model') t = tr('Kontrolujem model…');
+  else if (STM.busy === 'save') t = tr('Ukladám stopy…');
   else if (STM.err) t = STM.err;
   else if (st && st.error) t = stmErr(st.error);
   else if (!has) t = tr('Najprv otvor skladbu.');
+  else if (busy && st.fromCache) t = tr('Táto skladba už bola rozdelená – načítavam ju z pamäte… {p} %', { p: pct });
   else if (busy) {
     const rate = PLY.rate || 48000, ready = st.ready / rate;
     t = st.done ? tr('Rozdeľujem… {p} % · zostáva asi {t}', { p: pct, t: stmFmt(st.sec / st.done * (st.total - st.done)) }) : tr('Rozdeľujem… prvá časť bude hotová o chvíľu.');
     if (ready >= 1) t += ' ' + tr('Hotových je prvých {t} – tie už môžeš stlmiť.', { t: stmFmt(ready) });
-  } else if (done) t = tr('Hotovo za {t}. Klikni na nástroj, ktorý chceš stlmiť.', { t: stmFmt(st.sec) });
+  } else if (done) {
+    t = st.fromCache ? tr('Načítané z pamäte. Klikni na nástroj, ktorý chceš stlmiť.') : tr('Hotovo za {t}. Klikni na nástroj, ktorý chceš stlmiť.', { t: stmFmt(st.sec) });
+    if (!st.fromCache) t += ' ' + tr(st.saving ? 'Ukladám ju aj na nabudúce…' : st.kept ? 'Nabudúce sa načíta hneď.' : '');
+    if (STM.note) t = STM.note;
+  } else if (cached) t = tr('Táto skladba už bola rozdelená – načíta sa z pamäte za pár sekúnd.');
   else t = tr('Skladba ešte nie je rozdelená. Trvá to asi pol až celú dĺžku skladby, začiatok je hotový skôr – skladba môže medzitým hrať.');
   const s = $('#stmStatus'); s.textContent = t; s.classList.toggle('warn', !!(STM.err || (st && st.error)));
   const bar = $('#stmBar'); bar.hidden = !busy; bar.firstChild.style.width = pct + '%';
@@ -104,14 +131,19 @@ function stmUi() {
   const go = $('#stmGo');
   go.hidden = done || STM.busy === 'model';
   go.disabled = !has || !model;
-  go.textContent = tr(busy ? 'Zrušiť' : 'Rozdeliť skladbu'); go.classList.toggle('on', busy);
+  go.textContent = tr(busy ? 'Zrušiť' : cached ? 'Načítať nástroje' : 'Rozdeliť skladbu'); go.classList.toggle('on', busy);
+  $('#stmSave').hidden = !done;
+  $('#stmSaveGo').disabled = STM.busy === 'save'; $('#stmFmt').value = STM.fmt;
   $('#stmName').textContent = model ? model.name : '';
 }
 function stmShow(on) {
   const p = $('#stmPop'); if (!p) return;
   on = on === undefined ? p.hidden : !!on;
   p.hidden = !on; $('#plStm').setAttribute('aria-expanded', String(on));
-  if (on) { stmFetch().then(() => { popPlace(p, $('#plStm')); stmPoll(); }); popPlace(p, $('#plStm')); }
+  if (on) {
+    popPlace(p, $('#plStm'));
+    stmFetch().then(() => { popPlace(p, $('#plStm')); stmAuto(); stmPoll(); });
+  }
 }
 function stmSetup() {
   if (!LIVE) return; // the separation runs in the desktop app's engine
@@ -150,7 +182,15 @@ function stmSetup() {
   const mrow = el('div', 'stm-model'), nm = el('span'), other = el('button', 'stm-link', 'Iný model…');
   nm.id = 'stmName'; other.type = 'button'; other.addEventListener('click', () => file.click());
   mrow.append(nm, other);
-  main.append(status, bar, grid, quick, go, mrow);
+  const save = el('div', 'stm-quick stm-save'); save.id = 'stmSave'; save.hidden = true;
+  const fmt = el('select'); fmt.id = 'stmFmt'; fmt.setAttribute('aria-label', tr('Formát'));
+  for (const [v, n] of [['flac', 'FLAC'], ['wav', 'WAV']]) { const o = el('option', null, n); o.value = v; fmt.append(o); }
+  fmt.addEventListener('change', () => { STM.fmt = fmt.value; LS.set(K_STM, JSON.stringify({ fmt: STM.fmt })); });
+  const sg = el('button', 'small-btn', 'Uložiť stopy'); sg.id = 'stmSaveGo'; sg.type = 'button';
+  sg.title = tr('Uloží každý nástroj do vlastného súboru (a mix, ako práve hrá) do Hudba\\Vitrium');
+  sg.addEventListener('click', stmSave);
+  save.append(fmt, sg);
+  main.append(status, bar, grid, quick, save, go, mrow);
   p.append(need, main, file);
   document.body.append(p);
   p.addEventListener('keydown', (e) => { if (e.key === 'Escape') { stmShow(false); chip.focus(); } });
