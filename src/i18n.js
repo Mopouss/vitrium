@@ -475,7 +475,10 @@ const I18N = (() => {
   const LANGS = [['sk', 'Slovenčina'], ['en', 'English'], ['cs', 'Čeština'], ['de', 'Deutsch'], ['es', 'Español'], ['pl', 'Polski'], ['pt', 'Português']];
   const KEY = 'vitrium.lang';
   let lang = 'en';
-  try { const s = localStorage.getItem(KEY); lang = LANGS.some((l) => l[0] === s) ? s : 'en'; } catch (e) { lang = 'en'; }
+  try { // the chosen language, else the one the desktop app read from Windows (?sys=), else English
+    const s = localStorage.getItem(KEY), sys = new URLSearchParams(location.search || '').get('sys'), ok = (x) => LANGS.some((l) => l[0] === x);
+    lang = ok(s) ? s : ok(sys) ? sys : 'en';
+  } catch (e) { lang = 'en'; }
   const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
   const XL = new Map(); // English text -> the chosen language
   if (typeof LANG_DATA !== 'undefined' && LANG_DATA[lang]) {

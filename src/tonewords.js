@@ -1,7 +1,9 @@
 // ---------------- tone in words (the helper panel): "teplejšie", "menej basov", "znie to plechovo", "more gain" ----------------
-// toneParse(sentence) -> [{ p: property, s: signed amount }]; tonePlan(props) -> knob changes from the current state;
+// toneParse(sentence) -> [{ p: property, s: signed amount }] (+ .missed: "menej xyz" phrases it did not know);
+// tonePlan(props) -> knob changes from the current state;
 // toneApply(changes, back) sets them (one undo step). Words match by beginning, without diacritics, Slovak / Czech / English.
-// Nouns (basy, výšky, reverb…) need a direction (viac / menej / príliš / málo…); adjectives carry one (teplejší = less
+// Nouns (basy, výšky, reverb…) need a direction (viac / menej / príliš / málo…) and match in any case form (basmi,
+// výškami, ozvenou: twStem cuts the ending); adjectives carry one (teplejší = less
 // treble); complaints are fixed (plechovo = less fizz, blatisté = less mud, bzučí = less noise). Spliced at //@TONEWORDS@.
 const TW_PROPS = { // property -> what one step does: [section.key, step] (amp = the amp the head edits; eq.N = EQ band N)
   bass: [['amp.bass', 1.5], ['amp.depth', 0.8]],
@@ -50,36 +52,45 @@ const TW_ADJ = [ // [property, sign, words]
   ['space', -1, 'susie susejs drier washy'],
   ['width', 1, 'sirsi sirsie sirs wider'],
 ];
-const TW_MORE = 'viac vic vac vacsi vacsie more pridaj pridat pridam pridajte zvys zvysit zvysim silnejs silnejsi plus extra malo malo nedostatok enough boost'.split(' ');
-const TW_LESS = 'menej mene min less uber ubrat uberem zniz znizit znizim slabs slabsi bez prilis privela moc too odstran odstranit cut'.split(' ');
+const TW_MORE = 'viac vic vac vacsi vacsie vacsia vacsou vacsim vacsiu vetsi more pridaj pridat pridam pridajte zvys zvysit zvysim silnejs silnejsi plus extra malo malo nedostatok enough boost'.split(' ');
+const TW_LESS = 'menej mene min mensi mensie mensia mensou mensim mensiu less uber ubrat uberem zniz znizit znizim slabs slabsi bez prilis privela moc too odstran odstranit cut'.split(' ');
 const TW_LITTLE = 'trochu trosku trocha mierne kusok bit little slightly tad'.split(' ');
 const TW_LOTS = 'velmi ovela vyrazne poriadne riadne fest much lot way very hodne strasne'.split(' ');
 const TW_AGAIN = 'este again still'.split(' ');
 const twNorm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const twHit = (t, list) => list.some((w) => t === w || (w.length >= 5 && t.startsWith(w)) || (t.length >= 5 && w.startsWith(t) && w.length - t.length <= 2));
 const twWords = (s) => s.split(' ');
-const TW_NOUN_W = TW_NOUN.map(([p, w]) => [p, twWords(w)]), TW_ADJ_W = TW_ADJ.map(([p, s, w]) => [p, s, twWords(w)]);
+// Slovak / Czech case endings, longest first: basmi, basami, basom -> bas; výškami -> vysk; ozvenou -> ozven
+const TW_END = ['iami', 'iach', 'ami', 'ach', 'ami', 'iam', 'mi', 'om', 'ou', 'ov', 'am', 'ej', 'ia', 'ie', 'iu', 'u', 'y', 'a', 'e', 'i', 'o'];
+const twStem = (w) => { for (const e of TW_END) if (w.length - e.length >= 3 && w.endsWith(e)) return w.slice(0, -e.length); return w; };
+const TW_NOUN_W = TW_NOUN.map(([p, w]) => [p, twWords(w), new Set(twWords(w).map(twStem))]), TW_ADJ_W = TW_ADJ.map(([p, s, w]) => [p, s, twWords(w)]);
+const TW_FILL = new Set('a aj ale s so z zo na do v vo je to ten tu ma mi mal mala by zvuk zvuku zvukom ton tonu tonom chcem chcel chcela potrebujem the a an and of with sound tone it i want please prosim'.split(' '));
 let twLast = null; // the last request, for "ešte trochu"
 function toneParse(q) {
   const t = twNorm(q).split(' ').filter(Boolean), out = new Map();
+  const orig = String(q).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean), said = (i) => (orig.length === t.length ? orig[i] : t[i]);
   let dir = 0, dirAge = 9, k = 1, again = false;
-  let prev = '';
-  for (const w of t) {
-    const pw = prev; prev = w;
+  let prev = '', pend = null; // pend: a direction word waiting for its noun ({ at, next, used })
+  const missed = [], close = () => { if (pend && !pend.used && pend.next >= 0) missed.push(said(pend.at) + ' ' + said(pend.next)); pend = null; };
+  for (let i = 0; i < t.length; i++) {
+    const w = t[i], pw = prev; prev = w;
     if (twHit(w, TW_LITTLE)) { k = 0.5; continue; }
     if (twHit(w, TW_LOTS)) { if (pw !== 'too' && pw !== 'prilis') k = 1.8; continue; } // "too much" = just too
     if (TW_AGAIN.includes(w)) { again = true; continue; }
-    if (TW_MORE.includes(w) || twHit(w, TW_MORE.filter((x) => x.length >= 5))) { dir = 1; dirAge = 0; continue; }
-    if (TW_LESS.includes(w) || twHit(w, TW_LESS.filter((x) => x.length >= 5))) { dir = -1; dirAge = 0; continue; }
+    if (TW_MORE.includes(w) || twHit(w, TW_MORE.filter((x) => x.length >= 5))) { close(); dir = 1; dirAge = 0; pend = { at: i, next: -1, used: false }; continue; }
+    if (TW_LESS.includes(w) || twHit(w, TW_LESS.filter((x) => x.length >= 5))) { close(); dir = -1; dirAge = 0; pend = { at: i, next: -1, used: false }; continue; }
     dirAge++;
     const adj = TW_ADJ_W.find(([, , ws]) => twHit(w, ws));
-    if (adj) { out.set(adj[0], (out.get(adj[0]) || 0) + adj[1]); continue; }
-    const noun = TW_NOUN_W.find(([, ws]) => twHit(w, ws));
-    if (noun && dir && dirAge <= 3) out.set(noun[0], (out.get(noun[0]) || 0) + dir);
+    if (adj) { out.set(adj[0], (out.get(adj[0]) || 0) + adj[1]); if (pend && dirAge <= 3) pend.used = true; continue; }
+    const st = twStem(w), noun = TW_NOUN_W.find(([, ws, stems]) => twHit(w, ws) || (st.length >= 3 && stems.has(st)));
+    if (noun && dir && dirAge <= 3) { out.set(noun[0], (out.get(noun[0]) || 0) + dir); if (pend) pend.used = true; }
+    else if (pend && !pend.used && pend.next < 0 && dirAge <= 3 && !TW_FILL.has(w)) pend.next = i; // the word it was meant for
   }
+  close();
   let res = [...out].filter(([, s]) => s !== 0).map(([p, s]) => ({ p, s: Math.sign(s) * k }));
   if (!res.length && again && twLast) res = twLast.map((x) => ({ p: x.p, s: Math.sign(x.s) * k }));
   if (res.length) twLast = res;
+  res.missed = missed;
   return res;
 }
 function twGet(path) { // [section object, key, range]

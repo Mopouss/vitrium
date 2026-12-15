@@ -21,9 +21,14 @@ const CASES = [
   ['znie to plechovo', { fizz: -1 }], ['je to blatisté', { mud: -1 }], ['znie to nosovo', { honk: -1 }], ['bzučí mi to', { noise: -1 }], ['menej šumu', { noise: -1 }],
   ['viac priestoru', { space: 1 }], ['pridaj reverb', { space: 1 }], ['menej delayu', { echo: -1 }], ['hlasnejšie', { volume: 1 }], ['tichšie', { volume: -1 }],
   ['hutnejší', { bass: 1 }], ['znie to tenko', { bass: 1 }], ['viac stredov', { mid: 1 }], ['širší zvuk', { width: 1 }], ['viac sustainu', { sustain: 1 }],
+  ['chcem teplejší zvuk s menej basmi', { treble: -1, bass: -1 }], ['menej basom', { bass: -1 }], ['viac stredmi', { mid: 1 }], ['menej výškami', { treble: -1 }],
+  ['s menšou ozvenou', { echo: -1 }], ['menej hlasitosťou', { volume: -1 }],
   ['warmer', { treble: -1 }], ['more bass', { bass: 1 }], ['less gain', { gain: -1 }], ['too much reverb', { space: -1 }], ['too fizzy', { fizz: -1 }], ['muddy', { mud: -1 }], ['a bit brighter', { treble: 0.5 }],
 ];
 for (const [q, want] of CASES) { const got = P(q); ok(JSON.stringify(got) === JSON.stringify(want), `"${q}" -> ${JSON.stringify(got)} (want ${JSON.stringify(want)})`); }
+const miss = (q) => JSON.stringify(A.toneParse(q).missed);
+ok(miss('menej šušťania') === '["menej šušťania"]' && miss('teplejšie a viac kravského zvonca') === '["viac kravského"]', 'a direction with a word it does not know is reported, not skipped', [miss('menej šušťania'), miss('teplejšie a viac kravského zvonca')]);
+ok(miss('menej basmi') === '[]' && miss('chcem viac') === '[]' && miss('teplejší zvuk') === '[]', 'nothing reported when it understood everything');
 P('viac basov'); ok(JSON.stringify(P('ešte trochu')) === JSON.stringify({ bass: 0.5 }), '"ešte trochu" repeats the last request gently');
 // how-to questions of the helper must not change the sound
 const hsrc = fs.readFileSync(path.join(root, 'tests/test_helper.mjs'), 'utf8');
@@ -74,6 +79,8 @@ if (!process.argv.includes('--no-app')) {
   if (shot) await page.screenshot({ path: shot.slice(7) });
   await page.click('.hp-msg.last .hp-apply'); await page.waitForTimeout(300);
   ok((await knob('Treble')) === t0, 'app: undo puts Treble back');
+  await page.fill('.hp-q', 'teplejšie a viac kravského zvonca'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+  ok(/nepoznám: „viac kravského“/.test(await page.locator('.hp-msg.last .hp-tmiss').textContent().catch(() => '')), 'app: the card says which part it did not know');
   await page.fill('.hp-q', 'kde je ladička'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
   ok(await page.locator('.hp-msg.last .hp-card').getAttribute('data-id') === 'tuner', 'app: a how-to question still gets its topic');
   ok(!perr.length, 'app: page errors ' + perr.join(' | '));

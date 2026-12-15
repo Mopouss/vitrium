@@ -137,6 +137,7 @@
     '„Ešte trochu“ zopakuje poslednú zmenu jemnejšie.': '"A bit more" repeats the last change, more gently.',
     'Zvuk vieš meniť aj slovami – napríklad „teplejšie“ alebo „menej basov“.': 'You can also change the sound with words – for example "warmer" or "less bass".',
     'Upravím zvuk': 'I will change the sound',
+    'Túto časť nepoznám: {w} – skús to povedať inak.': 'I don\'t know this part: {w} – try saying it another way.',
     'Tieto gombíky sú už na doraze – skús to opísať inak.': 'Those knobs are already at the end – try describing it another way.',
     'Použiť': 'Apply',
     'Vrátiť späť': 'Undo',

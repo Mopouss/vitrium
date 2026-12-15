@@ -29,7 +29,14 @@ let win = null, engine = null, awakeId = -1;
 const ICON = path.join(here, process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 const LANG_FILE = () => path.join(app.getPath('userData'), 'language.txt');
 // the language the user chose last time (English until they switch to Slovak)
-const savedLang = () => { try { const l = fs.readFileSync(LANG_FILE(), 'utf8').trim(); return ['sk', 'en', 'cs', 'de', 'es', 'pl', 'pt'].includes(l) ? l : 'en'; } catch (e) { return 'en'; } };
+const LANG_OK = ['sk', 'en', 'cs', 'de', 'es', 'pl', 'pt'];
+// until the user picks a language, Windows' own (its first one Vitrium speaks); the test mode (--fake-audio) keeps English
+const sysLang = () => {
+  if (FAKE) return 'en';
+  try { for (const t of app.getPreferredSystemLanguages().concat(app.getLocale())) { const l = String(t).slice(0, 2).toLowerCase(); if (LANG_OK.includes(l)) return l; } } catch (e) { /* none known */ }
+  return 'en';
+};
+const savedLang = () => { try { const l = fs.readFileSync(LANG_FILE(), 'utf8').trim(); return LANG_OK.includes(l) ? l : sysLang(); } catch (e) { return sysLang(); } };
 // while you play, Windows must not go to sleep or turn the screen off (sleep stops the sound card)
 function keepAwake(on) {
   if (on && awakeId < 0) awakeId = powerSaveBlocker.start('prevent-display-sleep');
@@ -115,7 +122,7 @@ async function start() {
   });
   win.once('ready-to-show', revealMain);
   win.on('closed', () => { win = null; });
-  await win.loadURL(engine.url + '&app');
+  await win.loadURL(engine.url + '&app&sys=' + savedLang()); // sys: the language the page starts in when none is chosen yet
 }
 
 // after an update: start again with the same arguments (the sound card is let go first)

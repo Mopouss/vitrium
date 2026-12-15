@@ -318,6 +318,9 @@ function helpLast() { helpEl.querySelectorAll('.hp-msg.last').forEach((m, i, all
 function helpTone(tp) { // the answer to "teplejšie": what moves, Použiť / Vrátiť späť
   const ch = tonePlan(tp), ans = el('div', 'hp-ans'), c = el('div', 'hp-card open hp-tone');
   c.append(el('div', 'hp-head', 'Upravím zvuk'));
+  if (tp.missed && tp.missed.length) { // a part of the sentence it did not know: say so, do not skip it silently
+    const n = el('div', 'hp-note hp-tmiss'); n.textContent = tr('Túto časť nepoznám: {w} – skús to povedať inak.', { w: tp.missed.map((x) => '„' + x + '“').join(', ') }); c.append(n);
+  }
   if (!ch.length) { c.append(el('div', 'hp-note hp-tnote', 'Tieto gombíky sú už na doraze – skús to opísať inak.')); ans.append(c); return ans; }
   const ul = el('ul', 'hp-steps hp-tlist'); ch.forEach((x) => ul.append(el('li', null, toneLine(x)))); c.append(ul);
   const row = el('div', 'hp-trow'), b = el('button', 'small-btn hp-apply', 'Použiť'); b.type = 'button';

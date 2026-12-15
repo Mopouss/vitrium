@@ -89,6 +89,15 @@ await browser.close();
     win.on('pageerror', (e) => aerr.push(String(e)));
     const ready = async () => { await win.waitForFunction(() => window.Vitrium && window.Vitrium.liveConnected(), null, { timeout: 20000 }); await new Promise((r) => setTimeout(r, 600)); };
     await ready();
+    { // no language chosen yet: the page starts in the one the app read from Windows (?sys=; the test mode passes en)
+      const url0 = win.url();
+      ok(/[?&]sys=en\b/.test(url0), 'app: the test mode starts in English', url0);
+      await win.evaluate(() => localStorage.removeItem('vitrium.lang'));
+      await win.goto(url0.replace(/&sys=[a-z]+/, '') + '&sys=cs'); await ready();
+      ok(await win.evaluate(() => document.documentElement.lang) === 'cs', 'app: with no language chosen it starts in the Windows language');
+      await win.evaluate(() => localStorage.removeItem('vitrium.lang'));
+      await win.goto(url0); await ready();
+    }
     await app.evaluate(({ BrowserWindow }) => { const b = BrowserWindow.getAllWindows().find((x) => /\?live/.test(x.webContents.getURL())); b.setContentSize(1400, 880); });
     await new Promise((r) => setTimeout(r, 300));
     const closeSet = async () => { if (await win.evaluate(() => !document.querySelector('#settings').hidden)) { await win.click('#setClose'); await win.waitForFunction(() => document.querySelector('#settings').hidden); } };
